@@ -16,19 +16,19 @@ class TestcontainersConfiguration {
 	@ServiceConnection
 	PostgreSQLContainer postgresContainer() {
 		return new PostgreSQLContainer(
-				DockerImageName.parse("postgis/postgis:17-3.5").asCompatibleSubstituteFor("postgres"));
+				DockerImageName.parse("postgis/postgis:17-3.7").asCompatibleSubstituteFor("postgres"));
 	}
 
 	@Bean
 	@ServiceConnection
 	RabbitMQContainer rabbitContainer() {
-		return new RabbitMQContainer(DockerImageName.parse("rabbitmq:4.0"));
+		return new RabbitMQContainer(DockerImageName.parse("rabbitmq:4.4.1"));
 	}
 
 	@Bean
 	@ServiceConnection(name = "redis")
 	GenericContainer<?> redisContainer() {
-		return new GenericContainer<>(DockerImageName.parse("redis:7.4")).withExposedPorts(6379);
+		return new GenericContainer<>(DockerImageName.parse("redis:8.6.10")).withExposedPorts(6379);
 	}
 
 }

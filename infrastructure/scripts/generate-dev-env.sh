@@ -23,4 +23,8 @@ RABBITMQ_PASSWORD=$(rand)
 KEYCLOAK_ADMIN_USER=afya-admin
 KEYCLOAK_ADMIN_PASSWORD=$(rand)
 EOF
+
+for schema in identity patients professionals facilities appointments encounters clinical nursing laboratory radiology pharmacy telehealth emergency payments followup notifications integrations audit; do
+  echo "MODULE_DB_PASSWORD_$(echo "$schema" | tr '[:lower:]' '[:upper:]')=$(rand)" >> "$target"
+done
 echo "Created $target"

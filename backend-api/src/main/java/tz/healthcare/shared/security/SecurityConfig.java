@@ -14,6 +14,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
@@ -53,6 +55,14 @@ public class SecurityConfig {
 						.referrerPolicy(ref -> ref.policy(ReferrerPolicy.NO_REFERRER))
 						.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
 		return http.build();
+	}
+
+	/**
+	 * Picked up by the resource server and added to its signature, issuer, audience and timestamp checks.
+	 */
+	@Bean
+	OAuth2TokenValidator<Jwt> requiredClaimsValidator(SecurityProperties properties) {
+		return new RequiredClaimsValidator(properties.jwt().maxLifetime());
 	}
 
 	@Bean
