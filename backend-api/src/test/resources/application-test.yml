@@ -1,0 +1,15 @@
+# Test profile. Values below are placeholders for properties that must exist; the real connection details
+# come from the Testcontainers service connections.
+spring:
+  datasource:
+    url: jdbc:postgresql://unused:5432/unused
+    username: test
+    password: test
+  rabbitmq:
+    username: test
+    password: test
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:0/realms/test   # resolved lazily; never contacted in tests

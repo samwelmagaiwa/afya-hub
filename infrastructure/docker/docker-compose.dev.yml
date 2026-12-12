@@ -1,0 +1,21 @@
+# Development overlay: publishes service ports on the loopback interface only (127.0.0.1), so nothing is
+# reachable from other machines. Ports differ from the defaults to avoid clashing with other local stacks.
+# Never use this file on a server.
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6380:6379"
+
+  rabbitmq:
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"   # management console
+
+  keycloak:
+    ports:
+      - "127.0.0.1:8180:8080"

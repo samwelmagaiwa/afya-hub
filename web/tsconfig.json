@@ -1,0 +1,64 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "paths": {
+      "shared": ["./dist/shared"]
+    },
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/admin-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/admin-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/facility-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/facility-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/provider-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/provider-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/support-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/support-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/compliance-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/compliance-portal/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared/tsconfig.spec.json"
+    }
+  ]
+}

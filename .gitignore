@@ -1,0 +1,16 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build output
+node_modules/
+dist/
+build/
+target/
+.dart_tool/
+.idea/
+.vscode/
+*.iml

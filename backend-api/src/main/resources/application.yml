@@ -1,0 +1,94 @@
+# Base configuration. Secrets and environment-specific values come from environment variables
+# (injected by the secrets manager / Docker secrets), never from this file. Variables without a
+# default are mandatory: the application refuses to start without them (fail closed).
+spring:
+  application:
+    name: healthcare-api
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}          # least-privilege application role, no DDL rights
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}   # connection limit per instance
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # schema changes happen only through Flyway migrations
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    # Separate privileged migration account. If blank, Flyway falls back to the datasource account,
+    # which must only be done in local development.
+    user: ${FLYWAY_USER:}
+    password: ${FLYWAY_PASSWORD:}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_TLS:false}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    ssl:
+      enabled: ${RABBITMQ_TLS:false}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak realm. The issuer and the audience are both validated on every token.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+          audiences: ${JWT_AUDIENCE:afya-api}
+
+  servlet:
+    multipart:
+      max-file-size: 10MB         # request size limits (file handling rules: HCP-ARCH-003 section 31.5)
+      max-request-size: 12MB
+
+  mvc:
+    problemdetails:
+      enabled: true               # consistent RFC 9457 error contract
+
+server:
+  shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 1MB
+  error:
+    include-message: never        # no internals in error responses
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health           # everything else stays off the network
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+afya:
+  security:
+    cors:
+      # Exact portal origins only, for example https://admin.example.tz. Empty means no cross-origin access.
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:}
