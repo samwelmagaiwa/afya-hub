@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read   # gitleaks lists the pull request's commits
 
 concurrency:
   group: security-${{ github.ref }}
