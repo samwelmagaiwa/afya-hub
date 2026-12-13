@@ -60,6 +60,10 @@ spring:
     problemdetails:
       enabled: true               # consistent RFC 9457 error contract
 
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true   # a request with fields we do not define is rejected (mass assignment)
+
 server:
   shutdown: graceful
   max-http-request-header-size: 16KB
@@ -92,3 +96,52 @@ afya:
     cors:
       # Exact portal origins only, for example https://admin.example.tz. Empty means no cross-origin access.
       allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+  # One database role and connection pool per module (HCP-ARCH-003 section 22.1). The passwords come from the
+  # environment; the application refuses to start without them unless shared credentials are explicitly allowed
+  # (local development and tests only).
+  database:
+    allow-shared-credentials: ${ALLOW_SHARED_DB_CREDENTIALS:false}
+    modules:
+      identity: {username: afya_m_identity, password: "${MODULE_DB_PASSWORD_IDENTITY:}"}
+      patients: {username: afya_m_patients, password: "${MODULE_DB_PASSWORD_PATIENTS:}"}
+      professionals: {username: afya_m_professionals, password: "${MODULE_DB_PASSWORD_PROFESSIONALS:}"}
+      facilities: {username: afya_m_facilities, password: "${MODULE_DB_PASSWORD_FACILITIES:}"}
+      audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
+
+  # Field encryption for patient identity and professional registration numbers. Keys are base64 of 32 random
+  # bytes, supplied by the secrets manager. Old keys stay listed so existing rows can still be read.
+  crypto:
+    active-key-id: ${FIELD_KEY_ID:k1}
+    field-keys:
+      # Rotation: add AFYA_CRYPTO_FIELDKEYS_K2 to the environment, then set FIELD_KEY_ID=k2.
+      k1: ${FIELD_KEY}
+    blind-index-key: ${BLIND_INDEX_KEY}
+
+  privacy:
+    current-notice-version: ${PRIVACY_NOTICE_VERSION:2026-1}
+
+  rate-limit:
+    enabled: true
+    requests-per-minute: 120
+    anonymous-requests-per-minute: 30
+    # Lower limits for state-changing requests on sensitive paths (prefix match, non-GET only).
+    strict-paths:
+      "[/api/v1/professional-registry]": 10
+      "[/api/v1/professionals]": 10
+      "[/api/v1/patients]": 10
+      "[/api/v1/facilities]": 20
+      "[/api/v1/admin]": 30
+
+  limits:
+    max-body-bytes: 65536
+
+  identity:
+    # Optional. The subject of the first platform administrator; used only while no administrator exists.
+    bootstrap-admin-subject: ${BOOTSTRAP_ADMIN_SUBJECT:}
+
+  emergency:
+    # Must be true in production, set only after clinical governance has approved the wording.
+    content-approved: ${EMERGENCY_CONTENT_APPROVED:false}
+    # The official number, supplied by the platform owner. None is shipped.
+    number: ${EMERGENCY_NUMBER:}

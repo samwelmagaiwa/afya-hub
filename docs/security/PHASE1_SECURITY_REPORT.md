@@ -1,0 +1,105 @@
+# Phase 1 security report
+
+Scope: backend Phase 1 (identity, audit, patient registry, professional registry with manual verification, facility
+registry, emergency signposting). Threat model: [PHASE1_THREAT_MODEL.md](PHASE1_THREAT_MODEL.md). Standard:
+HCP-ARCH-003 section 31.
+
+Run of record: `./mvnw -o verify` in `backend-api`, 167 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
+RabbitMQ containers (including a versioned-path architecture rule). The count before the later changes below was 161.
+
+Later changes, found while verifying this report against the code: public routes now ignore any `Authorization` header
+(an expired token or a suspended account no longer blocks the emergency page; two tests added); a refusal by a business
+rule (for example an officer deciding their own application) is now written to the audit trail like a refusal by the
+security layer; and audit entries were cut to the minimum: no identifiers beyond the resource, no raw URLs (a denied
+request records only the route pattern), and no detail map where the action and resource already say it.
+The API is documented in [openapi-v1.yaml](../api/openapi-v1.yaml). A test (`OpenApiDocumentTest`) fails if a route is
+added, removed or changed in the code without the document following.
+
+## Status per control
+
+**Verified and passing** (a test that was run covers it)
+
+| Control | Evidence |
+|---|---|
+| Token signature, issuer, audience, expiry, not-before, required claims, max lifetime | `JwtValidationTest` (19), `SecurityBaselineTest` |
+| Roles come from the database; a role claim in the token grants nothing; unknown account starts with no roles | `IdentityAuthorizationIT` |
+| Suspended account is rejected (401) even with a valid token; role changes take effect at once | `IdentityAuthorizationIT` |
+| Privilege escalation: only a platform admin grants roles; no self-change; no change to a suspended account | `IdentityAuthorizationIT` |
+| Every 403 is recorded in the audit trail without revealing the policy | `IdentityAuthorizationIT` |
+| Patient data reachable only through the caller's own account (no id in any route); other patients' ids give 404 | `PatientRegistryIT` |
+| Mass assignment: unknown JSON fields rejected on patient, professional and facility requests | `PatientRegistryIT`, `ProfessionalFlowIT`, `FacilityFlowIT` |
+| Server-side validation of names, dates, phones, languages, registration numbers, coordinates, licence dates; errors do not echo input | `PatientDetailsTest`, `PatientRegistryIT`, `ProfessionalFlowIT`, `FacilityFlowIT`, `DataLeakageIT`, `GeoPointTest` |
+| Consent: registration must name the current privacy notice version | `PatientRegistryIT` |
+| Patient identity and professional registration numbers encrypted at rest (AES-256-GCM, bound to row and column, key rotation, weak keys refused) | `FieldCipherTest`, `DataLeakageIT`, `ProfessionalFlowIT` |
+| No personal data in audit rows, accounts or profile tables | `DataLeakageIT`, `AuditIntegrityIT` |
+| Audit is append-only for every role (trigger plus revoked rights) and edits that bypass the trigger are detected by the hash chain | `AuditIntegrityIT`, `DatabaseRoleIsolationTest`, `AuditChainTest` |
+| Reading the audit trail is itself audited; only compliance roles can read it (platform admin cannot) | `AuditIntegrityIT` |
+| Professional verification fails closed: no regulator API means every application waits for an officer; nothing is "verified" otherwise | `ProfessionalFlowIT` |
+| Approval needs evidence and a future licence date; rejection and information requests need a reason | `ProfessionalEligibilityTest`, `ProfessionalFlowIT`, `FacilityFlowIT` |
+| Reviewer cannot decide their own application or facility; a facility admin cannot approve their own affiliation | `ProfessionalFlowIT`, `FacilityFlowIT` |
+| Two officers deciding at once: exactly one wins | `ProfessionalFlowIT` |
+| One verified holder per registration number; duplicate claims flagged | `ProfessionalFlowIT` |
+| Lapsed licence stops bookability without any job; suspension stops it at once | `ProfessionalFlowIT`, `ProfessionalEligibilityTest` |
+| Verification history cannot be edited or deleted | `ProfessionalFlowIT`, `DatabaseRoleIsolationTest` |
+| Facility context from membership only; non-members get the same 404 as for a missing facility; affiliation ids cannot be used across facilities; unverified or suspended facility cannot take affiliations | `FacilityFlowIT` |
+| Per-module database roles: own schema only, no schema changes, audit and role catalogue protected, PostGIS usable by the facilities role | `DatabaseRoleIsolationTest` (12) |
+| Rate limiting per user and address with `Retry-After`; stricter limit on sensitive writes; body size limit (413); chunked bodies refused (411) | `ApiLimitsIT` |
+| Rate limiter outage: API fails closed (503) except the emergency route | `RateLimitFilterTest` (filter level) |
+| Emergency guidance: public, read-only, no invented number, flagged until approved, hostile `lang` values refused; the application refuses to start in `prod` unless content is approved; a malformed number stops startup | `EmergencyGuidanceIT`, `EmergencyGuidanceTest` |
+| Deny by default: every route needs sign-in except health and emergency guidance; every controller has an authorization policy and a versioned path; layering and module boundaries | `ArchitectureTest`, `EmergencyGuidanceIT`, `SecurityBaselineTest` |
+| Unexpected errors return a generic body with a reference, no internals | `SecurityBaselineTest`, `DataLeakageIT` |
+
+**Defect found by these tests and fixed:** the audit hash was computed over a time truncated to microseconds, but the
+JDBC driver rounds, so about half of the stored events would have failed chain verification. The event time is now
+truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrityIT` and `AuditChainTest`.
+
+**Implemented but not tested**
+
+- Protection against removing or suspending the last platform administrator: the logic exists, but the API cannot
+  reach that state (the caller is itself an administrator and cannot act on themselves), so no test drives it.
+- Bootstrap of the first platform administrator from `afya.identity.bootstrap-admin-subject`.
+- Rate-limiter outage behaviour against a real stopped Redis (the filter is tested with a failing limiter, not a real outage).
+- The `prod` startup refusal is tested on the service, not by booting the full application with the `prod` profile.
+
+**Not implemented**
+
+- Rate limiting of the audit entries written for repeated 403s. The threat model listed it; a flood of denied requests
+  is limited only by the general rate limit, and each one writes an audit row.
+- Evidence document upload for professionals and facilities (blocked: no object storage chosen, no malware scanner).
+- Dependants, consent records beyond the notice version, facility branches and services, the outbox, alerts.
+- Idempotency keys for critical operations (policy item 5). A retried `POST /facilities` creates a second facility,
+  limited only by the cap of 5 waiting submissions and the unique HFR identifier.
+- Monitoring and alerting (policy item 13). Repeated 403s, officer reads of registration numbers and failed chain
+  verifications are recorded but nothing raises an alert.
+- Row-Level Security was not evaluated (policy item 8). Isolation today is per-module database roles and schemas.
+- Encryption in transit to the database is not enforced or documented: the JDBC URL comes from the environment, so
+  production must set `sslmode=verify-full`.
+
+**Blocked by infrastructure or an outside party**
+
+- MFA enforcement for privileged accounts: this is a Keycloak policy, not backend code. The realm file still lists old realm roles; they are no longer used for authorization.
+- Phone OTP (ADR-011 undecided).
+- Regulator adapters (MCT, TNMC, pharmacy and other councils): written API access has not been given. The only adapter returns NOT_AUTHORIZED.
+- Emergency content: wording is a placeholder pending clinical governance approval, there is no emergency number in the specification and none is shipped, and the Swahili text needs native review.
+- The client address behind a proxy: the rate limiter uses the connection address. Behind a load balancer this needs trusted-proxy configuration, or every caller shares one limit.
+
+## Known risks to accept or fix
+
+1. **Audit and business transaction are separate.** The audit pool is its own connection, so the audit row commits
+   before the business transaction does. If the audit write fails the action is aborted (audit or abort), but if the
+   business commit fails afterwards, the trail records an action that did not happen. No event is ever lost. Closing this
+   needs the outbox.
+2. **Not tested against the live dev stack.** The integration tests use one database user and a stand-in token decoder.
+   Per-role privileges are tested separately (`DatabaseRoleIsolationTest`), and the earlier live Keycloak smoke test
+   (7 of 7) predates Phase 1. A live run with real tokens and the module roles has not been done.
+3. **No dependency vulnerability scan was run** for the new code (no new dependencies were added).
+4. **Loss of `FIELD_KEY` makes patient identity unreadable.** It must be backed up in the secrets manager; the dev
+   generator now creates `FIELD_KEY` and `BLIND_INDEX_KEY`.
+5. **A valid token costs a database lookup before the rate limiter runs.** Roles and account status are read from the
+   database on every request, so a flood of requests with a valid token reaches the database even once it is being
+   throttled. A per-address limit before authentication would cap this.
+6. **The unexpected-error log keeps the exception message.** The client sees only a reference, but a database error
+   message in the server log can include values. It stays in the log, not in any response or the audit trail.
+7. **Scanners not run locally:** trivy, gitleaks and semgrep are not installed on this machine. The secret scan runs in CI
+   and passed on PR #2 for the commits already pushed, not for this uncommitted work.
+8. **Officer access to full registration numbers** is audited per view, but there is no alert on unusual volume.

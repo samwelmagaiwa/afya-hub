@@ -45,6 +45,9 @@ class ArchitectureTest {
 			.everyEndpointDeclaresAnAuthorizationPolicy();
 
 	@ArchTest
+	static final ArchRule everyControllerIsUnderAVersionedPath = ArchitectureRules.everyControllerIsUnderAVersionedPath();
+
+	@ArchTest
 	static final ArchRule noFieldInjection = NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
 
 	@ArchTest

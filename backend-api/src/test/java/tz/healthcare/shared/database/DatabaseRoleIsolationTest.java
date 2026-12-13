@@ -137,6 +137,63 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void auditTrail_cannotBeChangedByItsOwnModuleRole() throws SQLException {
+		String r = "afya_m_audit";
+		String id = UUID.randomUUID().toString();
+		String zeros = "0".repeat(64);
+		assertThat(attempt(r, "insert into audit.audit_events (id, occurred_at, action, outcome, prev_hash, hash) values ('"
+				+ id + "', now(), 'TEST_EVENT', 'SUCCESS', '" + zeros + "', '" + "a".repeat(64) + "')")).isNull();
+		assertThat(attempt(r, "select count(*) from audit.audit_events")).isNull();
+		assertThat(attempt(r, "update audit.audit_events set action = 'FORGED'")).contains("permission denied");
+		assertThat(attempt(r, "delete from audit.audit_events")).contains("permission denied");
+		assertThat(attempt(r, "truncate audit.audit_events")).contains("permission denied");
+		// Even the table owner is stopped by the trigger.
+		assertThat(attempt("afya_migrator", "update audit.audit_events set action = 'FORGED'")).contains("append-only");
+	}
+
+	@Test
+	void roleCatalogue_isReadOnlyForTheIdentityModuleRole() throws SQLException {
+		String r = "afya_m_identity";
+		assertThat(attempt(r, "select count(*) from identity.roles")).isNull();
+		assertThat(attempt(r, "insert into identity.roles values ('GOD', 'God')")).contains("permission denied");
+		assertThat(attempt(r, "update identity.roles set name = 'x'")).contains("permission denied");
+		assertThat(attempt(r, "delete from identity.roles")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from identity.users")).isNull();
+	}
+
+	@Test
+	void verificationHistory_isAppendOnlyForTheProfessionalsModuleRole() throws SQLException {
+		String r = "afya_m_professionals";
+		assertThat(attempt(r, "select count(*) from professionals.professional_verification_events")).isNull();
+		assertThat(attempt(r, "update professionals.professional_verification_events set reason = 'x'"))
+				.contains("permission denied");
+		assertThat(attempt(r, "delete from professionals.professional_verification_events")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from professionals.professional_profiles")).isNull();
+		assertThat(attempt(r, "update professionals.professional_profiles set display_name = display_name")).isNull();
+	}
+
+	@Test
+	void facilityModuleRole_canWriteSpatialData_withoutOwningAnything() throws SQLException {
+		String r = "afya_m_facilities";
+		assertThat(attempt(r, "insert into facilities.healthcare_facilities (id, legal_name, facility_type, jurisdiction, "
+				+ "address_text, location, status, created_by, submitted_at) values ('" + UUID.randomUUID()
+				+ "', 'Test Clinic', 'CLINIC', 'TZ-MAINLAND', 'Plot 1, Dar es Salaam', "
+				+ "CAST(ST_SetSRID(ST_MakePoint(39.21, -6.79), 4326) AS geography), 'SUBMITTED', '" + UUID.randomUUID()
+				+ "', now())")).isNull();
+		assertThat(attempt(r, "select ST_Y(CAST(location AS geometry)) from facilities.healthcare_facilities")).isNull();
+		assertThat(attempt(r, "select count(*) from patients.patient_profiles")).contains("permission denied");
+	}
+
+	@Test
+	void patientModuleRole_cannotReadIdentityAccountsOrProfessionals() throws SQLException {
+		String r = "afya_m_patients";
+		assertThat(attempt(r, "select count(*) from patients.patient_identity")).isNull();
+		assertThat(attempt(r, "select count(*) from identity.users")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from professionals.professional_registrations")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from audit.audit_events")).contains("permission denied");
+	}
+
+	@Test
 	void noRoleIsPrivilegedAndEveryRoleHasAConnectionLimit() throws SQLException {
 		try (Connection c = connect("afya_migrator"); Statement s = c.createStatement()) {
 			var rs = s.executeQuery("""

@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -16,28 +15,39 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import tz.healthcare.shared.audit.AuditRecorder;
+import tz.healthcare.shared.web.RateLimitFilter;
+import tz.healthcare.shared.web.RateLimitProperties;
+import tz.healthcare.shared.web.RateLimiter;
+
 /**
  * Baseline API security: stateless bearer-token authentication, deny by default, strict CORS and
- * security headers. Token validation (signature, issuer, audience, expiry, not-before) is performed
- * by the resource server using the {@code spring.security.oauth2.resourceserver.jwt.*} settings.
+ * security headers. Token validation (signature, issuer, audience, expiry, not-before, required claims) is
+ * performed by the resource server using the {@code spring.security.oauth2.resourceserver.jwt.*} settings.
  *
- * <p>Authorization beyond "authenticated" is not decided here: every module enforces its own
- * resource-level policy (RBAC + ABAC) with method security. See HCP-ARCH-003 sections 12 and 31.
+ * <p>After a token is valid, the caller's account and roles are read from the platform database
+ * ({@link ActorJwtConverter}); token role claims are ignored. Authorization beyond "authenticated" is decided by
+ * each module with method security (RBAC) and its own resource checks (ABAC). See HCP-ARCH-003 sections 12 and 31.
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties(SecurityProperties.class)
+@EnableConfigurationProperties({ SecurityProperties.class, RateLimitProperties.class })
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, CorsConfigurationSource corsSource) throws Exception {
+	SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, CorsConfigurationSource corsSource,
+			ActorDirectory actors, AuditRecorder audit, RateLimiter limiter, RateLimitProperties limits)
+			throws Exception {
 		http
 				// The API is stateless and uses bearer tokens in the Authorization header, not cookies,
 				// so there is no ambient credential for CSRF to abuse.
@@ -47,14 +57,32 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						// Liveness and readiness probes only. No other actuator endpoint is exposed.
 						.requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
+						// Emergency guidance needs no account and no payment (HCP-CLIN-002 section 9).
+						.requestMatchers(HttpMethod.GET, "/api/v1/public/emergency-guidance").permitAll()
 						.anyRequest().authenticated())
-				.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+				.oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(publicRoutesIgnoreCredentials())
+						.jwt(jwt -> jwt.jwtAuthenticationConverter(new ActorJwtConverter(actors))))
+				.exceptionHandling(e -> e.accessDeniedHandler(new AuditingAccessDeniedHandler(audit)))
+				.addFilterAfter(new RateLimitFilter(limiter, limits), BearerTokenAuthenticationFilter.class)
 				.headers(headers -> headers
 						.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
 						.frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
 						.referrerPolicy(ref -> ref.policy(ReferrerPolicy.NO_REFERRER))
 						.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
 		return http.build();
+	}
+
+	/**
+	 * Public routes never look at credentials. Otherwise a phone holding an expired token, or a suspended account,
+	 * would be answered with 401 on the emergency page, which must stay reachable for everyone.
+	 */
+	private static BearerTokenResolver publicRoutesIgnoreCredentials() {
+		DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
+		return request -> {
+			String path = request.getRequestURI();
+			boolean isPublic = path.startsWith("/api/v1/public/") || path.startsWith("/actuator/health");
+			return isPublic ? null : standard.resolve(request);
+		};
 	}
 
 	/**

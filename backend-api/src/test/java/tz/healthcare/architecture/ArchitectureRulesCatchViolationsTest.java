@@ -60,6 +60,12 @@ class ArchitectureRulesCatchViolationsTest {
 	}
 
 	@Test
+	void aControllerWithoutAVersionedPathIsFlagged() {
+		assertFlagged(ArchitectureRules.everyControllerIsUnderAVersionedPath(), BAD_CODE, "OpenController");
+		assertThat(ArchitectureRules.everyControllerIsUnderAVersionedPath().evaluate(GOOD_CODE).hasViolation()).isFalse();
+	}
+
+	@Test
 	void theRulesActuallySelectTheSampleClasses() {
 		assertThat(BAD_CODE.size()).isGreaterThanOrEqualTo(7);
 		assertThat(GOOD_CODE.size()).isGreaterThanOrEqualTo(3);

@@ -107,6 +107,27 @@ final class ArchitectureRules {
 				.beDeclaredInClassesThat().areAnnotatedWith(PreAuthorize.class).allowEmptyShould(true);
 	}
 
+	/**
+	 * Every REST controller is mounted under a versioned base path such as {@code /api/v1} (API versioning rule:
+	 * a breaking change gets a new version, never a silent change to an existing one).
+	 */
+	static ArchRule everyControllerIsUnderAVersionedPath() {
+		return classes().that().areAnnotatedWith(RestController.class).should(new ArchCondition<JavaClass>(
+				"be mounted under a versioned path such as /api/v1") {
+			@Override
+			public void check(JavaClass controller, ConditionEvents events) {
+				String[] paths = controller.isAnnotatedWith(RequestMapping.class)
+						? controller.getAnnotationOfType(RequestMapping.class).value() : new String[0];
+				boolean versioned = paths.length > 0 && java.util.Arrays.stream(paths).allMatch(
+						path -> path.matches("^/api/v[1-9][0-9]*(/.*)?$"));
+				if (!versioned) {
+					events.add(SimpleConditionEvent.violated(controller, controller.getName()
+							+ " is not mounted under /api/v<N>"));
+				}
+			}
+		}).allowEmptyShould(true);
+	}
+
 	private static String moduleOf(Pattern pattern, JavaClass javaClass) {
 		Matcher matcher = pattern.matcher(javaClass.getName());
 		return matcher.matches() ? matcher.group(1) : null;

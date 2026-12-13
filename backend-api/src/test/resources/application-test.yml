@@ -13,3 +13,17 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:0/realms/test   # resolved lazily; never contacted in tests
+
+afya:
+  database:
+    allow-shared-credentials: true   # tests run on one throwaway database user
+  crypto:
+    # Throwaway keys that protect nothing: they exist only for tests and are never used elsewhere.
+    active-key-id: k1
+    field-keys:
+      k1: S7TrH49SRstaPz6bXwGwqToagia32KryhpGWu5ODViU=
+    blind-index-key: bmIjl3ai4hWE5qKvWcAabuqT6p/wNfXvIcVJ3uoMevE=
+  privacy:
+    current-notice-version: test-1
+  identity:
+    bootstrap-admin-subject: ""

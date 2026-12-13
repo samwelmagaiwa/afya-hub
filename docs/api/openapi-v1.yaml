@@ -1,0 +1,1814 @@
+openapi: 3.1.0
+
+info:
+  title: Afya Hub API
+  version: 1.0.0
+  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation).
+  description: |
+    The API behind the mobile app and the web portals. This document covers **Phase 1**: accounts and roles,
+    the patient registry, professional and facility registration with manual verification, the audit trail and
+    the public emergency guidance.
+
+    ## Conventions
+
+    | Topic | Rule |
+    |---|---|
+    | Versioning | Every path starts with `/api/v1`. A breaking change gets a new version (`/api/v2`); the old one keeps working and is marked deprecated with `Deprecation` and `Sunset` headers. Adding an optional field or a new endpoint is not breaking. |
+    | Sign-in | OAuth 2.0 / OpenID Connect through Keycloak, Authorization Code with PKCE. Send the access token as `Authorization: Bearer <token>`. Only `GET /api/v1/public/emergency-guidance` works without it. |
+    | Who you are | The token proves identity only. Roles and account status are read from the platform database on every request; role claims in the token are ignored. A suspended account gets `401`. |
+    | Ownership | There is no patient id, user id or facility tenant id in any request that acts "as me". Routes under `/me` always mean the signed-in person. A facility id in a path only names the facility being asked about, and your membership in it is checked. |
+    | Unknown fields | A request body with a field not listed in its schema is rejected with `400`. Server-controlled fields (status, ids, verification results) cannot be set by a client. |
+    | Not found | `404` is also returned when you are not allowed to know that something exists, so existence cannot be probed. |
+    | Errors | One format for every error: RFC 9457 problem details. Messages never include internals, SQL, paths or the values you sent. A `500` carries a `reference` you can quote to support. |
+    | Rate limits | Per signed-in user (or per address when anonymous) each minute, with a lower limit for state-changing requests on registration, lookup and decision routes. Over the limit: `429` with `Retry-After`. If the limiter store is down the API refuses requests (`503`), except the emergency guidance. |
+    | Request size | Bodies over the configured limit (default 64 KiB) get `413`. A body sent without a declared length (chunked) gets `411`. |
+    | Correlation | Send an optional `X-Correlation-Id` (8 to 64 letters, digits or hyphens). The response always returns the one used. |
+    | Audit | Sensitive reads and every state change are recorded in an append-only, hash-chained audit trail. Audit entries hold identifiers and the action only, never personal data. |
+    | Personal data | Names, dates of birth, phone numbers and professional registration numbers are encrypted at rest and appear only where a route below says so. |
+
+    ## Roles
+
+    `PLATFORM_ADMIN` manages accounts and roles only; it cannot read clinical data or the audit trail.
+    `VERIFICATION_OFFICER` decides professional and facility applications.
+    `COMPLIANCE_OFFICER` and `DPO_SECURITY_OFFICER` read the audit trail.
+    `CLINICAL_REVIEWER` and `SUPPORT_AGENT` exist but have no Phase 1 routes yet.
+    Every person who signs in can register as a patient, apply as a professional or register a facility.
+
+    ## Emergencies
+
+    The emergency guidance is fixed text. This platform is not an emergency dispatch or ambulance service.
+  contact:
+    name: Afya Hub engineering
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+  - url: https://api.example.tz
+    description: Placeholder for staging and production (not yet provisioned)
+
+tags:
+  - name: Public
+    description: Reachable without signing in.
+  - name: Account
+    description: The signed-in person's own platform account.
+  - name: Account administration
+    description: Roles and suspension. Platform administrators only.
+  - name: Patient
+    description: The patient's own record.
+  - name: Professional
+    description: Applying as a health professional.
+  - name: Professional verification
+    description: Verification officers decide professional applications.
+  - name: Facility
+    description: Registering a facility and its staff affiliations.
+  - name: Facility verification
+    description: Verification officers decide facility applications.
+  - name: Audit
+    description: Compliance read access to the audit trail.
+  - name: System
+    description: Technical checks.
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/public/emergency-guidance:
+    get:
+      tags: [Public]
+      operationId: getEmergencyGuidance
+      summary: Emergency guidance
+      description: |
+        Fixed, public guidance for a medical emergency, in Swahili (default) or English. It needs no sign-in, no
+        payment and no database: it keeps working if other parts of the platform fail, and it ignores any
+        `Authorization` header, so an expired token or a suspended account never blocks it.
+
+        `reviewStatus` is `PENDING_CLINICAL_APPROVAL` until clinical governance approves the wording.
+        `emergencyNumber` is absent until the platform owner configures an official number; none is ever invented.
+      security: []
+      parameters:
+        - name: lang
+          in: query
+          description: Language of the text.
+          schema:
+            type: string
+            enum: [sw, en]
+            default: sw
+      responses:
+        "200":
+          description: The guidance.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyGuidance"
+              example:
+                language: sw
+                reviewStatus: PENDING_CLINICAL_APPROVAL
+                title: Dharura ya kiafya
+                message: Ikiwa unahisi hali yako au ya mtu mwingine ni ya hatari, usisubiri. Nenda kituo cha afya kilicho karibu nawe mara moja au wasiliana na huduma za dharura.
+                steps:
+                  - Nenda kituo cha afya kilicho karibu nawe.
+                  - Mwombe mtu aliye karibu akusaidie au akupeleke.
+                  - Usitumie huduma hii kuomba miadi wakati wa dharura.
+                disclaimer: Huduma hii si huduma ya dharura wala ya kupeleka gari la wagonjwa.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/users/me:
+    get:
+      tags: [Account]
+      operationId: getMyAccount
+      summary: My platform account
+      description: |
+        Returns the caller's account. The first request from a new sign-in creates the account with **no roles**
+        (deny by default). Roles are only ever granted by a platform administrator.
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+              example:
+                id: 0b6f3f0e-5d7c-4a52-9c1e-0f1d9a8b7c6d
+                status: ACTIVE
+                roles: []
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/users/by-subject/{subject}:
+    get:
+      tags: [Account administration]
+      operationId: findUserBySubject
+      summary: Find an account by its sign-in subject
+      x-required-roles: [PLATFORM_ADMIN]
+      parameters:
+        - name: subject
+          in: path
+          required: true
+          description: The identity provider's subject for the person.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9._:@-]{1,64}$"
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/admin/users/{userId}/roles/{role}:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+      - name: role
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Role"
+    put:
+      tags: [Account administration]
+      operationId: grantRole
+      summary: Grant a role
+      description: |
+        Idempotent. An administrator cannot change their own roles, and a suspended account cannot be given a role.
+        Every grant is audited.
+      x-required-roles: [PLATFORM_ADMIN]
+      responses:
+        "200":
+          description: The account after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+    delete:
+      tags: [Account administration]
+      operationId: revokeRole
+      summary: Revoke a role
+      description: The last active platform administrator cannot lose the administrator role. Every revocation is audited.
+      x-required-roles: [PLATFORM_ADMIN]
+      responses:
+        "200":
+          description: The account after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/admin/users/{userId}/suspension:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    post:
+      tags: [Account administration]
+      operationId: suspendUser
+      summary: Suspend an account
+      description: |
+        The person's next request is refused with `401`, even with a valid token. An administrator cannot suspend
+        themself, and the last active administrator cannot be suspended.
+      x-required-roles: [PLATFORM_ADMIN]
+      responses:
+        "200":
+          description: The account after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+    delete:
+      tags: [Account administration]
+      operationId: reactivateUser
+      summary: Lift a suspension
+      x-required-roles: [PLATFORM_ADMIN]
+      responses:
+        "200":
+          description: The account after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/patients/me:
+    post:
+      tags: [Patient]
+      operationId: registerPatient
+      summary: Register as a patient
+      description: |
+        Creates the signed-in person's patient record and returns the public Patient ID. You must name the current
+        privacy notice version, which records your consent. One record per account.
+
+        The response carries no personal data. Name, date of birth and phone are encrypted at rest.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterPatientRequest"
+            example:
+              legalName: Asha Mwakyusa
+              dateOfBirth: "1990-05-01"
+              phone: "+255712345678"
+              preferredLanguage: sw
+              privacyNoticeVersion: "2026-1"
+      responses:
+        "201":
+          description: Registered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfile"
+              example:
+                patientId: PTZ-7K3QF-9XM2D
+                preferredLanguage: sw
+                status: ACTIVE
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "411":
+          $ref: "#/components/responses/LengthRequired"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Patient]
+      operationId: getMyPatientProfile
+      summary: My patient profile
+      description: The public Patient ID and settings. Nothing identifying.
+      responses:
+        "200":
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/patients/me/identity:
+    get:
+      tags: [Patient]
+      operationId: getMyPatientIdentity
+      summary: My identity details
+      description: |
+        Decrypts and returns the caller's own name, date of birth and phone number. Every read is audited.
+        No other person, role or administrator can read these through this API.
+      responses:
+        "200":
+          description: The identity details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientIdentity"
+              example:
+                legalName: Asha Mwakyusa
+                dateOfBirth: "1990-05-01"
+                phone: "+255712345678"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/professional-registry/lookups:
+    post:
+      tags: [Professional]
+      operationId: lookupRegistration
+      summary: Check a registration number with the regulator
+      description: |
+        Step 1 of applying. The server asks the regulator's register on your behalf; the client never talks to a
+        regulator. Until a regulator has given the platform written API access, the outcome is always
+        `NOT_AUTHORIZED` and the next step is `MANUAL_VERIFICATION`.
+
+        **Nothing is verified by this call.** An outage, timeout or ambiguous answer never counts as a match. The
+        response contains no regulator data and not the number you sent. The returned `lookupId` is valid for 24
+        hours, belongs to you, and can be used once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LookupRequest"
+            example:
+              profession: NURSE
+              jurisdiction: TZ-MAINLAND
+              registrationNumber: TNMC/123456
+      responses:
+        "201":
+          description: The lookup was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lookup"
+              example:
+                lookupId: 4f3c2b1a-9e8d-4c7b-a6f5-0d1e2f3a4b5c
+                outcome: NOT_AUTHORIZED
+                nextStep: MANUAL_VERIFICATION
+                expiresAt: "2026-12-14T10:15:30Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "411":
+          $ref: "#/components/responses/LengthRequired"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/submissions:
+    post:
+      tags: [Professional]
+      operationId: submitProfessionalApplication
+      summary: Submit a professional application
+      description: |
+        Step 2. Uses a lookup of yours to create the application, status `SUBMITTED`, and queues it for a
+        verification officer. Authority, status and verification fields cannot be set by the client.
+
+        If another account already holds or has applied with the same registration number, the application is
+        flagged for the officer; you are not told.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitProfessionalRequest"
+            example:
+              lookupId: 4f3c2b1a-9e8d-4c7b-a6f5-0d1e2f3a4b5c
+              displayName: Neema Kimaro
+              qualificationSummary: Registered nurse, 8 years in maternity care
+      responses:
+        "201":
+          description: The application was queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+              example:
+                id: 7d1b8c52-33aa-4f19-8d2e-5b6c7d8e9f01
+                profession: NURSE
+                jurisdiction: TZ-MAINLAND
+                displayName: Neema Kimaro
+                qualificationSummary: Registered nurse, 8 years in maternity care
+                status: SUBMITTED
+                registrationNumberMasked: "***456"
+                bookable: false
+                statusLabel: Verification pending
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "411":
+          $ref: "#/components/responses/LengthRequired"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/me:
+    get:
+      tags: [Professional]
+      operationId: getMyProfessionalApplication
+      summary: My professional application
+      description: |
+        `bookable` is computed on every read from the status and the licence end date, so a licence that has
+        lapsed stops counting without any job running. The registration number is masked.
+      responses:
+        "200":
+          description: The application.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/professionals/me/resubmission:
+    post:
+      tags: [Professional]
+      operationId: resubmitProfessionalApplication
+      summary: Answer a request for more information
+      description: Only allowed while the status is `INFO_REQUESTED`. Registration facts cannot be changed here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResubmitProfessionalRequest"
+            example:
+              qualificationSummary: Registered nurse, council id 123456, 8 years in maternity care
+      responses:
+        "200":
+          description: Back in the queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/professional-verifications:
+    get:
+      tags: [Professional verification]
+      operationId: listProfessionalApplications
+      summary: Verification queue
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - name: status
+          in: query
+          description: Defaults to `SUBMITTED`.
+          schema:
+            $ref: "#/components/schemas/ProfessionalStatus"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProfessionalQueueItem"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /api/v1/admin/professional-verifications/{id}:
+    get:
+      tags: [Professional verification]
+      operationId: getProfessionalApplicationForReview
+      summary: Application detail for review
+      description: |
+        Includes the full registration number so the officer can check the council's register. **Every view is
+        audited.**
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The application.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfessionalReview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/admin/professional-verifications/{id}/decision:
+    post:
+      tags: [Professional verification]
+      operationId: decideProfessionalApplication
+      summary: Decide an application
+      description: |
+        The only way a professional becomes verified.
+
+        - `APPROVE` needs `sourceReference` (what was checked, at least 5 characters) and a `licenceValidTo` in the
+          future, at most 10 years ahead.
+        - `REJECT` and `REQUEST_INFO` need a `reason` of at least 10 characters.
+        - An officer cannot decide their own application (`403`).
+        - Only an application in `SUBMITTED` can be decided. Of two simultaneous decisions, one succeeds and the other
+          gets `409`.
+        - Only one account can be verified for a registration number (`409`).
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfessionalDecisionRequest"
+            examples:
+              approve:
+                summary: Approve
+                value:
+                  decision: APPROVE
+                  sourceReference: TNMC online register, checked on 2026-12-12
+                  licenceValidTo: "2027-12-31"
+              reject:
+                summary: Reject
+                value:
+                  decision: REJECT
+                  reason: The number is not on the council register
+              requestInfo:
+                summary: Ask for more information
+                value:
+                  decision: REQUEST_INFO
+                  reason: Please add your council identification number
+      responses:
+        "200":
+          description: The new status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+              example:
+                status: VERIFIED
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/professional-verifications/{id}/suspension:
+    post:
+      tags: [Professional verification]
+      operationId: suspendProfessional
+      summary: Suspend a verified professional
+      description: Bookability is removed at once. Only a `VERIFIED` professional can be suspended.
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendRequest"
+            example:
+              reason: Complaint under investigation by the council
+      responses:
+        "200":
+          description: Suspended.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+              example:
+                status: SUSPENDED
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/facilities:
+    post:
+      tags: [Facility]
+      operationId: registerFacility
+      summary: Register a facility
+      description: |
+        Creates the facility as `SUBMITTED` and makes the caller its `ADMIN` member. A facility cannot be booked
+        until a verification officer verifies it. At most 5 submissions can wait at once per person. The location
+        must be inside Tanzania; the licence end date must be in the future.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterFacilityRequest"
+            example:
+              legalName: Mwanga Clinic Ltd
+              facilityType: CLINIC
+              jurisdiction: TZ-MAINLAND
+              hfrIdentifier: HFR-104233
+              addressText: Plot 5, Samora Avenue, Dar es Salaam
+              latitude: -6.79
+              longitude: 39.21
+              licence:
+                authority: Ministry of Health
+                licenceType: Clinic licence
+                licenceNumber: L-55120
+                validTo: "2027-06-30"
+      responses:
+        "201":
+          description: Submitted for verification.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "411":
+          $ref: "#/components/responses/LengthRequired"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/facilities/mine:
+    get:
+      tags: [Facility]
+      operationId: listMyFacilities
+      summary: Facilities I belong to
+      responses:
+        "200":
+          description: Possibly empty.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/facilities/{facilityId}:
+    get:
+      tags: [Facility]
+      operationId: getFacility
+      summary: A facility
+      description: |
+        Members and verification officers only. Everyone else gets `404`, identical to the answer for a facility that
+        does not exist.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+      responses:
+        "200":
+          description: The facility.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/facilities/{facilityId}/affiliations:
+    parameters:
+      - $ref: "#/components/parameters/FacilityId"
+    post:
+      tags: [Facility]
+      operationId: requestAffiliation
+      summary: Ask to work at a facility
+      description: |
+        For professionals with an application. Only verified facilities accept requests; any other facility answers
+        `404`. One open request or approval per professional and facility (`409`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliationRequest"
+            example:
+              roleAtFacility: Nurse
+              department: Maternity
+      responses:
+        "201":
+          description: Waiting for the facility administrator.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Facility]
+      operationId: listAffiliations
+      summary: Affiliation requests at my facility
+      description: Facility administrators only; everyone else gets `404`. Defaults to `PENDING`, at most 100.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/AffiliationStatus"
+      responses:
+        "200":
+          description: Oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Affiliation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/facilities/{facilityId}/affiliations/{affiliationId}/decision:
+    post:
+      tags: [Facility]
+      operationId: decideAffiliation
+      summary: Approve or reject an affiliation
+      description: |
+        Facility administrators only (`404` for others). The facility must be verified. A person cannot approve their
+        own affiliation (`403`). The affiliation is looked up inside this facility, so an id from another facility is
+        `404`.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+        - name: affiliationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliationDecisionRequest"
+            example:
+              decision: APPROVE
+      responses:
+        "200":
+          description: The affiliation after the decision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/admin/facility-verifications:
+    get:
+      tags: [Facility verification]
+      operationId: listFacilityApplications
+      summary: Facility verification queue
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - name: status
+          in: query
+          description: Defaults to `SUBMITTED`.
+          schema:
+            $ref: "#/components/schemas/FacilityStatus"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Oldest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacilityQueueItem"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /api/v1/admin/facility-verifications/{id}/decision:
+    post:
+      tags: [Facility verification]
+      operationId: decideFacility
+      summary: Decide a facility application
+      description: |
+        `APPROVE` needs `sourceReference` (at least 5 characters). `REJECT` needs a `reason` of at least 10 characters.
+        An officer cannot decide a facility they submitted (`403`). Only a `SUBMITTED` facility can be decided.
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacilityDecisionRequest"
+            examples:
+              approve:
+                value:
+                  decision: APPROVE
+                  sourceReference: Ministry of Health facility register entry 104233
+              reject:
+                value:
+                  decision: REJECT
+                  reason: The licence number is not in the register
+      responses:
+        "200":
+          description: The new status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+              example:
+                status: VERIFIED
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/facility-verifications/{id}/suspension:
+    post:
+      tags: [Facility verification]
+      operationId: suspendFacility
+      summary: Suspend a verified facility
+      description: A suspended facility cannot approve affiliations and no longer accepts requests.
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendRequest"
+            example:
+              reason: Licence withdrawn by the council
+      responses:
+        "200":
+          description: Suspended.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+              example:
+                status: SUSPENDED
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/audit/events:
+    get:
+      tags: [Audit]
+      operationId: listAuditEvents
+      summary: Read the audit trail
+      description: |
+        Newest first. Reading the trail is itself audited. Platform administrators cannot read it, by design.
+        Entries hold the action, the actor, the resource and a short allowlisted detail (for example the decision or
+        role); they never contain names, phone numbers, registration numbers or request URLs.
+      x-required-roles: [COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]
+      parameters:
+        - name: action
+          in: query
+          description: Only this action, for example `PROFESSIONAL_DECISION`.
+          schema:
+            type: string
+            pattern: "^[A-Z][A-Z0-9_]{2,63}$"
+        - name: actor
+          in: query
+          description: Only events by this user.
+          schema:
+            type: string
+            format: uuid
+        - name: before
+          in: query
+          description: Paging cursor. Return events older than this sequence number (the last `seq` of the previous page).
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: A page of events.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEvent"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /api/v1/audit/chain-verification:
+    get:
+      tags: [Audit]
+      operationId: verifyAuditChain
+      summary: Verify the audit trail has not been altered
+      description: |
+        Walks the whole hash chain. If any event was edited, removed or inserted out of order (even by someone who
+        bypassed the database protections), `intact` is false and `firstBrokenSeq` names the first bad event. This
+        reads every event, so call it sparingly.
+      x-required-roles: [COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]
+      responses:
+        "200":
+          description: The result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChainVerification"
+              example:
+                intact: true
+                eventsChecked: 1204
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /api/v1/system/ping:
+    get:
+      tags: [System]
+      operationId: ping
+      summary: Authenticated reachability check
+      description: Confirms the API is up and the token is accepted. For health probes use `/actuator/health`, which is separate and unversioned.
+      responses:
+        "200":
+          description: Up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    const: UP
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        An access token from the platform's Keycloak realm. The API checks signature, issuer, audience, expiry,
+        not-before and required claims, and rejects tokens with an over-long lifetime. Obtain it with the
+        Authorization Code flow with PKCE (see `oauth2`); never put a client secret in an app.
+    oauth2:
+      type: oauth2
+      description: Keycloak realm `afya`. All public clients use PKCE with S256.
+      flows:
+        authorizationCode:
+          authorizationUrl: http://localhost:8180/realms/afya/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8180/realms/afya/protocol/openid-connect/token
+          scopes:
+            openid: Sign in with OpenID Connect
+
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    FacilityId:
+      name: facilityId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      description: Zero-based page.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 10000
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 25
+
+  headers:
+    CorrelationId:
+      description: The correlation id used for this request, for tracing in support requests.
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9-]{8,64}$"
+    RetryAfter:
+      description: Seconds to wait before trying again.
+      schema:
+        type: integer
+
+  responses:
+    InvalidRequest:
+      description: |
+        The request is malformed or breaks a field rule, or has a field the API does not define. `fields` names the
+        invalid fields, never their values.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Invalid request
+            status: 400
+            detail: The request is not valid.
+            fields: [phone]
+    Unauthorized:
+      description: |
+        No token, an invalid or expired token, or a suspended account. The reason is not disclosed beyond the
+        standard `WWW-Authenticate` header.
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+    Forbidden:
+      description: |
+        You are signed in but not allowed: you lack the role, or a rule forbids this (for example deciding your own
+        application). The attempt is recorded in the audit trail.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+            detail: Access is denied.
+    NotFound:
+      description: The resource does not exist, or you may not know that it does.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Not found
+            status: 404
+            detail: Facility not found.
+    Conflict:
+      description: The state of the resource does not allow this, or it was already done.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            detail: The application is not awaiting a decision.
+    LengthRequired:
+      description: A request body was sent without a declared length (chunked).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PayloadTooLarge:
+      description: The request body is over the size limit.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    RuleViolation:
+      description: The request is well formed but breaks a business rule. `detail` says which.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Rule violation
+            status: 422
+            detail: A reason of at least 10 characters is required.
+    TooManyRequests:
+      description: Rate limit reached. Wait for `Retry-After` seconds.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 problem details. No internals, SQL, paths or submitted values.
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        fields:
+          type: array
+          description: On `400`, the names of the invalid fields.
+          items:
+            type: string
+        reference:
+          type: string
+          format: uuid
+          description: On `500`, a reference to quote to support. The details stay in the server log.
+
+    Role:
+      type: string
+      enum: [PLATFORM_ADMIN, VERIFICATION_OFFICER, CLINICAL_REVIEWER, SUPPORT_AGENT, COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]
+    Profession:
+      type: string
+      description: The regulator for each profession is chosen by the server. Zanzibar has no confirmed mapping yet, so Zanzibar applications are always reviewed manually.
+      enum: [MEDICAL_PRACTITIONER, DENTIST, NURSE, MIDWIFE, PHARMACIST, LABORATORY_PRACTITIONER, RADIOGRAPHER, PHYSIOTHERAPIST]
+    Jurisdiction:
+      type: string
+      enum: [TZ-MAINLAND, TZ-ZANZIBAR]
+    ProfessionalStatus:
+      type: string
+      enum: [SUBMITTED, INFO_REQUESTED, VERIFIED, REJECTED, SUSPENDED]
+    FacilityStatus:
+      type: string
+      enum: [SUBMITTED, VERIFIED, REJECTED, SUSPENDED]
+    FacilityType:
+      type: string
+      enum: [HOSPITAL, CLINIC, DISPENSARY, PHARMACY, LABORATORY, DIAGNOSTIC_CENTRE]
+    AffiliationStatus:
+      type: string
+      enum: [PENDING, APPROVED, REJECTED, ENDED]
+    Language:
+      type: string
+      enum: [sw, en]
+
+    EmergencyGuidance:
+      type: object
+      required: [language, reviewStatus, title, message, steps, disclaimer]
+      properties:
+        language:
+          $ref: "#/components/schemas/Language"
+        reviewStatus:
+          type: string
+          enum: [PENDING_CLINICAL_APPROVAL, APPROVED]
+        title:
+          type: string
+        message:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        emergencyNumber:
+          type:
+            - string
+            - "null"
+          description: Absent or null unless the platform owner has configured an official number.
+          pattern: "^\\+?[0-9]{3,15}$"
+        disclaimer:
+          type: string
+
+    UserAccount:
+      type: object
+      description: A platform account. No credentials and no contact details; those stay in Keycloak.
+      required: [id, status, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+
+    RegisterPatientRequest:
+      type: object
+      additionalProperties: false
+      required: [legalName, dateOfBirth, phone, preferredLanguage, privacyNoticeVersion]
+      properties:
+        legalName:
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: Letters, spaces, dots, apostrophes and hyphens.
+        dateOfBirth:
+          type: string
+          format: date
+          description: In the past, and not more than 130 years ago.
+        phone:
+          type: string
+          maxLength: 24
+          description: International format, for example `+255712345678`. Spaces and hyphens are removed.
+        preferredLanguage:
+          $ref: "#/components/schemas/Language"
+        privacyNoticeVersion:
+          type: string
+          maxLength: 32
+          description: Must equal the privacy notice version currently in force, which records consent.
+    PatientProfile:
+      type: object
+      description: Nothing identifying.
+      required: [patientId, preferredLanguage, status]
+      properties:
+        patientId:
+          type: string
+          description: The public Patient ID. Random and non-sequential, a reference and never a credential. Look-alike characters (I, L, O, U) are not used.
+          pattern: "^PTZ-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$"
+        preferredLanguage:
+          $ref: "#/components/schemas/Language"
+        status:
+          type: string
+    PatientIdentity:
+      type: object
+      required: [legalName, dateOfBirth, phone]
+      properties:
+        legalName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        phone:
+          type: string
+
+    LookupRequest:
+      type: object
+      additionalProperties: false
+      required: [profession, jurisdiction, registrationNumber]
+      properties:
+        profession:
+          $ref: "#/components/schemas/Profession"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        registrationNumber:
+          type: string
+          maxLength: 40
+          description: 3 to 30 letters, digits, `/`, `.`, `_` or `-`. Trimmed and upper-cased by the server.
+    Lookup:
+      type: object
+      required: [lookupId, outcome, nextStep, expiresAt]
+      properties:
+        lookupId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum: [MATCH_ACTIVE, MATCH_INACTIVE, NO_MATCH, AMBIGUOUS, UNAVAILABLE, NOT_AUTHORIZED, CONTRACT_ERROR]
+          description: Today always `NOT_AUTHORIZED`. No outcome verifies anyone.
+        nextStep:
+          type: string
+          enum: [MANUAL_VERIFICATION]
+        expiresAt:
+          type: string
+          format: date-time
+    SubmitProfessionalRequest:
+      type: object
+      additionalProperties: false
+      required: [lookupId, displayName]
+      properties:
+        lookupId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 120
+        qualificationSummary:
+          type: string
+          maxLength: 500
+    ResubmitProfessionalRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        qualificationSummary:
+          type: string
+          maxLength: 500
+    Professional:
+      type: object
+      required: [id, profession, jurisdiction, displayName, status, registrationNumberMasked, bookable, statusLabel]
+      properties:
+        id:
+          type: string
+          format: uuid
+        profession:
+          $ref: "#/components/schemas/Profession"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        displayName:
+          type: string
+        qualificationSummary:
+          type:
+            - string
+            - "null"
+        status:
+          $ref: "#/components/schemas/ProfessionalStatus"
+        registrationNumberMasked:
+          type: string
+          description: Only the last three characters, for example `***456`.
+        bookable:
+          type: boolean
+          description: True only while the status is `VERIFIED` and the licence end date has not passed.
+        licenceValidTo:
+          type:
+            - string
+            - "null"
+          format: date
+        statusLabel:
+          type: string
+          description: A neutral label. "Verified by the platform" is shown only after an officer's decision.
+          enum: [Verification pending, More information needed, Verified by the platform, Not eligible for booking, Suspended]
+    ProfessionalQueueItem:
+      type: object
+      required: [id, displayName, profession, jurisdiction, status, submittedAt, duplicateClaim]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        profession:
+          $ref: "#/components/schemas/Profession"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        status:
+          $ref: "#/components/schemas/ProfessionalStatus"
+        submittedAt:
+          type: string
+          format: date-time
+        duplicateClaim:
+          type: boolean
+          description: Another account holds or applied with the same registration number.
+    ProfessionalReview:
+      type: object
+      required: [id, displayName, profession, jurisdiction, status, duplicateClaim, authority, registrationNumber, submittedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        profession:
+          $ref: "#/components/schemas/Profession"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        qualificationSummary:
+          type:
+            - string
+            - "null"
+        status:
+          $ref: "#/components/schemas/ProfessionalStatus"
+        duplicateClaim:
+          type: boolean
+        authority:
+          type: string
+          description: The regulator whose register to check, for example `TNMC` or `MCT`.
+        registrationNumber:
+          type: string
+          description: The full number. Viewing it is audited.
+        submittedAt:
+          type: string
+          format: date-time
+    ProfessionalDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT, REQUEST_INFO]
+        reason:
+          type: string
+          maxLength: 300
+          description: Required for `REJECT` and `REQUEST_INFO`, at least 10 characters.
+        sourceReference:
+          type: string
+          maxLength: 200
+          description: Required for `APPROVE`. What the officer checked and where.
+        licenceValidTo:
+          type: string
+          format: date
+          description: Required for `APPROVE`. In the future, at most 10 years ahead.
+        restrictions:
+          type: string
+          maxLength: 300
+    SuspendRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 300
+    StatusResult:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    LicenceRequest:
+      type: object
+      additionalProperties: false
+      required: [authority, licenceType, licenceNumber, validTo]
+      properties:
+        authority:
+          type: string
+          maxLength: 60
+        licenceType:
+          type: string
+          maxLength: 60
+        licenceNumber:
+          type: string
+          maxLength: 60
+        validTo:
+          type: string
+          format: date
+          description: Must be in the future.
+    RegisterFacilityRequest:
+      type: object
+      additionalProperties: false
+      required: [legalName, facilityType, jurisdiction, addressText, latitude, longitude, licence]
+      properties:
+        legalName:
+          type: string
+          minLength: 2
+          maxLength: 160
+        tradingName:
+          type: string
+          maxLength: 160
+        facilityType:
+          $ref: "#/components/schemas/FacilityType"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        hfrIdentifier:
+          type: string
+          maxLength: 32
+          description: Health Facility Registry identifier, if the facility has one. Unique per jurisdiction.
+        addressText:
+          type: string
+          minLength: 5
+          maxLength: 240
+        latitude:
+          type: number
+          minimum: -11.8
+          maximum: -0.9
+          description: WGS 84. A position outside Tanzania (for example swapped coordinates, or 0,0) is rejected with `422`.
+        longitude:
+          type: number
+          minimum: 29.3
+          maximum: 40.5
+        licence:
+          $ref: "#/components/schemas/LicenceRequest"
+    Licence:
+      type: object
+      required: [authority, licenceType, licenceNumber, validTo]
+      properties:
+        authority:
+          type: string
+        licenceType:
+          type: string
+        licenceNumber:
+          type: string
+        validTo:
+          type: string
+          format: date
+    Facility:
+      type: object
+      required: [id, legalName, facilityType, jurisdiction, addressText, latitude, longitude, status, licences]
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+        tradingName:
+          type:
+            - string
+            - "null"
+        facilityType:
+          $ref: "#/components/schemas/FacilityType"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        hfrIdentifier:
+          type:
+            - string
+            - "null"
+        addressText:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        status:
+          $ref: "#/components/schemas/FacilityStatus"
+        licences:
+          type: array
+          items:
+            $ref: "#/components/schemas/Licence"
+        myRole:
+          type:
+            - string
+            - "null"
+          enum: [ADMIN, STAFF, null]
+          description: The caller's role at the facility. Null for a verification officer who is not a member.
+    FacilityQueueItem:
+      type: object
+      required: [id, legalName, facilityType, jurisdiction, status, submittedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+        facilityType:
+          $ref: "#/components/schemas/FacilityType"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        status:
+          $ref: "#/components/schemas/FacilityStatus"
+        submittedAt:
+          type: string
+          format: date-time
+    FacilityDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+        reason:
+          type: string
+          maxLength: 300
+          description: Required for `REJECT`, at least 10 characters.
+        sourceReference:
+          type: string
+          maxLength: 200
+          description: Required for `APPROVE`, at least 5 characters.
+    AffiliationRequest:
+      type: object
+      additionalProperties: false
+      required: [roleAtFacility]
+      properties:
+        roleAtFacility:
+          type: string
+          minLength: 2
+          maxLength: 60
+        department:
+          type: string
+          maxLength: 60
+    AffiliationDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+    Affiliation:
+      type: object
+      required: [id, roleAtFacility, status, requestedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        roleAtFacility:
+          type: string
+        department:
+          type:
+            - string
+            - "null"
+        status:
+          $ref: "#/components/schemas/AffiliationStatus"
+        requestedAt:
+          type: string
+          format: date-time
+
+    AuditEvent:
+      type: object
+      required: [seq, id, occurredAt, action, outcome, details, hash]
+      properties:
+        seq:
+          type: integer
+          format: int64
+          description: Position in the chain. Use as the `before` cursor.
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        actorUserId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        action:
+          type: string
+          examples: [PROFESSIONAL_DECISION, ACCESS_DENIED, ROLE_GRANTED]
+        outcome:
+          type: string
+          enum: [SUCCESS, DENIED, FAILURE]
+        resourceType:
+          type:
+            - string
+            - "null"
+        resourceId:
+          type:
+            - string
+            - "null"
+        correlationId:
+          type:
+            - string
+            - "null"
+        details:
+          type: object
+          description: Short allowlisted values only, for example `decision`, `role` or the route pattern of a denied request.
+          additionalProperties:
+            type: string
+        hash:
+          type: string
+          description: SHA-256 of this event chained to the previous one, so exports can be checked.
+    ChainVerification:
+      type: object
+      required: [intact, eventsChecked]
+      properties:
+        intact:
+          type: boolean
+        eventsChecked:
+          type: integer
+          format: int64
+        firstBrokenSeq:
+          type:
+            - integer
+            - "null"
+          format: int64
