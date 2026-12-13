@@ -125,7 +125,7 @@ paths:
       tags: [Account administration]
       operationId: findUserBySubject
       summary: Find an account by its sign-in subject
-      x-required-roles: [PLATFORM_ADMIN]
+      x-required-roles: [SUPER_ADMIN, PLATFORM_ADMIN]
       parameters:
         - name: subject
           in: path
@@ -165,7 +165,7 @@ paths:
       description: |
         Idempotent. An administrator cannot change their own roles, and a suspended account cannot be given a role.
         Every grant is audited.
-      x-required-roles: [PLATFORM_ADMIN]
+      x-required-roles: [SUPER_ADMIN, PLATFORM_ADMIN]
       responses:
         "200":
           description: The account after the change.
@@ -188,7 +188,7 @@ paths:
       operationId: revokeRole
       summary: Revoke a role
       description: The last active platform administrator cannot lose the administrator role. Every revocation is audited.
-      x-required-roles: [PLATFORM_ADMIN]
+      x-required-roles: [SUPER_ADMIN, PLATFORM_ADMIN]
       responses:
         "200":
           description: The account after the change.
@@ -217,7 +217,7 @@ paths:
       description: |
         The person's next request is refused with `401`, even with a valid token. An administrator cannot suspend
         themself, and the last active administrator cannot be suspended.
-      x-required-roles: [PLATFORM_ADMIN]
+      x-required-roles: [SUPER_ADMIN, PLATFORM_ADMIN]
       responses:
         "200":
           description: The account after the change.
@@ -237,7 +237,7 @@ paths:
       tags: [Account administration]
       operationId: reactivateUser
       summary: Lift a suspension
-      x-required-roles: [PLATFORM_ADMIN]
+      x-required-roles: [SUPER_ADMIN, PLATFORM_ADMIN]
       responses:
         "200":
           description: The account after the change.
@@ -662,7 +662,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       description: |
-        Creates the facility as `SUBMITTED` and makes the caller its `ADMIN` member. A facility cannot be booked
+        Creates the facility as `SUBMITTED` and makes the caller its `OWNER`. A facility cannot be booked
         until a verification officer verifies it. At most 5 submissions can wait at once per person. The location
         must be inside Tanzania; the licence end date must be in the future.
       requestBody:
@@ -1710,11 +1710,11 @@ components:
 
     Role:
       type: string
-      enum: [PLATFORM_ADMIN, VERIFICATION_OFFICER, CLINICAL_REVIEWER, SUPPORT_AGENT, COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]
+      enum: [SUPER_ADMIN, PLATFORM_ADMIN, VERIFICATION_OFFICER, CLINICAL_REVIEWER, SUPPORT_AGENT, COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]
     Profession:
       type: string
       description: The regulator for each profession is chosen by the server. Zanzibar has no confirmed mapping yet, so Zanzibar applications are always reviewed manually.
-      enum: [MEDICAL_PRACTITIONER, DENTIST, NURSE, MIDWIFE, PHARMACIST, LABORATORY_PRACTITIONER, RADIOGRAPHER, PHYSIOTHERAPIST]
+      enum: [MEDICAL_PRACTITIONER, DENTIST, NURSE, MIDWIFE, PHARMACIST, LABORATORY_PRACTITIONER, LABORATORY_TECHNICIAN, RADIOGRAPHER, PHYSIOTHERAPIST]
     Jurisdiction:
       type: string
       enum: [TZ-MAINLAND, TZ-ZANZIBAR]
@@ -2124,7 +2124,7 @@ components:
           type:
             - string
             - "null"
-          enum: [ADMIN, STAFF, null]
+          enum: [OWNER, ADMIN, STAFF, null]
           description: The caller's role at the facility. Null for a verification officer who is not a member.
     FacilityQueueItem:
       type: object

@@ -33,3 +33,14 @@ Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 
 Before v1 is released: the affiliation request (`POST /api/v1/facilities/{id}/affiliations`) now also requires
 `startDate`, `workArrangement` and `current` (and `endDate` when not current). That would be a breaking change once
 clients exist; no client uses v1 yet, so it was made in place.
+
+Also before v1 is released, made in place because no client uses v1 yet:
+
+- Roles. New role value `SUPER_ADMIN`. Account administration is open to a super admin or a platform admin; only a super
+  admin may grant, remove or suspend an admin-tier account (`SUPER_ADMIN`, `PLATFORM_ADMIN`).
+- `GET /api/v1/users/me` lists the roles that apply to the current token. A staff role is not listed, and not applied,
+  on a token that does not show a second factor (`acr` 2 or higher).
+- Facility membership. The person who registers a facility is its `OWNER` (`myRole` was `ADMIN`). `ADMIN` and `STAFF`
+  keep their meaning; there is exactly one active owner per facility.
+- Profession. New value `LABORATORY_TECHNICIAN`.
+

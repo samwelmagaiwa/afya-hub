@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AUTH_CONFIG } from './auth-config';
 
 export type Role =
+  | 'SUPER_ADMIN'
   | 'PLATFORM_ADMIN'
   | 'VERIFICATION_OFFICER'
   | 'CLINICAL_REVIEWER'

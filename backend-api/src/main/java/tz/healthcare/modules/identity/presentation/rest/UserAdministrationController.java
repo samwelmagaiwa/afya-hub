@@ -23,7 +23,7 @@ import tz.healthcare.shared.security.Role;
  */
 @RestController
 @RequestMapping("/api/v1/admin/users")
-@PreAuthorize("hasRole('PLATFORM_ADMIN')")
+@PreAuthorize("hasAuthority('USER_ACCOUNT_MANAGE')")
 class UserAdministrationController {
 
 	private final IdentityService identity;

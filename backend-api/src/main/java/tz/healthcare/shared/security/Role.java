@@ -6,10 +6,17 @@ package tz.healthcare.shared.security;
  * facility through its membership table. Roles are granted only by a platform administrator.
  */
 public enum Role {
+	/** Manages the admin tier only. No clinical, audit or verification rights. */
+	SUPER_ADMIN,
 	PLATFORM_ADMIN,
 	VERIFICATION_OFFICER,
 	CLINICAL_REVIEWER,
 	SUPPORT_AGENT,
 	COMPLIANCE_OFFICER,
-	DPO_SECURITY_OFFICER
+	DPO_SECURITY_OFFICER;
+
+	/** True for the roles that run the platform itself: only a super admin may grant, remove or suspend them. */
+	public boolean adminTier() {
+		return this == SUPER_ADMIN || this == PLATFORM_ADMIN;
+	}
 }

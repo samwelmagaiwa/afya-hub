@@ -34,7 +34,7 @@ abstract class FacilityTestBase extends IntegrationTestBase {
 
 	protected String register(String sub) throws Exception {
 		return read(mvc.perform(json(as(post("/api/v1/facilities"), sub), valid())).andExpect(status().isCreated())
-				.andExpect(jsonPath("$.status").value("SUBMITTED")).andExpect(jsonPath("$.myRole").value("ADMIN")), "$.id");
+				.andExpect(jsonPath("$.status").value("SUBMITTED")).andExpect(jsonPath("$.myRole").value("OWNER")), "$.id");
 	}
 
 	protected String officer() throws Exception {

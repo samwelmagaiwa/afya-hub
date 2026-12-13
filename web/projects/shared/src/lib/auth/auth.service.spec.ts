@@ -92,6 +92,7 @@ describe('real user manager settings', () => {
     expect(settings.response_type).toBe('code');
     expect(settings.client_id).toBe('compliance-portal');
     expect(settings.client_secret).toBeUndefined();
+    expect(settings.acr_values).toBe('2');
     expect(settings.redirect_uri).toBe(`${window.location.origin}/auth/callback`);
   });
 

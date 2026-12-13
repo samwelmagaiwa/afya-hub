@@ -23,7 +23,7 @@ import tz.healthcare.modules.compliance.application.service.AuditQueryService;
  */
 @RestController
 @RequestMapping("/api/v1/audit")
-@PreAuthorize("hasAnyRole('COMPLIANCE_OFFICER','DPO_SECURITY_OFFICER')")
+@PreAuthorize("hasAuthority('AUDIT_READ')")
 class AuditController {
 
 	private final AuditQueryService queries;

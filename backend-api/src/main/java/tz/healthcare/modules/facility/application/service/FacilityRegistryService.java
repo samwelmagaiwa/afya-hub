@@ -42,9 +42,10 @@ import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
 import tz.healthcare.shared.model.Jurisdiction;
 import tz.healthcare.shared.ports.ProfessionalDirectory;
+import tz.healthcare.shared.security.AccessMatrix;
 import tz.healthcare.shared.security.Actor;
 import tz.healthcare.shared.security.CurrentActor;
-import tz.healthcare.shared.security.Role;
+import tz.healthcare.shared.security.Permission;
 
 /**
  * Facility registration, verification and staff affiliation (HCP-PRD-001 section 7, HCP-CLIN-002 section 6).
@@ -109,13 +110,13 @@ public class FacilityRegistryService {
 				FacilityStatus.SUBMITTED, actor.userId(), Instant.now(), null, null, null);
 		repository.insertFacility(facility);
 		repository.insertLicence(facility.id(), licence);
-		repository.insertMember(facility.id(), actor.userId(), MemberRole.ADMIN);
+		repository.insertMember(facility.id(), actor.userId(), MemberRole.OWNER);
 		if (key != null) {
 			repository.storeIdempotent(actor.userId(), key, requestHash, facility.id(), Instant.now());
 		}
 		audit.record(AuditEntry.of("FACILITY_SUBMITTED", AuditOutcome.SUCCESS, actor.userId(), "facility",
 				facility.id().toString(), Map.of()));
-		return view(facility, List.of(licence), MemberRole.ADMIN.name());
+		return view(facility, List.of(licence), MemberRole.OWNER.name());
 	}
 
 	@Transactional(value = "facilitiesTx", readOnly = true)
@@ -132,7 +133,7 @@ public class FacilityRegistryService {
 	public FacilityView get(UUID id) {
 		Actor actor = CurrentActor.require();
 		Optional<MemberRole> role = repository.findActiveMemberRole(id, actor.userId());
-		if (role.isEmpty() && !actor.hasRole(Role.VERIFICATION_OFFICER)) {
+		if (role.isEmpty() && !actor.can(Permission.FACILITY_VERIFY)) {
 			throw new NotFound("Facility not found.");
 		}
 		Facility facility = repository.findFacility(id).orElseThrow(() -> new NotFound("Facility not found."));
@@ -277,7 +278,7 @@ public class FacilityRegistryService {
 
 	private void requireAdmin(UUID facilityId) {
 		MemberRole role = repository.findActiveMemberRole(facilityId, CurrentActor.require().userId()).orElse(null);
-		if (role != MemberRole.ADMIN) {
+		if (role == null || !AccessMatrix.facilityRoleHolds(role.name(), Permission.FACILITY_LICENCE_SUBMIT)) {
 			throw new NotFound("Facility not found.");
 		}
 	}

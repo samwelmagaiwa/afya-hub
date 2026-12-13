@@ -1,6 +1,10 @@
 package tz.healthcare.shared.security;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
@@ -13,10 +17,25 @@ public final class ActorAuthenticationToken extends AbstractAuthenticationToken 
 	private final transient Jwt jwt;
 
 	public ActorAuthenticationToken(Actor actor, Jwt jwt) {
-		super(actor.roles().stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r.name())).toList());
+		super(authoritiesOf(actor));
 		this.actor = actor;
 		this.jwt = jwt;
 		setAuthenticated(true);
+	}
+
+	/**
+	 * The roles the caller holds for this request and the permissions those roles carry. Endpoints check a
+	 * permission; the role authorities stay for the few checks that are about the role itself.
+	 */
+	private static List<GrantedAuthority> authoritiesOf(Actor actor) {
+		List<GrantedAuthority> out = new ArrayList<>();
+		for (Role role : actor.roles()) {
+			out.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
+			for (Permission permission : AccessMatrix.ofPlatformRole(role)) {
+				out.add(new SimpleGrantedAuthority(permission.name()));
+			}
+		}
+		return out.stream().distinct().toList();
 	}
 
 	public Actor actor() {

@@ -4,6 +4,9 @@
 spring:
   application:
     name: healthcare-api
+  main:
+    banner-mode: "off"
+    log-startup-info: false       # no start-up banner or environment summary in the log
 
   datasource:
     url: ${DB_URL}
@@ -148,3 +151,11 @@ afya:
     content-approved: ${EMERGENCY_CONTENT_APPROVED:false}
     # The official number, supplied by the platform owner. None is shipped.
     number: ${EMERGENCY_NUMBER:}
+
+# Logging: warnings and errors only, to the console (the container runtime collects it). INFO is off by default
+# because it fills logs with routine noise that hides the events that matter; the security record is the audit
+# trail in the database, not the log. No log file is written. A level can be raised for a short investigation with
+# LOG_LEVEL, never in production for long: raise it, look, put it back.
+logging:
+  level:
+    root: ${LOG_LEVEL:WARN}

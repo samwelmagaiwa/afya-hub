@@ -41,9 +41,10 @@ import tz.healthcare.shared.error.DomainExceptions.Forbidden;
 import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
 import tz.healthcare.shared.model.Jurisdiction;
+import tz.healthcare.shared.security.AccessMatrix;
 import tz.healthcare.shared.security.Actor;
 import tz.healthcare.shared.security.CurrentActor;
-import tz.healthcare.shared.security.Role;
+import tz.healthcare.shared.security.Permission;
 
 /**
  * What a facility owns after registration: its licences, name and address, opening hours and branches, each change
@@ -205,9 +206,9 @@ public class FacilityProfileService {
 	@Transactional(value = "facilitiesTx", readOnly = true)
 	public List<ChangeView> changes(UUID facilityId) {
 		Actor actor = CurrentActor.require();
-		boolean admin = repository.findActiveMemberRole(facilityId, actor.userId()).filter(r -> r == MemberRole.ADMIN)
-				.isPresent();
-		if (!admin && !actor.hasRole(Role.VERIFICATION_OFFICER)) {
+		boolean admin = repository.findActiveMemberRole(facilityId, actor.userId())
+				.filter(r -> AccessMatrix.facilityRoleHolds(r.name(), Permission.FACILITY_STAFF_MANAGE)).isPresent();
+		if (!admin && !actor.can(Permission.FACILITY_VERIFY)) {
 			throw new NotFound("Facility not found.");
 		}
 		repository.findFacility(facilityId).orElseThrow(() -> new NotFound("Facility not found."));
@@ -240,7 +241,7 @@ public class FacilityProfileService {
 	public List<BranchView> branches(UUID facilityId) {
 		Actor actor = CurrentActor.require();
 		if (repository.findActiveMemberRole(facilityId, actor.userId()).isEmpty()
-				&& !actor.hasRole(Role.VERIFICATION_OFFICER)) {
+				&& !actor.can(Permission.FACILITY_VERIFY)) {
 			throw new NotFound("Facility not found.");
 		}
 		return repository.findBranches(facilityId).stream().map(FacilityProfileService::view).toList();
@@ -275,7 +276,7 @@ public class FacilityProfileService {
 
 	private void requireAdmin(UUID facilityId) {
 		MemberRole role = repository.findActiveMemberRole(facilityId, CurrentActor.require().userId()).orElse(null);
-		if (role != MemberRole.ADMIN) {
+		if (role == null || !AccessMatrix.facilityRoleHolds(role.name(), Permission.FACILITY_PROFILE_UPDATE)) {
 			throw new NotFound("Facility not found.");
 		}
 	}

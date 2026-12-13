@@ -4,7 +4,7 @@ Scope: backend Phase 1 (identity, audit, patient registry, professional registry
 registry, emergency signposting). Threat model: [PHASE1_THREAT_MODEL.md](PHASE1_THREAT_MODEL.md). Standard:
 HCP-ARCH-003 section 31.
 
-Run of record: `./mvnw -o verify` in `backend-api`, 199 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
+Run of record: `./mvnw -o verify` in `backend-api`, 267 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
 RabbitMQ containers (including a versioned-path architecture rule). The count before the later changes below was 161.
 
 Later changes, found while verifying this report against the code: public routes now ignore any `Authorization` header
@@ -89,7 +89,6 @@ truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrit
 
 **Blocked by infrastructure or an outside party**
 
-- MFA enforcement for privileged accounts: this is a Keycloak policy, not backend code. The realm file still lists old realm roles; they are no longer used for authorization.
 - Phone OTP (ADR-011 undecided).
 - Regulator adapters (MCT, TNMC, pharmacy and other councils): written API access has not been given. The only adapter returns NOT_AUTHORIZED.
 - Emergency content: wording is a placeholder pending clinical governance approval, there is no emergency number in the specification and none is shipped, and the Swahili text needs native review.
@@ -106,9 +105,10 @@ truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrit
    before the business transaction does. If the audit write fails the action is aborted (audit or abort), but if the
    business commit fails afterwards, the trail records an action that did not happen. No event is ever lost. Closing this
    needs the outbox.
-2. **Not tested against the live dev stack.** The integration tests use one database user and a stand-in token decoder.
-   Per-role privileges are tested separately (`DatabaseRoleIsolationTest`), and the earlier live Keycloak smoke test
-   (7 of 7) predates Phase 1. A live run with real tokens and the module roles has not been done.
+2. **Only partly tested against the live stack.** The integration tests use one database user and a stand-in token
+   decoder. Per-role privileges are tested separately (`DatabaseRoleIsolationTest`). A live run with a real Keycloak
+   token and the compliance portal was done (sign-in, audit viewer, sign-out); the other portals, the mobile app and
+   a run with the per-module database roles under live tokens have not been done.
 3. **No dependency vulnerability scan was run** for the new code (no new dependencies were added).
 4. **Loss of `FIELD_KEY` makes patient identity unreadable.** It must be backed up in the secrets manager; the dev
    generator now creates `FIELD_KEY` and `BLIND_INDEX_KEY`.
@@ -137,6 +137,52 @@ Threat model: [WEB_AUTH_THREAT_MODEL.md](WEB_AUTH_THREAT_MODEL.md), written befo
 | Signed-in officer sees the audit trail, chain verification, filter check, empty browser storage, sign-out | Verified in a browser against the dev stack |
 | Expired or revoked token mid-session, silent renewal, suspended account in a browser | Implemented but not tested live (unit tests only) |
 | CSP, HSTS and the other headers in production | Not implemented: a gateway task |
-| MFA for privileged accounts | Blocked: Keycloak policy, still open |
+| MFA for platform staff | Verified and passing (backend and live Keycloak); professionals and facility administrators not yet enforced, see the section below |
 | Other four portals, patient and facility screens, officer queue | Not implemented: only the shared library and the compliance portal's audit viewer exist |
 | Swahili messages in the portals | Not implemented: messages are English; the i18n library is empty |
+
+## Roles, access rights and MFA
+
+Design: [ROLES_THREAT_MODEL.md](ROLES_THREAT_MODEL.md) and [MFA_THREAT_MODEL.md](MFA_THREAT_MODEL.md). The generated
+table of every right is [ACCESS_RIGHTS_MATRIX.md](ACCESS_RIGHTS_MATRIX.md).
+
+| Item | Status |
+|---|---|
+| One catalogue of 43 permissions and one table of who holds them; default deny | Verified and passing (`AccessMatrixTest`, 16 tests) |
+| The rights document is generated from the code and compared in a test | Verified and passing (`AccessMatrixDocumentTest`) |
+| Platform roles: super admin, admin, verification officer, clinical reviewer, support agent, compliance officer, DPO/security officer | Verified and passing (`IdentityAuthorizationIT`, `RoleManagementIT`, `MfaEnforcementIT`) |
+| Super admin manages the admin tier; an admin cannot create, change or suspend an admin-tier account; last super admin protected | Verified and passing (`RoleManagementIT`) |
+| Endpoints check a permission, not a role name (audit, verification, user administration) | Verified and passing |
+| Professions: doctor (medical practitioner), dentist, nurse, midwife, pharmacist, physiotherapist, laboratory practitioner (laboratorian), laboratory technician, radiographer | Implemented as registry values; rights verified in the table. Not enforced by endpoints, because the clinical endpoints do not exist yet |
+| Only a doctor or dentist prescribes, only a pharmacist dispenses, only a laboratorian authorises a result | Verified and passing as table rules (`AccessMatrixTest`); enforcement comes with those endpoints |
+| No platform role (including super admin and admin) has any clinical right, except the purpose-bound clinical review | Verified and passing (`AccessMatrixTest`) |
+| Facility roles: owner, admin, staff; one owner per facility; creator is the owner | Verified and passing (`FacilityFlowIT`, `FacilityDetailsIT`, database constraint `facility_members_one_owner_idx`) |
+| Owner-only management of facility admins; staff and admin assignment endpoints | Not implemented (no endpoint yet; the right exists in the table) |
+| Staff roles are valid only with a second factor (token `acr` 2 or higher); a missing, malformed or lower level drops all staff roles; refused calls are audited | Verified and passing (`MfaEnforcementIT`, 16 tests; `AuthenticationLevelTest`, 22) |
+| The required level cannot be configured below 2 | Verified and passing (`AuthenticationLevelTest`) |
+| Keycloak step-up flow (password, then one-time code), five portals default to level 2, mobile stays at level 1 | Verified and passing against a throwaway Keycloak 26.8.2 (realm import, enrolment forced, second sign-in asks for a code, wrong code refused, a used code refused, mobile gets level 1) and in `KeycloakRealmConfigTest` |
+| Portal asks for level 2 (`acr_values=2`) | Verified and passing (web unit test) |
+| MFA for professionals and facility administrators | Not implemented in the backend: their rights are not platform roles. The portals ask for level 2 and Keycloak enforces it for those portals, but the API does not yet check the level for facility or professional endpoints |
+| Phone OTP for patients | Blocked (ADR-011) |
+| Separation of duties between administrators and auditors | Not implemented (one person can hold both); recorded as a risk |
+| Time-bound privileged access and break-glass | Not implemented |
+| Alert on a staff role refused for lack of a second factor | Not implemented (the refusals are in the audit trail) |
+
+Things to know, not hidden:
+
+- A caller can ask Keycloak for level 1 and get a level 1 token for a portal client (tested: scenario E). This is safe
+  because the API drops staff roles on that token, but it means the second factor is enforced by the API, not by the
+  login page alone.
+- The live Keycloak run drove the sign-in over HTTP with a script, not in a browser; the enrolment page and the code
+  page were exercised, the screens were not looked at.
+- The dev Keycloak of this project was not changed by this work; run `docker compose down -v` for its Keycloak or apply
+  the realm change through the admin API to get the new flow there, because an existing realm is not re-imported.
+- Migration V10 gives `SUPER_ADMIN` to the account whose administrator role came from the bootstrap setting. Any other
+  existing administrator stays a platform administrator and cannot manage the admin tier until a super admin says so.
+
+## Logging
+
+INFO output is off by default (`logging.level.root` is `WARN`, no start-up banner, no log file); `LOG_LEVEL` raises it
+for an investigation. The security record is the audit trail in the database, which this does not change.
+Verified by `LoggingConfigTest`. Not covered: logs of the Docker images of the dev stack (PostgreSQL, Keycloak,
+RabbitMQ, Redis), which have their own settings.

@@ -33,7 +33,7 @@ class BootstrapAdministrator {
 			return;
 		}
 		if (identity.bootstrapAdministrator(subject.trim())) {
-			log.warn("Bootstrap administrator role granted to the configured subject. Remove the bootstrap setting.");
+			log.warn("Bootstrap super administrator role granted to the configured subject. Remove the bootstrap setting.");
 		}
 	}
 }

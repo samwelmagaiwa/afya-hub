@@ -12,11 +12,28 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param jwt access-token rules beyond signature, issuer and audience
  */
 @ConfigurationProperties(prefix = "afya.security")
-public record SecurityProperties(Cors cors, Jwt jwt) {
+public record SecurityProperties(Cors cors, Jwt jwt, Mfa mfa) {
 
 	public SecurityProperties {
 		cors = cors == null ? new Cors(List.of()) : cors;
 		jwt = jwt == null ? new Jwt(null) : jwt;
+		mfa = mfa == null ? new Mfa(null) : mfa;
+	}
+
+	/**
+	 * @param requiredLevel the {@code acr} level a token must reach before staff roles apply. Default and minimum 2
+	 *            (a one-time code besides the password); a lower value is refused at startup so the control cannot
+	 *            be configured away
+	 */
+	public record Mfa(Integer requiredLevel) {
+
+		public Mfa {
+			requiredLevel = requiredLevel == null ? AuthenticationLevel.MULTI_FACTOR : requiredLevel;
+			if (requiredLevel < AuthenticationLevel.MULTI_FACTOR || requiredLevel > 9) {
+				throw new IllegalArgumentException(
+						"afya.security.mfa.required-level must be between 2 and 9: staff must use a second factor");
+			}
+		}
 	}
 
 	/**

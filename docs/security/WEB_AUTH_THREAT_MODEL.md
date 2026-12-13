@@ -86,3 +86,11 @@ portal's audit viewer.
   second portal origin, and Content-Security-Policy as sent by a production gateway.
 - The role for the test user was inserted directly in the dev database, so it is not in the audit trail. That is a test
   shortcut for the dev stack only; real grants go through the platform administrator's API and are audited.
+
+## Update: second factor and roles
+
+Staff roles apply only when the token's `acr` claim is 2 or higher (see [MFA_THREAT_MODEL.md](MFA_THREAT_MODEL.md)). The
+portals now send `acr_values=2`. A portal that gets a token without the second factor shows the signed-in person
+with no staff role, which the "No access" page already handles. The role list from `GET /api/v1/users/me` is the list
+that applies to the current token, and the new `SUPER_ADMIN` role is part of the `Role` type.
+

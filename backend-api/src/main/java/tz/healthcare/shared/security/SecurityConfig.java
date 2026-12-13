@@ -46,7 +46,8 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, CorsConfigurationSource corsSource,
-			ActorDirectory actors, AuditRecorder audit, RateLimiter limiter, RateLimitProperties limits)
+			ActorDirectory actors, AuditRecorder audit, RateLimiter limiter, RateLimitProperties limits,
+			SecurityProperties properties)
 			throws Exception {
 		http
 				// The API is stateless and uses bearer tokens in the Authorization header, not cookies,
@@ -61,7 +62,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/v1/public/emergency-guidance").permitAll()
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(publicRoutesIgnoreCredentials())
-						.jwt(jwt -> jwt.jwtAuthenticationConverter(new ActorJwtConverter(actors))))
+						.jwt(jwt -> jwt.jwtAuthenticationConverter(new ActorJwtConverter(actors, properties.mfa().requiredLevel()))))
 				.exceptionHandling(e -> e.accessDeniedHandler(new AuditingAccessDeniedHandler(audit)))
 				.addFilterAfter(new RateLimitFilter(limiter, limits), BearerTokenAuthenticationFilter.class)
 				.headers(headers -> headers

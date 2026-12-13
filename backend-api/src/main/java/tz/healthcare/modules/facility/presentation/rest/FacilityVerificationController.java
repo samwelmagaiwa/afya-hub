@@ -28,7 +28,7 @@ import tz.healthcare.modules.facility.application.service.FacilityRegistryServic
 /** The verification officer's facility queue and decisions. Verification officers only. */
 @RestController
 @RequestMapping("/api/v1/admin/facility-verifications")
-@PreAuthorize("hasRole('VERIFICATION_OFFICER')")
+@PreAuthorize("hasAuthority('FACILITY_VERIFY')")
 class FacilityVerificationController {
 
 	private final FacilityRegistryService facilities;

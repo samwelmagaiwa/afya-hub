@@ -75,6 +75,53 @@ class KeycloakRealmConfigTest {
 		assertThat(realm.get("registrationAllowed").asBoolean()).isFalse();
 	}
 
+	@Test
+	void theBrowserFlow_asksForALevelTwoOneTimeCode_forTheFivePortals_andNotForTheMobileApp() throws IOException {
+		JsonNode realm = realm();
+		String top = realm.get("browserFlow").asString();
+		assertThat(top).isEqualTo("browser-mfa-stepup");
+
+		// The flow is defined, its level-2 branch requires the OTP form, and nothing in it is optional.
+		java.util.Map<String, JsonNode> flows = new java.util.HashMap<>();
+		realm.get("authenticationFlows").forEach(f -> flows.put(f.get("alias").asString(), f));
+		assertThat(flows).containsKey(top);
+		JsonNode level2 = flows.get(top + " level 2");
+		java.util.Map<String, String> level2Requirement = new java.util.HashMap<>();
+		level2.get("authenticationExecutions")
+				.forEach(e -> level2Requirement.put(e.get("authenticator").asString(), e.get("requirement").asString()));
+		assertThat(level2Requirement).containsEntry("auth-otp-form", "REQUIRED")
+				.containsEntry("conditional-level-of-authentication", "REQUIRED");
+
+		java.util.Map<String, String> levels = new java.util.HashMap<>();
+		realm.get("authenticatorConfig").forEach(c -> levels.put(c.get("alias").asString(),
+				c.get("config").get("loa-condition-level").asString()));
+		assertThat(levels).containsEntry("loa1", "1").containsEntry("loa2", "2");
+
+		int portals = 0;
+		for (JsonNode client : realm.get("clients")) {
+			String id = client.get("clientId").asString();
+			JsonNode level = client.get("attributes").get("default.acr.values");
+			if (id.endsWith("-portal")) {
+				portals++;
+				assertThat(level == null ? null : level.asString()).as(id + " default level").isEqualTo("2");
+			}
+			else {
+				assertThat(level).as(id + " (patients and the mobile app) is not forced to level 2").isNull();
+			}
+		}
+		assertThat(portals).isEqualTo(5);
+	}
+
+	@Test
+	void theOneTimeCodePolicy_isSixDigitTotp_thirtySeconds_neverReusable_withOneStepOfTolerance() throws IOException {
+		JsonNode realm = realm();
+		assertThat(realm.get("otpPolicyType").asString()).isEqualTo("totp");
+		assertThat(realm.get("otpPolicyDigits").asInt()).isEqualTo(6);
+		assertThat(realm.get("otpPolicyPeriod").asInt()).isEqualTo(30);
+		assertThat(realm.get("otpPolicyLookAheadWindow").asInt()).isLessThanOrEqualTo(1);
+		assertThat(realm.get("otpPolicyCodeReusable").asBoolean()).isFalse();
+	}
+
 	private static java.util.List<String> texts(JsonNode array) {
 		java.util.List<String> out = new java.util.ArrayList<>();
 		array.forEach(n -> out.add(n.asString()));

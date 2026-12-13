@@ -28,7 +28,7 @@ import tz.healthcare.modules.professional.application.service.ProfessionalRegist
 /** The verification officer's queue and decisions. Verification officers only; the service also bars self-review. */
 @RestController
 @RequestMapping("/api/v1/admin/professional-verifications")
-@PreAuthorize("hasRole('VERIFICATION_OFFICER')")
+@PreAuthorize("hasAuthority('PROFESSIONAL_VERIFY')")
 class ProfessionalVerificationController {
 
 	private final ProfessionalRegistryService professionals;

@@ -12,7 +12,8 @@ import tz.healthcare.shared.security.ActorDirectory.AccountDisabledException;
 /**
  * Runs after the token has been validated. Looks the subject up in the platform database and builds the
  * authentication with the roles held there. Roles inside the token are deliberately ignored (HCP-ARCH-003
- * figure 10: the backend builds the authorization context).
+ * figure 10: the backend builds the authorization context). Staff roles are dropped unless the token shows multi-factor
+ * sign-in (see {@link AuthenticationLevel}).
  */
 public final class ActorJwtConverter implements Converter<Jwt, ActorAuthenticationToken> {
 
@@ -20,8 +21,11 @@ public final class ActorJwtConverter implements Converter<Jwt, ActorAuthenticati
 
 	private final ActorDirectory directory;
 
-	public ActorJwtConverter(ActorDirectory directory) {
+	private final int requiredLevel;
+
+	public ActorJwtConverter(ActorDirectory directory, int requiredLevel) {
 		this.directory = directory;
+		this.requiredLevel = requiredLevel;
 	}
 
 	@Override
@@ -31,7 +35,14 @@ public final class ActorJwtConverter implements Converter<Jwt, ActorAuthenticati
 			throw new BadCredentialsException("Invalid subject");
 		}
 		try {
-			return new ActorAuthenticationToken(directory.resolve(subject), jwt);
+			Actor actor = directory.resolve(subject);
+			// Staff roles count only for a token that proves a second factor. The person stays signed in as an
+			// ordinary user, but every staff endpoint answers 403 (and the denial is audited). The decision is
+			// made here, from the signed token, so it does not depend on the client asking for strong sign-in.
+			if (!actor.roles().isEmpty() && AuthenticationLevel.of(jwt) < requiredLevel) {
+				actor = actor.withoutRoles();
+			}
+			return new ActorAuthenticationToken(actor, jwt);
 		}
 		catch (AccountDisabledException ex) {
 			throw new DisabledException("Account is not active");

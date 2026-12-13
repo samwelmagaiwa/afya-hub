@@ -104,12 +104,12 @@ class IdentityAuthorizationIT extends IntegrationTestBase {
 	void nobodyButAnAdminCanGrantRoles_soAUserCannotEscalateThemself() throws Exception {
 		String attacker = newSubject();
 		UUID attackerId = userId(attacker);
-		mvc.perform(as(put("/api/v1/admin/users/" + attackerId + "/roles/PLATFORM_ADMIN"), attacker))
+		mvc.perform(as(put("/api/v1/admin/users/" + attackerId + "/roles/SUPER_ADMIN"), attacker))
 				.andExpect(status().isForbidden());
 		// Even a compliance officer, who is privileged, cannot grant roles.
 		String officer = newSubject();
 		UUID officerId = grant(officer, Role.COMPLIANCE_OFFICER);
-		mvc.perform(as(put("/api/v1/admin/users/" + officerId + "/roles/PLATFORM_ADMIN"), officer))
+		mvc.perform(as(put("/api/v1/admin/users/" + officerId + "/roles/SUPER_ADMIN"), officer))
 				.andExpect(status().isForbidden());
 		assertThat(jdbc.queryForList("select role_code from identity.user_roles where user_id = ?", String.class,
 				attackerId)).isEmpty();
@@ -118,10 +118,10 @@ class IdentityAuthorizationIT extends IntegrationTestBase {
 	@Test
 	void anAdminCannotChangeTheirOwnRoles_orSuspendThemself() throws Exception {
 		String adminSub = newSubject();
-		UUID admin = grant(adminSub, Role.PLATFORM_ADMIN);
+		UUID admin = grant(adminSub, Role.SUPER_ADMIN);
 		mvc.perform(as(put("/api/v1/admin/users/" + admin + "/roles/COMPLIANCE_OFFICER"), adminSub))
 				.andExpect(status().isForbidden());
-		mvc.perform(as(delete("/api/v1/admin/users/" + admin + "/roles/PLATFORM_ADMIN"), adminSub))
+		mvc.perform(as(delete("/api/v1/admin/users/" + admin + "/roles/SUPER_ADMIN"), adminSub))
 				.andExpect(status().isForbidden());
 		mvc.perform(as(post("/api/v1/admin/users/" + admin + "/suspension"), adminSub)).andExpect(status().isForbidden());
 		// Each refused attempt is a security event in the audit trail, not only refusals by the security layer.
@@ -131,7 +131,7 @@ class IdentityAuthorizationIT extends IntegrationTestBase {
 	@Test
 	void unknownRoleOrUnknownUser_isRefusedCleanly() throws Exception {
 		String adminSub = newSubject();
-		grant(adminSub, Role.PLATFORM_ADMIN);
+		grant(adminSub, Role.SUPER_ADMIN);
 		mvc.perform(as(put("/api/v1/admin/users/" + UUID.randomUUID() + "/roles/PLATFORM_ADMIN"), adminSub))
 				.andExpect(status().isNotFound());
 		UUID target = userId(newSubject());

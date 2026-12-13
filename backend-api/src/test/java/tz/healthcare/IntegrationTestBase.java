@@ -49,14 +49,28 @@ public abstract class IntegrationTestBase {
 		@Primary
 		JwtDecoder testJwtDecoder() {
 			return token -> {
-				if (!token.startsWith("t.")) {
+				// "t." tokens stand for a sign-in with a second factor (acr 2), which is what a portal user has.
+				// "ta." tokens carry the acr given by the test (or none), for the MFA tests.
+				boolean plain = token.startsWith("t.");
+				if (!plain && !token.startsWith("ta.")) {
 					throw new BadJwtException("not a test token");
 				}
-				String[] parts = new String(java.util.Base64.getUrlDecoder().decode(token.substring(2)),
-						java.nio.charset.StandardCharsets.UTF_8).split("\\|", 2);
+				String decoded = new String(java.util.Base64.getUrlDecoder().decode(token.substring(plain ? 2 : 3)),
+						java.nio.charset.StandardCharsets.UTF_8);
+				String acr = "2";
+				if (!plain) {
+					int split = decoded.indexOf('\n');
+					String claim = decoded.substring(0, split);
+					acr = claim.equals("<absent>") ? null : claim;
+					decoded = decoded.substring(split + 1);
+				}
+				String[] parts = decoded.split("\\|", 2);
 				Jwt.Builder jwt = Jwt.withTokenValue(token).header("alg", "none").subject(parts[0])
 						.issuer("http://localhost:0/realms/test").audience(List.of("afya-api"))
 						.issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(300));
+				if (acr != null) {
+					jwt.claim("acr", acr);
+				}
 				if (parts.length == 2) {
 					jwt.claim("roles", List.of(parts[1])).claim("realm_access", java.util.Map.of("roles", List.of(parts[1])));
 				}
@@ -80,6 +94,18 @@ public abstract class IntegrationTestBase {
 	protected static String token(String subjectAndClaims) {
 		return "t." + java.util.Base64.getUrlEncoder().withoutPadding()
 				.encodeToString(subjectAndClaims.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+	}
+
+	/** A token for a sign-in that reached the given {@code acr} level; {@code null} leaves the claim out. */
+	protected static String tokenWithAcr(String subject, String acr) {
+		String payload = (acr == null ? "<absent>" : acr) + "\n" + subject;
+		return "ta." + java.util.Base64.getUrlEncoder().withoutPadding()
+				.encodeToString(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+	}
+
+	protected static MockHttpServletRequestBuilder asWithAcr(MockHttpServletRequestBuilder request, String subject,
+			String acr) {
+		return request.header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenWithAcr(subject, acr));
 	}
 
 	protected static MockHttpServletRequestBuilder as(MockHttpServletRequestBuilder request, String subject) {

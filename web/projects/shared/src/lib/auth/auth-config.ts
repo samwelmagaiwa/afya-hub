@@ -34,6 +34,9 @@ export function createUserManager(config: AuthConfig): UserManager {
     post_logout_redirect_uri: `${origin}/`,
     response_type: 'code',
     scope: 'openid',
+    // Ask for a second factor. The identity provider decides what that means; the API still checks the level in the
+    // token it receives, so this request is a convenience and not the control (docs/security/MFA_THREAT_MODEL.md).
+    acr_values: '2',
     loadUserInfo: false,
     filterProtocolClaims: true,
     automaticSilentRenew: true,
