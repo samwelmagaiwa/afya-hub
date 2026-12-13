@@ -31,6 +31,7 @@ services:
       DEEP_LINKING: "true"
     volumes:
       - ../../docs/api/openapi-v1.yaml:/spec/openapi-v1.yaml:ro
+      - ./swagger-ui/index.css:/usr/share/nginx/html/index.css:ro
     ports:
       - "127.0.0.1:8190:8080"
     security_opt:
