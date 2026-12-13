@@ -44,14 +44,49 @@ class ApiLimitsIT extends IntegrationTestBase {
 	void sensitiveWrites_haveAStricterLimit_perUser() throws Exception {
 		String sub = newSubject();
 		String other = newSubject();
-		for (int i = 0; i < 3; i++) {
-			mvc.perform(json(as(post("/api/v1/patients/me"), sub), "{}")).andExpect(status().isBadRequest());
+		// The limit is 3 a minute, counted per calendar minute. If the run straddles a minute change the counter
+		// restarts once, so allow up to two windows' worth before insisting on the refusal.
+		int allowed = 0;
+		boolean refused = false;
+		for (int i = 0; i < 8 && !refused; i++) {
+			var result = mvc.perform(json(as(post("/api/v1/patients/me"), sub), "{}"));
+			if (result.andReturn().getResponse().getStatus() == 429) {
+				result.andExpect(header().exists("Retry-After"));
+				refused = true;
+			}
+			else {
+				result.andExpect(status().isBadRequest());
+				allowed++;
+			}
 		}
-		mvc.perform(json(as(post("/api/v1/patients/me"), sub), "{}")).andExpect(status().isTooManyRequests())
-				.andExpect(header().exists("Retry-After"));
+		org.assertj.core.api.Assertions.assertThat(refused).isTrue();
+		org.assertj.core.api.Assertions.assertThat(allowed).isBetween(3, 6);
 		// Reading is not throttled by the write limit, and another user is unaffected.
 		mvc.perform(as(get("/api/v1/users/me"), sub)).andExpect(status().isOk());
 		mvc.perform(json(as(post("/api/v1/patients/me"), other), "{}")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void facilitySearch_hasItsOwnLowerLimit_soItCannotBeUsedToScrape() throws Exception {
+		String sub = newSubject();
+		int allowed = 0;
+		boolean refused = false;
+		for (int i = 0; i < 70 && !refused; i++) {
+			var result = mvc.perform(as(get("/api/v1/facilities/search").param("q", "Mwanga"), sub));
+			if (result.andReturn().getResponse().getStatus() == 429) {
+				result.andExpect(header().exists("Retry-After"));
+				refused = true;
+			}
+			else {
+				result.andExpect(status().isOk());
+				allowed++;
+			}
+		}
+		org.assertj.core.api.Assertions.assertThat(refused).isTrue();
+		// 30 a minute, or up to two windows' worth if the run straddles a minute change; far below the general 120
+		org.assertj.core.api.Assertions.assertThat(allowed).isBetween(30, 60);
+		// other reads keep their own, higher allowance
+		mvc.perform(as(get("/api/v1/users/me"), sub)).andExpect(status().isOk());
 	}
 
 	@Test

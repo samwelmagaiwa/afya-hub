@@ -32,6 +32,10 @@ tags:
     description: Roles and suspension. Platform administrators only.
   - name: Patient
     description: The patient's own record.
+  - name: Dependants
+    description: Children and wards the signed-in patient represents.
+  - name: Consent
+    description: The signed-in patient's purpose-specific consents.
   - name: Professional
     description: Applying as a health professional.
   - name: Professional verification
@@ -655,6 +659,8 @@ paths:
       tags: [Facility]
       operationId: registerFacility
       summary: Register a facility
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       description: |
         Creates the facility as `SUBMITTED` and makes the caller its `ADMIN` member. A facility cannot be booked
         until a verification officer verifies it. At most 5 submissions can wait at once per person. The location
@@ -967,6 +973,442 @@ paths:
         "422":
           $ref: "#/components/responses/RuleViolation"
 
+  /api/v1/facilities/search:
+    get:
+      tags: [Facility]
+      operationId: searchFacilities
+      summary: Find a verified facility
+      description: "Verified facilities only, with a public summary: no licences, coordinates or identifiers."
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Part of the facility name, 3 to 60 characters. `%` and `_` are plain characters.
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 60
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/FacilityType"
+        - name: jurisdiction
+          in: query
+          schema:
+            $ref: "#/components/schemas/Jurisdiction"
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 10
+      responses:
+        "200":
+          description: Matching facilities, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacilitySummary"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/facilities/{facilityId}/licences:
+    post:
+      tags: [Facility]
+      operationId: addFacilityLicence
+      summary: Add a licence
+      description: Facility administrators only. The licence is `SUBMITTED` and counts only after an officer verifies it. At most 10 per facility.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LicenceRequest"
+            example:
+              authority: Ministry of Health
+              licenceType: Pharmacy licence
+              licenceNumber: P-2231
+              validTo: "2028-01-31"
+      responses:
+        "201":
+          description: Submitted for review.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Licence"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/facilities/{facilityId}/profile:
+    patch:
+      tags: [Facility]
+      operationId: updateFacilityProfile
+      summary: Change name, address, location or opening hours
+      description: |
+        Facility administrators only. A field left out is unchanged; an empty `tradingName` clears it; an empty
+        `operatingHours` list clears the hours. Latitude and longitude go together. Each change is kept in the history.
+        A rejected facility cannot be changed.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileRequest"
+            example:
+              tradingName: Mwanga Care
+              operatingHours:
+                - {weekday: 1, opens: "08:00", closes: "17:00"}
+      responses:
+        "200":
+          description: The facility after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/facilities/{facilityId}/changes:
+    get:
+      tags: [Facility]
+      operationId: listFacilityChanges
+      summary: Change history
+      description: Newest first, at most 100. Facility administrators and verification officers.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+      responses:
+        "200":
+          description: The changes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacilityChange"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/facilities/{facilityId}/branches:
+    parameters:
+      - $ref: "#/components/parameters/FacilityId"
+    post:
+      tags: [Facility]
+      operationId: addBranch
+      summary: Add a branch
+      description: Facility administrators only. At most 50, with unique names. The location must be inside Tanzania.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchRequest"
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+    get:
+      tags: [Facility]
+      operationId: listBranches
+      summary: Branches
+      description: Members of the facility and verification officers.
+      responses:
+        "200":
+          description: The branches.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/facilities/{facilityId}/branches/{branchId}/closure:
+    post:
+      tags: [Facility]
+      operationId: closeBranch
+      summary: Close a branch
+      description: Facility administrators only. A branch is closed, never deleted.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+        - name: branchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Closed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/admin/facility-verifications/{id}/licences/{licenceId}/decision:
+    post:
+      tags: [Facility verification]
+      operationId: decideFacilityLicence
+      summary: Decide a licence
+      description: |
+        `APPROVE` needs `sourceReference` (at least 5 characters); `REJECT` needs a `reason` (at least 10). Only a
+        `SUBMITTED` licence can be decided, and not by the person who submitted the facility.
+      x-required-roles: [VERIFICATION_OFFICER]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: licenceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacilityDecisionRequest"
+      responses:
+        "200":
+          description: The new licence status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/patients/me/consents:
+    get:
+      tags: [Consent]
+      operationId: listMyConsents
+      summary: My consents
+      description: Every purpose with its current state. A purpose never answered is `NOT_SET`.
+      responses:
+        "200":
+          description: One entry per purpose.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Consent"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Consent]
+      operationId: setMyConsent
+      summary: Grant or withdraw a consent
+      description: |
+        Granting needs the privacy notice version now in force. Withdrawing adds a record and erases nothing. The
+        same answer twice adds nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentRequest"
+            example:
+              purpose: NOTIFICATIONS
+              granted: true
+              noticeVersion: "2026-1"
+      responses:
+        "200":
+          description: The consents after the change.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Consent"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+
+  /api/v1/patients/me/dependants:
+    post:
+      tags: [Dependants]
+      operationId: addDependant
+      summary: Add a child or ward
+      description: |
+        Under 18 only. The dependant gets a separate Patient ID. The authority is only declared, never shown as
+        verified; the only scope is booking, and the declaration ends after a year or at the 18th birthday, whichever
+        is first. At most 10 active dependants. Send an `Idempotency-Key` so a retry does not add a second child.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddDependantRequest"
+            example:
+              legalName: Zawadi Mwakyusa
+              dateOfBirth: "2020-03-14"
+              relationship: CHILD
+      responses:
+        "201":
+          description: Added. The response holds no name or date of birth.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependant"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Dependants]
+      operationId: listDependants
+      summary: My dependants
+      responses:
+        "200":
+          description: Including removed and expired ones; `inForce` says which count.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dependant"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/patients/me/dependants/{dependantId}:
+    delete:
+      tags: [Dependants]
+      operationId: removeDependant
+      summary: Remove a dependant
+      description: Ends the relationship; the record is kept. Another account's dependant is `404`.
+      parameters:
+        - name: dependantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Removed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependant"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/patients/me/dependants/{dependantId}/identity:
+    get:
+      tags: [Dependants]
+      operationId: getDependantIdentity
+      summary: A dependant's name and date of birth
+      description: Decrypts the details. Every read is audited.
+      parameters:
+        - name: dependantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The details.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [legalName, dateOfBirth]
+                properties:
+                  legalName:
+                    type: string
+                  dateOfBirth:
+                    type: string
+                    format: date
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/audit/events:
     get:
       tags: [Audit]
@@ -1088,6 +1530,16 @@ components:
             openid: Sign in with OpenID Connect
 
   parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        8 to 64 letters, digits, `-` or `_`. A retry with the same key and request returns the original result
+        instead of creating a second one. Kept 24 hours, per caller. The same key with a different request is `422`.
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9_-]{8,64}$"
     UserId:
       name: userId
       in: path
@@ -1281,6 +1733,10 @@ components:
     Language:
       type: string
       enum: [sw, en]
+    WorkArrangement:
+      type: string
+      description: A working assumption until the product owner confirms the list.
+      enum: [EMPLOYEE, CONTRACTOR, VISITING, LOCUM]
 
     EmergencyGuidance:
       type: object
@@ -1604,8 +2060,17 @@ components:
           $ref: "#/components/schemas/LicenceRequest"
     Licence:
       type: object
-      required: [authority, licenceType, licenceNumber, validTo]
+      required: [id, authority, licenceType, licenceNumber, validTo, status, valid]
       properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [SUBMITTED, VERIFIED, REJECTED]
+        valid:
+          type: boolean
+          description: True only while `VERIFIED` and not past its end date.
         authority:
           type: string
         licenceType:
@@ -1617,7 +2082,7 @@ components:
           format: date
     Facility:
       type: object
-      required: [id, legalName, facilityType, jurisdiction, addressText, latitude, longitude, status, licences]
+      required: [id, legalName, facilityType, jurisdiction, addressText, latitude, longitude, status, licences, operatingHours, operational]
       properties:
         id:
           type: string
@@ -1648,6 +2113,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Licence"
+        operatingHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hours"
+        operational:
+          type: boolean
+          description: True only while the facility is `VERIFIED` and has a verified licence that has not expired.
         myRole:
           type:
             - string
@@ -1691,7 +2163,7 @@ components:
     AffiliationRequest:
       type: object
       additionalProperties: false
-      required: [roleAtFacility]
+      required: [roleAtFacility, startDate, workArrangement, current]
       properties:
         roleAtFacility:
           type: string
@@ -1700,6 +2172,18 @@ components:
         department:
           type: string
           maxLength: 60
+        startDate:
+          type: string
+          format: date
+          description: Not more than 60 years back or 1 year ahead.
+        workArrangement:
+          $ref: "#/components/schemas/WorkArrangement"
+        current:
+          type: boolean
+        endDate:
+          type: string
+          format: date
+          description: Required when `current` is false (on or after `startDate`, not in the future); not allowed when true.
     AffiliationDecisionRequest:
       type: object
       additionalProperties: false
@@ -1710,8 +2194,20 @@ components:
           enum: [APPROVE, REJECT]
     Affiliation:
       type: object
-      required: [id, roleAtFacility, status, requestedAt]
+      required: [id, roleAtFacility, status, requestedAt, startDate, workArrangement, current]
       properties:
+        startDate:
+          type: string
+          format: date
+        workArrangement:
+          $ref: "#/components/schemas/WorkArrangement"
+        current:
+          type: boolean
+        endDate:
+          type:
+            - string
+            - "null"
+          format: date
         id:
           type: string
           format: uuid
@@ -1727,6 +2223,209 @@ components:
           type: string
           format: date-time
 
+    FacilitySummary:
+      type: object
+      required: [id, displayName, facilityType, jurisdiction, addressText]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        facilityType:
+          $ref: "#/components/schemas/FacilityType"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        addressText:
+          type: string
+    Hours:
+      type: object
+      required: [weekday, opens, closes]
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 1 is Monday, 7 is Sunday.
+        opens:
+          type: string
+          format: time
+          examples: ["08:00:00"]
+        closes:
+          type: string
+          format: time
+          description: After `opens`, within the same day.
+    HoursRequest:
+      type: object
+      additionalProperties: false
+      required: [weekday, opens, closes]
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        opens:
+          type: string
+          examples: ["08:00"]
+        closes:
+          type: string
+          examples: ["17:00"]
+    ProfileRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        tradingName:
+          type: string
+          maxLength: 160
+        addressText:
+          type: string
+          minLength: 5
+          maxLength: 240
+        latitude:
+          type: number
+        longitude:
+          type: number
+        operatingHours:
+          type: array
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/HoursRequest"
+    FacilityChange:
+      type: object
+      required: [changedBy, changedAt, field]
+      properties:
+        changedBy:
+          type: string
+          format: uuid
+        changedAt:
+          type: string
+          format: date-time
+        field:
+          type: string
+          examples: [ADDRESS, LOCATION, TRADING_NAME, OPERATING_HOURS, LICENCE_ADDED, BRANCH_ADDED, BRANCH_CLOSED]
+        oldValue:
+          type:
+            - string
+            - "null"
+        newValue:
+          type:
+            - string
+            - "null"
+    BranchRequest:
+      type: object
+      additionalProperties: false
+      required: [name, addressText, latitude, longitude]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        addressText:
+          type: string
+          minLength: 5
+          maxLength: 240
+        latitude:
+          type: number
+        longitude:
+          type: number
+    Branch:
+      type: object
+      required: [id, name, addressText, latitude, longitude, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        addressText:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        status:
+          type: string
+          enum: [ACTIVE, CLOSED]
+    ConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [purpose, granted]
+      properties:
+        purpose:
+          type: string
+          enum: [NOTIFICATIONS, SERVICE_IMPROVEMENT]
+          description: A working assumption until the data protection officer approves the list.
+        granted:
+          type: boolean
+        noticeVersion:
+          type: string
+          maxLength: 32
+          description: Required when granting; must be the version in force.
+    Consent:
+      type: object
+      required: [purpose, status]
+      properties:
+        purpose:
+          type: string
+        status:
+          type: string
+          enum: [NOT_SET, GRANTED, WITHDRAWN]
+        noticeVersion:
+          type:
+            - string
+            - "null"
+        capturedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AddDependantRequest:
+      type: object
+      additionalProperties: false
+      required: [legalName, dateOfBirth, relationship]
+      properties:
+        legalName:
+          type: string
+          minLength: 2
+          maxLength: 120
+        dateOfBirth:
+          type: string
+          format: date
+          description: In the past, and under 18 years ago.
+        relationship:
+          type: string
+          enum: [CHILD, WARD]
+    Dependant:
+      type: object
+      description: No name or date of birth; read those through the audited identity route.
+      required: [id, patientId, relationship, authorityStatus, accessScope, validUntil, status, inForce]
+      properties:
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          description: The dependant's own public Patient ID.
+          pattern: "^PTZ-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$"
+        relationship:
+          type: string
+          enum: [CHILD, WARD]
+        authorityStatus:
+          type: string
+          enum: [DECLARED, VERIFIED]
+          description: Always `DECLARED` for now; proof of authority cannot be checked until evidence storage exists.
+        accessScope:
+          type: string
+          enum: [BOOKING]
+        validUntil:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [ACTIVE, REMOVED]
+        inForce:
+          type: boolean
+          description: Active and not past `validUntil`.
     AuditEvent:
       type: object
       required: [seq, id, occurredAt, action, outcome, details, hash]

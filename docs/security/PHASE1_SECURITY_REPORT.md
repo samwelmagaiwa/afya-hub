@@ -4,7 +4,7 @@ Scope: backend Phase 1 (identity, audit, patient registry, professional registry
 registry, emergency signposting). Threat model: [PHASE1_THREAT_MODEL.md](PHASE1_THREAT_MODEL.md). Standard:
 HCP-ARCH-003 section 31.
 
-Run of record: `./mvnw -o verify` in `backend-api`, 167 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
+Run of record: `./mvnw -o verify` in `backend-api`, 195 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
 RabbitMQ containers (including a versioned-path architecture rule). The count before the later changes below was 161.
 
 Later changes, found while verifying this report against the code: public routes now ignore any `Authorization` header
@@ -12,6 +12,10 @@ Later changes, found while verifying this report against the code: public routes
 rule (for example an officer deciding their own application) is now written to the audit trail like a refusal by the
 security layer; and audit entries were cut to the minimum: no identifiers beyond the resource, no raw URLs (a denied
 request records only the route pattern), and no detail map where the action and resource already say it.
+Also added: facility search, licence review, profile and branch changes with an append-only history, affiliation details,
+patient consent records, dependants (under 18, authority only declared) and `Idempotency-Key` on the two creates a retry
+would duplicate. See T22 to T31 in the threat model. Checking this batch against HCP-ARCH-003 section 31 afterwards found two gaps, fixed and
+tested: the facility search had no stricter limit against scraping, and free text accepted markup (stored XSS).
 The API is documented in [openapi-v1.yaml](../api/openapi-v1.yaml). A test (`OpenApiDocumentTest`) fails if a route is
 added, removed or changed in the code without the document following.
 
@@ -63,12 +67,20 @@ truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrit
 
 **Not implemented**
 
+- A written per-endpoint checklist (authentication, authorization, validation, rate limit, audit), which section 31.4
+  requires. The controls exist and are tested, but the table has not been written.
+- A conflict-of-interest guard for an officer who is also a member of the facility they decide. Today only the creator is
+  a member, and the creator is blocked, so it cannot happen; it must be added with member management.
+- Image and dependency scans (Trivy, dependency check), Semgrep and an OWASP ZAP baseline: none has been run. The dev-only
+  Swagger UI image (`swaggerapi/swagger-ui:v5.17.14`) is pinned by tag, not by digest, and has not been scanned.
+
 - Rate limiting of the audit entries written for repeated 403s. The threat model listed it; a flood of denied requests
   is limited only by the general rate limit, and each one writes an audit row.
 - Evidence document upload for professionals and facilities (blocked: no object storage chosen, no malware scanner).
-- Dependants, consent records beyond the notice version, facility branches and services, the outbox, alerts.
-- Idempotency keys for critical operations (policy item 5). A retried `POST /facilities` creates a second facility,
-  limited only by the cap of 5 waiting submissions and the unique HFR identifier.
+- Facility services, the outbox, alerts.
+- Idempotency keys exist for facility registration and dependants. Other creates are naturally unique (patient profile,
+  professional submission through its single-use lookup, licence, branch name, open affiliation).
+- Emergency contacts, privacy requests, adult dependants, verified dependant authority (needs evidence storage).
 - Monitoring and alerting (policy item 13). Repeated 403s, officer reads of registration numbers and failed chain
   verifications are recorded but nothing raises an alert.
 - Row-Level Security was not evaluated (policy item 8). Isolation today is per-module database roles and schemas.
@@ -84,6 +96,11 @@ truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrit
 - The client address behind a proxy: the rate limiter uses the connection address. Behind a load balancer this needs trusted-proxy configuration, or every caller shares one limit.
 
 ## Known risks to accept or fix
+
+0. **Counted limits can be exceeded by a race.** The caps on dependants (10), licences (10) and branches (50) are checked
+   before the insert, so two simultaneous requests could pass the check together. Impact is low (a few extra rows),
+   and the per-user write rate limit bounds it. Accepted for now; an advisory lock per guardian or facility would close it.
+   Owner: backend. Review: before Phase 2.
 
 1. **Audit and business transaction are separate.** The audit pool is its own connection, so the audit row commits
    before the business transaction does. If the audit write fails the action is aborted (audit or abort), but if the

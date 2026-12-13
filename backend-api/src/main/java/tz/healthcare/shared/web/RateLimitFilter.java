@@ -59,6 +59,16 @@ public final class RateLimitFilter extends OncePerRequestFilter {
 			}
 		}
 
+		if ("GET".equals(request.getMethod())) {
+			for (Map.Entry<String, Integer> strict : properties.strictReadPaths().entrySet()) {
+				if (path.startsWith(strict.getKey())) {
+					bucket = strict.getKey();
+					limit = strict.getValue();
+					break;
+				}
+			}
+		}
+
 		boolean allowed;
 		try {
 			allowed = limiter.tryAcquire(bucket, key, limit);

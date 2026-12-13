@@ -39,6 +39,7 @@ import tz.healthcare.shared.error.DomainExceptions.Conflict;
 import tz.healthcare.shared.error.DomainExceptions.Forbidden;
 import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
+import tz.healthcare.shared.validation.PlainText;
 import tz.healthcare.shared.model.Jurisdiction;
 import tz.healthcare.shared.ports.ProfessionalDirectory;
 import tz.healthcare.shared.security.Actor;
@@ -281,7 +282,7 @@ public class ProfessionalRegistryService implements ProfessionalDirectory {
 		if (text.length() < min || text.length() > max) {
 			throw new RuleViolation("A value is missing or the wrong length.");
 		}
-		return text;
+		return PlainText.check(text);
 	}
 
 	private static String optionalText(String value, int max) {
@@ -292,6 +293,6 @@ public class ProfessionalRegistryService implements ProfessionalDirectory {
 		if (text.length() > max) {
 			throw new RuleViolation("A value is too long.");
 		}
-		return text;
+		return PlainText.check(text);
 	}
 }

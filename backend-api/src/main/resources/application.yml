@@ -132,6 +132,9 @@ afya:
       "[/api/v1/patients]": 10
       "[/api/v1/facilities]": 20
       "[/api/v1/admin]": 30
+    # Lower limits for GET requests that could be used to scrape or enumerate (prefix match).
+    strict-read-paths:
+      "[/api/v1/facilities/search]": 30
 
   limits:
     max-body-bytes: 65536

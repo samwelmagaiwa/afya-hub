@@ -16,11 +16,15 @@ import tz.healthcare.modules.facility.application.dto.FacilityDtos.AffiliationVi
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.FacilityDecisionCommand;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.FacilityQueueItem;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.FacilityView;
+import tz.healthcare.modules.facility.application.dto.FacilityDtos.HoursView;
+import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceInput;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceView;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.RegisterFacilityCommand;
 import tz.healthcare.modules.facility.domain.enums.AffiliationStatus;
 import tz.healthcare.modules.facility.domain.enums.FacilityStatus;
 import tz.healthcare.modules.facility.domain.enums.FacilityType;
+import tz.healthcare.modules.facility.domain.enums.LicenceStatus;
+import tz.healthcare.modules.facility.domain.enums.WorkArrangement;
 import tz.healthcare.modules.facility.domain.enums.MemberRole;
 import tz.healthcare.modules.facility.domain.model.Affiliation;
 import tz.healthcare.modules.facility.domain.model.Facility;
@@ -31,6 +35,8 @@ import tz.healthcare.shared.audit.AuditEntry;
 import tz.healthcare.shared.audit.AuditOutcome;
 import tz.healthcare.shared.audit.AuditRecorder;
 import tz.healthcare.shared.error.DomainExceptions.Conflict;
+import tz.healthcare.shared.idempotency.IdempotencyKey;
+import tz.healthcare.shared.validation.PlainText;
 import tz.healthcare.shared.error.DomainExceptions.Forbidden;
 import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
@@ -57,18 +63,34 @@ public class FacilityRegistryService {
 	private final FacilityRepository repository;
 	private final ProfessionalDirectory professionals;
 	private final AuditRecorder audit;
+	private final tz.healthcare.shared.crypto.FieldCipher cipher;
 
-	FacilityRegistryService(FacilityRepository repository, ProfessionalDirectory professionals, AuditRecorder audit) {
+	FacilityRegistryService(FacilityRepository repository, ProfessionalDirectory professionals, AuditRecorder audit,
+			tz.healthcare.shared.crypto.FieldCipher cipher) {
 		this.repository = repository;
 		this.professionals = professionals;
 		this.audit = audit;
+		this.cipher = cipher;
 	}
 
 	// ---- registration and reading ----
 
+	/**
+	 * Registers a facility. With an idempotency key, a retry returns the facility the first request created instead of
+	 * a second one.
+	 */
 	@Transactional("facilitiesTx")
-	public FacilityView register(RegisterFacilityCommand c) {
+	public FacilityView register(RegisterFacilityCommand c, String idempotencyKey) {
 		Actor actor = CurrentActor.require();
+		String key = IdempotencyKey.validate(idempotencyKey);
+		String requestHash = key == null ? null : cipher.blindIndex("facility.register|" + c);
+		if (key != null) {
+			var prior = repository.findIdempotent(actor.userId(), key);
+			if (prior.isPresent()) {
+				IdempotencyKey.requireSameRequest(prior.get(), requestHash);
+				return get(prior.get().resourceId());
+			}
+		}
 		FacilityType type = parse(FacilityType.class, c.facilityType());
 		Jurisdiction jurisdiction = parseJurisdiction(c.jurisdiction());
 		GeoPoint point = new GeoPoint(c.latitude(), c.longitude());
@@ -88,6 +110,9 @@ public class FacilityRegistryService {
 		repository.insertFacility(facility);
 		repository.insertLicence(facility.id(), licence);
 		repository.insertMember(facility.id(), actor.userId(), MemberRole.ADMIN);
+		if (key != null) {
+			repository.storeIdempotent(actor.userId(), key, requestHash, facility.id(), Instant.now());
+		}
 		audit.record(AuditEntry.of("FACILITY_SUBMITTED", AuditOutcome.SUCCESS, actor.userId(), "facility",
 				facility.id().toString(), Map.of()));
 		return view(facility, List.of(licence), MemberRole.ADMIN.name());
@@ -152,9 +177,14 @@ public class FacilityRegistryService {
 			}
 			default -> throw new RuleViolation("The decision is not valid.");
 		}
-		if (!repository.transition(id, FacilityStatus.SUBMITTED, target, actor.userId(), Instant.now(), reason, source)) {
+		Instant now = Instant.now();
+		if (!repository.transition(id, FacilityStatus.SUBMITTED, target, actor.userId(), now, reason, source)) {
 			throw new Conflict("The facility is not awaiting a decision.");
 		}
+		// The licences submitted with the application were checked as part of this decision.
+		repository.decideLicencesOf(id, LicenceStatus.SUBMITTED,
+				target == FacilityStatus.VERIFIED ? LicenceStatus.VERIFIED : LicenceStatus.REJECTED, actor.userId(), now,
+				source);
 		audit.record(AuditEntry.of("FACILITY_DECISION", AuditOutcome.SUCCESS, actor.userId(), "facility", id.toString(),
 				Map.of("decision", decision)));
 		return target.name();
@@ -187,9 +217,22 @@ public class FacilityRegistryService {
 		// Professionals search verified facilities only; any other facility looks like it does not exist.
 		Facility facility = repository.findFacility(facilityId).filter(f -> f.status() == FacilityStatus.VERIFIED)
 				.orElseThrow(() -> new NotFound("Facility not found."));
+		WorkArrangement arrangement = parse(WorkArrangement.class, c.workArrangement());
+		LocalDate today = LocalDate.now();
+		LocalDate start = c.startDate();
+		if (start == null || start.isBefore(today.minusYears(60)) || start.isAfter(today.plusYears(1))) {
+			throw new RuleViolation("The start date is not valid.");
+		}
+		if (c.current() == null) {
+			throw new RuleViolation("Say whether the affiliation is current.");
+		}
+		LocalDate end = c.endDate();
+		if (c.current() ? end != null : (end == null || end.isBefore(start) || end.isAfter(today))) {
+			throw new RuleViolation("The end date is not valid for this affiliation.");
+		}
 		Affiliation affiliation = new Affiliation(UUID.randomUUID(), facility.id(), professional.professionalId(),
 				actor.userId(), text(c.roleAtFacility(), 2, 60), optional(c.department(), 60), AffiliationStatus.PENDING,
-				Instant.now());
+				Instant.now(), start, arrangement, c.current(), end);
 		repository.insertAffiliation(affiliation);
 		audit.record(AuditEntry.of("AFFILIATION_REQUESTED", AuditOutcome.SUCCESS, actor.userId(), "affiliation",
 				affiliation.id().toString(), Map.of()));
@@ -240,28 +283,38 @@ public class FacilityRegistryService {
 	}
 
 	private static FacilityLicence licence(RegisterFacilityCommand c) {
-		if (c.licence() == null) {
+		return newLicence(c.licence());
+	}
+
+	/** A licence as claimed: it is {@code SUBMITTED} until an officer verifies it against its source. */
+	static FacilityLicence newLicence(LicenceInput input) {
+		if (input == null) {
 			throw new RuleViolation("A licence is required.");
 		}
-		LocalDate validTo = c.licence().validTo();
+		LocalDate validTo = input.validTo();
 		if (validTo == null || !validTo.isAfter(LocalDate.now())) {
 			throw new RuleViolation("The licence end date must be in the future.");
 		}
-		return new FacilityLicence(text(c.licence().authority(), 2, 60), text(c.licence().licenceType(), 2, 60),
-				text(c.licence().licenceNumber(), 2, 60), validTo);
+		return new FacilityLicence(UUID.randomUUID(), text(input.authority(), 2, 60), text(input.licenceType(), 2, 60),
+				text(input.licenceNumber(), 2, 60), validTo, LicenceStatus.SUBMITTED);
 	}
 
-	private static FacilityView view(Facility f, List<FacilityLicence> licences, String myRole) {
+	private FacilityView view(Facility f, List<FacilityLicence> licences, String myRole) {
+		LocalDate today = LocalDate.now();
+		boolean operational = f.status() == FacilityStatus.VERIFIED && licences.stream().anyMatch(l -> l.isValidOn(today));
 		return new FacilityView(f.id(), f.legalName(), f.tradingName(), f.type().name(), f.jurisdiction().code(),
 				f.hfrIdentifier(), f.addressText(), f.location().latitude(), f.location().longitude(),
 				f.status().name(),
-				licences.stream().map(l -> new LicenceView(l.authority(), l.licenceType(), l.licenceNumber(), l.validTo()))
+				licences.stream().map(l -> new LicenceView(l.id(), l.authority(), l.licenceType(), l.licenceNumber(),
+						l.validTo(), l.status().name(), l.isValidOn(today))).toList(),
+				repository.findHours(f.id()).stream().map(h -> new HoursView(h.weekday(), h.opens(), h.closes()))
 						.toList(),
-				myRole);
+				operational, myRole);
 	}
 
 	private static AffiliationView view(Affiliation a) {
-		return new AffiliationView(a.id(), a.roleAtFacility(), a.department(), a.status().name(), a.requestedAt());
+		return new AffiliationView(a.id(), a.roleAtFacility(), a.department(), a.status().name(), a.requestedAt(),
+				a.startDate(), a.workArrangement().name(), a.current(), a.endDate());
 	}
 
 	private static <E extends Enum<E>> E parse(Class<E> type, String value) {
@@ -282,15 +335,15 @@ public class FacilityRegistryService {
 		}
 	}
 
-	private static String text(String value, int min, int max) {
+	static String text(String value, int min, int max) {
 		String t = value == null ? "" : value.strip();
 		if (t.length() < min || t.length() > max) {
 			throw new RuleViolation("A value is missing or the wrong length.");
 		}
-		return t;
+		return PlainText.check(t);
 	}
 
-	private static String optional(String value, int max) {
+	static String optional(String value, int max) {
 		if (value == null || value.isBlank()) {
 			return null;
 		}
@@ -298,6 +351,6 @@ public class FacilityRegistryService {
 		if (t.length() > max) {
 			throw new RuleViolation("A value is too long.");
 		}
-		return t;
+		return PlainText.check(t);
 	}
 }

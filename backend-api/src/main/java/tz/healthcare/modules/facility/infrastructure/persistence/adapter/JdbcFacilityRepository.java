@@ -5,6 +5,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,11 +18,16 @@ import org.springframework.stereotype.Repository;
 import tz.healthcare.modules.facility.domain.enums.AffiliationStatus;
 import tz.healthcare.modules.facility.domain.enums.FacilityStatus;
 import tz.healthcare.modules.facility.domain.enums.FacilityType;
+import tz.healthcare.modules.facility.domain.enums.LicenceStatus;
 import tz.healthcare.modules.facility.domain.enums.MemberRole;
+import tz.healthcare.modules.facility.domain.enums.WorkArrangement;
 import tz.healthcare.modules.facility.domain.model.Affiliation;
+import tz.healthcare.modules.facility.domain.model.Branch;
+import tz.healthcare.modules.facility.domain.model.ChangeEvent;
 import tz.healthcare.modules.facility.domain.model.Facility;
 import tz.healthcare.modules.facility.domain.model.FacilityLicence;
 import tz.healthcare.modules.facility.domain.model.GeoPoint;
+import tz.healthcare.modules.facility.domain.model.OperatingHours;
 import tz.healthcare.modules.facility.domain.repository.FacilityRepository;
 import tz.healthcare.shared.error.DomainExceptions.Conflict;
 import tz.healthcare.shared.model.Jurisdiction;
@@ -39,6 +45,31 @@ class JdbcFacilityRepository implements FacilityRepository {
 
 	JdbcFacilityRepository(@Qualifier("facilitiesJdbc") JdbcClient jdbc) {
 		this.jdbc = jdbc;
+	}
+
+	@Override
+	public Optional<tz.healthcare.shared.idempotency.IdempotencyKey.Stored> findIdempotent(UUID userId, String key) {
+		jdbc.sql("DELETE FROM facilities.idempotency_keys WHERE user_id = :u AND idem_key = :k AND created_at < :cutoff")
+				.param("u", userId).param("k", key)
+				.param("cutoff", Timestamp.from(Instant.now().minus(tz.healthcare.shared.idempotency.IdempotencyKey.RETENTION)))
+				.update();
+		return jdbc.sql("SELECT request_hash, resource_id FROM facilities.idempotency_keys WHERE user_id = :u AND idem_key = :k")
+				.param("u", userId).param("k", key)
+				.query((rs, n) -> new tz.healthcare.shared.idempotency.IdempotencyKey.Stored(rs.getString("request_hash"),
+						rs.getObject("resource_id", UUID.class)))
+				.optional();
+	}
+
+	@Override
+	public void storeIdempotent(UUID userId, String key, String requestHash, UUID resourceId, Instant at) {
+		try {
+			jdbc.sql("INSERT INTO facilities.idempotency_keys (user_id, idem_key, request_hash, resource_id, created_at) "
+					+ "VALUES (:u, :k, :h, :r, :at)").param("u", userId).param("k", key).param("h", requestHash)
+					.param("r", resourceId).param("at", Timestamp.from(at)).update();
+		}
+		catch (DuplicateKeyException ex) {
+			throw new Conflict("The same request is already being processed. Retry shortly.");
+		}
 	}
 
 	@Override
@@ -63,11 +94,53 @@ class JdbcFacilityRepository implements FacilityRepository {
 
 	@Override
 	public void insertLicence(UUID facilityId, FacilityLicence l) {
+		try {
+			jdbc.sql("""
+					INSERT INTO facilities.facility_licences (id, facility_id, authority, licence_type, licence_number,
+					    valid_to, status)
+					VALUES (:id, :f, :a, :t, :n, :v, :s)""").param("id", l.id()).param("f", facilityId)
+					.param("a", l.authority()).param("t", l.licenceType()).param("n", l.licenceNumber())
+					.param("v", Date.valueOf(l.validTo())).param("s", l.status().name()).update();
+		}
+		catch (DuplicateKeyException ex) {
+			throw new Conflict("This licence is already recorded for the facility.");
+		}
+	}
+
+	@Override
+	public Optional<FacilityLicence> findLicence(UUID facilityId, UUID licenceId) {
+		return jdbc.sql(LICENCE_SELECT + " WHERE facility_id = :f AND id = :id").param("f", facilityId)
+				.param("id", licenceId).query(JdbcFacilityRepository::licence).optional();
+	}
+
+	@Override
+	public long countLicences(UUID facilityId) {
+		return jdbc.sql("SELECT count(*) FROM facilities.facility_licences WHERE facility_id = :f")
+				.param("f", facilityId).query(Long.class).single();
+	}
+
+	@Override
+	public boolean decideLicence(UUID facilityId, UUID licenceId, LicenceStatus from, LicenceStatus to,
+			UUID decidedBy, Instant at, String reason, String sourceReference) {
+		return jdbc.sql("""
+				UPDATE facilities.facility_licences
+				   SET status = :to, decided_by = :by, decided_at = :at, decision_reason = :reason,
+				       source_reference = :src
+				 WHERE id = :id AND facility_id = :f AND status = :from""").param("to", to.name())
+				.param("by", decidedBy).param("at", Timestamp.from(at)).param("reason", reason)
+				.param("src", sourceReference).param("id", licenceId).param("f", facilityId)
+				.param("from", from.name()).update() == 1;
+	}
+
+	@Override
+	public void decideLicencesOf(UUID facilityId, LicenceStatus from, LicenceStatus to, UUID decidedBy, Instant at,
+			String sourceReference) {
 		jdbc.sql("""
-				INSERT INTO facilities.facility_licences (id, facility_id, authority, licence_type, licence_number, valid_to)
-				VALUES (:id, :f, :a, :t, :n, :v)""").param("id", UUID.randomUUID()).param("f", facilityId)
-				.param("a", l.authority()).param("t", l.licenceType()).param("n", l.licenceNumber())
-				.param("v", Date.valueOf(l.validTo())).update();
+				UPDATE facilities.facility_licences
+				   SET status = :to, decided_by = :by, decided_at = :at, source_reference = :src
+				 WHERE facility_id = :f AND status = :from""").param("to", to.name()).param("by", decidedBy)
+				.param("at", Timestamp.from(at)).param("src", sourceReference).param("f", facilityId)
+				.param("from", from.name()).update();
 	}
 
 	@Override
@@ -84,12 +157,8 @@ class JdbcFacilityRepository implements FacilityRepository {
 
 	@Override
 	public List<FacilityLicence> findLicences(UUID facilityId) {
-		return jdbc.sql("""
-				SELECT authority, licence_type, licence_number, valid_to FROM facilities.facility_licences
-				WHERE facility_id = :f ORDER BY created_at""").param("f", facilityId)
-				.query((rs, n) -> new FacilityLicence(rs.getString("authority"), rs.getString("licence_type"),
-						rs.getString("licence_number"), rs.getDate("valid_to").toLocalDate()))
-				.list();
+		return jdbc.sql(LICENCE_SELECT + " WHERE facility_id = :f ORDER BY created_at, id").param("f", facilityId)
+				.query(JdbcFacilityRepository::licence).list();
 	}
 
 	@Override
@@ -139,11 +208,14 @@ class JdbcFacilityRepository implements FacilityRepository {
 		try {
 			jdbc.sql("""
 					INSERT INTO facilities.facility_affiliations (id, facility_id, professional_id, user_id,
-					    role_at_facility, department, status, requested_at)
-					VALUES (:id, :f, :p, :u, :role, :dept, :status, :at)""").param("id", a.id())
+					    role_at_facility, department, status, requested_at, start_date, work_arrangement, is_current,
+					    end_date)
+					VALUES (:id, :f, :p, :u, :role, :dept, :status, :at, :start, :arr, :cur, :end)""").param("id", a.id())
 					.param("f", a.facilityId()).param("p", a.professionalId()).param("u", a.userId())
 					.param("role", a.roleAtFacility()).param("dept", a.department()).param("status", a.status().name())
-					.param("at", Timestamp.from(a.requestedAt())).update();
+					.param("at", Timestamp.from(a.requestedAt())).param("start", Date.valueOf(a.startDate()))
+					.param("arr", a.workArrangement().name()).param("cur", a.current())
+					.param("end", a.endDate() == null ? null : Date.valueOf(a.endDate())).update();
 		}
 		catch (DuplicateKeyException ex) {
 			throw new Conflict("There is already an open or approved affiliation at this facility.");
@@ -171,9 +243,126 @@ class JdbcFacilityRepository implements FacilityRepository {
 				.param("at", Timestamp.from(at)).param("id", id).param("from", from.name()).update() == 1;
 	}
 
+	@Override
+	public List<Facility> searchVerified(String escapedText, String type, Jurisdiction jurisdiction, int limit) {
+		String pattern = "%" + escapedText.toLowerCase(java.util.Locale.ROOT) + "%";
+		return jdbc.sql("SELECT " + FACILITY_COLUMNS + """
+				 FROM facilities.healthcare_facilities
+				WHERE status = 'VERIFIED'
+				  AND (lower(legal_name) LIKE :p ESCAPE '\\' OR lower(coalesce(trading_name, '')) LIKE :p ESCAPE '\\')
+				  AND (CAST(:type AS varchar) IS NULL OR facility_type = :type)
+				  AND (CAST(:jur AS varchar) IS NULL OR jurisdiction = :jur)
+				ORDER BY legal_name, id LIMIT :limit""").param("p", pattern).param("type", type)
+				.param("jur", jurisdiction == null ? null : jurisdiction.code()).param("limit", limit)
+				.query(JdbcFacilityRepository::facility).list();
+	}
+
+	@Override
+	public void updateProfile(UUID facilityId, String tradingName, String addressText, GeoPoint location) {
+		jdbc.sql("""
+				UPDATE facilities.healthcare_facilities
+				   SET trading_name = :trading, address_text = :addr,
+				       location = CAST(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) AS geography), version = version + 1
+				 WHERE id = :id""").param("trading", tradingName).param("addr", addressText)
+				.param("lon", location.longitude()).param("lat", location.latitude()).param("id", facilityId).update();
+	}
+
+	@Override
+	public List<OperatingHours> findHours(UUID facilityId) {
+		return jdbc.sql("""
+				SELECT weekday, opens, closes FROM facilities.facility_operating_hours
+				WHERE facility_id = :f ORDER BY weekday""").param("f", facilityId)
+				.query((rs, n) -> new OperatingHours(rs.getInt("weekday"), rs.getObject("opens", LocalTime.class),
+						rs.getObject("closes", LocalTime.class)))
+				.list();
+	}
+
+	@Override
+	public void replaceHours(UUID facilityId, List<OperatingHours> hours) {
+		jdbc.sql("DELETE FROM facilities.facility_operating_hours WHERE facility_id = :f").param("f", facilityId)
+				.update();
+		for (OperatingHours h : hours) {
+			jdbc.sql("""
+					INSERT INTO facilities.facility_operating_hours (facility_id, weekday, opens, closes)
+					VALUES (:f, :d, :o, :c)""").param("f", facilityId).param("d", h.weekday()).param("o", h.opens())
+					.param("c", h.closes()).update();
+		}
+	}
+
+	@Override
+	public void insertChange(UUID facilityId, ChangeEvent e) {
+		jdbc.sql("""
+				INSERT INTO facilities.facility_change_events (id, facility_id, changed_by, changed_at, field,
+				    old_value, new_value)
+				VALUES (:id, :f, :by, :at, :field, :old, :new)""").param("id", UUID.randomUUID())
+				.param("f", facilityId).param("by", e.changedBy()).param("at", Timestamp.from(e.changedAt()))
+				.param("field", e.field()).param("old", e.oldValue()).param("new", e.newValue()).update();
+	}
+
+	@Override
+	public List<ChangeEvent> findChanges(UUID facilityId, int limit) {
+		return jdbc.sql("""
+				SELECT changed_by, changed_at, field, old_value, new_value FROM facilities.facility_change_events
+				WHERE facility_id = :f ORDER BY changed_at DESC, id LIMIT :limit""").param("f", facilityId)
+				.param("limit", limit)
+				.query((rs, n) -> new ChangeEvent(rs.getObject("changed_by", UUID.class),
+						rs.getTimestamp("changed_at").toInstant(), rs.getString("field"), rs.getString("old_value"),
+						rs.getString("new_value")))
+				.list();
+	}
+
+	@Override
+	public void insertBranch(Branch b) {
+		try {
+			jdbc.sql("""
+					INSERT INTO facilities.facility_branches (id, facility_id, name, address_text, location, status)
+					VALUES (:id, :f, :name, :addr, CAST(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) AS geography), :s)""")
+					.param("id", b.id()).param("f", b.facilityId()).param("name", b.name())
+					.param("addr", b.addressText()).param("lon", b.location().longitude())
+					.param("lat", b.location().latitude()).param("s", b.status()).update();
+		}
+		catch (DuplicateKeyException ex) {
+			throw new Conflict("The facility already has a branch with this name.");
+		}
+	}
+
+	@Override
+	public long countBranches(UUID facilityId) {
+		return jdbc.sql("SELECT count(*) FROM facilities.facility_branches WHERE facility_id = :f")
+				.param("f", facilityId).query(Long.class).single();
+	}
+
+	@Override
+	public List<Branch> findBranches(UUID facilityId) {
+		return jdbc.sql(BRANCH_SELECT + " WHERE facility_id = :f ORDER BY name").param("f", facilityId)
+				.query(JdbcFacilityRepository::branch).list();
+	}
+
+	@Override
+	public Optional<Branch> findBranch(UUID facilityId, UUID branchId) {
+		return jdbc.sql(BRANCH_SELECT + " WHERE facility_id = :f AND id = :id").param("f", facilityId)
+				.param("id", branchId).query(JdbcFacilityRepository::branch).optional();
+	}
+
+	@Override
+	public boolean closeBranch(UUID facilityId, UUID branchId, Instant at) {
+		return jdbc.sql("""
+				UPDATE facilities.facility_branches SET status = 'CLOSED', closed_at = :at
+				 WHERE id = :id AND facility_id = :f AND status = 'ACTIVE'""").param("at", Timestamp.from(at))
+				.param("id", branchId).param("f", facilityId).update() == 1;
+	}
+
+	private static final String BRANCH_SELECT = """
+			SELECT id, facility_id, name, address_text, ST_Y(CAST(location AS geometry)) AS lat,
+			       ST_X(CAST(location AS geometry)) AS lon, status FROM facilities.facility_branches""";
+
 	private static final String AFFILIATION_SELECT = """
-			SELECT id, facility_id, professional_id, user_id, role_at_facility, department, status, requested_at
+			SELECT id, facility_id, professional_id, user_id, role_at_facility, department, status, requested_at,
+			       start_date, work_arrangement, is_current, end_date
 			  FROM facilities.facility_affiliations""";
+
+	private static final String LICENCE_SELECT = """
+			SELECT id, authority, licence_type, licence_number, valid_to, status FROM facilities.facility_licences""";
 
 	private static Facility facility(ResultSet rs, int n) throws SQLException {
 		Timestamp decided = rs.getTimestamp("decided_at");
@@ -190,6 +379,20 @@ class JdbcFacilityRepository implements FacilityRepository {
 		return new Affiliation(rs.getObject("id", UUID.class), rs.getObject("facility_id", UUID.class),
 				rs.getObject("professional_id", UUID.class), rs.getObject("user_id", UUID.class),
 				rs.getString("role_at_facility"), rs.getString("department"),
-				AffiliationStatus.valueOf(rs.getString("status")), rs.getTimestamp("requested_at").toInstant());
+				AffiliationStatus.valueOf(rs.getString("status")), rs.getTimestamp("requested_at").toInstant(),
+				rs.getDate("start_date").toLocalDate(), WorkArrangement.valueOf(rs.getString("work_arrangement")),
+				rs.getBoolean("is_current"), rs.getDate("end_date") == null ? null : rs.getDate("end_date").toLocalDate());
+	}
+
+	private static FacilityLicence licence(ResultSet rs, int n) throws SQLException {
+		return new FacilityLicence(rs.getObject("id", UUID.class), rs.getString("authority"),
+				rs.getString("licence_type"), rs.getString("licence_number"), rs.getDate("valid_to").toLocalDate(),
+				LicenceStatus.valueOf(rs.getString("status")));
+	}
+
+	private static Branch branch(ResultSet rs, int n) throws SQLException {
+		return new Branch(rs.getObject("id", UUID.class), rs.getObject("facility_id", UUID.class),
+				rs.getString("name"), rs.getString("address_text"),
+				new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")), rs.getString("status"));
 	}
 }

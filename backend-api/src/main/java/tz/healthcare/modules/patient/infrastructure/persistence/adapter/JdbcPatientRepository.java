@@ -41,7 +41,8 @@ class JdbcPatientRepository implements PatientRepository {
 		return jdbc.sql("""
 				INSERT INTO patients.patient_profiles (id, user_id, patient_public_id, preferred_language,
 				    profile_status, privacy_notice_version, privacy_notice_accepted_at)
-				VALUES (:id, :u, :pid, :lang, :status, :nv, :at)
+				SELECT :id, :u, :pid, :lang, :status, :nv, :at
+				 WHERE NOT EXISTS (SELECT 1 FROM patients.dependants WHERE patient_public_id = :pid)
 				ON CONFLICT DO NOTHING""").param("id", p.id()).param("u", p.userId()).param("pid", p.publicId())
 				.param("lang", p.preferredLanguage()).param("status", p.status())
 				.param("nv", p.privacyNoticeVersion()).param("at", Timestamp.from(p.privacyNoticeAcceptedAt()))

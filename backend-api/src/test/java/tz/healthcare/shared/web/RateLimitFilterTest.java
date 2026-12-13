@@ -17,7 +17,7 @@ class RateLimitFilterTest {
 	};
 
 	private static MockHttpServletResponse call(RateLimiter limiter, String path) throws Exception {
-		RateLimitFilter filter = new RateLimitFilter(limiter, new RateLimitProperties(true, 120, 30, Map.of()));
+		RateLimitFilter filter = new RateLimitFilter(limiter, new RateLimitProperties(true, 120, 30, Map.of(), Map.of()));
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
 		request.setRequestURI(path);
 		MockHttpServletResponse response = new MockHttpServletResponse();

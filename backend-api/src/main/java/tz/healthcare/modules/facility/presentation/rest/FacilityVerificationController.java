@@ -21,6 +21,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.FacilityDecisionCommand;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.FacilityQueueItem;
+import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceDecisionCommand;
+import tz.healthcare.modules.facility.application.service.FacilityProfileService;
 import tz.healthcare.modules.facility.application.service.FacilityRegistryService;
 
 /** The verification officer's facility queue and decisions. Verification officers only. */
@@ -30,9 +32,11 @@ import tz.healthcare.modules.facility.application.service.FacilityRegistryServic
 class FacilityVerificationController {
 
 	private final FacilityRegistryService facilities;
+	private final FacilityProfileService profiles;
 
-	FacilityVerificationController(FacilityRegistryService facilities) {
+	FacilityVerificationController(FacilityRegistryService facilities, FacilityProfileService profiles) {
 		this.facilities = facilities;
+		this.profiles = profiles;
 	}
 
 	record DecisionRequest(@NotBlank @Pattern(regexp = "^(APPROVE|REJECT)$") String decision,
@@ -53,6 +57,17 @@ class FacilityVerificationController {
 	Map<String, String> decide(@PathVariable UUID id, @Valid @RequestBody DecisionRequest r) {
 		return Map.of("status", facilities.decide(id, new FacilityDecisionCommand(r.decision(), r.reason(),
 				r.sourceReference())));
+	}
+
+	record LicenceDecisionRequest(@NotBlank @Pattern(regexp = "^(APPROVE|REJECT)$") String decision,
+			@Size(max = 300) String reason, @Size(max = 200) String sourceReference) {
+	}
+
+	@PostMapping("/{id}/licences/{licenceId}/decision")
+	Map<String, String> decideLicence(@PathVariable UUID id, @PathVariable UUID licenceId,
+			@Valid @RequestBody LicenceDecisionRequest r) {
+		return Map.of("status", profiles.decideLicence(id, licenceId,
+				new LicenceDecisionCommand(r.decision(), r.reason(), r.sourceReference())));
 	}
 
 	@PostMapping("/{id}/suspension")

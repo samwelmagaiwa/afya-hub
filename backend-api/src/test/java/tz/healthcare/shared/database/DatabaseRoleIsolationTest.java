@@ -173,6 +173,26 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void consentAndFacilityChangeHistory_areAppendOnlyForTheirModuleRoles() throws SQLException {
+		String patients = "afya_m_patients";
+		assertThat(attempt(patients, "select count(*) from patients.consent_records")).isNull();
+		assertThat(attempt(patients, "update patients.consent_records set status = 'GRANTED'")).contains("permission denied");
+		assertThat(attempt(patients, "delete from patients.consent_records")).contains("permission denied");
+		assertThat(attempt(patients, "truncate patients.consent_records")).contains("permission denied");
+		assertThat(attempt(patients, "select count(*) from patients.dependants")).isNull();
+		assertThat(attempt(patients, "select count(*) from facilities.facility_change_events")).contains("permission denied");
+
+		String facilities = "afya_m_facilities";
+		assertThat(attempt(facilities, "select count(*) from facilities.facility_change_events")).isNull();
+		assertThat(attempt(facilities, "update facilities.facility_change_events set new_value = 'x'")).contains("permission denied");
+		assertThat(attempt(facilities, "delete from facilities.facility_change_events")).contains("permission denied");
+		assertThat(attempt(facilities, "select count(*) from patients.dependants")).contains("permission denied");
+		// idempotency keys of one module are out of reach of the other
+		assertThat(attempt(facilities, "select count(*) from patients.idempotency_keys")).contains("permission denied");
+		assertThat(attempt(patients, "select count(*) from facilities.idempotency_keys")).contains("permission denied");
+	}
+
+	@Test
 	void facilityModuleRole_canWriteSpatialData_withoutOwningAnything() throws SQLException {
 		String r = "afya_m_facilities";
 		assertThat(attempt(r, "insert into facilities.healthcare_facilities (id, legal_name, facility_type, jurisdiction, "

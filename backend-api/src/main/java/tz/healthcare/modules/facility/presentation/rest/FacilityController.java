@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -59,7 +60,9 @@ class FacilityController {
 	}
 
 	record AffiliationRequest(@NotBlank @Size(min = 2, max = 60) String roleAtFacility,
-			@Size(max = 60) String department) {
+			@Size(max = 60) String department, @NotNull LocalDate startDate,
+			@NotBlank @Pattern(regexp = "^(EMPLOYEE|CONTRACTOR|VISITING|LOCUM)$") String workArrangement,
+			@NotNull Boolean current, LocalDate endDate) {
 	}
 
 	record AffiliationDecisionRequest(@NotBlank @Pattern(regexp = "^(APPROVE|REJECT)$") String decision) {
@@ -67,11 +70,13 @@ class FacilityController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	FacilityView register(@Valid @RequestBody RegisterFacilityRequest r) {
+	FacilityView register(@Valid @RequestBody RegisterFacilityRequest r,
+			@RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String idempotencyKey) {
 		return facilities.register(new RegisterFacilityCommand(r.legalName(), r.tradingName(), r.facilityType(),
 				r.jurisdiction(), r.hfrIdentifier(), r.addressText(), r.latitude(), r.longitude(),
 				new LicenceInput(r.licence().authority(), r.licence().licenceType(), r.licence().licenceNumber(),
-						r.licence().validTo())));
+						r.licence().validTo())),
+				idempotencyKey);
 	}
 
 	@GetMapping("/mine")
@@ -87,7 +92,8 @@ class FacilityController {
 	@PostMapping("/{facilityId}/affiliations")
 	@ResponseStatus(HttpStatus.CREATED)
 	AffiliationView requestAffiliation(@PathVariable UUID facilityId, @Valid @RequestBody AffiliationRequest r) {
-		return facilities.requestAffiliation(facilityId, new AffiliationRequestCommand(r.roleAtFacility(), r.department()));
+		return facilities.requestAffiliation(facilityId, new AffiliationRequestCommand(r.roleAtFacility(), r.department(),
+				r.startDate(), r.workArrangement(), r.current(), r.endDate()));
 	}
 
 	@GetMapping("/{facilityId}/affiliations")

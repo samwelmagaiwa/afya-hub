@@ -18,8 +18,18 @@ mounted under `/api/v<N>`.
 | Professional verification | `GET /api/v1/admin/professional-verifications`, `GET …/{id}`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
 | Facility | `POST /api/v1/facilities`, `GET /api/v1/facilities/mine`, `GET /api/v1/facilities/{id}`, `POST`/`GET /api/v1/facilities/{id}/affiliations`, `POST …/affiliations/{affiliationId}/decision` | facility members; affiliation request by a professional |
 | Facility verification | `GET /api/v1/admin/facility-verifications`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
+| Facility details | `GET /api/v1/facilities/search`, `POST /api/v1/facilities/{id}/licences`, `PATCH /api/v1/facilities/{id}/profile`, `GET /api/v1/facilities/{id}/changes`, `POST`/`GET /api/v1/facilities/{id}/branches`, `POST …/branches/{branchId}/closure` | signed-in user (search), facility members and administrators |
+| Facility licence review | `POST /api/v1/admin/facility-verifications/{id}/licences/{licenceId}/decision` | verification officer |
+| Consent | `GET`/`POST /api/v1/patients/me/consents` | the patient themself |
+| Dependants | `POST`/`GET /api/v1/patients/me/dependants`, `GET …/{dependantId}/identity`, `DELETE …/{dependantId}` | the patient themself |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
 404 not found (also used when the caller may not know the resource exists), 409 conflict, 411/413 body limits,
 422 rule violated, 429 rate limited, 500 generic with a reference. The full contract, with schemas, examples and the rules per route, is in [openapi-v1.yaml](openapi-v1.yaml) (OpenAPI 3.1); a test keeps it in step with the code.
+
+`POST /api/v1/facilities` and `POST /api/v1/patients/me/dependants` accept an optional `Idempotency-Key` header.
+
+Before v1 is released: the affiliation request (`POST /api/v1/facilities/{id}/affiliations`) now also requires
+`startDate`, `workArrangement` and `current` (and `endDate` when not current). That would be a breaking change once
+clients exist; no client uses v1 yet, so it was made in place.

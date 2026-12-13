@@ -11,55 +11,13 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import tz.healthcare.IntegrationTestBase;
 import tz.healthcare.shared.security.Role;
 
 /**
  * See PHASE1_THREAT_MODEL.md: facility context comes from membership (never from the client), non-members cannot even
  * confirm a facility exists, facilities are verified separately, and nobody approves their own affiliation.
  */
-class FacilityFlowIT extends IntegrationTestBase {
-
-	private static String facilityJson(String lat, String lon, String licenceEnd) {
-		return """
-				{"legalName":"Mwanga Clinic %s","facilityType":"CLINIC","jurisdiction":"TZ-MAINLAND",
-				 "hfrIdentifier":"HFR-%s","addressText":"Plot 5, Samora Avenue, Dar es Salaam",
-				 "latitude":%s,"longitude":%s,
-				 "licence":{"authority":"MoH","licenceType":"Clinic licence","licenceNumber":"L-%s","validTo":"%s"}}"""
-				.formatted(UUID.randomUUID().toString().substring(0, 6), UUID.randomUUID().toString().substring(0, 8), lat,
-						lon, UUID.randomUUID().toString().substring(0, 6), licenceEnd);
-	}
-
-	private static String valid() {
-		return facilityJson("-6.79", "39.21", LocalDate.now().plusYears(1).toString());
-	}
-
-	private String register(String sub) throws Exception {
-		return read(mvc.perform(json(as(post("/api/v1/facilities"), sub), valid())).andExpect(status().isCreated())
-				.andExpect(jsonPath("$.status").value("SUBMITTED")).andExpect(jsonPath("$.myRole").value("ADMIN")), "$.id");
-	}
-
-	private String officer() throws Exception {
-		String sub = newSubject();
-		grant(sub, Role.VERIFICATION_OFFICER);
-		return sub;
-	}
-
-	private String verifiedFacility(String adminSub) throws Exception {
-		String id = register(adminSub);
-		mvc.perform(json(as(post("/api/v1/admin/facility-verifications/" + id + "/decision"), officer()),
-				"{\"decision\":\"APPROVE\",\"sourceReference\":\"MoH facility register entry\"}")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("VERIFIED"));
-		return id;
-	}
-
-	private String professional(String sub) throws Exception {
-		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), sub), """
-				{"profession":"NURSE","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
-		return read(mvc.perform(json(as(post("/api/v1/professionals/submissions"), sub),
-				"{\"lookupId\":\"%s\",\"displayName\":\"Neema Kimaro\"}".formatted(lookup))).andExpect(status().isCreated()), "$.id");
-	}
+class FacilityFlowIT extends FacilityTestBase {
 
 	@Test
 	void theCreator_becomesAdmin_andOthersCannotEvenConfirmTheFacilityExists() throws Exception {
@@ -127,7 +85,7 @@ class FacilityFlowIT extends IntegrationTestBase {
 		String nurse = newSubject();
 		String unverified = register(admin);
 		String verified = verifiedFacility(admin);
-		String request = "{\"roleAtFacility\":\"Nurse\",\"department\":\"Maternity\"}";
+		String request = affiliationBody();
 
 		// No professional profile yet.
 		mvc.perform(json(as(post("/api/v1/facilities/" + verified + "/affiliations"), nurse), request))
@@ -160,7 +118,7 @@ class FacilityFlowIT extends IntegrationTestBase {
 		String facility = verifiedFacility(admin);
 		professional(admin);
 		String affiliation = read(mvc.perform(json(as(post("/api/v1/facilities/" + facility + "/affiliations"), admin),
-				"{\"roleAtFacility\":\"Nurse\"}")).andExpect(status().isCreated()), "$.id");
+				affiliationBody())).andExpect(status().isCreated()), "$.id");
 		mvc.perform(json(as(post("/api/v1/facilities/" + facility + "/affiliations/" + affiliation + "/decision"), admin),
 				"{\"decision\":\"APPROVE\"}")).andExpect(status().isForbidden());
 	}
@@ -174,7 +132,7 @@ class FacilityFlowIT extends IntegrationTestBase {
 		String nurse = newSubject();
 		professional(nurse);
 		String affiliation = read(mvc.perform(json(as(post("/api/v1/facilities/" + facilityA + "/affiliations"), nurse),
-				"{\"roleAtFacility\":\"Nurse\"}")).andExpect(status().isCreated()), "$.id");
+				affiliationBody())).andExpect(status().isCreated()), "$.id");
 		// B's admin tries to approve A's request through B's own facility path.
 		mvc.perform(json(as(post("/api/v1/facilities/" + facilityB + "/affiliations/" + affiliation + "/decision"), adminB),
 				"{\"decision\":\"APPROVE\"}")).andExpect(status().isNotFound());
@@ -192,7 +150,7 @@ class FacilityFlowIT extends IntegrationTestBase {
 		String nurse = newSubject();
 		professional(nurse);
 		String affiliation = read(mvc.perform(json(as(post("/api/v1/facilities/" + facility + "/affiliations"), nurse),
-				"{\"roleAtFacility\":\"Nurse\"}")).andExpect(status().isCreated()), "$.id");
+				affiliationBody())).andExpect(status().isCreated()), "$.id");
 		mvc.perform(json(as(post("/api/v1/admin/facility-verifications/" + facility + "/suspension"), officer()),
 				"{\"reason\":\"Licence withdrawn by the council\"}")).andExpect(status().isOk());
 		mvc.perform(json(as(post("/api/v1/facilities/" + facility + "/affiliations/" + affiliation + "/decision"), admin),

@@ -59,7 +59,17 @@ API to Redis (rate limit counters only, no health data); API to regulators (adap
 | T18 | A weak or missing encryption key | I | Application refuses to start without 32-byte keys; key ids support rotation | `FieldCipherTest` |
 | T19 | Emergency route blocked by a login wall, payment, database or Redis outage | D | Public endpoint, static content, rate limiter fails open for this path only | `EmergencyGuidanceIT` |
 | T20 | Unapproved clinical text reaches production | I, T | Production profile refuses to start unless the content is marked approved | `EmergencyGuidanceTest` |
-| T21 | Probing for authorization gaps goes unnoticed | R | Every 403 is audited (rate-limited) | `IdentityAuthorizationIT` |
+| T21 | Probing for authorization gaps goes unnoticed | R | Every 403, by the security layer or by a business rule, is audited with the route pattern only | `IdentityAuthorizationIT` |
+| T22 | Facility search used to list or scrape facilities, or widened with `%`/`_` | I | Verified facilities only; 3 to 60 characters; at most 20 results; wildcards escaped; summary without licences or coordinates; own limit of 30 a minute per user | `FacilityDetailsIT`, `ApiLimitsIT` |
+| T23 | Facility changes its address or hours without a trace | R, T | Only an administrator; every change recorded in an append-only history (trigger and revoked rights) | `FacilityDetailsIT`, `DatabaseRoleIsolationTest` |
+| T24 | An unverified or expired licence makes a facility look operational | S | Licence has its own status decided by an officer; `operational` computed at read time from status and end date | `FacilityDetailsIT` |
+| T25 | Inconsistent affiliation periods (current with an end date, end before start, far-future start) | T | Validated in the service and by a database check | `FacilityDetailsIT` |
+| T26 | A licence, branch or dependant of another account or facility reached by changing an id | I (IDOR) | Every lookup is scoped by facility or guardian; a foreign id is "not found" | `FacilityDetailsIT`, `PatientConsentDependantsIT` |
+| T27 | Consent withdrawn but history lost, or consent recorded against an old notice | R, T | Append-only events; granting needs the current notice version | `PatientConsentDependantsIT` |
+| T28 | An adult, or a claim of authority, is recorded as a verified dependant | S | Under 18 only; authority is `DECLARED`, never verified without evidence; scope limited to booking; expires after a year or at 18 | `PatientConsentDependantsIT` |
+| T29 | Dependant name or date of birth readable in lists, logs or the database | I | Encrypted with row-bound keys; shown only through an audited identity route | `PatientConsentDependantsIT` |
+| T30 | A retried create makes a duplicate; a key replayed by another user or with another request | T, S | `Idempotency-Key` scoped to the caller, 24 hours, keyed hash of the request, different request refused; concurrent duplicates resolve to one | `IdempotencyIT` |
+| T31 | Markup or control characters in free text (names, addresses, summaries, reasons) become stored XSS in a web client | T, I | Facility and professional free text rejects `<`, `>` and control characters; clients must also render text as text | `FreeTextSafetyIT` |
 
 ## 4. Not covered in Phase 1 (recorded so they are not mistaken for done)
 
@@ -67,7 +77,8 @@ API to Redis (rate limit counters only, no health data); API to regulators (adap
   Officers record the source reference and note instead.
 - MFA enforcement for privileged accounts: a Keycloak policy, not testable here (section 31.3).
 - Patient phone OTP and rate limits on OTP: ADR-011 and the Keycloak SMS extension.
-- Dependants, consent records and privacy requests: later in the patient registry and compliance work.
-- Facility branches and services: Phase 2 (service catalogue).
+- Privacy requests (access, correction, erasure) and emergency contacts: not built yet.
+- Adult dependants and verified dependant authority: need the person's own consent and proof of authority (evidence storage).
+- Facility services and capability: Phase 2 (service catalogue).
 - Transactional outbox and events: Phase 3 onward.
 - Anomaly alerts (section 31.10): the audit trail provides the data; alerting needs the monitoring stack.
