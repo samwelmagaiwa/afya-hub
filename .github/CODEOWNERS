@@ -1,0 +1,6 @@
+# Every change needs a review from the owner. Add team handles per area as the team grows.
+*                          @samwelmagaiwa
+/.github/                  @samwelmagaiwa
+/infrastructure/           @samwelmagaiwa
+/backend-api/src/main/java/tz/healthcare/shared/security/ @samwelmagaiwa
+/backend-api/src/main/resources/db/migration/             @samwelmagaiwa
