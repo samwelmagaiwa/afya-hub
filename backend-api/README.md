@@ -7,8 +7,10 @@ See `docs/03_System_Architecture_and_Database_Design.md` sections 20 to 31.
 
 ## Run the tests
 
-    ./mvnw test -Dtest=SecurityBaselineTest      # no database needed
-    ./mvnw test                                   # also starts PostGIS, Redis and RabbitMQ with Testcontainers (needs Docker)
+    ./mvnw test -Dtest='SecurityBaselineTest,JwtValidationTest,Architecture*Test'   # no Docker needed
+    ./mvnw verify                                                               # everything; starts PostGIS, Redis and RabbitMQ with Testcontainers (needs Docker)
+
+The security tests are described in `docs/security/BASELINE_SECURITY_REPORT.md`.
 
 ## Configuration
 

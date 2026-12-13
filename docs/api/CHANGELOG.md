@@ -1,0 +1,46 @@
+# API changelog
+
+Every endpoint is versioned in the path (`/api/v<N>`). Adding an optional field or a new endpoint stays in the current
+version. Removing or renaming a field, changing a type or meaning, or rejecting input that used to be valid is a
+breaking change: it gets a new version, the old version keeps working and is marked deprecated (`Deprecation` and
+`Sunset` headers) with its retirement date recorded here. An architecture test fails the build if a controller is not
+mounted under `/api/v<N>`.
+
+## v1 (current)
+
+| Area | Endpoint | Who |
+|---|---|---|
+| Public | `GET /api/v1/public/emergency-guidance?lang=sw\|en` | anyone, no sign-in |
+| Account | `GET /api/v1/users/me` | signed-in user |
+| Account administration | `GET /api/v1/admin/users/by-subject/{subject}`, `PUT`/`DELETE /api/v1/admin/users/{userId}/roles/{role}`, `POST`/`DELETE /api/v1/admin/users/{userId}/suspension` | platform administrator |
+| Patient | `POST`/`GET /api/v1/patients/me`, `GET /api/v1/patients/me/identity` | the patient themself |
+| Professional | `POST /api/v1/professional-registry/lookups`, `POST /api/v1/professionals/submissions`, `GET /api/v1/professionals/me`, `POST /api/v1/professionals/me/resubmission` | the applicant |
+| Professional verification | `GET /api/v1/admin/professional-verifications`, `GET …/{id}`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
+| Facility | `POST /api/v1/facilities`, `GET /api/v1/facilities/mine`, `GET /api/v1/facilities/{id}`, `POST`/`GET /api/v1/facilities/{id}/affiliations`, `POST …/affiliations/{affiliationId}/decision` | facility members; affiliation request by a professional |
+| Facility verification | `GET /api/v1/admin/facility-verifications`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
+| Facility details | `GET /api/v1/facilities/search`, `POST /api/v1/facilities/{id}/licences`, `PATCH /api/v1/facilities/{id}/profile`, `GET /api/v1/facilities/{id}/changes`, `POST`/`GET /api/v1/facilities/{id}/branches`, `POST …/branches/{branchId}/closure` | signed-in user (search), facility members and administrators |
+| Facility licence review | `POST /api/v1/admin/facility-verifications/{id}/licences/{licenceId}/decision` | verification officer |
+| Consent | `GET`/`POST /api/v1/patients/me/consents` | the patient themself |
+| Dependants | `POST`/`GET /api/v1/patients/me/dependants`, `GET …/{dependantId}/identity`, `DELETE …/{dependantId}` | the patient themself |
+| Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
+
+Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
+404 not found (also used when the caller may not know the resource exists), 409 conflict, 411/413 body limits,
+422 rule violated, 429 rate limited, 500 generic with a reference. The full contract, with schemas, examples and the rules per route, is in [openapi-v1.yaml](openapi-v1.yaml) (OpenAPI 3.1); a test keeps it in step with the code.
+
+`POST /api/v1/facilities` and `POST /api/v1/patients/me/dependants` accept an optional `Idempotency-Key` header.
+
+Before v1 is released: the affiliation request (`POST /api/v1/facilities/{id}/affiliations`) now also requires
+`startDate`, `workArrangement` and `current` (and `endDate` when not current). That would be a breaking change once
+clients exist; no client uses v1 yet, so it was made in place.
+
+Also before v1 is released, made in place because no client uses v1 yet:
+
+- Roles. New role value `SUPER_ADMIN`. Account administration is open to a super admin or a platform admin; only a super
+  admin may grant, remove or suspend an admin-tier account (`SUPER_ADMIN`, `PLATFORM_ADMIN`).
+- `GET /api/v1/users/me` lists the roles that apply to the current token. A staff role is not listed, and not applied,
+  on a token that does not show a second factor (`acr` 2 or higher).
+- Facility membership. The person who registers a facility is its `OWNER` (`myRole` was `ADMIN`). `ADMIN` and `STAFF`
+  keep their meaning; there is exactly one active owner per facility.
+- Profession. New value `LABORATORY_TECHNICIAN`.
+

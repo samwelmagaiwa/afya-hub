@@ -1,0 +1,71 @@
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.tools {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+input {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 4px;
+}
+
+button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #0b5c4a;
+  background: #fff;
+  color: #0b5c4a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #e4e7eb;
+  vertical-align: top;
+}
+
+.id {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.pair {
+  display: block;
+}
+
+.outcome.denied,
+.outcome.failure {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.problem,
+.chain.broken {
+  color: #b42318;
+}
+
+.chain {
+  color: #0b5c4a;
+}

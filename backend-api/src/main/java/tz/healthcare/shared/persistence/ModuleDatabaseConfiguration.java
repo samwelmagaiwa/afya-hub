@@ -1,0 +1,73 @@
+package tz.healthcare.shared.persistence;
+
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+
+/**
+ * One JDBC client and one transaction manager per module that owns tables, each bound to that module's own
+ * database role. Beans are named {@code <schema>Jdbc} and {@code <schema>Tx}; modules inject them by name and use
+ * {@code @Transactional("<schema>Tx")}. All SQL uses bound parameters.
+ */
+@Configuration
+@EnableConfigurationProperties(ModuleDatabaseProperties.class)
+class ModuleDatabaseConfiguration {
+
+	@Bean
+	ModuleDataSources moduleDataSources(JdbcConnectionDetails base, ModuleDatabaseProperties properties) {
+		return new ModuleDataSources(base, properties);
+	}
+
+	@Bean("identityJdbc")
+	JdbcClient identityJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("identity"));
+	}
+
+	@Bean("identityTx")
+	DataSourceTransactionManager identityTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("identity"));
+	}
+
+	@Bean("patientsJdbc")
+	JdbcClient patientsJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("patients"));
+	}
+
+	@Bean("patientsTx")
+	DataSourceTransactionManager patientsTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("patients"));
+	}
+
+	@Bean("professionalsJdbc")
+	JdbcClient professionalsJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("professionals"));
+	}
+
+	@Bean("professionalsTx")
+	DataSourceTransactionManager professionalsTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("professionals"));
+	}
+
+	@Bean("facilitiesJdbc")
+	JdbcClient facilitiesJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("facilities"));
+	}
+
+	@Bean("facilitiesTx")
+	DataSourceTransactionManager facilitiesTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("facilities"));
+	}
+
+	@Bean("auditJdbc")
+	JdbcClient auditJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("audit"));
+	}
+
+	@Bean("auditTx")
+	DataSourceTransactionManager auditTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("audit"));
+	}
+}

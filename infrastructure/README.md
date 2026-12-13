@@ -25,12 +25,12 @@ Ports differ from the defaults so the stack does not clash with other local cont
 - Exact image versions; `no-new-privileges`; capabilities dropped; read-only root filesystem where the image allows it.
 - Nothing is published except on `127.0.0.1`, and only by the dev overlay file.
 - Every secret comes from `docker/.env`; a missing value stops Compose. `.env` is Git-ignored, `.env.example` is committed.
-- PostgreSQL has three accounts: `afya_migrator` (Flyway: may create schemas and tables), `afya_app` (the API: data access only, cannot change the schema) and `keycloak` (its own database only). No account is a superuser.
+- PostgreSQL roles (no superusers; every role has a connection limit): `afya_migrator` (Flyway: may create schemas and tables), one `afya_m_<schema>` login role per module (reads and writes only its own schema; cannot change any schema), `afya_app` (connection and health checks only; no data rights) and `keycloak` (its own database only). Each module role has its own generated password in `.env`. `backend-api/src/test/.../DatabaseRoleIsolationTest` proves this against the real init script.
 - Keycloak realm `afya` is imported from `keycloak/realm-config/afya-realm.json`: Authorization Code with PKCE (S256) for the five portals and `afya-mobile`; direct password grants off; brute-force protection on; 5-minute access tokens with rotating refresh tokens; every access token carries the audience `afya-api`; the roles are patient, professional, facility_admin, platform_admin, support_agent, compliance_officer. The realm has no users and no credentials.
 
 ## Running the API against the stack
 
-Export (values from `docker/.env`): `DB_URL=jdbc:postgresql://127.0.0.1:5433/afya`, `DB_USER=afya_app`, `DB_PASSWORD=$AFYA_APP_PASSWORD`, `FLYWAY_USER=afya_migrator`, `FLYWAY_PASSWORD=$AFYA_MIGRATOR_PASSWORD`, `REDIS_HOST=127.0.0.1`, `REDIS_PORT=6380`, `REDIS_PASSWORD`, `RABBITMQ_HOST=127.0.0.1`, `RABBITMQ_PORT=5673`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_VHOST=afya`, `KEYCLOAK_ISSUER_URI=http://127.0.0.1:8180/realms/afya`; then `./mvnw spring-boot:run` in `backend-api`.
+Export (values from `docker/.env`): `DB_URL=jdbc:postgresql://127.0.0.1:5433/afya`, `DB_USER=afya_app` (connection only; each module will get its own datasource and role), `DB_PASSWORD=$AFYA_APP_PASSWORD`, `FLYWAY_USER=afya_migrator`, `FLYWAY_PASSWORD=$AFYA_MIGRATOR_PASSWORD`, `REDIS_HOST=127.0.0.1`, `REDIS_PORT=6380`, `REDIS_PASSWORD`, `RABBITMQ_HOST=127.0.0.1`, `RABBITMQ_PORT=5673`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_VHOST=afya`, `KEYCLOAK_ISSUER_URI=http://127.0.0.1:8180/realms/afya`; then `./mvnw spring-boot:run` in `backend-api`.
 
 ## Not done yet
 

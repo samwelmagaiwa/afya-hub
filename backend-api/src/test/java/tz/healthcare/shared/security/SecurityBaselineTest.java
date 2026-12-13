@@ -1,5 +1,6 @@
 package tz.healthcare.shared.security;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -24,7 +26,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import tz.healthcare.shared.api.SystemController;
+import tz.healthcare.shared.audit.AuditRecorder;
 import tz.healthcare.shared.error.GlobalExceptionHandler;
+import tz.healthcare.shared.web.RateLimiter;
 
 /**
  * Security baseline tests: authentication, deny by default, token rejection, security headers, CORS and
@@ -41,6 +45,22 @@ class SecurityBaselineTest {
 
 	@MockitoBean
 	JwtDecoder jwtDecoder;
+
+	@MockitoBean
+	ActorDirectory actorDirectory;
+
+	@MockitoBean
+	AuditRecorder auditRecorder;
+
+	@MockitoBean
+	RateLimiter rateLimiter;
+
+	@BeforeEach
+	void permitRequestsAndKnownActor() {
+		when(rateLimiter.tryAcquire(anyString(), anyString(), anyInt())).thenReturn(true);
+		when(actorDirectory.resolve(anyString())).thenAnswer(inv ->
+				new Actor(java.util.UUID.randomUUID(), inv.getArgument(0), java.util.Set.of()));
+	}
 
 	@Test
 	void requestWithoutToken_isRejectedWith401() throws Exception {

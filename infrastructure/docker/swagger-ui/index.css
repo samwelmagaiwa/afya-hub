@@ -1,0 +1,8 @@
+/* Keeps the API document readable on wide screens: a centred column instead of the full window width. */
+html { box-sizing: border-box; overflow-y: scroll; }
+*, *:before, *:after { box-sizing: inherit; }
+body { margin: 0; background: #fafafa; }
+
+.swagger-ui .wrapper,
+.swagger-ui .topbar .wrapper { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.swagger-ui .information-container .info { margin: 30px 0; }

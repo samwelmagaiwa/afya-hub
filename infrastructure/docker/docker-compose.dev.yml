@@ -19,3 +19,23 @@ services:
   keycloak:
     ports:
       - "127.0.0.1:8180:8080"
+
+  # API documentation (read-only): renders docs/api/openapi-v1.yaml. "Try it out" is switched off, so this page never
+  # sends requests or handles tokens. It exists only in this development overlay.
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.17.14
+    restart: unless-stopped
+    environment:
+      SWAGGER_JSON: /spec/openapi-v1.yaml
+      SUPPORTED_SUBMIT_METHODS: "[]"
+      DEEP_LINKING: "true"
+    volumes:
+      - ../../docs/api/openapi-v1.yaml:/spec/openapi-v1.yaml:ro
+      - ./swagger-ui/index.css:/usr/share/nginx/html/index.css:ro
+    ports:
+      - "127.0.0.1:8190:8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]   # nginx drops to its own user at start-up
+    networks: [afya]

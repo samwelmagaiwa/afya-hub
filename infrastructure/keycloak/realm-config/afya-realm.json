@@ -69,9 +69,12 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
+        "post.logout.redirect.uris": "+",
+        "default.acr.values": "2"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -109,9 +112,12 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
+        "post.logout.redirect.uris": "+",
+        "default.acr.values": "2"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -149,9 +155,12 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
+        "post.logout.redirect.uris": "+",
+        "default.acr.values": "2"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -189,9 +198,12 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
+        "post.logout.redirect.uris": "+",
+        "default.acr.values": "2"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -229,9 +241,12 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
+        "post.logout.redirect.uris": "+",
+        "default.acr.values": "2"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -270,6 +285,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -289,5 +306,125 @@
         }
       ]
     }
-  ]
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "browser-mfa-stepup",
+      "description": "Password for everyone (level 1). Staff portals ask for level 2 and add a one-time code (docs/security/MFA_THREAT_MODEL.md).",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10
+        },
+        {
+          "authenticatorFlow": true,
+          "userSetupAllowed": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "flowAlias": "browser-mfa-stepup forms"
+        }
+      ]
+    },
+    {
+      "alias": "browser-mfa-stepup forms",
+      "description": "Level 1 then level 2",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "userSetupAllowed": false,
+          "requirement": "CONDITIONAL",
+          "priority": 10,
+          "flowAlias": "browser-mfa-stepup level 1"
+        },
+        {
+          "authenticatorFlow": true,
+          "userSetupAllowed": false,
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "flowAlias": "browser-mfa-stepup level 2"
+        }
+      ]
+    },
+    {
+      "alias": "browser-mfa-stepup level 1",
+      "description": "Username and password",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "conditional-level-of-authentication",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorConfig": "loa1"
+        },
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "alias": "browser-mfa-stepup level 2",
+      "description": "One-time code (enrolled at the first sign-in that needs it)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "conditional-level-of-authentication",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorConfig": "loa2"
+        },
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "loa1",
+      "config": {
+        "loa-condition-level": "1",
+        "loa-max-age": "36000"
+      }
+    },
+    {
+      "alias": "loa2",
+      "config": {
+        "loa-condition-level": "2",
+        "loa-max-age": "36000"
+      }
+    }
+  ],
+  "browserFlow": "browser-mfa-stepup",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyInitialCounter": 0,
+  "otpPolicyCodeReusable": false
 }

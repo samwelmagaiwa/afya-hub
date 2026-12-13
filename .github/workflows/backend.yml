@@ -1,12 +1,11 @@
 name: backend-api
 
-# Runs only when the backend (or this workflow) changes.
+# Runs on every pull request so that its checks can be required before merging (a path filter would leave the
+# required check waiting forever on a pull request that does not touch this folder).
 on:
   push:
     branches: [master]
-    paths: ["backend-api/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend-api/**", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read
