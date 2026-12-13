@@ -28,6 +28,10 @@ public enum Permission {
 	PRIVACY_REQUEST_MANAGE(Scope.GLOBAL, false),
 	INCIDENT_MANAGE(Scope.GLOBAL, false),
 
+	// ---- Discovery: any signed-in person looking for care or for a place to work -----------------------------------
+	/** Search verified facilities and professionals near a place. Public facts only. */
+	DISCOVERY_SEARCH(Scope.GLOBAL, false),
+
 	// ---- Patient: own data only --------------------------------------------------------------------------------
 	PATIENT_PROFILE_MANAGE(Scope.OWN, false),
 	DEPENDANT_MANAGE(Scope.OWN, false),

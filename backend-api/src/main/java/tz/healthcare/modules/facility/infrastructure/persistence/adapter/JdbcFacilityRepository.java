@@ -258,6 +258,100 @@ class JdbcFacilityRepository implements FacilityRepository {
 	}
 
 	@Override
+	public java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>> findServices(
+			UUID facilityId) {
+		return findServicesOf(List.of(facilityId)).getOrDefault(facilityId, java.util.Map.of());
+	}
+
+	@Override
+	public java.util.Map<UUID, java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>>> findServicesOf(
+			java.util.Collection<UUID> facilityIds) {
+		java.util.Map<UUID, java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>>> out = new java.util.HashMap<>();
+		if (facilityIds.isEmpty()) {
+			return out;
+		}
+		jdbc.sql("""
+				SELECT facility_id, family, mode FROM facilities.facility_services
+				 WHERE facility_id IN (:ids) ORDER BY family, mode""").param("ids", facilityIds).query((rs, n) -> {
+			out.computeIfAbsent(rs.getObject("facility_id", UUID.class), k -> new java.util.EnumMap<>(
+					tz.healthcare.shared.model.ServiceFamily.class))
+					.computeIfAbsent(tz.healthcare.shared.model.ServiceFamily.valueOf(rs.getString("family")),
+							k -> java.util.EnumSet.noneOf(tz.healthcare.shared.model.ServiceMode.class))
+					.add(tz.healthcare.shared.model.ServiceMode.valueOf(rs.getString("mode")));
+			return null;
+		}).list();
+		return out;
+	}
+
+	@Override
+	public void replaceServices(UUID facilityId,
+			java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>> services) {
+		jdbc.sql("DELETE FROM facilities.facility_services WHERE facility_id = :f").param("f", facilityId).update();
+		services.forEach((family, modes) -> modes.forEach(mode -> jdbc.sql("""
+				INSERT INTO facilities.facility_services (facility_id, family, mode) VALUES (:f, :fam, :mode)""")
+				.param("f", facilityId).param("fam", family.name()).param("mode", mode.name()).update()));
+	}
+
+	@Override
+	public List<tz.healthcare.shared.ports.FacilityDirectory.FacilityHit> findVerifiedNear(double latitude,
+			double longitude, int radiusMeters, tz.healthcare.shared.ports.FacilityDirectory.Filter filter,
+			int weekday, java.time.LocalTime now, int limit) {
+		// All values are bound parameters. Open-now is null when no hours are published, so "unknown" is never
+		// shown as open. The point is used here and nowhere else.
+		return jdbc.sql("""
+				SELECT * FROM (
+				  SELECT f.id, coalesce(f.trading_name, f.legal_name) AS name, f.facility_type, f.jurisdiction,
+				         f.address_text, ST_Y(CAST(f.location AS geometry)) AS lat, ST_X(CAST(f.location AS geometry)) AS lon,
+				         ST_Distance(f.location, CAST(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) AS geography)) AS dist,
+				         CASE WHEN NOT EXISTS (SELECT 1 FROM facilities.facility_operating_hours h WHERE h.facility_id = f.id)
+				              THEN NULL
+				              ELSE EXISTS (SELECT 1 FROM facilities.facility_operating_hours h
+				                            WHERE h.facility_id = f.id AND h.weekday = :wd
+				                              AND CAST(:now AS time) >= h.opens AND CAST(:now AS time) < h.closes) END AS open_now
+				    FROM facilities.healthcare_facilities f
+				   WHERE f.status = 'VERIFIED'
+				     AND ST_DWithin(f.location, CAST(ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) AS geography), :radius)
+				     AND (CAST(:type AS varchar) IS NULL OR f.facility_type = :type)
+				     AND (CAST(:like AS varchar) IS NULL OR lower(f.legal_name) LIKE :like ESCAPE '\\'
+				          OR lower(coalesce(f.trading_name, '')) LIKE :like ESCAPE '\\')
+				     AND (CAST(:family AS varchar) IS NULL OR EXISTS (
+				            SELECT 1 FROM facilities.facility_services s
+				             WHERE s.facility_id = f.id AND s.family = :family
+				               AND (CAST(:mode AS varchar) IS NULL OR s.mode = :mode)))
+				) r
+				WHERE (NOT :openOnly OR r.open_now IS TRUE)
+				ORDER BY (r.open_now IS TRUE) DESC, r.dist, r.id
+				LIMIT :limit""").param("lat", latitude).param("lon", longitude).param("radius", radiusMeters)
+				.param("wd", weekday).param("now", java.sql.Time.valueOf(now)).param("type", filter.type())
+				.param("like", filter.likeText() == null ? null : "%" + filter.likeText() + "%")
+				.param("family", filter.service() == null ? null : filter.service().name())
+				.param("mode", filter.mode() == null ? null : filter.mode().name())
+				.param("openOnly", filter.openNowOnly()).param("limit", limit)
+				.query((rs, n) -> new tz.healthcare.shared.ports.FacilityDirectory.FacilityHit(
+						rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("facility_type"),
+						rs.getString("jurisdiction"), rs.getString("address_text"), rs.getDouble("lat"),
+						rs.getDouble("lon"), rs.getDouble("dist"), (Boolean) rs.getObject("open_now"),
+						java.util.Map.of()))
+				.list();
+	}
+
+	@Override
+	public List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
+			java.util.Collection<UUID> facilityIds) {
+		if (facilityIds.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.sql("""
+				SELECT facility_id, professional_id, role_at_facility FROM facilities.facility_affiliations
+				 WHERE facility_id IN (:ids) AND status = 'APPROVED' AND is_current AND start_date <= CURRENT_DATE
+				 ORDER BY facility_id, professional_id""").param("ids", facilityIds)
+				.query((rs, n) -> new tz.healthcare.shared.ports.FacilityDirectory.Affiliate(
+						rs.getObject("facility_id", UUID.class), rs.getObject("professional_id", UUID.class),
+						rs.getString("role_at_facility")))
+				.list();
+	}
+
+	@Override
 	public void updateProfile(UUID facilityId, String tradingName, String addressText, GeoPoint location) {
 		jdbc.sql("""
 				UPDATE facilities.healthcare_facilities

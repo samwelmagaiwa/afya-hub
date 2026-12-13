@@ -140,7 +140,9 @@ class AccessMatrixTest {
 	@Test
 	void aPatient_hasOnlyOwnScopedRights() {
 		for (Permission p : AccessMatrix.of("PATIENT")) {
-			assertThat(p.scope()).as(p.name()).isEqualTo(Permission.Scope.OWN);
+			if (p != DISCOVERY_SEARCH) {
+				assertThat(p.scope()).as(p.name()).isEqualTo(Permission.Scope.OWN);
+			}
 		}
 	}
 
@@ -162,10 +164,21 @@ class AccessMatrixTest {
 	void facilityRoles_holdOnlyFacilityPermissions() {
 		for (String who : List.of("FACILITY:OWNER", "FACILITY:ADMIN", "FACILITY:STAFF")) {
 			for (Permission p : AccessMatrix.of(who)) {
+				if (p == DISCOVERY_SEARCH) {
+					continue;
+				}
 				assertThat(p.scope()).as(who + " " + p).isEqualTo(Permission.Scope.FACILITY);
 				assertThat(p.clinical()).as(who + " " + p).isFalse();
 			}
 		}
+	}
+
+	@Test
+	void discoverySearch_isForPeopleLookingForCareOrWork_notForPlatformStaff_andIsNeverClinical() {
+		assertThat(DISCOVERY_SEARCH.clinical()).isFalse();
+		assertThat(holdersOf(DISCOVERY_SEARCH)).contains("PATIENT", "PROFESSION:MEDICAL_PRACTITIONER",
+				"PROFESSION:PHARMACIST", "FACILITY:OWNER", "FACILITY:STAFF")
+				.noneMatch(h -> h.startsWith("PLATFORM:"));
 	}
 
 	@Test

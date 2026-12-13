@@ -77,4 +77,8 @@ public final class FacilityDtos {
 
 	public record AffiliationDecisionCommand(String decision) {
 	}
+
+	/** One service family and the ways the facility says it delivers it. */
+	public record ServiceOffer(String family, java.util.List<String> modes) {
+	}
 }

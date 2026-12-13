@@ -138,6 +138,14 @@ afya:
     # Lower limits for GET requests that could be used to scrape or enumerate (prefix match).
     strict-read-paths:
       "[/api/v1/facilities/search]": 30
+      "[/api/v1/discovery]": 30     # both discovery searches share one bucket per user
+
+  discovery:
+    # Search rings in kilometres. A search starts at the smallest ring that covers the radius asked for and widens
+    # only while it finds fewer than min-results. Rural areas may need larger rings (never above 500).
+    rings-km: [5, 10, 20, 50]
+    min-results: 1
+    max-results: 50
 
   limits:
     max-body-bytes: 65536

@@ -57,6 +57,25 @@ public interface FacilityRepository {
 
 	void insertChange(UUID facilityId, ChangeEvent event);
 
+	// ---- services a facility says it offers, and discovery ----
+
+	java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>> findServices(
+			UUID facilityId);
+
+	void replaceServices(UUID facilityId,
+			java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>> services);
+
+	java.util.Map<UUID, java.util.Map<tz.healthcare.shared.model.ServiceFamily, java.util.Set<tz.healthcare.shared.model.ServiceMode>>> findServicesOf(
+			java.util.Collection<UUID> facilityIds);
+
+	/** Verified facilities near a point, with {@code open now} worked out for the given weekday (1 to 7) and time. */
+	List<tz.healthcare.shared.ports.FacilityDirectory.FacilityHit> findVerifiedNear(double latitude, double longitude,
+			int radiusMeters, tz.healthcare.shared.ports.FacilityDirectory.Filter filter, int weekday,
+			java.time.LocalTime now, int limit);
+
+	List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
+			java.util.Collection<UUID> facilityIds);
+
 	List<ChangeEvent> findChanges(UUID facilityId, int limit);
 
 	/** Throws a conflict if the facility already has a branch with this name. */

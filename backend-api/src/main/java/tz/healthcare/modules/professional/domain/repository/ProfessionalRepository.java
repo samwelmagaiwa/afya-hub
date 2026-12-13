@@ -32,6 +32,13 @@ public interface ProfessionalRepository {
 
 	Optional<ProfessionalProfile> findProfile(UUID id);
 
+	/**
+	 * Professionals who may be shown to the public: profile verified, registration verified and active and not past
+	 * its end date. Only the fields that may be shown.
+	 */
+	List<tz.healthcare.shared.ports.ProfessionalCatalogue.Discoverable> findDiscoverable(
+			java.util.Collection<UUID> ids, String professionCode);
+
 	Optional<ProfessionalRegistration> findRegistration(UUID professionalId);
 
 	List<ProfessionalProfile> findByStatus(ProfessionalStatus status, int limit, int offset);
