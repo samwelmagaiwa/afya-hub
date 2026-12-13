@@ -5,38 +5,12 @@ info:
   version: 1.0.0
   summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation).
   description: |
-    The API behind the mobile app and the web portals. This document covers **Phase 1**: accounts and roles,
-    the patient registry, professional and facility registration with manual verification, the audit trail and
-    the public emergency guidance.
+    Phase 1: accounts and roles, patient registry, professional and facility verification, audit trail, emergency guidance.
 
-    ## Conventions
-
-    | Topic | Rule |
-    |---|---|
-    | Versioning | Every path starts with `/api/v1`. A breaking change gets a new version (`/api/v2`); the old one keeps working and is marked deprecated with `Deprecation` and `Sunset` headers. Adding an optional field or a new endpoint is not breaking. |
-    | Sign-in | OAuth 2.0 / OpenID Connect through Keycloak, Authorization Code with PKCE. Send the access token as `Authorization: Bearer <token>`. Only `GET /api/v1/public/emergency-guidance` works without it. |
-    | Who you are | The token proves identity only. Roles and account status are read from the platform database on every request; role claims in the token are ignored. A suspended account gets `401`. |
-    | Ownership | There is no patient id, user id or facility tenant id in any request that acts "as me". Routes under `/me` always mean the signed-in person. A facility id in a path only names the facility being asked about, and your membership in it is checked. |
-    | Unknown fields | A request body with a field not listed in its schema is rejected with `400`. Server-controlled fields (status, ids, verification results) cannot be set by a client. |
-    | Not found | `404` is also returned when you are not allowed to know that something exists, so existence cannot be probed. |
-    | Errors | One format for every error: RFC 9457 problem details. Messages never include internals, SQL, paths or the values you sent. A `500` carries a `reference` you can quote to support. |
-    | Rate limits | Per signed-in user (or per address when anonymous) each minute, with a lower limit for state-changing requests on registration, lookup and decision routes. Over the limit: `429` with `Retry-After`. If the limiter store is down the API refuses requests (`503`), except the emergency guidance. |
-    | Request size | Bodies over the configured limit (default 64 KiB) get `413`. A body sent without a declared length (chunked) gets `411`. |
-    | Correlation | Send an optional `X-Correlation-Id` (8 to 64 letters, digits or hyphens). The response always returns the one used. |
-    | Audit | Sensitive reads and every state change are recorded in an append-only, hash-chained audit trail. Audit entries hold identifiers and the action only, never personal data. |
-    | Personal data | Names, dates of birth, phone numbers and professional registration numbers are encrypted at rest and appear only where a route below says so. |
-
-    ## Roles
-
-    `PLATFORM_ADMIN` manages accounts and roles only; it cannot read clinical data or the audit trail.
-    `VERIFICATION_OFFICER` decides professional and facility applications.
-    `COMPLIANCE_OFFICER` and `DPO_SECURITY_OFFICER` read the audit trail.
-    `CLINICAL_REVIEWER` and `SUPPORT_AGENT` exist but have no Phase 1 routes yet.
-    Every person who signs in can register as a patient, apply as a professional or register a facility.
-
-    ## Emergencies
-
-    The emergency guidance is fixed text. This platform is not an emergency dispatch or ambulance service.
+    - **Versioned:** every path starts with `/api/v1`.
+    - **Sign-in:** Keycloak token, `Authorization: Bearer <token>`. Only the emergency guidance is public.
+    - **Roles:** read from the database on every request, never from the token.
+    - **Errors:** RFC 9457 problem details, with no internals or submitted values.
   contact:
     name: Afya Hub engineering
   license:
