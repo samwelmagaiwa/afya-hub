@@ -18,7 +18,7 @@ info:
     identifier: LicenseRef-Proprietary
 
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:8185
     description: Local development
   - url: https://api.example.tz
     description: Placeholder for staging and production (not yet provisioned)

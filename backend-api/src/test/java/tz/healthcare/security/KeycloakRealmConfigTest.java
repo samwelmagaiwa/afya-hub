@@ -1,0 +1,83 @@
+package tz.healthcare.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * The Keycloak realm file is reviewed as code (HCP-ARCH-003 section 31.3). These checks protect what the backend
+ * relies on and what the clients must not be allowed to do. The first one exists because a live sign-in showed
+ * access tokens without a subject: the clients did not list Keycloak's {@code basic} scope, which supplies {@code sub},
+ * and the backend rightly refuses a token with no subject.
+ */
+class KeycloakRealmConfigTest {
+
+	private static final Path REALM = Path.of("..", "infrastructure", "keycloak", "realm-config", "afya-realm.json");
+
+	private static JsonNode realm() throws IOException {
+		return new ObjectMapper().readTree(Files.readString(REALM));
+	}
+
+	@Test
+	void everyClient_getsTheBasicScope_soAccessTokensCarryASubject() throws IOException {
+		for (JsonNode client : realm().get("clients")) {
+			assertThat(texts(client.get("defaultClientScopes"))).as(client.get("clientId").asString())
+					.contains("basic");
+		}
+	}
+
+	@Test
+	void everyClient_isAPublicPkceClient_withNoSecretAndNoPasswordOrImplicitFlow() throws IOException {
+		JsonNode clients = realm().get("clients");
+		assertThat(clients.size()).isGreaterThanOrEqualTo(6);
+		for (JsonNode client : clients) {
+			String id = client.get("clientId").asString();
+			assertThat(client.get("publicClient").asBoolean()).as(id + " public").isTrue();
+			assertThat(client.has("secret")).as(id + " has no secret").isFalse();
+			assertThat(client.get("standardFlowEnabled").asBoolean()).as(id + " code flow").isTrue();
+			assertThat(client.get("implicitFlowEnabled").asBoolean()).as(id + " implicit").isFalse();
+			assertThat(client.get("directAccessGrantsEnabled").asBoolean()).as(id + " password grant").isFalse();
+			assertThat(client.get("attributes").get("pkce.code.challenge.method").asString()).as(id + " PKCE")
+					.isEqualTo("S256");
+		}
+	}
+
+	@Test
+	void everyClient_getsTheApiAudience_andOnlyExactRedirectOrigins() throws IOException {
+		for (JsonNode client : realm().get("clients")) {
+			String id = client.get("clientId").asString();
+			boolean audience = false;
+			for (JsonNode mapper : client.get("protocolMappers")) {
+				audience |= "afya-api".equals(mapper.get("config").get("included.custom.audience").asString());
+			}
+			assertThat(audience).as(id + " audience mapper").isTrue();
+			for (JsonNode uri : client.get("redirectUris")) {
+				assertThat(uri.asString()).as(id + " redirect URI").doesNotStartWith("*").isNotEqualTo("/*");
+			}
+			for (JsonNode origin : client.get("webOrigins")) {
+				assertThat(origin.asString()).as(id + " web origin").isNotEqualTo("*");
+			}
+		}
+	}
+
+	@Test
+	void theRealm_protectsAgainstBruteForce_andKeepsAccessTokensShort() throws IOException {
+		JsonNode realm = realm();
+		assertThat(realm.get("bruteForceProtected").asBoolean()).isTrue();
+		assertThat(realm.get("revokeRefreshToken").asBoolean()).isTrue();
+		assertThat(realm.get("accessTokenLifespan").asInt()).isLessThanOrEqualTo(900);
+		assertThat(realm.get("registrationAllowed").asBoolean()).isFalse();
+	}
+
+	private static java.util.List<String> texts(JsonNode array) {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		array.forEach(n -> out.add(n.asString()));
+		return out;
+	}
+}

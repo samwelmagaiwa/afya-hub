@@ -72,6 +72,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -112,6 +114,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -152,6 +156,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -192,6 +198,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -232,6 +240,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",
@@ -270,6 +280,8 @@
         "post.logout.redirect.uris": "+"
       },
       "defaultClientScopes": [
+        "basic",
+        "acr",
         "web-origins",
         "profile",
         "email",

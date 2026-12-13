@@ -1,0 +1,82 @@
+<h1>Audit trail</h1>
+
+<section class="tools">
+  <form (ngSubmit)="apply()">
+    <label for="action">Action</label>
+    <input
+      id="action"
+      name="action"
+      [(ngModel)]="action"
+      maxlength="64"
+      autocomplete="off"
+      placeholder="ACCESS_DENIED"
+    />
+    <button type="submit">Filter</button>
+  </form>
+  <button type="button" (click)="verify()">Verify the chain</button>
+</section>
+
+@if (filterError(); as message) {
+  <p class="problem" role="alert">{{ message }}</p>
+}
+
+@if (chain(); as result) {
+  <p class="chain" [class.broken]="!result.intact" role="status">
+    @if (result.intact) {
+      The chain is intact: {{ result.eventsChecked }} events checked.
+    } @else {
+      The chain is broken at event {{ result.firstBrokenSeq }}. {{ result.eventsChecked }} events
+      were checked. Report this to the security officer.
+    }
+  </p>
+}
+@if (chainError(); as message) {
+  <p class="problem" role="alert">{{ message }}</p>
+}
+
+@if (error(); as message) {
+  <p class="problem" role="alert">{{ message }}</p>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Time</th>
+      <th>Action</th>
+      <th>Outcome</th>
+      <th>Actor</th>
+      <th>Resource</th>
+      <th>Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (event of events(); track event.seq) {
+      <tr>
+        <td>{{ event.seq }}</td>
+        <td>{{ event.occurredAt | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+        <td>{{ event.action }}</td>
+        <td [class]="'outcome ' + event.outcome.toLowerCase()">{{ event.outcome }}</td>
+        <td class="id">{{ event.actorUserId ?? 'system' }}</td>
+        <td>
+          {{ event.resourceType ?? '' }} <span class="id">{{ event.resourceId ?? '' }}</span>
+        </td>
+        <td>
+          @for (pair of detailPairs(event); track pair[0]) {
+            <span class="pair">{{ pair[0] }}: {{ pair[1] }}</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+@if (empty()) {
+  <p>No events to show.</p>
+}
+@if (loading()) {
+  <p role="status">Loading…</p>
+}
+@if (hasMore() && !loading()) {
+  <button type="button" (click)="more()">Show older events</button>
+}

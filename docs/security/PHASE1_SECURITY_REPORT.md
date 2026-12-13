@@ -4,7 +4,7 @@ Scope: backend Phase 1 (identity, audit, patient registry, professional registry
 registry, emergency signposting). Threat model: [PHASE1_THREAT_MODEL.md](PHASE1_THREAT_MODEL.md). Standard:
 HCP-ARCH-003 section 31.
 
-Run of record: `./mvnw -o verify` in `backend-api`, 195 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
+Run of record: `./mvnw -o verify` in `backend-api`, 199 tests, 0 failures, against real PostgreSQL/PostGIS, Redis and
 RabbitMQ containers (including a versioned-path architecture rule). The count before the later changes below was 161.
 
 Later changes, found while verifying this report against the code: public routes now ignore any `Authorization` header
@@ -120,3 +120,23 @@ truncated when the event is created (`NewAuditEvent`). Covered by `AuditIntegrit
 7. **Scanners not run locally:** trivy, gitleaks and semgrep are not installed on this machine. The secret scan runs in CI
    and passed on PR #2 for the commits already pushed, not for this uncommitted work.
 8. **Officer access to full registration numbers** is audited per view, but there is no alert on unusual volume.
+
+## Web sign-in and the compliance portal's audit viewer
+
+Threat model: [WEB_AUTH_THREAT_MODEL.md](WEB_AUTH_THREAT_MODEL.md), written before the code.
+
+| Item | Status |
+|---|---|
+| Authorization Code with PKCE, public client, no secret; tokens in memory only; return path checked | Verified and passing (unit tests) |
+| Bearer token sent only to the API origin; 401 handling without a loop; plain error messages | Verified and passing (unit tests) |
+| Role guard reads roles from the backend; the backend still decides | Verified and passing (unit tests); backend enforcement was verified earlier |
+| API text shown only as text (no HTML) | Verified and passing (component test with markup in the data) |
+| Production build without source maps; `npm audit` clean | Verified |
+| Real sign-in against Keycloak, CORS preflight, no CSP violations, refused account (no loop) | Verified in a browser against the dev stack |
+| Realm file gives access tokens a subject (`basic` scope); realm file checked as code | Defect found by the live run and fixed; `KeycloakRealmConfigTest` (4 tests) guards it |
+| Signed-in officer sees the audit trail, chain verification, filter check, empty browser storage, sign-out | Verified in a browser against the dev stack |
+| Expired or revoked token mid-session, silent renewal, suspended account in a browser | Implemented but not tested live (unit tests only) |
+| CSP, HSTS and the other headers in production | Not implemented: a gateway task |
+| MFA for privileged accounts | Blocked: Keycloak policy, still open |
+| Other four portals, patient and facility screens, officer queue | Not implemented: only the shared library and the compliance portal's audit viewer exist |
+| Swahili messages in the portals | Not implemented: messages are English; the i18n library is empty |
