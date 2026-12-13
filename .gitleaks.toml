@@ -1,0 +1,9 @@
+# Keep gitleaks' default rules for the whole repository.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Throwaway keys used only by the automated tests; they protect nothing and are never used elsewhere"
+paths = [
+  '''backend-api/src/test/resources/application-test\.yml''',
+]
