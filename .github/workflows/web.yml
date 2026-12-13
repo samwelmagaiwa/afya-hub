@@ -3,9 +3,7 @@ name: web
 on:
   push:
     branches: [master]
-    paths: ["web/**", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["web/**", ".github/workflows/web.yml"]
 
 permissions:
   contents: read
