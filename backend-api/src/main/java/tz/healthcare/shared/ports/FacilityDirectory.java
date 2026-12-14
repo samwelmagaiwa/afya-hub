@@ -3,6 +3,7 @@ package tz.healthcare.shared.ports;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +33,16 @@ public interface FacilityDirectory {
 	 * @param likeText   text already escaped for LIKE, matched against the names, or null
 	 * @param openNowOnly only facilities known to be open now
 	 */
+	/** The facility if it is verified now; empty for a facility that is submitted, rejected, suspended or unknown. */
+	Optional<VerifiedFacility> verifiedFacility(UUID facilityId);
+
+	/** True if the professional's affiliation with the facility is approved, current and started. */
+	boolean isApprovedAffiliate(UUID facilityId, UUID professionalId);
+
+	record VerifiedFacility(UUID id, String name, String type, String addressText,
+			Map<ServiceFamily, Set<ServiceMode>> services) {
+	}
+
 	record Filter(ServiceFamily service, ServiceMode mode, String type, String likeText, boolean openNowOnly) {
 	}
 

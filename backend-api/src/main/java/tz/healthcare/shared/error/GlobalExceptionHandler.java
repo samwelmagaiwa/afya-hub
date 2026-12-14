@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -78,6 +79,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		List<String> fields = ex.getBindingResult().getFieldErrors().stream().map(e -> e.getField()).distinct().toList();
 		ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Invalid request", "The request is not valid.");
 		problem.setProperty("fields", fields);
+		return ResponseEntity.badRequest().body(problem);
+	}
+
+	/**
+	 * A path, query or header value of the wrong type (a date that is not a date, an id that is not a UUID). Spring's
+	 * default message repeats the submitted value; this one names only the parameter.
+	 */
+	@Override
+	protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException ex, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Invalid request", "The request is not valid.");
+		String name = ex.getPropertyName();
+		problem.setProperty("fields", name == null ? List.of() : List.of(name));
 		return ResponseEntity.badRequest().body(problem);
 	}
 

@@ -24,13 +24,17 @@ mounted under `/api/v<N>`.
 | Dependants | `POST`/`GET /api/v1/patients/me/dependants`, `GET …/{dependantId}/identity`, `DELETE …/{dependantId}` | the patient themself |
 | Discovery | `GET /api/v1/discovery/facilities`, `GET /api/v1/discovery/providers` | any signed-in person (30 requests a minute, both searches together) |
 | Facility services | `PUT`/`GET /api/v1/facilities/{id}/services` | facility owner or administrator (change); members and verification officers (read) |
+| Appointments | `POST`/`GET /api/v1/professionals/me/availability`, `DELETE …/availability/{slotId}`, `GET /api/v1/professionals/me/appointments` | the signed-in professional (verified and current) |
+| Appointments | `GET /api/v1/discovery/providers/{providerId}/slots` | any signed-in person (shares the discovery limit) |
+| Appointments | `POST`/`GET /api/v1/appointments`, `GET …/{id}`, `POST …/{id}/cancel` | the patient who booked it (a guardian for a dependant); cancel also by the assigned professional |
+| Appointments | `POST /api/v1/appointments/{id}/decision`, `POST …/{id}/outcome` | the assigned professional |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
 404 not found (also used when the caller may not know the resource exists), 409 conflict, 411/413 body limits,
 422 rule violated, 429 rate limited, 500 generic with a reference. The full contract, with schemas, examples and the rules per route, is in [openapi-v1.yaml](openapi-v1.yaml) (OpenAPI 3.1); a test keeps it in step with the code.
 
-`POST /api/v1/facilities` and `POST /api/v1/patients/me/dependants` accept an optional `Idempotency-Key` header.
+`POST /api/v1/facilities` and `POST /api/v1/patients/me/dependants` accept an optional `Idempotency-Key` header. `POST /api/v1/appointments` requires it.
 
 Before v1 is released: the affiliation request (`POST /api/v1/facilities/{id}/affiliations`) now also requires
 `startDate`, `workArrangement` and `current` (and `endDate` when not current). That would be a breaking change once

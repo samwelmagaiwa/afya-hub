@@ -46,6 +46,8 @@ tags:
     description: Verification officers decide facility applications.
   - name: Discovery
     description: Finding verified facilities and professionals near a place. Signed-in callers; public facts only.
+  - name: Appointments
+    description: Providers publish slots; patients and guardians book them; the provider accepts, declines or records the outcome.
   - name: Audit
     description: Compliance read access to the audit trail.
   - name: System
@@ -1734,6 +1736,406 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /api/v1/professionals/me/availability:
+    post:
+      tags: [Appointments]
+      operationId: publishAvailability
+      summary: Publish open time as bookable slots
+      description: |
+        A verified, current professional cuts a window into equal slots at a facility where they have an approved,
+        current affiliation. The facility must be verified and must declare the service family and delivery mode, and
+        the profession must practise that family (an assumption pending sign-off). The professional is the signed-in
+        user: there is no professional id in the request. Slots start at least 30 minutes ahead and within 60 days; a
+        window holds at most 60 slots, of 10 to 120 minutes, filling the window exactly; a professional keeps at most
+        300 open future slots. A professional cannot hold two overlapping open slots, at any facility: the database
+        refuses it, so a failed request publishes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishAvailabilityRequest"
+            example:
+              facilityId: 3f1c1d5e-6a1b-4c52-9d6f-0c1a5f6b7a10
+              family: NURSING
+              mode: FACILITY
+              startsAt: "2030-05-01T07:00:00Z"
+              endsAt: "2030-05-01T09:00:00Z"
+              slotMinutes: 30
+      responses:
+        "201":
+          description: The slots that were created, in time order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProviderSlot"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Appointments]
+      operationId: listMyAvailability
+      summary: My published slots
+      description: Only the signed-in professional's own slots, with whether each is open, booked or withdrawn.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Slots in time order, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProviderSlot"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/me/availability/{slotId}:
+    delete:
+      tags: [Appointments]
+      operationId: withdrawSlot
+      summary: Withdraw an open slot
+      description: |
+        Only the slot's own professional. A slot that is booked cannot be withdrawn (`409`): cancel the appointment
+        first. Withdrawing an already withdrawn slot changes nothing. Someone else's slot is `404`.
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: The slot is withdrawn.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/me/appointments:
+    get:
+      tags: [Appointments]
+      operationId: listAssignedAppointments
+      summary: Appointments assigned to me
+      description: |
+        The signed-in professional's own appointments, soonest first. The patient is shown by public reference only,
+        never by name (privacy decision pending sign-off).
+      parameters:
+        - $ref: "#/components/parameters/AppointmentStatusFilter"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Appointments, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/discovery/providers/{providerId}/slots:
+    get:
+      tags: [Appointments]
+      operationId: listOpenSlots
+      summary: Open slots of a provider found through discovery
+      description: |
+        `providerId` is the `providerId` of a discovery result. A provider who is not verified and current is `404`,
+        the same as one that does not exist. Only slots at a verified facility where the provider is still approved,
+        that still offers the service, and that start at least 30 minutes from now are shown. A period is at most 31
+        days. Shares the strict read limit of discovery.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: facilityId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: mode
+          in: query
+          schema:
+            $ref: "#/components/schemas/ServiceMode"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Open slots in time order, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenSlotPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments:
+    post:
+      tags: [Appointments]
+      operationId: bookAppointment
+      summary: Book a slot
+      description: |
+        For the signed-in patient, or for one of their dependants in force. Neither the patient nor the provider is
+        sent: they come from the user and the slot. The request starts as `PENDING_PROVIDER`; the provider has 12
+        hours to accept or decline, after which it expires and the slot is offered again. `Idempotency-Key` is required:
+        a retry with the same key and request returns the first appointment, the same key with another request is
+        `422`. A slot that is gone, past, withdrawn or no longer bookable is `404`; a slot someone else took first is
+        `409`. At most 5 upcoming appointments per patient, and one subject cannot hold two overlapping ones (`409`).
+        20 bookings a minute per user.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookAppointmentRequest"
+            example:
+              slotId: 7b0f8f4e-1d52-4c5d-8d3a-9a1f6a2c3b44
+      responses:
+        "201":
+          description: Booked and awaiting the provider.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Appointments]
+      operationId: listMyAppointments
+      summary: My appointments, and those of my dependants
+      parameters:
+        - $ref: "#/components/parameters/AppointmentStatusFilter"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: The appointments the signed-in patient booked, soonest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}:
+    get:
+      tags: [Appointments]
+      operationId: getAppointment
+      summary: One appointment
+      description: Only the patient who booked it and the professional it is assigned to. Anyone else gets `404`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The appointment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/cancel:
+    post:
+      tags: [Appointments]
+      operationId: cancelAppointment
+      summary: Cancel an appointment
+      description: |
+        Either party, before it starts. The reason recorded is `PATIENT_REQUEST` or `PROVIDER_REQUEST`. The slot is
+        offered again. Cancelling an already cancelled appointment returns it unchanged. Cancellation-notice rules
+        are not decided yet.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The appointment, now cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/decision:
+    post:
+      tags: [Appointments]
+      operationId: decideAppointment
+      summary: Accept or decline a booking request
+      description: |
+        Only the assigned professional, and only while it is `PENDING_PROVIDER` and not expired. Accepting needs a
+        verified, current professional; declining stays possible after a suspension so the patient is released.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentDecisionRequest"
+            example:
+              decision: ACCEPT
+      responses:
+        "200":
+          description: The appointment, now `CONFIRMED` or `CANCELLED` with reason `PROVIDER_DECLINED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/outcome:
+    post:
+      tags: [Appointments]
+      operationId: recordAppointmentOutcome
+      summary: Record whether the appointment took place
+      description: |
+        Only the assigned professional, only for a `CONFIRMED` appointment, and only once it has started.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentOutcomeRequest"
+            example:
+              outcome: COMPLETED
+      responses:
+        "200":
+          description: The appointment, now `COMPLETED` or `NO_SHOW`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1803,6 +2205,33 @@ components:
         minimum: 1
         maximum: 50
         default: 25
+    From:
+      name: from
+      in: query
+      description: Start of the period (ISO 8601 with offset). Not more than two years from now.
+      schema:
+        type: string
+        format: date-time
+    To:
+      name: to
+      in: query
+      description: End of the period, after `from`.
+      schema:
+        type: string
+        format: date-time
+    PageSize:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    AppointmentStatusFilter:
+      name: status
+      in: query
+      schema:
+        $ref: "#/components/schemas/AppointmentStatus"
 
   headers:
     CorrelationId:
@@ -2855,3 +3284,169 @@ components:
             - integer
             - "null"
           format: int64
+    AppointmentStatus:
+      type: string
+      enum: [PENDING_PROVIDER, CONFIRMED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+    PublishAvailabilityRequest:
+      type: object
+      additionalProperties: false
+      required: [facilityId, family, mode, startsAt, endsAt, slotMinutes]
+      properties:
+        facilityId:
+          type: string
+          format: uuid
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        slotMinutes:
+          type: integer
+          minimum: 10
+          maximum: 120
+    ProviderSlot:
+      type: object
+      required: [id, facilityId, family, mode, startsAt, endsAt, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+        facilityId:
+          type: string
+          format: uuid
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum: [OPEN, BOOKED, WITHDRAWN]
+    OpenSlot:
+      type: object
+      required: [id, facilityId, facilityName, family, mode, startsAt, endsAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        facilityId:
+          type: string
+          format: uuid
+        facilityName:
+          type: string
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+    OpenSlotPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenSlot"
+    BookAppointmentRequest:
+      type: object
+      additionalProperties: false
+      required: [slotId]
+      properties:
+        slotId:
+          type: string
+          format: uuid
+        dependantId:
+          type: string
+          format: uuid
+          description: One of the caller's dependants in force. Omit to book for the caller.
+    AppointmentDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [ACCEPT, DECLINE]
+    AppointmentOutcomeRequest:
+      type: object
+      additionalProperties: false
+      required: [outcome]
+      properties:
+        outcome:
+          type: string
+          enum: [COMPLETED, NO_SHOW]
+    AppointmentSubject:
+      type: object
+      required: [publicId]
+      description: Who the appointment is for, by public reference only. No name, date of birth or internal id.
+      properties:
+        publicId:
+          type: string
+        relationship:
+          type:
+            - string
+            - "null"
+          description: Set only when the appointment is for a dependant.
+    Appointment:
+      type: object
+      required: [id, status, startsAt, endsAt, family, mode, providerId, providerName, facilityId, facilityName, subject, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        statusReason:
+          type:
+            - string
+            - "null"
+          enum: [PATIENT_REQUEST, PROVIDER_REQUEST, PROVIDER_DECLINED, NO_RESPONSE, null]
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        providerId:
+          type: string
+          format: uuid
+          description: The `providerId` of discovery.
+        providerName:
+          type: string
+          description: The name as it was when booked.
+        facilityId:
+          type: string
+          format: uuid
+        facilityName:
+          type: string
+        facilityAddress:
+          type:
+            - string
+            - "null"
+        subject:
+          $ref: "#/components/schemas/AppointmentSubject"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

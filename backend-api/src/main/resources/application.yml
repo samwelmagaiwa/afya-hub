@@ -116,6 +116,7 @@ afya:
       patients: {username: afya_m_patients, password: "${MODULE_DB_PASSWORD_PATIENTS:}"}
       professionals: {username: afya_m_professionals, password: "${MODULE_DB_PASSWORD_PROFESSIONALS:}"}
       facilities: {username: afya_m_facilities, password: "${MODULE_DB_PASSWORD_FACILITIES:}"}
+      appointments: {username: afya_m_appointments, password: "${MODULE_DB_PASSWORD_APPOINTMENTS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
   # Field encryption for patient identity and professional registration numbers. Keys are base64 of 32 random
@@ -126,6 +127,16 @@ afya:
       # Rotation: add AFYA_CRYPTO_FIELDKEYS_K2 to the environment, then set FIELD_KEY_ID=k2.
       k1: ${FIELD_KEY}
     blind-index-key: ${BLIND_INDEX_KEY}
+
+  # Provider availability and appointments (docs/security/PHASE3_APPOINTMENTS_THREAT_MODEL.md, D1, D6, D7).
+  appointments:
+    max-slots-per-request: 60
+    max-open-slots-per-provider: 300
+    max-live-per-patient: 5
+    min-lead-minutes: 30
+    horizon-days: 60
+    provider-response-hours: 12
+    expiry-sweep-seconds: 60
 
   privacy:
     current-notice-version: ${PRIVACY_NOTICE_VERSION:2026-1}
@@ -140,6 +151,7 @@ afya:
       "[/api/v1/professionals]": 10
       "[/api/v1/patients]": 10
       "[/api/v1/facilities]": 20
+      "[/api/v1/appointments]": 20
       "[/api/v1/admin]": 30
     # Lower limits for GET requests that could be used to scrape or enumerate (prefix match).
     strict-read-paths:

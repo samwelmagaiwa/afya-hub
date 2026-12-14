@@ -27,6 +27,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `PROFESSIONAL_PROFILE_MANAGE` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `AFFILIATION_REQUEST` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `AVAILABILITY_MANAGE` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| `APPOINTMENT_MANAGE_ASSIGNED` | care relationship |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `EARNINGS_VIEW_OWN` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `PATIENT_RECORD_READ_ASSIGNED` | care relationship | yes | yes | yes | yes | yes |  | yes |  |  |  |
 | `ENCOUNTER_DOCUMENT` | care relationship | yes | yes | yes | yes | yes |  | yes |  |  |  |

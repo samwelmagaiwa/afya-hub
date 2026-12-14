@@ -6,12 +6,14 @@ import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tz.healthcare.modules.facility.domain.enums.FacilityStatus;
 import tz.healthcare.modules.facility.domain.repository.FacilityRepository;
 import tz.healthcare.shared.model.ServiceFamily;
 import tz.healthcare.shared.model.ServiceMode;
@@ -47,6 +49,20 @@ class FacilityDirectoryService implements FacilityDirectory {
 		return hits.stream().map(h -> new FacilityHit(h.id(), h.name(), h.type(), h.jurisdiction(), h.addressText(),
 				h.latitude(), h.longitude(), h.distanceMeters(), h.openNow(), services.getOrDefault(h.id(), Map.of())))
 				.toList();
+	}
+
+	@Override
+	@Transactional(value = "facilitiesTx", readOnly = true)
+	public Optional<VerifiedFacility> verifiedFacility(UUID facilityId) {
+		return repository.findFacility(facilityId).filter(f -> f.status() == FacilityStatus.VERIFIED)
+				.map(f -> new VerifiedFacility(f.id(), f.legalName(), f.type().name(), f.addressText(),
+						repository.findServicesOf(List.of(f.id())).getOrDefault(f.id(), Map.of())));
+	}
+
+	@Override
+	@Transactional(value = "facilitiesTx", readOnly = true)
+	public boolean isApprovedAffiliate(UUID facilityId, UUID professionalId) {
+		return repository.isApprovedAffiliate(facilityId, professionalId);
 	}
 
 	@Override

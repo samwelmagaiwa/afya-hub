@@ -187,4 +187,13 @@ class AccessMatrixTest {
 			assertThat(holdersOf(p)).as(p.name()).isNotEmpty();
 		}
 	}
+
+	@Test
+	void managingAssignedAppointments_isHeldByEveryProfession_andByNothingElse() {
+		assertThat(holdersOf(APPOINTMENT_MANAGE_ASSIGNED)).containsExactlyInAnyOrderElementsOf(professions());
+		assertThat(APPOINTMENT_MANAGE_ASSIGNED.clinical()).isFalse();
+		assertThat(APPOINTMENT_MANAGE_ASSIGNED.scope()).isEqualTo(Permission.Scope.CARE_RELATIONSHIP);
+		assertThat(AccessMatrix.of("PATIENT")).doesNotContain(APPOINTMENT_MANAGE_ASSIGNED);
+		assertThat(AccessMatrix.of("FACILITY:OWNER")).doesNotContain(APPOINTMENT_MANAGE_ASSIGNED);
+	}
 }

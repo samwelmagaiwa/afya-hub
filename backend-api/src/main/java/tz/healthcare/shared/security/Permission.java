@@ -44,6 +44,8 @@ public enum Permission {
 	PROFESSIONAL_PROFILE_MANAGE(Scope.OWN, false),
 	AFFILIATION_REQUEST(Scope.OWN, false),
 	AVAILABILITY_MANAGE(Scope.OWN, false),
+	/** Accept or decline, cancel and record the outcome of appointments assigned to the professional. */
+	APPOINTMENT_MANAGE_ASSIGNED(Scope.CARE_RELATIONSHIP, false),
 	EARNINGS_VIEW_OWN(Scope.OWN, false),
 
 	// ---- Professional: clinical actions, always tied to a care relationship ---------------------------------------

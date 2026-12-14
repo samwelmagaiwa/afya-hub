@@ -73,6 +73,8 @@ public interface FacilityRepository {
 			int radiusMeters, tz.healthcare.shared.ports.FacilityDirectory.Filter filter, int weekday,
 			java.time.LocalTime now, int limit);
 
+	boolean isApprovedAffiliate(UUID facilityId, UUID professionalId);
+
 	List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
 			java.util.Collection<UUID> facilityIds);
 
