@@ -71,6 +71,9 @@ health information.
 7. A professional must be listed as discoverable to be treated as current. A verified professional who is hidden from
    discovery cannot document; no such case exists in the tests.
 8. Reads of lists are audited even when they return nothing, which will make the audit trail large.
+9. Section 31.6 asks for PostgreSQL row-level security to be evaluated as an extra patient-isolation boundary. It was not
+   evaluated for the encounters schema; isolation rests on the application checks and the module's database role. Evaluate
+   it before the first pilot with real patient data.
 
 ## Not in this slice
 
