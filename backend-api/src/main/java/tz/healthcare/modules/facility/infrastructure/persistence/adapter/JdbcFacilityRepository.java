@@ -336,6 +336,15 @@ class JdbcFacilityRepository implements FacilityRepository {
 	}
 
 	@Override
+	public boolean isApprovedAffiliate(UUID facilityId, UUID professionalId) {
+		return jdbc.sql("""
+				SELECT EXISTS (SELECT 1 FROM facilities.facility_affiliations
+				 WHERE facility_id = :facility AND professional_id = :professional
+				   AND status = 'APPROVED' AND is_current AND start_date <= CURRENT_DATE)""")
+				.param("facility", facilityId).param("professional", professionalId).query(Boolean.class).single();
+	}
+
+	@Override
 	public List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
 			java.util.Collection<UUID> facilityIds) {
 		if (facilityIds.isEmpty()) {

@@ -77,7 +77,7 @@ public final class AccessMatrix {
 
 	private static Set<Permission> professional(Permission... specific) {
 		Set<Permission> out = set(DISCOVERY_SEARCH, PROFESSIONAL_PROFILE_MANAGE, AFFILIATION_REQUEST,
-				AVAILABILITY_MANAGE, EARNINGS_VIEW_OWN);
+				AVAILABILITY_MANAGE, APPOINTMENT_MANAGE_ASSIGNED, EARNINGS_VIEW_OWN);
 		out.addAll(List.of(specific));
 		return out;
 	}

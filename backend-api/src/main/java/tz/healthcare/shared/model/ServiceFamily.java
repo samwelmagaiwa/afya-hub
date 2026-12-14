@@ -38,4 +38,20 @@ public enum ServiceFamily {
 	public boolean allows(ServiceMode mode) {
 		return modes.contains(mode);
 	}
+
+	/**
+	 * The service family a profession practises. An assumption pending clinical and regulatory sign-off
+	 * (docs/security/PHASE3_APPOINTMENTS_THREAT_MODEL.md, D3): a physiotherapist does not publish consultation
+	 * slots, a laboratory technician does not publish radiology slots. Unknown professions practise nothing.
+	 */
+	public boolean practisedBy(String professionCode) {
+		return professionCode != null && switch (this) {
+			case CONSULTATION -> Set.of("MEDICAL_PRACTITIONER", "DENTIST").contains(professionCode);
+			case NURSING -> Set.of("NURSE", "MIDWIFE").contains(professionCode);
+			case PHYSIOTHERAPY -> "PHYSIOTHERAPIST".equals(professionCode);
+			case PHARMACY -> "PHARMACIST".equals(professionCode);
+			case LABORATORY -> Set.of("LABORATORY_PRACTITIONER", "LABORATORY_TECHNICIAN").contains(professionCode);
+			case RADIOLOGY -> "RADIOGRAPHER".equals(professionCode);
+		};
+	}
 }
