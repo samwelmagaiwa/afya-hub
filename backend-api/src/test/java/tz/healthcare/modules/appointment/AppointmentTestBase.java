@@ -19,7 +19,7 @@ import tz.healthcare.modules.appointment.application.service.OutboxRelay;
 import tz.healthcare.shared.security.Role;
 
 /** Shared set-up for the appointment tests: a verified clinic, a verified affiliated nurse, patients and slots. */
-abstract class AppointmentTestBase extends IntegrationTestBase {
+public abstract class AppointmentTestBase extends IntegrationTestBase {
 
 	@Autowired
 	protected OutboxRelay relay;
@@ -28,7 +28,7 @@ abstract class AppointmentTestBase extends IntegrationTestBase {
 	protected AppointmentService appointmentService;
 
 	/** A verified clinic that offers nursing at the facility and by home visit, and a verified nurse approved there. */
-	record Clinic(String owner, String facility, String nurse, String professional) {
+	public record Clinic(String owner, String facility, String nurse, String professional) {
 	}
 
 	protected String officer() throws Exception {

@@ -33,6 +33,9 @@ mounted under `/api/v<N>`.
 | Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
 | Appointments | `GET /api/v1/facilities/{facilityId}/appointments` | active staff of that facility; others get 404 |
 | Notifications | `GET /api/v1/notifications`, `POST …/{id}/read`, `POST …/read-all` | the signed-in person, their own entries only |
+| Encounters | `POST /api/v1/appointments/{id}/encounter`, `POST /api/v1/encounters/{id}/records`, `POST …/{id}/completion` | the responsible, current professional |
+| Encounters | `GET /api/v1/encounters/{id}`, `GET …/{id}/records` | the responsible professional and the patient it is about (guardian for a dependant); every read audited |
+| Encounters | `GET /api/v1/professionals/me/encounters`, `GET /api/v1/patients/me/encounters` | the professional; the patient or guardian (60 reads a minute) |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
@@ -60,6 +63,20 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 4, slice A: encounters and clinical records
+
+- New endpoints: see the `Encounters` rows above (7 operations). New tag `Encounters`.
+- Clinical records are signed when written and cannot be changed or deleted; a correction is a new record with
+  `amendsRecordId`. After `COMPLETED` only amending records are accepted.
+- `POST /api/v1/encounters/{id}/records` **requires** `Idempotency-Key` (`422` without it).
+- Reading is audited and fails if the audit entry cannot be written. Staff roles (facility, platform, verification,
+  compliance) have no access and get `404`. A suspended professional loses access at once; the patient keeps theirs.
+- Record text is plain text: line breaks and signs such as `<90` are accepted; control characters and HTML-like tags
+  are `422`. Clients must render it as text.
+- Limits: 30 writes a minute per user; 60 reads a minute on encounters and the two lists.
+- Not yet: nursing procedure definitions, prescriptions, attachments, break-glass and referral access, linking
+  completion to the appointment outcome.
 
 ### Phase 3 completion: notifications, rescheduling, check-in, home visits
 

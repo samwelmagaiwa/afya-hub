@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: Afya Hub API
   version: 1.0.0
-  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation, Phase 2 discovery, Phase 3 booking).
+  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation, Phase 2 discovery, Phase 3 booking, Phase 4 encounters and clinical records).
   description: |
     Phase 1: accounts and roles, patient registry, professional and facility verification, audit trail, emergency guidance.
 
@@ -48,6 +48,8 @@ tags:
     description: Finding verified facilities and professionals near a place. Signed-in callers; public facts only.
   - name: Appointments
     description: Providers publish slots; patients and guardians book, move or cancel them; the provider accepts, declines, asks for a new time or records the outcome; facility staff check patients in.
+  - name: Encounters
+    description: A consultation and the signed clinical records written in it. Only the responsible professional and the patient it is about; every read is audited.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -2371,6 +2373,247 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/appointments/{id}/encounter:
+    post:
+      tags: [Encounters]
+      operationId: startEncounter
+      summary: Start the consultation for an appointment
+      description: |
+        Only the professional assigned to the appointment, verified and current, whose profession may document
+        encounters. The appointment must be `CONFIRMED` or `CHECKED_IN`, from 15 minutes before its start until 4 hours
+        after its end. The patient, subject, provider and facility are copied from the appointment: the request has no
+        body. Asking again returns the same encounter (`200` instead of `201`). Other callers get `403` (not a
+        professional) or `404` (someone else's appointment). Completing the encounter does not change the appointment:
+        the outcome is still recorded with `recordAppointmentOutcome`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The encounter that was already started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Encounter"
+        "201":
+          description: The encounter, now in progress.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Encounter"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/encounters/{id}:
+    get:
+      tags: [Encounters]
+      operationId: getEncounter
+      summary: One encounter
+      description: |
+        The responsible professional (verified and current) and the patient it is about (a guardian, for a dependant,
+        while their authority is in force). Anyone else, including every staff role, gets `404`. The read is audited
+        before the response is returned.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The encounter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Encounter"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/encounters/{id}/records:
+    post:
+      tags: [Encounters]
+      operationId: addClinicalRecord
+      summary: Write a signed clinical record
+      description: |
+        Only the responsible professional. The record is signed when written (author and time are the caller's and the
+        server's, never sent) and can never be changed or deleted. A correction is a new record with `amendsRecordId`
+        naming a record of the same encounter; the original stays. After the encounter is completed only amending
+        records are accepted. The body is plain text of 1 to 4000 characters; line breaks and signs such as `<90` are
+        allowed, control characters and HTML-like tags are `422`. At most 100 records per encounter. `Idempotency-Key` is
+        required: the same key and request returns the same record, the same key with another request is `422`. 30
+        writes a minute per user. The text is encrypted at rest.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddClinicalRecordRequest"
+            example:
+              type: ASSESSMENT
+              body: "Mild dehydration. Advised oral rehydration."
+      responses:
+        "201":
+          description: The signed record.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClinicalRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Encounters]
+      operationId: listClinicalRecords
+      summary: The records of an encounter
+      description: |
+        Same readers as `getEncounter`, in the order they were written. Every call writes an audit entry (who, which
+        encounter, how many records; never the text) before the content is returned; if that cannot be written the read
+        fails. Limited to 60 reads a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The records, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClinicalRecordList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/encounters/{id}/completion:
+    post:
+      tags: [Encounters]
+      operationId: completeEncounter
+      summary: Complete the consultation
+      description: |
+        Only the responsible professional, only while it is in progress, and only with at least one record. After this
+        only amending records can be added.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The encounter, now `COMPLETED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Encounter"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/me/encounters:
+    get:
+      tags: [Encounters]
+      operationId: listMyEncounters
+      summary: My consultations, as the professional
+      description: Only the signed-in, current professional's own encounters, newest first. Audited. Limited to 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/EncounterStatusFilter"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Encounters, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Encounter"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/patients/me/encounters:
+    get:
+      tags: [Encounters]
+      operationId: listMyEncountersAsPatient
+      summary: My consultations, as the patient
+      description: |
+        The encounters of appointments the signed-in patient booked, including those for a dependant while their
+        authority over that dependant is in force. Newest first. Audited. Limited to 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/EncounterStatusFilter"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Encounters, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Encounter"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2467,6 +2710,11 @@ components:
       in: query
       schema:
         $ref: "#/components/schemas/AppointmentStatus"
+    EncounterStatusFilter:
+      name: status
+      in: query
+      schema:
+        $ref: "#/components/schemas/EncounterStatus"
 
   headers:
     CorrelationId:
@@ -3787,3 +4035,91 @@ components:
         unread:
           type: integer
           format: int64
+    EncounterStatus:
+      type: string
+      enum: [IN_PROGRESS, COMPLETED]
+    ClinicalRecordType:
+      type: string
+      enum: [NOTE, ASSESSMENT, ADVICE, REFERRAL, FOLLOW_UP]
+    Encounter:
+      type: object
+      required: [id, appointmentId, status, startedAt, family, mode, providerName, facilityId, subject]
+      description: A consultation. The patient is shown by public reference only.
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentId:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/EncounterStatus"
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        providerName:
+          type: string
+          description: The name as it was when the consultation started.
+        facilityId:
+          type: string
+          format: uuid
+        subject:
+          $ref: "#/components/schemas/AppointmentSubject"
+    AddClinicalRecordRequest:
+      type: object
+      additionalProperties: false
+      required: [type, body]
+      properties:
+        type:
+          $ref: "#/components/schemas/ClinicalRecordType"
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: Plain text. Line breaks allowed; control characters and HTML-like tags are refused. Render as text, never as HTML.
+        amendsRecordId:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: A record of the same encounter that this one corrects. Required once the encounter is completed.
+    ClinicalRecord:
+      type: object
+      required: [id, type, body, authorName, signedAt]
+      description: A signed record. It is never changed; a correction is a later record that amends it.
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/ClinicalRecordType"
+        body:
+          type: string
+        authorName:
+          type: string
+          description: The author's name as it was when written.
+        amendsRecordId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        signedAt:
+          type: string
+          format: date-time
+    ClinicalRecordList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClinicalRecord"
