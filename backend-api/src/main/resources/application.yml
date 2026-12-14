@@ -118,6 +118,7 @@ afya:
       facilities: {username: afya_m_facilities, password: "${MODULE_DB_PASSWORD_FACILITIES:}"}
       appointments: {username: afya_m_appointments, password: "${MODULE_DB_PASSWORD_APPOINTMENTS:}"}
       notifications: {username: afya_m_notifications, password: "${MODULE_DB_PASSWORD_NOTIFICATIONS:}"}
+      encounters: {username: afya_m_encounters, password: "${MODULE_DB_PASSWORD_ENCOUNTERS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
   # Field encryption for patient identity and professional registration numbers. Keys are base64 of 32 random
@@ -164,11 +165,16 @@ afya:
       "[/api/v1/patients]": 10
       "[/api/v1/facilities]": 20
       "[/api/v1/appointments]": 20
+      "[/api/v1/encounters]": 30
       "[/api/v1/admin]": 30
     # Lower limits for GET requests that could be used to scrape or enumerate (prefix match).
     strict-read-paths:
       "[/api/v1/facilities/search]": 30
       "[/api/v1/discovery]": 30     # both discovery searches share one bucket per user
+      # Clinical history: lower than other reads, so a stolen session cannot copy it quickly (PHASE4A threat model D10).
+      "[/api/v1/encounters]": 60
+      "[/api/v1/professionals/me/encounters]": 60
+      "[/api/v1/patients/me/encounters]": 60
 
   discovery:
     # Search rings in kilometres. A search starts at the smallest ring that covers the radius asked for and widens

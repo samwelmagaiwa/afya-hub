@@ -22,4 +22,25 @@ public final class PlainText {
 		}
 		return text;
 	}
+
+	/**
+	 * For clinical text, which needs line breaks and signs such as "BP &lt;90". Control characters other than line
+	 * breaks and tabs are refused, and so is anything shaped like an HTML tag or comment ({@code <} followed by a
+	 * letter, {@code /}, {@code !} or {@code ?}). The text is stored as written; clients must still render it as text.
+	 */
+	public static String checkClinical(String text) {
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (Character.isISOControl(c) && c != '\n' && c != '\r' && c != '\t') {
+				throw new RuleViolation("A value contains characters that are not allowed.");
+			}
+			if (c == '<' && i + 1 < text.length()) {
+				char next = text.charAt(i + 1);
+				if (Character.isLetter(next) || next == '/' || next == '!' || next == '?') {
+					throw new RuleViolation("A value contains characters that are not allowed.");
+				}
+			}
+		}
+		return text;
+	}
 }
