@@ -14,6 +14,8 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `PROFESSIONAL_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `FACILITY_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `CLINICAL_SAFETY_REVIEW` | purpose | yes |  |  |  | yes |  |  |  |
+| `SERVICE_CATALOGUE_AUTHOR` | global |  |  |  |  | yes |  |  |  |
+| `SERVICE_CATALOGUE_APPROVE` | global |  |  |  |  | yes |  |  |  |
 | `AUDIT_READ` | global |  |  |  |  |  |  | yes | yes |
 | `ACCESS_REVIEW` | global |  |  |  |  |  |  | yes | yes |
 | `PRIVACY_REQUEST_MANAGE` | global |  |  |  |  |  |  |  | yes |

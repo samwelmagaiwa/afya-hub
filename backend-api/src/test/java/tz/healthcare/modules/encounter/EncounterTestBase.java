@@ -9,7 +9,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tz.healthcare.modules.appointment.AppointmentTestBase;
 
 /** Set-up for the encounter tests: a confirmed appointment inside the start window, and the encounter calls. */
-abstract class EncounterTestBase extends AppointmentTestBase {
+public abstract class EncounterTestBase extends AppointmentTestBase {
 
 	private int made = 0;
 
@@ -32,7 +32,7 @@ abstract class EncounterTestBase extends AppointmentTestBase {
 	}
 
 	/** A started encounter and who is in it. */
-	record Visit(Clinic clinic, String patient, String appointment, String encounter) {
+	public record Visit(Clinic clinic, String patient, String appointment, String encounter) {
 	}
 
 	protected Visit visit() throws Exception {

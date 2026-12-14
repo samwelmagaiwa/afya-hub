@@ -23,6 +23,10 @@ public enum Permission {
 	FACILITY_VERIFY(Scope.GLOBAL, false),
 	/** Review clinical safety escalations, protocols and complaints, with a documented purpose. */
 	CLINICAL_SAFETY_REVIEW(Scope.PURPOSE, true),
+	/** Write and edit a draft nursing procedure definition. Clinical reviewers only; the content is public once published. */
+	SERVICE_CATALOGUE_AUTHOR(Scope.GLOBAL, false),
+	/** Publish or retire a procedure definition. Never the person who wrote it. */
+	SERVICE_CATALOGUE_APPROVE(Scope.GLOBAL, false),
 	AUDIT_READ(Scope.GLOBAL, false),
 	ACCESS_REVIEW(Scope.GLOBAL, false),
 	PRIVACY_REQUEST_MANAGE(Scope.GLOBAL, false),

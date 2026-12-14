@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tz.healthcare.modules.encounter.application.service.EncounterAccessPolicy.Reader;
 import tz.healthcare.modules.encounter.application.dto.EncounterDtos.AddRecordCommand;
 import tz.healthcare.modules.encounter.application.dto.EncounterDtos.EncounterView;
 import tz.healthcare.modules.encounter.application.dto.EncounterDtos.RecordList;
@@ -31,6 +32,7 @@ import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
 import tz.healthcare.shared.idempotency.IdempotencyKey;
 import tz.healthcare.shared.ports.AppointmentDirectory;
+import tz.healthcare.shared.ports.AppointmentOutcomes;
 import tz.healthcare.shared.ports.PatientDirectory;
 import tz.healthcare.shared.security.AccessMatrix;
 import tz.healthcare.shared.security.Actor;
@@ -53,23 +55,23 @@ public class EncounterService {
 	private static final int MAX_PAGE = 100;
 	private static final Set<String> STARTABLE = Set.of("CONFIRMED", "CHECKED_IN");
 
-	private enum Reader {
-		PROVIDER, PATIENT
-	}
-
 	private final EncounterRepository repository;
 	private final ClinicianAccess clinicians;
 	private final AppointmentDirectory appointments;
+	private final AppointmentOutcomes outcomes;
+	private final EncounterAccessPolicy policy;
 	private final PatientDirectory patients;
 	private final AuditRecorder audit;
 	private final FieldCipher cipher;
 	private final Clock clock = Clock.systemUTC();
 
 	EncounterService(EncounterRepository repository, ClinicianAccess clinicians, AppointmentDirectory appointments,
-			PatientDirectory patients, AuditRecorder audit, FieldCipher cipher) {
+			AppointmentOutcomes outcomes, EncounterAccessPolicy policy, PatientDirectory patients, AuditRecorder audit, FieldCipher cipher) {
 		this.repository = repository;
 		this.clinicians = clinicians;
 		this.appointments = appointments;
+		this.outcomes = outcomes;
+		this.policy = policy;
 		this.patients = patients;
 		this.audit = audit;
 		this.cipher = cipher;
@@ -169,11 +171,14 @@ public class EncounterService {
 		if (repository.countRecords(encounterId) == 0) {
 			throw new RuleViolation("Write at least one record before completing the consultation.");
 		}
+		// The appointment is closed first and the step is idempotent: if completing the encounter then fails, a retry
+		// finds the appointment already done and finishes the encounter.
+		boolean appointmentDone = outcomes.markCompleted(e.appointmentId(), e.professionalId(), actor.userId());
 		if (!repository.complete(encounterId, clock.instant())) {
 			throw new Conflict("The consultation changed. Reload and try again.");
 		}
 		audit.record(AuditEntry.of("ENCOUNTER_COMPLETED", AuditOutcome.SUCCESS, actor.userId(), "encounter",
-				encounterId.toString(), Map.of()));
+				encounterId.toString(), Map.of("appointment", appointmentDone ? "COMPLETED" : "UNCHANGED")));
 		return EncounterView.of(repository.find(encounterId).orElseThrow(EncounterService::notFound));
 	}
 
@@ -183,7 +188,7 @@ public class EncounterService {
 	public EncounterView get(UUID encounterId) {
 		Actor actor = CurrentActor.require();
 		Encounter e = repository.find(encounterId).orElseThrow(EncounterService::notFound);
-		Reader reader = readerOf(actor, e);
+		Reader reader = policy.readerOf(actor, e);
 		if (reader == null) {
 			throw notFound();
 		}
@@ -196,7 +201,7 @@ public class EncounterService {
 	public RecordList records(UUID encounterId) {
 		Actor actor = CurrentActor.require();
 		Encounter e = repository.find(encounterId).orElseThrow(EncounterService::notFound);
-		Reader reader = readerOf(actor, e);
+		Reader reader = policy.readerOf(actor, e);
 		if (reader == null) {
 			throw notFound();
 		}
@@ -238,29 +243,6 @@ public class EncounterService {
 	private void auditList(Actor actor, String reader, int count) {
 		audit.record(AuditEntry.of("ENCOUNTER_LIST_READ", AuditOutcome.SUCCESS, actor.userId(), "encounter", null,
 				Map.of("reader", reader, "count", String.valueOf(count))));
-	}
-
-	/** Who the caller is in relation to this encounter, or null if they have no business with it. */
-	private Reader readerOf(Actor actor, Encounter e) {
-		try {
-			var clinician = clinicians.require(actor, Permission.PATIENT_RECORD_READ_ASSIGNED);
-			if (clinician.professionalId().equals(e.professionalId())) {
-				return Reader.PROVIDER;
-			}
-		}
-		catch (Forbidden notAClinician) {
-			// not a current professional: try as the patient
-		}
-		if (!AccessMatrix.of("PATIENT").contains(Permission.PATIENT_RECORD_READ_OWN)) {
-			return null;
-		}
-		var patient = patients.findByUser(actor.userId());
-		if (patient.isEmpty() || !patient.get().patientId().equals(e.patientId())) {
-			return null;
-		}
-		// A dependant's record stays readable only while the guardian's authority over them is in force.
-		boolean own = e.subjectId().equals(e.patientId());
-		return own || patients.findDependant(e.patientId(), e.subjectId()).isPresent() ? Reader.PATIENT : null;
 	}
 
 	private PatientDirectory.PatientRef requirePatient(Actor actor) {

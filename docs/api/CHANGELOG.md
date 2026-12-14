@@ -36,6 +36,11 @@ mounted under `/api/v<N>`.
 | Encounters | `POST /api/v1/appointments/{id}/encounter`, `POST /api/v1/encounters/{id}/records`, `POST …/{id}/completion` | the responsible, current professional |
 | Encounters | `GET /api/v1/encounters/{id}`, `GET …/{id}/records` | the responsible professional and the patient it is about (guardian for a dependant); every read audited |
 | Encounters | `GET /api/v1/professionals/me/encounters`, `GET /api/v1/patients/me/encounters` | the professional; the patient or guardian (60 reads a minute) |
+| Nursing | `GET /api/v1/nursing/procedures`, `GET …/procedures/{code}` | any signed-in person; published content only (60 reads a minute) |
+| Nursing | `POST /api/v1/admin/nursing-procedures`, `PUT …/{id}` | clinical reviewers (second factor); a draft is changed by its author only |
+| Nursing | `POST /api/v1/admin/nursing-procedures/{id}/approval`, `…/retirement` | clinical reviewers; the approver is never the author |
+| Nursing | `GET /api/v1/admin/nursing-procedures`, `GET …/{id}` | clinical reviewers |
+| Nursing | `POST /api/v1/encounters/{id}/nursing-procedures`, `GET …/nursing-procedures` | the responsible nurse or midwife writes; they and the patient (guardian for a dependant) read; every read audited |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
@@ -63,6 +68,22 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 4, slice B: nursing procedures
+
+- New endpoints: see the `Nursing` rows above (9 operations). New tag `Nursing`.
+- The catalogue holds no content until clinical governance writes it: nothing is seeded. A definition is a draft,
+  then published by a **different** reviewer, then possibly retired. A published version never changes (the database
+  refuses it); a change is a new draft with the next `version`. Exactly one version of a code is published.
+- A procedure record names the code and the `version` it was done under, so old records stay readable after a new
+  version is published.
+- `POST /api/v1/encounters/{id}/nursing-procedures` **requires** `Idempotency-Key` (`422` without it). `PERFORMED`
+  needs every applicable check to be true; otherwise record `DECLINED` or `ESCALATED` with a reason in `note`.
+- Behaviour change: `POST /api/v1/encounters/{id}/completion` now also completes the appointment (from `CONFIRMED` or
+  `CHECKED_IN`). The provider's `POST …/outcome` afterwards finds it already completed (`4xx`). A cancelled or expired
+  appointment is left as it is.
+- New permissions `SERVICE_CATALOGUE_AUTHOR` and `SERVICE_CATALOGUE_APPROVE`, held by the clinical reviewer role only.
+- Not yet: linking a bookable slot to a catalogue procedure, prices, stock, prescriptions, "arrived" and "in progress" visit steps.
 
 ### Phase 4, slice A: encounters and clinical records
 

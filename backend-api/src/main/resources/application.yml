@@ -119,6 +119,7 @@ afya:
       appointments: {username: afya_m_appointments, password: "${MODULE_DB_PASSWORD_APPOINTMENTS:}"}
       notifications: {username: afya_m_notifications, password: "${MODULE_DB_PASSWORD_NOTIFICATIONS:}"}
       encounters: {username: afya_m_encounters, password: "${MODULE_DB_PASSWORD_ENCOUNTERS:}"}
+      nursing: {username: afya_m_nursing, password: "${MODULE_DB_PASSWORD_NURSING:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
   # Field encryption for patient identity and professional registration numbers. Keys are base64 of 32 random
@@ -175,6 +176,9 @@ afya:
       "[/api/v1/encounters]": 60
       "[/api/v1/professionals/me/encounters]": 60
       "[/api/v1/patients/me/encounters]": 60
+      # The published procedure catalogue is read in full by every signed-in person; a lower limit stops bulk copying.
+      "[/api/v1/nursing/procedures]": 60
+      "[/api/v1/admin/nursing-procedures]": 60
 
   discovery:
     # Search rings in kilometres. A search starts at the smallest ring that covers the radius asked for and widens
