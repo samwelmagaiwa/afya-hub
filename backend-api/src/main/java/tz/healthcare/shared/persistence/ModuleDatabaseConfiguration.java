@@ -91,6 +91,16 @@ class ModuleDatabaseConfiguration {
 		return new DataSourceTransactionManager(sources.forModule("encounters"));
 	}
 
+	@Bean("nursingJdbc")
+	JdbcClient nursingJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("nursing"));
+	}
+
+	@Bean("nursingTx")
+	DataSourceTransactionManager nursingTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("nursing"));
+	}
+
 	@Bean("auditJdbc")
 	JdbcClient auditJdbc(ModuleDataSources sources) {
 		return JdbcClient.create(sources.forModule("audit"));

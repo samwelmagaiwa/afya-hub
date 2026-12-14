@@ -50,6 +50,8 @@ tags:
     description: Providers publish slots; patients and guardians book, move or cancel them; the provider accepts, declines, asks for a new time or records the outcome; facility staff check patients in.
   - name: Encounters
     description: A consultation and the signed clinical records written in it. Only the responsible professional and the patient it is about; every read is audited.
+  - name: Nursing
+    description: The catalogue of nursing procedures (written by clinical reviewers, published by a second reviewer, read by everyone signed in) and the signed records of procedures done in a consultation.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -2526,6 +2528,8 @@ paths:
       description: |
         Only the responsible professional, only while it is in progress, and only with at least one record. After this
         only amending records can be added.
+        The appointment is completed in the same step when it is still confirmed or checked in; an appointment that was
+        cancelled or expired meanwhile stays as it is (the audit entry says `UNCHANGED`).
       parameters:
         - $ref: "#/components/parameters/Id"
       responses:
@@ -2611,6 +2615,331 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/nursing/procedures:
+    get:
+      tags: [Nursing]
+      operationId: listNursingProcedures
+      summary: The published nursing procedures
+      description: |
+        Every procedure currently published, newest definition of each code. Anyone signed in may read it; it names no
+        author or approver. Limited to 60 reads a minute.
+      responses:
+        "200":
+          description: Published procedures, possibly none. Nothing is seeded; clinical governance writes the content.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublishedProcedure"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/nursing/procedures/{code}:
+    get:
+      tags: [Nursing]
+      operationId: getNursingProcedure
+      summary: One published procedure
+      description: A draft, a retired version and an unknown code are all `404`.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Z][A-Z0-9_]{2,39}$"
+      responses:
+        "200":
+          description: The published definition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublishedProcedure"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/nursing-procedures:
+    post:
+      tags: [Nursing]
+      operationId: createNursingProcedureDraft
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Write a draft procedure (clinical reviewers)
+      description: |
+        Starts version 1 of a new code, or the next version of a code that already has a published one. Only one draft
+        per code at a time (`409`). A draft may be saved half-written; every text field is plain text (no markup, no
+        control characters). A medicine the patient supplies is allowed only when `requiresPrescription` is true.
+        Requires the clinical reviewer role with a second factor. 30 writes a minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProcedureDraftRequest"
+      responses:
+        "201":
+          description: The draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewProcedure"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Nursing]
+      operationId: listNursingProcedureDefinitions
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Every definition, every status (clinical reviewers)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ProcedureDefinitionStatus"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Definitions in code order, newest version first. The list leaves out `items`; read one definition for them.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReviewProcedure"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/nursing-procedures/{id}:
+    get:
+      tags: [Nursing]
+      operationId: getNursingProcedureDefinition
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: One definition, any status (clinical reviewers)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The definition. `authoredByMe` says whether the caller wrote it, and so cannot approve it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewProcedure"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    put:
+      tags: [Nursing]
+      operationId: updateNursingProcedureDraft
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Change a draft (its author only)
+      description: |
+        Replaces the content of a draft. A published or retired version cannot be changed, by anyone, and the database
+        refuses it too: write a new draft instead (`422`). Someone other than the author gets `403`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcedureContent"
+      responses:
+        "200":
+          description: The draft as saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewProcedure"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/nursing-procedures/{id}/approval:
+    post:
+      tags: [Nursing]
+      operationId: approveNursingProcedure
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Publish a draft (a different clinical reviewer)
+      description: |
+        The author cannot publish their own draft (`403`). A draft is complete only when escalation instructions,
+        infection prevention, waste disposal and post-procedure instructions are written, with at least one profession
+        and one delivery mode (`422` otherwise). The previously published version of the code is retired in the same
+        step, so exactly one version is published. Two approvals at once: one succeeds, the other is `422`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The published definition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewProcedure"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/nursing-procedures/{id}/retirement:
+    post:
+      tags: [Nursing]
+      operationId: retireNursingProcedure
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Take a published version out of use (clinical reviewers)
+      description: Records already made keep the version they were made under. Only a published version can be retired (`422`).
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The retired definition.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewProcedure"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/encounters/{id}/nursing-procedures:
+    post:
+      tags: [Nursing]
+      operationId: recordNursingProcedure
+      summary: Record a procedure in a consultation
+      description: |
+        Only the encounter's responsible nurse or midwife, verified and current, for a nursing consultation that is in
+        progress. The procedure must be published, authorise the caller's profession and the consultation's delivery
+        mode. `PERFORMED` needs every check that applies to be `true` (suitability, equipment and consumables,
+        prescription or referral verified when the procedure requires one, patient-supplied items verified when it lists
+        any, waste disposed of, instructions given); otherwise `422` says to record `DECLINED` or `ESCALATED`, which need
+        a note giving the reason. The record is signed and cannot be changed or deleted; the note is encrypted at rest.
+        A second `PERFORMED` of the same procedure in the encounter is `409`. `Idempotency-Key` is required: the same key
+        and request returns the same record, the same key with another request is `422`. 30 writes a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordNursingProcedureRequest"
+            example:
+              procedureCode: WOUND_DRESSING
+              outcome: PERFORMED
+              suitabilityChecked: true
+              equipmentChecked: true
+              wasteDisposed: true
+              instructionsGiven: true
+              note: Dressing changed, wound clean.
+      responses:
+        "201":
+          description: The signed record.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcedureRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Nursing]
+      operationId: listNursingProcedureRecords
+      summary: The procedures recorded in a consultation
+      description: |
+        The responsible professional and the patient it is about (a guardian for a dependant while their authority is in
+        force). Everyone else gets `404`. Every read is audited before the content is returned. 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Records in the order they were signed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcedureRecordList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
@@ -4123,3 +4452,207 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ClinicalRecord"
+    ProcedureDefinitionStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, RETIRED]
+    ProcedureItem:
+      type: object
+      required: [name, kind, responsible]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        kind:
+          type: string
+          enum: [EQUIPMENT, CONSUMABLE, MEDICATION]
+        responsible:
+          type: string
+          description: Who supplies the item.
+          enum: [PROVIDER, PATIENT, FACILITY]
+        note:
+          type: string
+          maxLength: 300
+    ProcedureContent:
+      type: object
+      required: [name, summary, expectedMinutes]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        summary:
+          type: string
+          maxLength: 500
+        authorizedProfessions:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+            enum: [NURSE, MIDWIFE]
+        locationModes:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+            enum: [FACILITY, HOME_VISIT]
+        expectedMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+        requiresPrescription:
+          type: boolean
+        requiresReferral:
+          type: boolean
+        prerequisites:
+          type: string
+          maxLength: 2000
+        exclusionCriteria:
+          type: string
+          maxLength: 2000
+        escalationInstructions:
+          type: string
+          maxLength: 2000
+        infectionPrevention:
+          type: string
+          maxLength: 2000
+        wasteDisposal:
+          type: string
+          maxLength: 2000
+        postProcedureInstructions:
+          type: string
+          maxLength: 2000
+        documentationTemplate:
+          type: string
+          maxLength: 4000
+        items:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/ProcedureItem"
+    CreateProcedureDraftRequest:
+      type: object
+      required: [code, content]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]{2,39}$"
+        content:
+          $ref: "#/components/schemas/ProcedureContent"
+    PublishedProcedure:
+      allOf:
+        - $ref: "#/components/schemas/ProcedureContent"
+        - type: object
+          required: [code, version, publishedAt]
+          properties:
+            code:
+              type: string
+            version:
+              type: integer
+            publishedAt:
+              type: string
+              format: date-time
+    ReviewProcedure:
+      allOf:
+        - $ref: "#/components/schemas/ProcedureContent"
+        - type: object
+          required: [id, code, version, status, authoredByMe, createdAt, updatedAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            code:
+              type: string
+            version:
+              type: integer
+            status:
+              $ref: "#/components/schemas/ProcedureDefinitionStatus"
+            authoredByMe:
+              type: boolean
+              description: True if the caller wrote it; a reviewer cannot approve their own draft.
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            publishedAt:
+              type: string
+              format: date-time
+              nullable: true
+    NursingProcedureOutcome:
+      type: string
+      enum: [PERFORMED, DECLINED, ESCALATED]
+    RecordNursingProcedureRequest:
+      type: object
+      required: [procedureCode, outcome, suitabilityChecked, equipmentChecked, wasteDisposed, instructionsGiven]
+      additionalProperties: false
+      properties:
+        procedureCode:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]{2,39}$"
+        outcome:
+          $ref: "#/components/schemas/NursingProcedureOutcome"
+        suitabilityChecked:
+          type: boolean
+        equipmentChecked:
+          type: boolean
+        prescriptionVerified:
+          type: boolean
+          nullable: true
+          description: Required to be true to perform a procedure that needs a prescription or referral.
+        patientItemsVerified:
+          type: boolean
+          nullable: true
+          description: Required to be true to perform a procedure that lists items the patient supplies.
+        wasteDisposed:
+          type: boolean
+        instructionsGiven:
+          type: boolean
+        note:
+          type: string
+          maxLength: 2000
+          description: Plain text. Required for `DECLINED` and `ESCALATED` (the reason).
+    ProcedureRecord:
+      type: object
+      required: [id, procedureCode, procedureVersion, outcome, suitabilityChecked, equipmentChecked, wasteDisposed, instructionsGiven, note, authorName, signedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        procedureCode:
+          type: string
+        procedureVersion:
+          type: integer
+          description: The version of the definition the nurse worked under.
+        outcome:
+          $ref: "#/components/schemas/NursingProcedureOutcome"
+        suitabilityChecked:
+          type: boolean
+        equipmentChecked:
+          type: boolean
+        prescriptionVerified:
+          type: boolean
+          nullable: true
+        patientItemsVerified:
+          type: boolean
+          nullable: true
+        wasteDisposed:
+          type: boolean
+        instructionsGiven:
+          type: boolean
+        note:
+          type: string
+        authorName:
+          type: string
+        signedAt:
+          type: string
+          format: date-time
+    ProcedureRecordList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProcedureRecord"
