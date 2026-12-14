@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/design_system/afya_theme.dart';
+import '../../../../shared/widgets/common_widgets.dart';
+import '../../../common/notifications/presentation/notifications_screen.dart';
+import '../../../common/profile/presentation/profile_screen.dart';
+import '../../../patient/appointments/presentation/my_appointments_screen.dart';
+import '../../../patient/consultations/presentation/visit_history_screen.dart';
+import '../../../patient/more/presentation/preview_screens.dart';
+import '../../../patient/nursing_services/presentation/nursing_catalogue_screen.dart';
+import '../../../patient/shell/presentation/patient_shell.dart';
+
+/// The provider area, for a professional whose registration is verified and current: assigned appointments,
+/// consultations, procedures and the account menu. What each button does is checked again by the server.
+class ProviderShell extends ConsumerStatefulWidget {
+  const ProviderShell({super.key, required this.context});
+
+  final AccountContext context;
+
+  @override
+  ConsumerState<ProviderShell> createState() => _ProviderShellState();
+}
+
+class _ProviderShellState extends ConsumerState<ProviderShell> {
+  int _index = 0;
+  final _visited = <int>{0};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final account = widget.context;
+    final unread = ref.watch(inboxProvider).asData?.value.unread ?? 0;
+    Widget tab(int i) {
+      if (!_visited.contains(i)) return const SizedBox.shrink();
+      return switch (i) {
+        0 => const MyAppointmentsScreen(asProvider: true),
+        1 => const VisitHistoryScreen(asProvider: true),
+        2 => const _ToolsScreen(),
+        3 => const NotificationsScreen(asProvider: true),
+        _ => ProfileScreen(
+            account: account,
+            asProvider: true,
+            onSwitchArea: account.patient != null
+                ? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PatientShell(context: account)))
+                : null,
+            switchLabel: l.switchToPatientArea,
+          ),
+      };
+    }
+
+    return Scaffold(
+      body: IndexedStack(index: _index, children: [for (var i = 0; i < 5; i++) tab(i)]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() {
+          _index = i;
+          _visited.add(i);
+        }),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.event_note_outlined), selectedIcon: const Icon(Icons.event_note), label: l.tabAppointments),
+          NavigationDestination(icon: const Icon(Icons.medical_services_outlined), selectedIcon: const Icon(Icons.medical_services), label: l.tabConsultations),
+          NavigationDestination(icon: const Icon(Icons.healing_outlined), selectedIcon: const Icon(Icons.healing), label: l.tabProcedures),
+          NavigationDestination(
+            icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_none)),
+            selectedIcon: const Icon(Icons.notifications),
+            label: l.tabNotifications,
+          ),
+          NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: l.tabProfile),
+        ],
+      ),
+    );
+  }
+}
+
+/// The nursing catalogue and the prescription form (layout only) for the professional.
+class _ToolsScreen extends StatelessWidget {
+  const _ToolsScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.tabProcedures)),
+      body: ListView(
+        padding: const EdgeInsets.all(AfyaSpacing.screen),
+        children: [
+          CardTile(
+            leading: const Icon(Icons.healing_outlined),
+            title: l.nursingTitle,
+            subtitle: l.nursingProviderHint,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NursingCatalogueScreen())),
+          ),
+          CardTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: l.previewCreatePrescriptionTitle,
+            trailing: StatusChip(label: l.soon),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CreatePrescriptionPreview())),
+          ),
+        ],
+      ),
+    );
+  }
+}

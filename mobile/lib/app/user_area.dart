@@ -22,3 +22,21 @@ UserArea areaForRoles(Iterable<String> roles, {required bool professionalVerifie
   }
   return UserArea.patient;
 }
+
+/// Decides the area from what the API says about the account (the platform's role list holds staff roles only,
+/// so "professional" is known from the application, not from a role). Usability only; never authorization.
+///
+/// A person with a patient record lands in the patient area (they can switch to the provider area from their
+/// profile when [professionalStatusKnown]). Someone who only applied as a professional sees onboarding until
+/// verified. Someone with neither is sent to choose how to register, which is the patient area's empty state.
+UserArea areaForAccount({
+  required bool hasPatientRecord,
+  required bool professionalStatusKnown,
+  required bool professionalVerified,
+}) {
+  if (hasPatientRecord) return UserArea.patient;
+  if (professionalStatusKnown) {
+    return professionalVerified ? UserArea.provider : UserArea.providerOnboarding;
+  }
+  return UserArea.patient;
+}

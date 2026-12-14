@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local configuration: real URLs and environment values never go into git (copy config/env.example.json).
+/config/env.json
+/config/*.local.json

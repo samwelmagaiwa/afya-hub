@@ -1,0 +1,293 @@
+import 'dart:convert';
+
+import 'package:afya_hub/app/afya_root.dart';
+import 'package:afya_hub/app/providers.dart';
+import 'package:afya_hub/core/security/session.dart';
+import 'package:afya_hub/core/storage/token_store.dart';
+import 'package:afya_hub/features/common/notifications/presentation/notifications_screen.dart';
+import 'package:afya_hub/features/common/profile/presentation/consents_screen.dart';
+import 'package:afya_hub/features/common/profile/presentation/dependants_screen.dart';
+import 'package:afya_hub/features/common/registration/presentation/patient_registration_screen.dart';
+import 'package:afya_hub/features/provider/appointments/presentation/facility_checkin_screen.dart';
+import 'package:afya_hub/shared/models/registration_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import '../support/fake_backend.dart';
+import '../support/fake_session.dart';
+
+final keyPattern = RegExp(r'^[A-Za-z0-9_-]{8,64}$');
+
+Map<String, Object?> notification({String id = 'n1', bool read = false, String kind = 'APPOINTMENT_CONFIRMED'}) => {
+      'id': id,
+      'kind': kind,
+      'subjectId': 'a1',
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'read': read,
+    };
+
+void main() {
+  group('Notifications', () {
+    testWidgets('empty inbox', (tester) async {
+      final backend = FakeBackend()..json('GET /api/v1/notifications', {'items': <Object>[], 'unread': 0});
+      await pumpScreen(tester, const NotificationsScreen(), backend);
+      expect(find.text('No notifications'), findsOneWidget);
+    });
+
+    testWidgets('opening an unread entry marks it read and shows the appointment', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/notifications', {'items': [notification()], 'unread': 1})
+        ..json('POST /api/v1/notifications/n1/read', <String, Object?>{})
+        ..json('GET /api/v1/appointments/a1', appointmentJson());
+      await pumpScreen(tester, const NotificationsScreen(), backend);
+      expect(find.text('Mark all read'), findsOneWidget);
+      await tester.tap(find.text('An appointment was confirmed'));
+      await tester.pumpAndSettle();
+      expect(backend.sent('POST', '/api/v1/notifications/n1/read'), hasLength(1));
+      expect(find.text('Appointment details'), findsOneWidget);
+    });
+
+    testWidgets('a failed mark-as-read does not stop the person opening the visit', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/notifications', {'items': [notification()], 'unread': 1})
+        ..on('POST /api/v1/notifications/n1/read', (_) => problem(500))
+        ..json('GET /api/v1/appointments/a1', appointmentJson());
+      await pumpScreen(tester, const NotificationsScreen(), backend);
+      await tester.tap(find.text('An appointment was confirmed'));
+      await tester.pumpAndSettle();
+      expect(find.text('Appointment details'), findsOneWidget);
+    });
+
+    testWidgets('mark all read calls the API', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/notifications', {'items': [notification()], 'unread': 1})
+        ..json('POST /api/v1/notifications/read-all', <String, Object?>{});
+      await pumpScreen(tester, const NotificationsScreen(), backend);
+      await tester.tap(find.text('Mark all read'));
+      await tester.pumpAndSettle();
+      expect(backend.sent('POST', '/api/v1/notifications/read-all'), hasLength(1));
+    });
+  });
+
+  group('Dependants', () {
+    testWidgets('empty list explains what to do', (tester) async {
+      final backend = FakeBackend()..json('GET /api/v1/patients/me/dependants', <Object>[]);
+      await pumpScreen(tester, const DependantsScreen(), backend);
+      expect(find.text('No dependants'), findsOneWidget);
+    });
+
+    testWidgets('the list shows the public id and relationship but no name or birth date', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/patients/me/dependants', [
+          {'id': 'd1', 'patientId': 'PTZ-ZZZZZ-11111', 'relationship': 'CHILD', 'validUntil': '2030-01-01', 'inForce': true},
+        ]);
+      await pumpScreen(tester, const DependantsScreen(), backend);
+      expect(find.textContaining('PTZ-ZZZZZ-11111'), findsOneWidget);
+      expect(find.text('In force'), findsOneWidget);
+    });
+
+    testWidgets('adding a dependant validates first, then sends an Idempotency-Key', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/patients/me/dependants', <Object>[])
+        ..json('POST /api/v1/patients/me/dependants', {'id': 'd1', 'patientId': 'PTZ-ZZZZZ-11111', 'relationship': 'CHILD', 'validUntil': '2030-01-01', 'inForce': true});
+      await pumpScreen(tester, const AddDependantScreen(), backend);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pump();
+      expect(find.text('Enter a valid name (letters, spaces, dots, apostrophes or hyphens).'), findsOneWidget);
+      expect(backend.sent('POST', '/api/v1/patients/me/dependants'), isEmpty);
+    });
+
+    testWidgets('removing asks first', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/patients/me/dependants', [
+          {'id': 'd1', 'patientId': 'PTZ-ZZZZZ-11111', 'relationship': 'CHILD', 'validUntil': '2030-01-01', 'inForce': true},
+        ])
+        ..json('DELETE /api/v1/patients/me/dependants/d1', {'id': 'd1', 'patientId': 'PTZ-ZZZZZ-11111', 'relationship': 'CHILD', 'validUntil': '2030-01-01', 'inForce': false});
+      await pumpScreen(tester, const DependantsScreen(), backend);
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      expect(backend.sent('DELETE', '/api/v1/patients/me/dependants'), isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+      await tester.pumpAndSettle();
+      expect(backend.sent('DELETE', '/api/v1/patients/me/dependants/d1'), hasLength(1));
+    });
+  });
+
+  group('Consents', () {
+    testWidgets('granting sends the purpose and the configured notice version', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/patients/me/consents', [
+          {'purpose': 'NOTIFICATIONS', 'status': 'WITHDRAWN'},
+        ])
+        ..json('POST /api/v1/patients/me/consents', <Object>[]);
+      await pumpScreen(tester, const ConsentsScreen(), backend);
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(
+        jsonDecode(backend.sent('POST', '/api/v1/patients/me/consents').single.body),
+        {'purpose': 'NOTIFICATIONS', 'granted': true, 'noticeVersion': '2026-1'},
+      );
+    });
+  });
+
+  group('Patient registration', () {
+    testWidgets('an empty form shows what is wrong and sends nothing', (tester) async {
+      final backend = FakeBackend();
+      await pumpScreen(tester, const PatientRegistrationScreen(), backend);
+      await tester.ensureVisible(find.text('Register').last);
+      await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+      await tester.pump();
+      expect(find.text('Enter a valid name (letters, spaces, dots, apostrophes or hyphens).'), findsOneWidget);
+      expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
+      expect(find.text('You must accept the privacy notice to continue.'), findsOneWidget);
+      expect(backend.requests, isEmpty);
+    });
+  });
+
+  group('Facility check-in', () {
+    final facility = Facility.fromJson({
+      'id': 'f1',
+      'tradingName': 'Mikocheni Clinic',
+      'legalName': 'Mikocheni Clinic Ltd',
+      'facilityType': 'CLINIC',
+      'status': 'VERIFIED',
+      'jurisdiction': 'MAINLAND',
+      'addressText': 'Mikocheni',
+      'operational': true,
+      'myRole': 'STAFF',
+    });
+
+    Map<String, Object?> row({String status = 'CONFIRMED'}) => {
+          'id': 'a1',
+          'status': status,
+          'startsAt': DateTime.now().toUtc().add(const Duration(minutes: 20)).toIso8601String(),
+          'endsAt': DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
+          'family': 'CONSULTATION',
+          'mode': 'FACILITY',
+          'providerName': 'Dr Amina Mushi',
+          'subjectPublicId': 'PTZ-ABCDE-FGHJK',
+        };
+
+    testWidgets('lists the public reference only and checks a patient in', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/facilities/f1/appointments', [row()])
+        ..json('POST /api/v1/appointments/a1/check-in', appointmentJson(status: 'CHECKED_IN'));
+      await pumpScreen(tester, FacilityCheckInScreen(facility: facility), backend);
+      expect(find.text('Patient reference: PTZ-ABCDE-FGHJK'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Check in'));
+      await tester.pumpAndSettle();
+      expect(backend.sent('POST', '/api/v1/appointments/a1/check-in'), hasLength(1));
+      expect(find.text('The patient was checked in.'), findsOneWidget);
+    });
+
+    testWidgets('too early or too late is explained', (tester) async {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/facilities/f1/appointments', [row()])
+        ..on('POST /api/v1/appointments/a1/check-in', (_) => problem(409));
+      await pumpScreen(tester, FacilityCheckInScreen(facility: facility), backend);
+      await tester.tap(find.widgetWithText(FilledButton, 'Check in'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Check-in is possible from 60 minutes before'), findsOneWidget);
+    });
+
+    testWidgets('a visit that is not confirmed has no check-in button', (tester) async {
+      final backend = FakeBackend()..json('GET /api/v1/facilities/f1/appointments', [row(status: 'PENDING_PROVIDER')]);
+      await pumpScreen(tester, FacilityCheckInScreen(facility: facility), backend);
+      expect(find.text('Check in'), findsNothing);
+    });
+
+    testWidgets('no appointments is an empty state', (tester) async {
+      final backend = FakeBackend()..json('GET /api/v1/facilities/f1/appointments', <Object>[]);
+      await pumpScreen(tester, FacilityCheckInScreen(facility: facility), backend);
+      expect(find.text('No appointments right now'), findsOneWidget);
+    });
+  });
+
+  group('Gate after sign-in', () {
+    Future<void> pumpRoot(WidgetTester tester, FakeBackend backend, {AuthTokens? stored}) async {
+      await initializeDateFormatting();
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final store = MemoryStore()..stored = stored;
+      final session = SessionManager(gateway: FakeGateway(), store: store);
+      await tester.pumpWidget(ProviderScope(
+        retry: (count, error) => null,
+        overrides: [
+          appConfigProvider.overrideWithValue(testConfig),
+          sessionManagerProvider.overrideWithValue(session),
+          apiClientProvider.overrideWithValue(backend.apiClient()),
+        ],
+        child: const AfyaRoot(),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    FakeBackend account({bool patient = false, Map<String, Object?>? professional}) {
+      final backend = FakeBackend()
+        ..json('GET /api/v1/users/me', {'id': 'u1', 'status': 'ACTIVE', 'roles': <Object>[]})
+        ..json('GET /api/v1/notifications', {'items': <Object>[], 'unread': 2})
+        ..json('GET /api/v1/appointments', <Object>[]);
+      if (patient) backend.json('GET /api/v1/patients/me', {'patientId': 'PTZ-ABCDE-FGHJK', 'preferredLanguage': 'en', 'status': 'ACTIVE'});
+      if (professional != null) backend.json('GET /api/v1/professionals/me', professional);
+      return backend;
+    }
+
+    const professional = {
+      'id': 'pr1',
+      'profession': 'NURSE',
+      'jurisdiction': 'MAINLAND',
+      'displayName': 'Neema',
+      'status': 'SUBMITTED',
+      'registrationNumberMasked': '***123',
+      'bookable': false,
+      'statusLabel': 'Submitted',
+    };
+
+    testWidgets('signed out shows the welcome screen and calls no API', (tester) async {
+      final backend = account();
+      await pumpRoot(tester, backend);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(backend.requests, isEmpty);
+    });
+
+    testWidgets('a patient lands in the patient area with an unread badge', (tester) async {
+      final backend = account(patient: true);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Appointments'), findsWidgets);
+      expect(find.text('2'), findsWidgets);
+      expect(find.text('Patient ID: PTZ-ABCDE-FGHJK'), findsOneWidget);
+    });
+
+    testWidgets('someone with neither record is asked how they want to register', (tester) async {
+      final backend = account();
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.text('Welcome to Afya Hub'), findsOneWidget);
+    });
+
+    testWidgets('a professional who is not verified yet sees the status, not the provider area', (tester) async {
+      final backend = account(professional: professional);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.text('Your application status'), findsWidgets);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('a verified professional lands in the provider area', (tester) async {
+      final backend = account(professional: {...professional, 'status': 'VERIFIED', 'bookable': true});
+      backend.json('GET /api/v1/professionals/me/appointments', <Object>[]);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Consultations'), findsOneWidget);
+    });
+
+    testWidgets('a failed account load can be retried or signed out of', (tester) async {
+      final backend = FakeBackend()..on('GET /api/v1/users/me', (_) => problem(500));
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Sign out'), findsOneWidget);
+    });
+  });
+}

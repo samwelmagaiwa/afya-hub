@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../core/config/app_config.dart';
+import '../core/network/api_client.dart';
+import '../core/security/app_auth_gateway.dart';
+import '../core/security/session.dart';
+import '../core/storage/token_store.dart';
+import '../features/common/notifications/data/notification_repository.dart';
+import '../features/common/profile/data/account_repository.dart';
+import '../features/common/registration/data/registration_repository.dart';
+import '../features/patient/appointments/data/appointment_repository.dart';
+import '../features/patient/consultations/data/encounter_repository.dart';
+import '../features/patient/nursing_services/data/nursing_repository.dart';
+import '../features/patient/provider_discovery/data/discovery_repository.dart';
+import '../features/patient/provider_discovery/data/location_service.dart';
+import '../shared/models/account_models.dart';
+import '../shared/models/registration_models.dart';
+import 'user_area.dart';
+
+// Wiring. Tests override these with fakes; nothing below holds state that outlives the app.
+
+final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.fromEnvironment());
+
+final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
+
+final authGatewayProvider = Provider<AuthGateway>((ref) => AppAuthGateway(ref.watch(appConfigProvider)));
+
+final sessionManagerProvider = Provider<SessionManager>((ref) {
+  return SessionManager(gateway: ref.watch(authGatewayProvider), store: ref.watch(tokenStoreProvider));
+});
+
+final httpClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  return ApiClient(
+    config: ref.watch(appConfigProvider),
+    httpClient: ref.watch(httpClientProvider),
+    tokens: ref.watch(sessionManagerProvider),
+  );
+});
+
+final accountRepositoryProvider = Provider((ref) => AccountRepository(ref.watch(apiClientProvider)));
+final registrationRepositoryProvider = Provider((ref) => RegistrationRepository(ref.watch(apiClientProvider)));
+final discoveryRepositoryProvider = Provider((ref) => DiscoveryRepository(ref.watch(apiClientProvider)));
+final appointmentRepositoryProvider = Provider((ref) => AppointmentRepository(ref.watch(apiClientProvider)));
+final notificationRepositoryProvider = Provider((ref) => NotificationRepository(ref.watch(apiClientProvider)));
+final encounterRepositoryProvider = Provider((ref) => EncounterRepository(ref.watch(apiClientProvider)));
+final nursingRepositoryProvider = Provider((ref) => NursingRepository(ref.watch(apiClientProvider)));
+
+final locationServiceProvider = Provider<LocationService>((ref) => const GeolocatorLocationService());
+
+/// The session status as state, so screens rebuild on sign-in and sign-out.
+class SessionStatusNotifier extends Notifier<SessionStatus> {
+  @override
+  SessionStatus build() {
+    final manager = ref.watch(sessionManagerProvider);
+    void listener() => state = manager.status.value;
+    manager.status.addListener(listener);
+    ref.onDispose(() => manager.status.removeListener(listener));
+    return manager.status.value;
+  }
+}
+
+final sessionStatusProvider = NotifierProvider<SessionStatusNotifier, SessionStatus>(SessionStatusNotifier.new);
+
+/// The language the person chose; null follows the device and falls back to Swahili.
+class LocaleNotifier extends Notifier<Locale?> {
+  @override
+  Locale? build() => null;
+
+  void choose(Locale? locale) => state = locale;
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(LocaleNotifier.new);
+
+/// What the signed-in person is, as far as the server says: whether they have a patient record and whether they
+/// applied as a professional. It only decides which screens are shown; the server checks every request.
+class AccountContext {
+  const AccountContext({required this.account, this.patient, this.professional});
+
+  final UserAccount account;
+  final PatientProfile? patient;
+  final Professional? professional;
+
+  UserArea get area => areaForAccount(
+        hasPatientRecord: patient != null,
+        professionalStatusKnown: professional != null,
+        professionalVerified: professional?.bookable ?? false,
+      );
+}
+
+final accountContextProvider = FutureProvider<AccountContext>((ref) async {
+  final status = ref.watch(sessionStatusProvider);
+  if (status != SessionStatus.signedIn) throw StateError('not signed in');
+  final accounts = ref.watch(accountRepositoryProvider);
+  final registration = ref.watch(registrationRepositoryProvider);
+  final account = await accounts.account();
+  final patient = await accounts.patientProfile();
+  final professional = await registration.myProfessional();
+  return AccountContext(account: account, patient: patient, professional: professional);
+});

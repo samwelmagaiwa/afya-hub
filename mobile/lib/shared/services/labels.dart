@@ -1,0 +1,204 @@
+import '../../l10n/app_localizations.dart';
+import '../design_system/afya_theme.dart';
+import '../models/api_enums.dart';
+
+/// Translated names and colours for the API's enums. The server's English labels are never shown.
+extension ServiceFamilyLabel on ServiceFamily {
+  String label(AppLocalizations l) => switch (this) {
+        ServiceFamily.consultation => l.familyConsultation,
+        ServiceFamily.nursing => l.familyNursing,
+        ServiceFamily.physiotherapy => l.familyPhysiotherapy,
+        ServiceFamily.pharmacy => l.familyPharmacy,
+        ServiceFamily.laboratory => l.familyLaboratory,
+        ServiceFamily.radiology => l.familyRadiology,
+        ServiceFamily.unknown => l.familyConsultation,
+      };
+}
+
+extension ServiceModeLabel on ServiceMode {
+  String label(AppLocalizations l) => switch (this) {
+        ServiceMode.facility => l.modeFacility,
+        ServiceMode.homeVisit => l.modeHomeVisit,
+        ServiceMode.teleConsult => l.modeTeleConsult,
+        ServiceMode.unknown => l.modeFacility,
+      };
+}
+
+extension EquipmentLabel on EquipmentModel {
+  String label(AppLocalizations l) => switch (this) {
+        EquipmentModel.providerSupplied => l.equipmentProvider,
+        EquipmentModel.patientSupplied => l.equipmentPatient,
+        EquipmentModel.facilitySupplied => l.equipmentFacility,
+        EquipmentModel.unknown => l.equipmentProvider,
+      };
+}
+
+extension ProfessionLabel on Profession {
+  String label(AppLocalizations l) => switch (this) {
+        Profession.medicalPractitioner => l.profMedicalPractitioner,
+        Profession.dentist => l.profDentist,
+        Profession.nurse => l.profNurse,
+        Profession.midwife => l.profMidwife,
+        Profession.pharmacist => l.profPharmacist,
+        Profession.laboratoryPractitioner => l.profLabPractitioner,
+        Profession.laboratoryTechnician => l.profLabTechnician,
+        Profession.radiographer => l.profRadiographer,
+        Profession.physiotherapist => l.profPhysiotherapist,
+        Profession.unknown => l.profMedicalPractitioner,
+      };
+}
+
+extension JurisdictionLabel on Jurisdiction {
+  String label(AppLocalizations l) => switch (this) {
+        Jurisdiction.mainland => l.jurisdictionMainland,
+        Jurisdiction.zanzibar => l.jurisdictionZanzibar,
+        Jurisdiction.unknown => l.jurisdictionMainland,
+      };
+}
+
+extension FacilityTypeLabel on FacilityType {
+  String label(AppLocalizations l) => switch (this) {
+        FacilityType.hospital => l.facilityHospital,
+        FacilityType.clinic => l.facilityClinic,
+        FacilityType.dispensary => l.facilityDispensary,
+        FacilityType.pharmacy => l.facilityPharmacy,
+        FacilityType.laboratory => l.facilityLaboratory,
+        FacilityType.diagnosticCentre => l.facilityDiagnostic,
+        FacilityType.unknown => l.facilityClinic,
+      };
+}
+
+extension FacilityStatusLabel on FacilityStatus {
+  String label(AppLocalizations l) => switch (this) {
+        FacilityStatus.submitted => l.facilityStatusSubmitted,
+        FacilityStatus.verified => l.facilityStatusVerified,
+        FacilityStatus.rejected => l.facilityStatusRejected,
+        FacilityStatus.suspended => l.facilityStatusSuspended,
+        FacilityStatus.unknown => l.facilityStatusSubmitted,
+      };
+
+  Tone get tone => switch (this) {
+        FacilityStatus.verified => Tone.success,
+        FacilityStatus.rejected || FacilityStatus.suspended => Tone.danger,
+        _ => Tone.warning,
+      };
+}
+
+extension ProfessionalStatusLabel on ProfessionalStatus {
+  String label(AppLocalizations l) => switch (this) {
+        ProfessionalStatus.submitted => l.proStatusSubmitted,
+        ProfessionalStatus.infoRequested => l.proStatusInfoRequested,
+        ProfessionalStatus.verified => l.proStatusVerified,
+        ProfessionalStatus.rejected => l.proStatusRejected,
+        ProfessionalStatus.suspended => l.proStatusSuspended,
+        ProfessionalStatus.unknown => l.proStatusSubmitted,
+      };
+
+  Tone get tone => switch (this) {
+        ProfessionalStatus.verified => Tone.success,
+        ProfessionalStatus.rejected || ProfessionalStatus.suspended => Tone.danger,
+        _ => Tone.warning,
+      };
+}
+
+extension AppointmentStatusLabel on AppointmentStatus {
+  String label(AppLocalizations l) => switch (this) {
+        AppointmentStatus.pendingProvider => l.apptPending,
+        AppointmentStatus.confirmed => l.apptConfirmed,
+        AppointmentStatus.checkedIn => l.apptCheckedIn,
+        AppointmentStatus.rescheduleRequested => l.apptRescheduleRequested,
+        AppointmentStatus.completed => l.apptCompleted,
+        AppointmentStatus.noShow => l.apptNoShow,
+        AppointmentStatus.cancelled => l.apptCancelled,
+        AppointmentStatus.expired => l.apptExpired,
+        AppointmentStatus.unknown => l.apptPending,
+      };
+
+  Tone get tone => switch (this) {
+        AppointmentStatus.confirmed || AppointmentStatus.checkedIn || AppointmentStatus.completed => Tone.success,
+        AppointmentStatus.pendingProvider || AppointmentStatus.rescheduleRequested => Tone.warning,
+        AppointmentStatus.cancelled || AppointmentStatus.noShow || AppointmentStatus.expired => Tone.danger,
+        AppointmentStatus.unknown => Tone.neutral,
+      };
+}
+
+extension StatusReasonLabel on StatusReason {
+  String label(AppLocalizations l) => switch (this) {
+        StatusReason.patientRequest => l.reasonPatientRequest,
+        StatusReason.patientLateCancel => l.reasonLateCancel,
+        StatusReason.patientReschedule => l.reasonPatientReschedule,
+        StatusReason.providerRequest => l.reasonProviderRequest,
+        StatusReason.providerDeclined => l.reasonProviderDeclined,
+        StatusReason.noResponse => l.reasonNoResponse,
+        StatusReason.unknown => l.reasonPatientRequest,
+      };
+}
+
+extension NotificationKindLabel on NotificationKind {
+  String label(AppLocalizations l) => switch (this) {
+        NotificationKind.appointmentRequested => l.notifRequested,
+        NotificationKind.appointmentConfirmed => l.notifConfirmed,
+        NotificationKind.appointmentDeclined => l.notifDeclined,
+        NotificationKind.appointmentCancelled => l.notifCancelled,
+        NotificationKind.appointmentExpired => l.notifExpired,
+        NotificationKind.appointmentRescheduleRequested => l.notifRescheduleRequested,
+        NotificationKind.appointmentRescheduled => l.notifRescheduled,
+        NotificationKind.appointmentCheckedIn => l.notifCheckedIn,
+        NotificationKind.appointmentReminder => l.notifReminder,
+        NotificationKind.unknown => l.notifUnknown,
+      };
+}
+
+extension ClinicalRecordTypeLabel on ClinicalRecordType {
+  String label(AppLocalizations l) => switch (this) {
+        ClinicalRecordType.note => l.recordNote,
+        ClinicalRecordType.assessment => l.recordAssessment,
+        ClinicalRecordType.advice => l.recordAdvice,
+        ClinicalRecordType.referral => l.recordReferral,
+        ClinicalRecordType.followUp => l.recordFollowUp,
+        ClinicalRecordType.unknown => l.recordNote,
+      };
+}
+
+extension NursingOutcomeLabel on NursingOutcome {
+  String label(AppLocalizations l) => switch (this) {
+        NursingOutcome.performed => l.outcomePerformed,
+        NursingOutcome.declined => l.outcomeDeclined,
+        NursingOutcome.escalated => l.outcomeEscalated,
+        NursingOutcome.unknown => l.outcomePerformed,
+      };
+}
+
+extension EncounterStatusLabel on EncounterStatus {
+  String label(AppLocalizations l) => switch (this) {
+        EncounterStatus.inProgress => l.encounterInProgress,
+        EncounterStatus.completed => l.encounterCompleted,
+        EncounterStatus.unknown => l.encounterInProgress,
+      };
+
+  Tone get tone => this == EncounterStatus.completed ? Tone.success : Tone.warning;
+}
+
+extension RelationshipLabel on Relationship {
+  String label(AppLocalizations l) => switch (this) {
+        Relationship.child => l.relChild,
+        Relationship.ward => l.relWard,
+        Relationship.unknown => l.relChild,
+      };
+}
+
+extension ConsentPurposeLabel on ConsentPurpose {
+  String label(AppLocalizations l) => switch (this) {
+        ConsentPurpose.notifications => l.consentNotifications,
+        ConsentPurpose.serviceImprovement => l.consentServiceImprovement,
+        ConsentPurpose.unknown => l.consentNotifications,
+      };
+}
+
+extension ConsentStatusLabel on ConsentStatus {
+  String label(AppLocalizations l) => switch (this) {
+        ConsentStatus.granted => l.consentGranted,
+        ConsentStatus.withdrawn => l.consentWithdrawn,
+        _ => l.consentNotSet,
+      };
+}
