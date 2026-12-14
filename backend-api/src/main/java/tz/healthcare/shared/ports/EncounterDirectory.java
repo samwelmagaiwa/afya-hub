@@ -15,8 +15,9 @@ public interface EncounterDirectory {
 
 	Optional<EncounterAccess> find(Actor actor, UUID encounterId);
 
+	/** What another clinical module may copy from an encounter: references and public identifiers, never a name or contact. */
 	record EncounterRef(UUID id, UUID appointmentId, String status, String family, String mode,
-			UUID professionalId) {
+			UUID professionalId, UUID patientId, UUID subjectId, String subjectPublicId, UUID facilityId) {
 	}
 
 	/** {@code responsibleProfessional} is the encounter's own professional, verified and current; {@code patient} is the booker. */

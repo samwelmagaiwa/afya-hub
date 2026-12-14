@@ -1,0 +1,38 @@
+package tz.healthcare.modules.clinical;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+/** The lower read limit on prescriptions, with the limiter switched on (threat model X14, D11). */
+class PrescriptionLimitsIT extends PrescriptionTestBase {
+
+	@Test
+	void readingPrescriptions_isLimitedPerUser_withRetryAfter() throws Exception {
+		String patient = patient();
+		int limited = 0;
+		for (int i = 0; i < 70; i++) {
+			var response = mvc.perform(as(get("/api/v1/prescriptions/" + UUID.randomUUID()), patient)).andReturn().getResponse();
+			if (response.getStatus() == 429) {
+				limited++;
+				assertThat(response.getHeader("Retry-After")).isNotBlank();
+			}
+		}
+		assertThat(limited).isBetween(5, 15); // 60 a minute; a minute boundary can move a few either way
+	}
+
+	@Test
+	void theListHasItsOwnLimit() throws Exception {
+		String patient = patient();
+		int limited = 0;
+		for (int i = 0; i < 70; i++) {
+			if (mvc.perform(as(get("/api/v1/patients/me/prescriptions"), patient)).andReturn().getResponse().getStatus() == 429) {
+				limited++;
+			}
+		}
+		assertThat(limited).isBetween(5, 15);
+	}
+}

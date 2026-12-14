@@ -52,6 +52,8 @@ tags:
     description: A consultation and the signed clinical records written in it. Only the responsible professional and the patient it is about; every read is audited.
   - name: Nursing
     description: The catalogue of nursing procedures (written by clinical reviewers, published by a second reviewer, read by everyone signed in) and the signed records of procedures done in a consultation.
+  - name: Prescriptions
+    description: Signed prescriptions written in a consultation by a doctor or dentist. Only the prescriber and the patient it is about; every read is audited.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -2943,6 +2945,194 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/encounters/{id}/prescriptions:
+    post:
+      tags: [Prescriptions]
+      operationId: issuePrescription
+      summary: Issue a signed prescription
+      description: |
+        Only a verified, current doctor or dentist who is the responsible professional of a consultation that is in
+        progress (not a nursing consultation). One to ten items; a medicine may appear once. The prescriber must state
+        `confirmsNoControlledMedicine: true`: controlled medicines cannot be prescribed here, and the platform cannot
+        recognise one from free text, so this is the prescriber's attestation. Valid for 1 to 90 days (default 30).
+        `replacesPrescriptionId` names an active prescription of the same consultation and prescriber; it is cancelled with
+        reason `REPLACED` in the same step (a prescription can be replaced once). The prescription is signed when issued
+        (prescriber, profession and time are the server's), can never be changed or deleted, and its items are encrypted
+        at rest. Text is plain text; markup and control characters are `422`. At most 20 per consultation.
+        `Idempotency-Key` is required: the same key and request returns the same prescription, the same key with another
+        request is `422`. 30 writes a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssuePrescriptionRequest"
+            example:
+              items:
+                - medicine: Amoxicillin
+                  strength: 500 mg
+                  form: capsule
+                  route: ORAL
+                  dose: 1 capsule
+                  frequency: three times a day
+                  durationDays: 7
+                  quantity: 21
+                  quantityUnit: capsules
+                  instructions: Take after food.
+              validForDays: 14
+              confirmsNoControlledMedicine: true
+      responses:
+        "201":
+          description: The signed prescription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Prescriptions]
+      operationId: listPrescriptionsOfEncounter
+      summary: The prescriptions of a consultation
+      description: |
+        The responsible professional and the patient it is about (a guardian for a dependant while their authority is in
+        force). Everyone else, including a pharmacist for now, gets `404`. Every read is audited before the content is
+        returned. 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Prescriptions in the order issued, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrescriptionList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/prescriptions/{id}:
+    get:
+      tags: [Prescriptions]
+      operationId: getPrescription
+      summary: One prescription
+      description: Same access as the list of its consultation. Audited. `status` is derived from the expiry and any cancellation.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The prescription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/prescriptions/{id}/cancellation:
+    post:
+      tags: [Prescriptions]
+      operationId: cancelPrescription
+      summary: Cancel an active prescription (its prescriber only)
+      description: |
+        Only the prescriber who wrote it, only while it is `ACTIVE` (not expired, not cancelled). The patient cannot
+        cancel (`403`). `REPLACED` is set by the server when a replacement is issued and is `422` here. Racing
+        cancellations: one succeeds. 30 writes a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelPrescriptionRequest"
+      responses:
+        "200":
+          description: The prescription, now `CANCELLED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/patients/me/prescriptions:
+    get:
+      tags: [Prescriptions]
+      operationId: listMyPrescriptions
+      summary: My prescriptions, as the patient
+      description: |
+        Prescriptions for the signed-in patient and for dependants whose guardianship is still in force. Newest first.
+        Audited. 60 reads a minute.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PrescriptionStatus"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Prescriptions, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prescription"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -4656,3 +4846,127 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProcedureRecord"
+    PrescriptionStatus:
+      type: string
+      description: Derived, never stored. `CANCELLED` if cancelled, `EXPIRED` once the expiry has passed, otherwise `ACTIVE`.
+      enum: [ACTIVE, CANCELLED, EXPIRED]
+    PrescriptionRoute:
+      type: string
+      enum: [ORAL, TOPICAL, INHALED, OPHTHALMIC, OTIC, NASAL, RECTAL, VAGINAL, SUBLINGUAL, INJECTION, OTHER]
+    PrescriptionItem:
+      type: object
+      required: [medicine, route, dose, frequency, durationDays, quantity, quantityUnit]
+      additionalProperties: false
+      properties:
+        medicine:
+          type: string
+          maxLength: 120
+          description: Free text for now (no medicine catalogue exists yet). A medicine may appear once per prescription.
+        strength:
+          type: string
+          maxLength: 40
+        form:
+          type: string
+          maxLength: 40
+        route:
+          $ref: "#/components/schemas/PrescriptionRoute"
+        dose:
+          type: string
+          maxLength: 80
+        frequency:
+          type: string
+          maxLength: 80
+        durationDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        quantityUnit:
+          type: string
+          maxLength: 20
+        instructions:
+          type: string
+          maxLength: 300
+    IssuePrescriptionRequest:
+      type: object
+      required: [items, confirmsNoControlledMedicine]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/PrescriptionItem"
+        validForDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+          description: Default 30.
+        replacesPrescriptionId:
+          type: string
+          format: uuid
+          nullable: true
+        confirmsNoControlledMedicine:
+          type: boolean
+          description: Must be true. The prescriber attests that no controlled medicine is prescribed.
+    CancelPrescriptionRequest:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          enum: [ENTERED_IN_ERROR, CLINICAL_CHANGE, PATIENT_REQUEST]
+    Prescription:
+      type: object
+      required: [id, encounterId, status, issuedAt, expiresAt, prescriberName, professionCode, patientReference, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        encounterId:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/PrescriptionStatus"
+        issuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        prescriberName:
+          type: string
+        professionCode:
+          type: string
+        patientReference:
+          type: string
+          description: The public reference of the patient or dependant, never a name.
+        replacesPrescriptionId:
+          type: string
+          format: uuid
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancellationReason:
+          type: string
+          nullable: true
+          enum: [ENTERED_IN_ERROR, CLINICAL_CHANGE, PATIENT_REQUEST, REPLACED]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrescriptionItem"
+    PrescriptionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prescription"
