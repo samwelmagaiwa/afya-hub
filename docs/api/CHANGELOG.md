@@ -55,7 +55,13 @@ Also before v1 is released, made in place because no client uses v1 yet:
   keep their meaning; there is exactly one active owner per facility.
 - Profession. New value `LABORATORY_TECHNICIAN`.
 
-## Phase 3 completion (booking: notifications, rescheduling, check-in, home visits)
+## Changes by phase
+
+What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
+fix that changes what a client sees gets an entry here and, where a route or schema changed, in
+[openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 3 completion: notifications, rescheduling, check-in, home visits
 
 Added in place, because no client uses v1 yet. Everything new is optional for existing callers except where noted.
 
@@ -75,5 +81,22 @@ Added in place, because no client uses v1 yet. Everything new is optional for ex
   unanswered booking request after 12 hours. Expiry now notifies both parties.
 - Notifications are in-app entries that name the appointment but carry no name, time, place or address. They are queued
   with the change that causes them and delivered by a background relay, so an entry can appear a few seconds after the action.
-- Request validation: a wrongly typed query or path value now returns a generic `400` that names the parameter and never
-  echoes the value (`GlobalExceptionHandler`).
+
+### Phase 3: appointments and booking
+
+- New endpoints: see the `Appointments` rows above (11 operations).
+- `POST /api/v1/appointments` **requires** the `Idempotency-Key` header (`422` without it). Elsewhere the header is optional.
+- A slot that is gone, past, withdrawn, or whose provider or facility is no longer verified is `404`, the same as one
+  that does not exist; a slot someone else booked first is `409`.
+- Limits: 20 booking attempts a minute per user; slot search shares the discovery read limit; at most 5 upcoming
+  appointments per patient and 300 open slots per professional (`422`).
+- Appointment responses show the patient by public reference only, never by name or internal id.
+- Fix, applies to every endpoint: a query or path value of the wrong type (for example `?from=junk` or a path id that is
+  not a UUID) returns `400` with `fields` naming the parameter. Before, the message repeated the submitted value.
+
+### Phase 2: discovery, and the endpoint hardening
+
+- New endpoints: `Discovery` and `Facility services` rows above.
+- Every `/api/v1/admin/**` and `/api/v1/audit/**` route answers `403` to a caller who holds no platform role, before the
+  request body is read. Before, a malformed body could get `400` first.
+- The `/actuator` index page is no longer served; the response headers now include `Permissions-Policy`.
