@@ -117,6 +117,7 @@ afya:
       professionals: {username: afya_m_professionals, password: "${MODULE_DB_PASSWORD_PROFESSIONALS:}"}
       facilities: {username: afya_m_facilities, password: "${MODULE_DB_PASSWORD_FACILITIES:}"}
       appointments: {username: afya_m_appointments, password: "${MODULE_DB_PASSWORD_APPOINTMENTS:}"}
+      notifications: {username: afya_m_notifications, password: "${MODULE_DB_PASSWORD_NOTIFICATIONS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
   # Field encryption for patient identity and professional registration numbers. Keys are base64 of 32 random
@@ -137,6 +138,17 @@ afya:
     horizon-days: 60
     provider-response-hours: 12
     expiry-sweep-seconds: 60
+    # Phase 3 completion (docs/security/PHASE3B_THREAT_MODEL.md): a late cancellation is recorded, never blocked.
+    late-cancel-minutes: 120
+    patient-reschedule-hours: 24
+    check-in-early-minutes: 60
+    reminder-hours: 24
+    outbox-sweep-seconds: 5
+    outbox-max-attempts: 10
+
+  # In-app notification inbox (docs/security/PHASE3B_THREAT_MODEL.md D2, D3).
+  notifications:
+    retention-days: 90
 
   privacy:
     current-notice-version: ${PRIVACY_NOTICE_VERSION:2026-1}

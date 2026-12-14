@@ -28,6 +28,11 @@ mounted under `/api/v<N>`.
 | Appointments | `GET /api/v1/discovery/providers/{providerId}/slots` | any signed-in person (shares the discovery limit) |
 | Appointments | `POST`/`GET /api/v1/appointments`, `GET …/{id}`, `POST …/{id}/cancel` | the patient who booked it (a guardian for a dependant); cancel also by the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/decision`, `POST …/{id}/outcome` | the assigned professional |
+| Appointments | `POST /api/v1/appointments/{id}/reschedule` | the patient who booked it (`Idempotency-Key` required) |
+| Appointments | `POST /api/v1/appointments/{id}/reschedule-request` | the assigned professional |
+| Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
+| Appointments | `GET /api/v1/facilities/{facilityId}/appointments` | active staff of that facility; others get 404 |
+| Notifications | `GET /api/v1/notifications`, `POST …/{id}/read`, `POST …/read-all` | the signed-in person, their own entries only |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
@@ -50,12 +55,32 @@ Also before v1 is released, made in place because no client uses v1 yet:
   keep their meaning; there is exactly one active owner per facility.
 - Profession. New value `LABORATORY_TECHNICIAN`.
 
-
 ## Changes by phase
 
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 3 completion: notifications, rescheduling, check-in, home visits
+
+Added in place, because no client uses v1 yet. Everything new is optional for existing callers except where noted.
+
+- New endpoints: `POST /appointments/{id}/reschedule`, `POST /appointments/{id}/reschedule-request`,
+  `POST /appointments/{id}/check-in`, `GET /facilities/{facilityId}/appointments`, `GET /notifications`,
+  `POST /notifications/{id}/read`, `POST /notifications/read-all`.
+- `AppointmentStatus` has two new values, `CHECKED_IN` and `RESCHEDULE_REQUESTED`. `statusReason` has two new values,
+  `PATIENT_LATE_CANCEL` (the patient cancelled less than 120 minutes before the start; recorded, never refused) and
+  `PATIENT_RESCHEDULE`. A client that switches on these values must handle the new ones.
+- `Appointment` has new fields `equipmentModel`, `visitAddress` and `rescheduledFrom` (all null when not applicable).
+- Home visits. A `HOME_VISIT` slot must now carry `equipmentModel` (`PROVIDER_SUPPLIED`, `PATIENT_SUPPLIED` or
+  `FACILITY_SUPPLIED`) when published, and other modes must not. Booking a home visit now needs `acknowledgedEquipment`
+  equal to the slot's value and a `visitAddress` (10 to 200 characters); other modes refuse both. Home-visit slots
+  published before this change had no equipment declaration and were withdrawn by the migration; providers publish them again.
+- `POST …/outcome`: `COMPLETED` is also allowed from `CHECKED_IN`; `NO_SHOW` is not (the patient arrived).
+- Unanswered requests: a `RESCHEDULE_REQUESTED` appointment expires after 24 hours, or when its start passes, like an
+  unanswered booking request after 12 hours. Expiry now notifies both parties.
+- Notifications are in-app entries that name the appointment but carry no name, time, place or address. They are queued
+  with the change that causes them and delivered by a background relay, so an entry can appear a few seconds after the action.
 
 ### Phase 3: appointments and booking
 

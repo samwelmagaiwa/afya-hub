@@ -9,6 +9,7 @@ import tz.healthcare.modules.appointment.domain.enums.AppointmentStatus;
 import tz.healthcare.modules.appointment.domain.model.Appointment;
 import tz.healthcare.modules.appointment.domain.model.Slot;
 import tz.healthcare.shared.idempotency.IdempotencyKey;
+import tz.healthcare.shared.model.NotificationKind;
 import tz.healthcare.shared.model.ServiceMode;
 
 /** Outbound port for slots and appointments. Every lookup that serves a caller is keyed by that caller's own ids. */
@@ -58,14 +59,44 @@ public interface AppointmentRepository {
 	List<Appointment> findByProfessional(UUID professionalId, AppointmentStatus status, Instant from, Instant to,
 			int limit);
 
-	/** Moves the appointment only if it is in one of the given states now; false if it was not. */
+	/** A facility's appointments in a period, for its staff. */
+	List<Appointment> findByFacility(UUID facilityId, AppointmentStatus status, Instant from, Instant to, int limit);
+
+	/**
+	 * Moves the appointment only if it is in one of the given states now; false if it was not. Moving to a final state
+	 * also erases the visit address in the same statement.
+	 */
 	boolean transition(UUID id, java.util.Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at);
 
 	void appendHistory(UUID appointmentId, AppointmentStatus from, AppointmentStatus to, String actorKind,
 			UUID actorUserId, String reason, Instant at);
 
-	/** Expires pending requests nobody answered in time, or whose slot has started. Returns how many. */
-	int expireOverdue(Instant now, Instant createdBefore);
+	/**
+	 * Expires pending requests nobody answered in time, and reschedule requests the patient left unanswered, or whose
+	 * slot has started; frees them, writes the history and queues a notification to both people. Returns how many.
+	 */
+	int expireOverdue(Instant now, Instant requestsCreatedBefore, Instant rescheduleAskedBefore);
+
+	/** Queues one reminder to the patient of each confirmed appointment starting within the horizon. Returns how many. */
+	int queueReminders(Instant now, Instant horizon);
+
+	// ---- outbox (transactional: written in the same transaction as the change it reports) ----
+
+	void enqueue(UUID recipientUserId, NotificationKind kind, UUID appointmentId, Instant at);
+
+	/** Locks a batch of unsent rows so that two relays never take the same one. */
+	List<OutboxRow> claimPending(int limit);
+
+	void markSent(long id, Instant at);
+
+	/** Counts the failed attempt; true if the row reached the limit and was parked as dead. */
+	boolean markFailed(long id, int maxAttempts);
+
+	/** Removes delivered rows older than the cut-off. */
+	int purgeSent(Instant cutoff);
+
+	record OutboxRow(long id, UUID recipientUserId, String kind, UUID appointmentId) {
+	}
 
 	record SlotRow(Slot slot, boolean booked) {
 	}

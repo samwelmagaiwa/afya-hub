@@ -22,6 +22,7 @@ import tz.healthcare.modules.appointment.domain.model.Slot;
 import tz.healthcare.modules.appointment.domain.repository.AppointmentRepository;
 import tz.healthcare.shared.error.DomainExceptions.Conflict;
 import tz.healthcare.shared.idempotency.IdempotencyKey;
+import tz.healthcare.shared.model.NotificationKind;
 import tz.healthcare.shared.model.ServiceFamily;
 import tz.healthcare.shared.model.ServiceMode;
 
@@ -30,11 +31,12 @@ import tz.healthcare.shared.model.ServiceMode;
 class JdbcAppointmentRepository implements AppointmentRepository {
 
 	private static final String LIVE = "a.status NOT IN ('CANCELLED', 'EXPIRED')";
-	private static final String SLOT_COLUMNS = "id, professional_id, facility_id, family, mode, starts_at, ends_at, status, created_at";
+	private static final String SLOT_COLUMNS = "id, professional_id, professional_user_id, facility_id, family, mode, equipment_model, starts_at, ends_at, status, created_at";
 	private static final String APPOINTMENT_COLUMNS = """
 			id, slot_id, patient_id, subject_id, subject_public_id, subject_relationship, professional_id, facility_id,
 			provider_name, facility_name, facility_address, family, mode, starts_at, ends_at, status, status_reason,
-			created_at, updated_at""";
+			created_at, updated_at, patient_user_id, provider_user_id, equipment_model, visit_address_enc, rescheduled_from,
+			reschedule_count""";
 
 	private final JdbcClient jdbc;
 
@@ -69,10 +71,12 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 		try {
 			for (Slot s : slots) {
 				jdbc.sql("""
-						INSERT INTO appointments.slots (id, professional_id, facility_id, family, mode, starts_at, ends_at, status, created_at)
-						VALUES (:id, :p, :f, :family, :mode, :s, :e, 'OPEN', :c)""")
-						.param("id", s.id()).param("p", s.professionalId()).param("f", s.facilityId())
-						.param("family", s.family().name()).param("mode", s.mode().name())
+						INSERT INTO appointments.slots (id, professional_id, professional_user_id, facility_id, family, mode, equipment_model,
+						                                starts_at, ends_at, status, created_at)
+						VALUES (:id, :p, :pu, :f, :family, :mode, :equipment, :s, :e, 'OPEN', :c)""")
+						.param("id", s.id()).param("p", s.professionalId()).param("pu", s.professionalUserId())
+						.param("f", s.facilityId()).param("family", s.family().name()).param("mode", s.mode().name())
+						.param("equipment", s.equipmentModel())
 						.param("s", Timestamp.from(s.startsAt())).param("e", Timestamp.from(s.endsAt()))
 						.param("c", Timestamp.from(s.createdAt())).update();
 			}
@@ -146,7 +150,7 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 	@Override
 	public long countLiveFuture(UUID patientId, Instant now) {
 		return jdbc.sql("SELECT count(*) FROM appointments.appointments WHERE patient_id = :p "
-				+ "AND status IN ('PENDING_PROVIDER', 'CONFIRMED') AND ends_at > :now")
+				+ "AND status NOT IN ('COMPLETED', 'NO_SHOW', 'CANCELLED', 'EXPIRED') AND ends_at > :now")
 				.param("p", patientId).param("now", Timestamp.from(now)).query(Long.class).single();
 	}
 
@@ -155,7 +159,8 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 		try {
 			jdbc.sql("INSERT INTO appointments.appointments (" + APPOINTMENT_COLUMNS + ") VALUES (:id, :slot, :patient, "
 					+ ":subject, :subjectPublic, :relationship, :professional, :facility, :providerName, :facilityName, "
-					+ ":facilityAddress, :family, :mode, :s, :e, :status, :reason, :c, :u)")
+					+ ":facilityAddress, :family, :mode, :s, :e, :status, :reason, :c, :u, :patientUser, :providerUser, "
+					+ ":equipment, :address, :from, :count)")
 					.param("id", a.id()).param("slot", a.slotId()).param("patient", a.patientId())
 					.param("subject", a.subjectId()).param("subjectPublic", a.subjectPublicId())
 					.param("relationship", a.subjectRelationship()).param("professional", a.professionalId())
@@ -164,7 +169,10 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 					.param("family", a.family().name()).param("mode", a.mode().name())
 					.param("s", Timestamp.from(a.startsAt())).param("e", Timestamp.from(a.endsAt()))
 					.param("status", a.status().name()).param("reason", a.statusReason())
-					.param("c", Timestamp.from(a.createdAt())).param("u", Timestamp.from(a.updatedAt())).update();
+					.param("c", Timestamp.from(a.createdAt())).param("u", Timestamp.from(a.updatedAt()))
+					.param("patientUser", a.patientUserId()).param("providerUser", a.providerUserId())
+					.param("equipment", a.equipmentModel()).param("address", a.visitAddressEnc())
+					.param("from", a.rescheduledFrom()).param("count", a.rescheduleCount()).update();
 		}
 		catch (DataIntegrityViolationException ex) {
 			if (mentions(ex, "appointments_one_live_per_slot")) {
@@ -195,7 +203,13 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 		return list("professional_id", professionalId, status, from, to, limit);
 	}
 
-	/** The column name is one of two constants above, never request data. */
+	@Override
+	public List<Appointment> findByFacility(UUID facilityId, AppointmentStatus status, Instant from, Instant to,
+			int limit) {
+		return list("facility_id", facilityId, status, from, to, limit);
+	}
+
+	/** The column name is one of three constants above, never request data. */
 	private List<Appointment> list(String ownerColumn, UUID owner, AppointmentStatus status, Instant from, Instant to,
 			int limit) {
 		return jdbc.sql("SELECT " + APPOINTMENT_COLUMNS + " FROM appointments.appointments WHERE " + ownerColumn
@@ -208,8 +222,9 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 
 	@Override
 	public boolean transition(UUID id, Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at) {
-		return jdbc.sql("UPDATE appointments.appointments SET status = :to, status_reason = :reason, updated_at = :at "
-				+ "WHERE id = :id AND status IN (:from)").param("to", to.name()).param("reason", reason)
+		return jdbc.sql("UPDATE appointments.appointments SET status = :to, status_reason = :reason, updated_at = :at, "
+				+ "visit_address_enc = CASE WHEN :to IN ('COMPLETED', 'NO_SHOW', 'CANCELLED', 'EXPIRED') THEN NULL "
+				+ "ELSE visit_address_enc END WHERE id = :id AND status IN (:from)").param("to", to.name()).param("reason", reason)
 				.param("at", Timestamp.from(at)).param("id", id)
 				.param("from", from.stream().map(Enum::name).collect(Collectors.toList())).update() == 1;
 	}
@@ -225,15 +240,76 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 	}
 
 	@Override
-	public int expireOverdue(Instant now, Instant createdBefore) {
+	public int expireOverdue(Instant now, Instant requestsCreatedBefore, Instant rescheduleAskedBefore) {
+		return expire("PENDING_PROVIDER", "(created_at < :before OR starts_at <= :now)", now, requestsCreatedBefore)
+				+ expire("RESCHEDULE_REQUESTED", "(updated_at < :before OR starts_at <= :now)", now, rescheduleAskedBefore);
+	}
+
+	/** The condition is one of two constants above, never request data. */
+	private int expire(String from, String condition, Instant now, Instant before) {
 		return jdbc.sql("""
 				WITH expired AS (
-				  UPDATE appointments.appointments SET status = 'EXPIRED', status_reason = 'NO_RESPONSE', updated_at = :now
-				   WHERE status = 'PENDING_PROVIDER' AND (created_at < :before OR starts_at <= :now)
-				  RETURNING id)
-				INSERT INTO appointments.appointment_status_history (appointment_id, from_status, to_status, actor_kind, reason, at)
-				SELECT id, 'PENDING_PROVIDER', 'EXPIRED', 'SYSTEM', 'NO_RESPONSE', :now FROM expired""")
-				.param("now", Timestamp.from(now)).param("before", Timestamp.from(createdBefore)).update();
+				  UPDATE appointments.appointments SET status = 'EXPIRED', status_reason = 'NO_RESPONSE', updated_at = :now,
+				         visit_address_enc = NULL
+				   WHERE status = '%s' AND %s
+				  RETURNING id, patient_user_id, provider_user_id),
+				history AS (
+				  INSERT INTO appointments.appointment_status_history (appointment_id, from_status, to_status, actor_kind, reason, at)
+				  SELECT id, '%s', 'EXPIRED', 'SYSTEM', 'NO_RESPONSE', :now FROM expired)
+				INSERT INTO appointments.outbox (recipient_user_id, kind, appointment_id, created_at)
+				SELECT u.user_id, 'APPOINTMENT_EXPIRED', e.id, :now FROM expired e
+				  CROSS JOIN LATERAL (VALUES (e.patient_user_id), (e.provider_user_id)) AS u(user_id)"""
+				.formatted(from, condition, from))
+				.param("now", Timestamp.from(now)).param("before", Timestamp.from(before)).update() / 2;
+	}
+
+	@Override
+	public int queueReminders(Instant now, Instant horizon) {
+		return jdbc.sql("""
+				WITH due AS (
+				  UPDATE appointments.appointments SET reminder_sent_at = :now
+				   WHERE status = 'CONFIRMED' AND reminder_sent_at IS NULL AND starts_at > :now AND starts_at <= :horizon
+				  RETURNING id, patient_user_id)
+				INSERT INTO appointments.outbox (recipient_user_id, kind, appointment_id, created_at)
+				SELECT patient_user_id, 'APPOINTMENT_REMINDER', id, :now FROM due""")
+				.param("now", Timestamp.from(now)).param("horizon", Timestamp.from(horizon)).update();
+	}
+
+	// ---- outbox ----
+
+	@Override
+	public void enqueue(UUID recipientUserId, NotificationKind kind, UUID appointmentId, Instant at) {
+		jdbc.sql("INSERT INTO appointments.outbox (recipient_user_id, kind, appointment_id, created_at) VALUES (:u, :k, :a, :at)")
+				.param("u", recipientUserId).param("k", kind.name()).param("a", appointmentId)
+				.param("at", Timestamp.from(at)).update();
+	}
+
+	@Override
+	public List<OutboxRow> claimPending(int limit) {
+		return jdbc.sql("SELECT id, recipient_user_id, kind, appointment_id FROM appointments.outbox "
+				+ "WHERE status = 'PENDING' ORDER BY id LIMIT :limit FOR UPDATE SKIP LOCKED").param("limit", limit)
+				.query((rs, n) -> new OutboxRow(rs.getLong("id"), rs.getObject("recipient_user_id", UUID.class),
+						rs.getString("kind"), rs.getObject("appointment_id", UUID.class)))
+				.list();
+	}
+
+	@Override
+	public void markSent(long id, Instant at) {
+		jdbc.sql("UPDATE appointments.outbox SET status = 'SENT', sent_at = :at WHERE id = :id")
+				.param("at", Timestamp.from(at)).param("id", id).update();
+	}
+
+	@Override
+	public boolean markFailed(long id, int maxAttempts) {
+		return jdbc.sql("UPDATE appointments.outbox SET attempts = attempts + 1, "
+				+ "status = CASE WHEN attempts + 1 >= :max THEN 'DEAD' ELSE status END WHERE id = :id "
+				+ "RETURNING status = 'DEAD'").param("max", maxAttempts).param("id", id).query(Boolean.class).single();
+	}
+
+	@Override
+	public int purgeSent(Instant cutoff) {
+		return jdbc.sql("DELETE FROM appointments.outbox WHERE status = 'SENT' AND sent_at < :c")
+				.param("c", Timestamp.from(cutoff)).update();
 	}
 
 	// ---- mapping ----
@@ -255,8 +331,9 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 
 	private static Slot slot(ResultSet rs) throws SQLException {
 		return new Slot(rs.getObject("id", UUID.class), rs.getObject("professional_id", UUID.class),
-				rs.getObject("facility_id", UUID.class), ServiceFamily.valueOf(rs.getString("family")),
-				ServiceMode.valueOf(rs.getString("mode")), rs.getTimestamp("starts_at").toInstant(),
+				rs.getObject("professional_user_id", UUID.class), rs.getObject("facility_id", UUID.class),
+				ServiceFamily.valueOf(rs.getString("family")), ServiceMode.valueOf(rs.getString("mode")),
+				rs.getString("equipment_model"), rs.getTimestamp("starts_at").toInstant(),
 				rs.getTimestamp("ends_at").toInstant(), rs.getString("status"), rs.getTimestamp("created_at").toInstant());
 	}
 
@@ -269,6 +346,9 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 				ServiceFamily.valueOf(rs.getString("family")), ServiceMode.valueOf(rs.getString("mode")),
 				rs.getTimestamp("starts_at").toInstant(), rs.getTimestamp("ends_at").toInstant(),
 				AppointmentStatus.valueOf(rs.getString("status")), rs.getString("status_reason"),
-				rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
+				rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
+				rs.getObject("patient_user_id", UUID.class), rs.getObject("provider_user_id", UUID.class),
+				rs.getString("equipment_model"), rs.getString("visit_address_enc"),
+				rs.getObject("rescheduled_from", UUID.class), rs.getInt("reschedule_count"));
 	}
 }
