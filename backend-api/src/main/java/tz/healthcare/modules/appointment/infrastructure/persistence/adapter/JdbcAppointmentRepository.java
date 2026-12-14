@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import tz.healthcare.modules.appointment.domain.enums.AppointmentStatus;
 import tz.healthcare.modules.appointment.domain.model.Appointment;
+import tz.healthcare.modules.appointment.domain.model.Price;
 import tz.healthcare.modules.appointment.domain.model.Slot;
 import tz.healthcare.modules.appointment.domain.repository.AppointmentRepository;
 import tz.healthcare.shared.error.DomainExceptions.Conflict;
@@ -31,12 +32,12 @@ import tz.healthcare.shared.model.ServiceMode;
 class JdbcAppointmentRepository implements AppointmentRepository {
 
 	private static final String LIVE = "a.status NOT IN ('CANCELLED', 'EXPIRED')";
-	private static final String SLOT_COLUMNS = "id, professional_id, professional_user_id, facility_id, family, mode, equipment_model, starts_at, ends_at, status, created_at";
+	private static final String SLOT_COLUMNS = "id, professional_id, professional_user_id, facility_id, family, mode, equipment_model, starts_at, ends_at, status, created_at, service_amount, travel_amount, consumables_amount";
 	private static final String APPOINTMENT_COLUMNS = """
 			id, slot_id, patient_id, subject_id, subject_public_id, subject_relationship, professional_id, facility_id,
 			provider_name, facility_name, facility_address, family, mode, starts_at, ends_at, status, status_reason,
 			created_at, updated_at, patient_user_id, provider_user_id, equipment_model, visit_address_enc, rescheduled_from,
-			reschedule_count""";
+			reschedule_count, price_service, price_travel, price_consumables, payment_due_at""";
 
 	private final JdbcClient jdbc;
 
@@ -72,8 +73,10 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 			for (Slot s : slots) {
 				jdbc.sql("""
 						INSERT INTO appointments.slots (id, professional_id, professional_user_id, facility_id, family, mode, equipment_model,
-						                                starts_at, ends_at, status, created_at)
-						VALUES (:id, :p, :pu, :f, :family, :mode, :equipment, :s, :e, 'OPEN', :c)""")
+						                                starts_at, ends_at, status, created_at, service_amount, travel_amount,
+						                                consumables_amount)
+						VALUES (:id, :p, :pu, :f, :family, :mode, :equipment, :s, :e, 'OPEN', :c, :svc, :trv, :con)""")
+						.param("svc", s.price().service()).param("trv", s.price().travel()).param("con", s.price().consumables())
 						.param("id", s.id()).param("p", s.professionalId()).param("pu", s.professionalUserId())
 						.param("f", s.facilityId()).param("family", s.family().name()).param("mode", s.mode().name())
 						.param("equipment", s.equipmentModel())
@@ -160,7 +163,10 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 			jdbc.sql("INSERT INTO appointments.appointments (" + APPOINTMENT_COLUMNS + ") VALUES (:id, :slot, :patient, "
 					+ ":subject, :subjectPublic, :relationship, :professional, :facility, :providerName, :facilityName, "
 					+ ":facilityAddress, :family, :mode, :s, :e, :status, :reason, :c, :u, :patientUser, :providerUser, "
-					+ ":equipment, :address, :from, :count)")
+					+ ":equipment, :address, :from, :count, :priceService, :priceTravel, :priceConsumables, :due)")
+					.param("priceService", a.price().service()).param("priceTravel", a.price().travel())
+					.param("priceConsumables", a.price().consumables())
+					.param("due", a.paymentDueAt() == null ? null : Timestamp.from(a.paymentDueAt()))
 					.param("id", a.id()).param("slot", a.slotId()).param("patient", a.patientId())
 					.param("subject", a.subjectId()).param("subjectPublic", a.subjectPublicId())
 					.param("relationship", a.subjectRelationship()).param("professional", a.professionalId())
@@ -222,9 +228,17 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 
 	@Override
 	public boolean transition(UUID id, Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at) {
+		return transition(id, from, to, reason, at, null);
+	}
+
+	@Override
+	public boolean transition(UUID id, Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at,
+			Instant paymentDueAt) {
 		return jdbc.sql("UPDATE appointments.appointments SET status = :to, status_reason = :reason, updated_at = :at, "
+				+ "payment_due_at = COALESCE(:due, payment_due_at), "
 				+ "visit_address_enc = CASE WHEN :to IN ('COMPLETED', 'NO_SHOW', 'CANCELLED', 'EXPIRED') THEN NULL "
 				+ "ELSE visit_address_enc END WHERE id = :id AND status IN (:from)").param("to", to.name()).param("reason", reason)
+				.param("due", paymentDueAt == null ? null : Timestamp.from(paymentDueAt))
 				.param("at", Timestamp.from(at)).param("id", id)
 				.param("from", from.stream().map(Enum::name).collect(Collectors.toList())).update() == 1;
 	}
@@ -241,25 +255,28 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 
 	@Override
 	public int expireOverdue(Instant now, Instant requestsCreatedBefore, Instant rescheduleAskedBefore) {
-		return expire("PENDING_PROVIDER", "(created_at < :before OR starts_at <= :now)", now, requestsCreatedBefore)
-				+ expire("RESCHEDULE_REQUESTED", "(updated_at < :before OR starts_at <= :now)", now, rescheduleAskedBefore);
+		return expire("PENDING_PROVIDER", "(created_at < :before OR starts_at <= :now)", "NO_RESPONSE", now,
+				requestsCreatedBefore)
+				+ expire("RESCHEDULE_REQUESTED", "(updated_at < :before OR starts_at <= :now)", "NO_RESPONSE", now,
+						rescheduleAskedBefore)
+				+ expire("AWAITING_PAYMENT", "(payment_due_at <= :now OR starts_at <= :now)", "PAYMENT_NOT_MADE", now, now);
 	}
 
-	/** The condition is one of two constants above, never request data. */
-	private int expire(String from, String condition, Instant now, Instant before) {
+	/** The condition and the reason are constants above, never request data. */
+	private int expire(String from, String condition, String reason, Instant now, Instant before) {
 		return jdbc.sql("""
 				WITH expired AS (
-				  UPDATE appointments.appointments SET status = 'EXPIRED', status_reason = 'NO_RESPONSE', updated_at = :now,
+				  UPDATE appointments.appointments SET status = 'EXPIRED', status_reason = '%s', updated_at = :now,
 				         visit_address_enc = NULL
 				   WHERE status = '%s' AND %s
 				  RETURNING id, patient_user_id, provider_user_id),
 				history AS (
 				  INSERT INTO appointments.appointment_status_history (appointment_id, from_status, to_status, actor_kind, reason, at)
-				  SELECT id, '%s', 'EXPIRED', 'SYSTEM', 'NO_RESPONSE', :now FROM expired)
+				  SELECT id, '%s', 'EXPIRED', 'SYSTEM', '%s', :now FROM expired)
 				INSERT INTO appointments.outbox (recipient_user_id, kind, appointment_id, created_at)
 				SELECT u.user_id, 'APPOINTMENT_EXPIRED', e.id, :now FROM expired e
 				  CROSS JOIN LATERAL (VALUES (e.patient_user_id), (e.provider_user_id)) AS u(user_id)"""
-				.formatted(from, condition, from))
+				.formatted(reason, from, condition, from, reason))
 				.param("now", Timestamp.from(now)).param("before", Timestamp.from(before)).update() / 2;
 	}
 
@@ -334,7 +351,8 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 				rs.getObject("professional_user_id", UUID.class), rs.getObject("facility_id", UUID.class),
 				ServiceFamily.valueOf(rs.getString("family")), ServiceMode.valueOf(rs.getString("mode")),
 				rs.getString("equipment_model"), rs.getTimestamp("starts_at").toInstant(),
-				rs.getTimestamp("ends_at").toInstant(), rs.getString("status"), rs.getTimestamp("created_at").toInstant());
+				rs.getTimestamp("ends_at").toInstant(), rs.getString("status"), rs.getTimestamp("created_at").toInstant(),
+				new Price(rs.getLong("service_amount"), rs.getLong("travel_amount"), rs.getLong("consumables_amount")));
 	}
 
 	private static Appointment appointment(ResultSet rs) throws SQLException {
@@ -349,6 +367,8 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 				rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
 				rs.getObject("patient_user_id", UUID.class), rs.getObject("provider_user_id", UUID.class),
 				rs.getString("equipment_model"), rs.getString("visit_address_enc"),
-				rs.getObject("rescheduled_from", UUID.class), rs.getInt("reschedule_count"));
+				rs.getObject("rescheduled_from", UUID.class), rs.getInt("reschedule_count"),
+				new Price(rs.getLong("price_service"), rs.getLong("price_travel"), rs.getLong("price_consumables")),
+				rs.getTimestamp("payment_due_at") == null ? null : rs.getTimestamp("payment_due_at").toInstant());
 	}
 }

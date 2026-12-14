@@ -1,5 +1,6 @@
 package tz.healthcare.modules.appointment.presentation.rest;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +30,7 @@ import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.Appoint
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.BookCommand;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.RescheduleCommand;
 import tz.healthcare.modules.appointment.application.service.AppointmentService;
+import tz.healthcare.shared.validation.WholeAmount;
 
 /**
  * Booking and the life of an appointment. No patient, professional or facility id is accepted from the client: who is
@@ -46,7 +50,7 @@ class AppointmentController {
 
 	record BookRequest(@NotNull UUID slotId, UUID dependantId,
 			@Pattern(regexp = "^[A-Z_]{1,20}$") String acknowledgedEquipment,
-			@Size(max = 400) String visitAddress) {
+			@Size(max = 400) String visitAddress, @DecimalMin("0") @DecimalMax("10000000") BigDecimal acknowledgedTotalAmount) {
 	}
 
 	record RescheduleRequest(@NotNull UUID slotId, @Pattern(regexp = "^[A-Z_]{1,20}$") String acknowledgedEquipment) {
@@ -62,7 +66,8 @@ class AppointmentController {
 	@ResponseStatus(HttpStatus.CREATED)
 	AppointmentView book(@Valid @RequestBody BookRequest r,
 			@RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String idempotencyKey) {
-		return appointments.book(new BookCommand(r.slotId(), r.dependantId(), r.acknowledgedEquipment(), r.visitAddress()),
+		return appointments.book(new BookCommand(r.slotId(), r.dependantId(), r.acknowledgedEquipment(), r.visitAddress(),
+				WholeAmount.of(r.acknowledgedTotalAmount(), "total")),
 				idempotencyKey);
 	}
 

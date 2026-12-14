@@ -16,5 +16,6 @@ public record Appointment(UUID id, UUID slotId, UUID patientId, UUID subjectId, 
 		String subjectRelationship, UUID professionalId, UUID facilityId, String providerName, String facilityName,
 		String facilityAddress, ServiceFamily family, ServiceMode mode, Instant startsAt, Instant endsAt,
 		AppointmentStatus status, String statusReason, Instant createdAt, Instant updatedAt, UUID patientUserId,
-		UUID providerUserId, String equipmentModel, String visitAddressEnc, UUID rescheduledFrom, int rescheduleCount) {
+		UUID providerUserId, String equipmentModel, String visitAddressEnc, UUID rescheduledFrom, int rescheduleCount,
+		Price price, Instant paymentDueAt) {
 }

@@ -15,8 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.OpenSlotView;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.ProviderSlotView;
+import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.PriceView;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.PublishCommand;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.SlotPage;
+import tz.healthcare.modules.appointment.domain.model.Price;
 import tz.healthcare.modules.appointment.domain.model.Slot;
 import tz.healthcare.modules.appointment.domain.repository.AppointmentRepository;
 import tz.healthcare.shared.audit.AuditEntry;
@@ -113,17 +115,42 @@ public class AvailabilityService {
 			throw new RuleViolation("You have too many open slots.");
 		}
 
+		Price price = price(mode, c);
 		List<Slot> slots = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			Instant s = start.plus(Duration.ofMinutes((long) i * minutes));
 			slots.add(new Slot(UUID.randomUUID(), provider.professionalId(), actor.userId(), facility.id(), family, mode,
-					equipment, s, s.plus(Duration.ofMinutes(minutes)), "OPEN", now));
+					equipment, s, s.plus(Duration.ofMinutes(minutes)), "OPEN", now, price));
 		}
 		repository.insertSlots(slots);
 		audit.record(AuditEntry.of("AVAILABILITY_PUBLISHED", AuditOutcome.SUCCESS, actor.userId(), "slot",
 				slots.get(0).id().toString(), Map.of("count", String.valueOf(count), "family", family.name(),
 						"mode", mode.name())));
 		return slots.stream().map(s -> ProviderSlotView.of(s, false)).toList();
+	}
+
+	/** Whole shillings only, each line and the total within the limit; travel and consumables for a home visit only. */
+	private static Price price(ServiceMode mode, PublishCommand c) {
+		long service = amount(c.serviceAmount(), "service");
+		long travel = amount(c.travelAmount(), "travel");
+		long consumables = amount(c.consumablesAmount(), "consumables");
+		if (mode != ServiceMode.HOME_VISIT && (travel != 0 || consumables != 0)) {
+			throw new RuleViolation("Travel and consumables are charged for a home visit only.");
+		}
+		if (service + travel + consumables > Price.MAX_TOTAL) {
+			throw new RuleViolation("The total price is above the limit.");
+		}
+		return new Price(service, travel, consumables);
+	}
+
+	private static long amount(Long value, String what) {
+		if (value == null) {
+			return 0;
+		}
+		if (value < 0 || value > Price.MAX_TOTAL) {
+			throw new RuleViolation("The " + what + " amount must be a whole number from 0 to " + Price.MAX_TOTAL + ".");
+		}
+		return value;
 	}
 
 	@Transactional(value = "appointmentsTx", readOnly = true)
@@ -184,7 +211,7 @@ public class AvailabilityService {
 		return new SlotPage(slots.stream().filter(s -> usable.containsKey(s.facilityId()))
 				.filter(s -> usable.get(s.facilityId()).services().getOrDefault(s.family(), Set.of()).contains(s.mode()))
 				.map(s -> new OpenSlotView(s.id(), s.facilityId(), usable.get(s.facilityId()).name(), s.family().name(),
-						s.mode().name(), s.equipmentModel(), s.startsAt(), s.endsAt()))
+						s.mode().name(), s.equipmentModel(), s.startsAt(), s.endsAt(), PriceView.of(s.price())))
 				.toList());
 	}
 

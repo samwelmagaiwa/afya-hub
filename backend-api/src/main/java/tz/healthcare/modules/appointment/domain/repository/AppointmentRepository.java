@@ -68,12 +68,16 @@ public interface AppointmentRepository {
 	 */
 	boolean transition(UUID id, java.util.Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at);
 
+	/** As {@link #transition}, and sets the time by which a payment must be made (for {@code AWAITING_PAYMENT}). */
+	boolean transition(UUID id, java.util.Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at,
+			Instant paymentDueAt);
+
 	void appendHistory(UUID appointmentId, AppointmentStatus from, AppointmentStatus to, String actorKind,
 			UUID actorUserId, String reason, Instant at);
 
 	/**
-	 * Expires pending requests nobody answered in time, and reschedule requests the patient left unanswered, or whose
-	 * slot has started; frees them, writes the history and queues a notification to both people. Returns how many.
+	 * Expires pending requests nobody answered in time, reschedule requests the patient left unanswered, or whose
+	 * slot has started, and accepted appointments not paid for in time; frees them, writes the history and queues a notification to both people. Returns how many.
 	 */
 	int expireOverdue(Instant now, Instant requestsCreatedBefore, Instant rescheduleAskedBefore);
 

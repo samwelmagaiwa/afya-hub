@@ -61,6 +61,9 @@ public class SecurityConfig {
 						.requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
 						// Emergency guidance needs no account and no payment (HCP-CLIN-002 section 9).
 						.requestMatchers(HttpMethod.GET, "/api/v1/public/emergency-guidance").permitAll()
+						// The payment provider's callbacks have no account: each is authenticated by its signature, which the
+						// handler checks before reading the body (docs/security/PHASE5A_THREAT_MODEL.md D6).
+						.requestMatchers(HttpMethod.POST, "/api/v1/webhooks/payments/*").permitAll()
 						// Platform staff routes: refused before the request body or path is read, so a person without a
 						// platform role learns nothing about what the route accepts. Each endpoint still checks its own
 						// permission (defence in depth).
@@ -101,7 +104,8 @@ public class SecurityConfig {
 		DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
 		return request -> {
 			String path = request.getRequestURI();
-			boolean isPublic = path.startsWith("/api/v1/public/") || path.startsWith("/actuator/health");
+			boolean isPublic = path.startsWith("/api/v1/public/") || path.startsWith("/actuator/health")
+					|| path.startsWith("/api/v1/webhooks/payments/");
 			return isPublic ? null : standard.resolve(request);
 		};
 	}

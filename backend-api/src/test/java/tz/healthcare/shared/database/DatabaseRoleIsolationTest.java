@@ -205,6 +205,22 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void paymentsModuleRole_cannotChangeTheBooksOrReadOtherModules() throws SQLException {
+		String r = "afya_m_payments";
+		assertThat(attempt(r, "select count(*) from payments.ledger_entries")).isNull();
+		assertThat(attempt(r, "update payments.ledger_entries set debit = debit")).contains("permission denied");
+		assertThat(attempt(r, "delete from payments.ledger_entries")).contains("permission denied");
+		assertThat(attempt(r, "truncate payments.ledger_entries")).contains("permission denied");
+		assertThat(attempt(r, "update payments.payment_status_history set reason = 'X'")).contains("permission denied");
+		assertThat(attempt(r, "delete from payments.payment_intents")).contains("permission denied");
+		assertThat(attempt(r, "delete from payments.webhook_events")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from appointments.appointments")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from patients.patient_identity")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from identity.users")).contains("permission denied");
+		assertThat(attempt("afya_m_appointments", "select count(*) from payments.payment_intents")).contains("permission denied");
+	}
+
+	@Test
 	void patientModuleRole_cannotReadIdentityAccountsOrProfessionals() throws SQLException {
 		String r = "afya_m_patients";
 		assertThat(attempt(r, "select count(*) from patients.patient_identity")).isNull();

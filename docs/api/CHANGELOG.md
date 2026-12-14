@@ -28,6 +28,8 @@ mounted under `/api/v<N>`.
 | Appointments | `GET /api/v1/discovery/providers/{providerId}/slots` | any signed-in person (shares the discovery limit) |
 | Appointments | `POST`/`GET /api/v1/appointments`, `GET …/{id}`, `POST …/{id}/cancel` | the patient who booked it (a guardian for a dependant); cancel also by the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/decision`, `POST …/{id}/outcome` | the assigned professional |
+| Payments | `POST /api/v1/payments/intents`, `GET /api/v1/payments/{id}` | the patient who booked the appointment (10 opens and 60 reads a minute) |
+| Payments | `POST /api/v1/webhooks/payments/{provider}` | the payment provider's servers, no sign-in, authenticated by signature (120 a minute per source) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule` | the patient who booked it (`Idempotency-Key` required) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule-request` | the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
@@ -72,6 +74,31 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 5, slice A: prices, payment, ledger
+
+New in v1, all additive. Nothing that worked before is refused, except where noted.
+
+- **Prices.** `POST /professionals/me/availability` accepts optional `serviceAmount`, and for home visits `travelAmount` and
+  `consumablesAmount` (whole Tanzanian shillings, at most 10,000,000 in total; a fraction or a negative number is refused).
+  Every slot and every appointment now has a `price` object (`serviceAmount`, `travelAmount`, `consumablesAmount`,
+  `platformFeeAmount`, `taxAmount`, `totalAmount`, `currency: TZS`); a free slot has all zeros. The price is copied to the
+  appointment at booking and does not change afterwards.
+- **Booking a priced slot** needs `acknowledgedTotalAmount` equal to the slot's total (`422` otherwise). A free slot is booked as
+  before. **Behaviour change for priced slots only:** a priced appointment cannot be rescheduled (`422`, cancel and book again).
+- **New appointment state `AWAITING_PAYMENT`** (and `paymentDueAt`). Accepting a priced appointment moves it here instead of
+  `CONFIRMED`; a confirmed payment moves it to `CONFIRMED`; an unpaid one becomes `EXPIRED` with the new
+  `statusReason: PAYMENT_NOT_MADE`. Clients that switch on `status` need to handle the new value. Accepting a free appointment
+  still gives `CONFIRMED`.
+- **Notifications.** New kinds `APPOINTMENT_PAYMENT_REQUIRED` (patient) and `APPOINTMENT_PAID` (provider).
+- **Payments.** `POST /payments/intents` (with `Idempotency-Key`) opens a payment for an appointment awaiting payment; the amount
+  comes from the stored price, never from the request. `GET /payments/{id}` reads it. Only the account that booked may use them.
+- **Provider callback.** `POST /webhooks/payments/{provider}` is the one public route that changes data. It is authenticated by
+  an HMAC signature with a five-minute window, accepts each event once, matches reference, amount and currency, and acts on a
+  success only after asking the provider. Only a sandbox provider exists, switched on by `afya.payments.sandbox.enabled`
+  (off by default; the route is `404` when off). No real provider is connected yet.
+- **Not yet.** Refunds, disputes, provider statements and payouts, tax invoices and platform fees (a payment that arrives
+  after its appointment was cancelled is recorded and flagged `followUp: REFUND_REQUIRED`).
 
 ### Phase 4, slice D: home-visit steps
 
