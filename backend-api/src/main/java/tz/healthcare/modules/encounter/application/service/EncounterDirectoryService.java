@@ -32,7 +32,8 @@ public class EncounterDirectoryService implements EncounterDirectory {
 				return Optional.empty();
 			}
 			return Optional.of(new EncounterAccess(new EncounterRef(e.id(), e.appointmentId(), e.status().name(),
-					e.family(), e.mode(), e.professionalId()), reader == Reader.PROVIDER, reader == Reader.PATIENT));
+					e.family(), e.mode(), e.professionalId(), e.patientId(), e.subjectId(),
+					e.subjectPublicId(), e.facilityId()), reader == Reader.PROVIDER, reader == Reader.PATIENT));
 		});
 	}
 }

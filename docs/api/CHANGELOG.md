@@ -41,6 +41,9 @@ mounted under `/api/v<N>`.
 | Nursing | `POST /api/v1/admin/nursing-procedures/{id}/approval`, `…/retirement` | clinical reviewers; the approver is never the author |
 | Nursing | `GET /api/v1/admin/nursing-procedures`, `GET …/{id}` | clinical reviewers |
 | Nursing | `POST /api/v1/encounters/{id}/nursing-procedures`, `GET …/nursing-procedures` | the responsible nurse or midwife writes; they and the patient (guardian for a dependant) read; every read audited |
+| Prescriptions | `POST /api/v1/encounters/{id}/prescriptions`, `POST /api/v1/prescriptions/{id}/cancellation` | the responsible, current doctor or dentist (the prescriber only for cancelling) |
+| Prescriptions | `GET /api/v1/encounters/{id}/prescriptions`, `GET /api/v1/prescriptions/{id}` | the prescriber and the patient it is about (guardian for a dependant); every read audited |
+| Prescriptions | `GET /api/v1/patients/me/prescriptions` | the patient or guardian (60 reads a minute) |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,
@@ -68,6 +71,20 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 4, slice C: prescriptions
+
+- New endpoints: see the `Prescriptions` rows above (5 operations). New tag `Prescriptions`.
+- A prescription is signed when issued and can never be changed or deleted; it ends by expiry (1 to 90 days, default 30) or by
+  cancellation. `status` (`ACTIVE`, `CANCELLED`, `EXPIRED`) is derived, not stored. A correction is a new prescription with
+  `replacesPrescriptionId`, which cancels the old one in the same step.
+- `POST /api/v1/encounters/{id}/prescriptions` **requires** `Idempotency-Key` (`422` without it) and `confirmsNoControlledMedicine: true`
+  (the prescriber's attestation; controlled medicines are not supported).
+- Medicines are free text for now; no catalogue, allergy or interaction checks exist yet. Clients must render all text as text.
+- Only a doctor or dentist prescribes. Everyone else, including a pharmacist, gets `403` to write and `404` to read; a pharmacist's
+  lookup arrives with Phase 6.
+- Limits: 30 writes a minute; 60 reads a minute.
+- Not yet: dispensing, verification code or QR, repeats and refills, medicine catalogue.
 
 ### Phase 4, slice B: nursing procedures
 
