@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: Afya Hub API
   version: 1.0.0
-  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation).
+  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation and Phase 2 discovery).
   description: |
     Phase 1: accounts and roles, patient registry, professional and facility verification, audit trail, emergency guidance.
 
@@ -44,6 +44,8 @@ tags:
     description: Registering a facility and its staff affiliations.
   - name: Facility verification
     description: Verification officers decide facility applications.
+  - name: Discovery
+    description: Finding verified facilities and professionals near a place. Signed-in callers; public facts only.
   - name: Audit
     description: Compliance read access to the audit trail.
   - name: System
@@ -1021,6 +1023,229 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/discovery/facilities:
+    get:
+      tags: [Discovery]
+      operationId: discoverFacilities
+      summary: Find verified facilities near a place
+      description: >-
+        Verified facilities only; a facility that is submitted, rejected or suspended is the same as one that does not
+        exist. Nearest first, except that facilities known to be open now come before the rest (availability, then
+        distance). Distances are rounded to 0.1 km. The services listed are the facility's own claims; the facility
+        itself is verified. The search place is never returned, stored or logged. Limited to 30 requests a minute per
+        person, shared with the provider search.
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Latitude of the place to search around, -90 to 90. Used for this request only; never stored or logged.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lon
+          in: query
+          required: true
+          description: Longitude, -180 to 180. Used for this request only; never stored or logged.
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: radius_km
+          in: query
+          description: >-
+            Where to start, 1 to 500. The search starts at the smallest ring (5, 10, 20 or 50 km by default) that covers
+            it and widens to the next only while nothing is found. More than the largest ring is refused with 422.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+        - name: service
+          in: query
+          description: Only facilities that say they offer this service family.
+          schema:
+            $ref: "#/components/schemas/ServiceFamily"
+        - name: mode
+          in: query
+          description: Only with this delivery mode. Needs `service`.
+          schema:
+            $ref: "#/components/schemas/ServiceMode"
+        - name: open_now
+          in: query
+          description: Only facilities known to be open now (Africa/Dar_es_Salaam). A facility with no published hours is not known to be open.
+          schema:
+            type: boolean
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/FacilityType"
+        - name: q
+          in: query
+          description: Part of the facility name, 3 to 60 characters, no markup. `%` and `_` are plain characters.
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 60
+      responses:
+        "200":
+          description: Matching facilities, possibly none, and the ring that produced them.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FacilitySearchResult"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/discovery/providers:
+    get:
+      tags: [Discovery]
+      operationId: discoverProviders
+      summary: Find verified professionals near a place
+      description: >-
+        A professional is listed only while their profile and registration are verified and current and they have an
+        approved, current affiliation at a verified facility within the search ring. One row per professional and
+        facility. No registration number, qualification text, contact details or account identifier is returned.
+        The `service` filter applies to the facility. Same place rules, ranking and limit as the facility search.
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Latitude of the place to search around, -90 to 90. Used for this request only; never stored or logged.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lon
+          in: query
+          required: true
+          description: Longitude, -180 to 180. Used for this request only; never stored or logged.
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: radius_km
+          in: query
+          description: >-
+            Where to start, 1 to 500. The search starts at the smallest ring (5, 10, 20 or 50 km by default) that covers
+            it and widens to the next only while nothing is found. More than the largest ring is refused with 422.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+        - name: service
+          in: query
+          description: Only facilities that say they offer this service family.
+          schema:
+            $ref: "#/components/schemas/ServiceFamily"
+        - name: mode
+          in: query
+          description: Only with this delivery mode. Needs `service`.
+          schema:
+            $ref: "#/components/schemas/ServiceMode"
+        - name: open_now
+          in: query
+          description: Only facilities known to be open now (Africa/Dar_es_Salaam). A facility with no published hours is not known to be open.
+          schema:
+            type: boolean
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: profession
+          in: query
+          description: Only this profession.
+          schema:
+            $ref: "#/components/schemas/Profession"
+      responses:
+        "200":
+          description: Matching professionals, possibly none, and the ring that produced them.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProviderSearchResult"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/facilities/{facilityId}/services:
+    parameters:
+      - $ref: "#/components/parameters/FacilityId"
+    put:
+      tags: [Facility]
+      operationId: replaceFacilityServices
+      summary: Say which services the facility offers
+      description: >-
+        Replaces the whole list, so repeating the call changes nothing more. For a facility owner or administrator;
+        anyone else gets 404. The list is the facility's own claim and is shown as a claim. A family must fit the
+        facility type (for example a clinic cannot claim radiology) and each mode must be one the family allows, or the
+        answer is 422. A rejected facility cannot change it. The change is audited and kept in the facility's history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServicesRequest"
+      responses:
+        "200":
+          description: The list now in force.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceOffer"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Facility]
+      operationId: getFacilityServices
+      summary: The services the facility says it offers
+      description: For members of the facility and verification officers. Anyone else gets 404.
+      responses:
+        "200":
+          description: The list, possibly empty.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceOffer"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
   /api/v1/facilities/{facilityId}/licences:
     post:
       tags: [Facility]
@@ -1708,6 +1933,151 @@ components:
           format: uuid
           description: On `500`, a reference to quote to support. The details stay in the server log.
 
+    ServiceFamily:
+      type: string
+      description: >-
+        What can be offered, and by which facility types and in which delivery modes, is an assumption pending clinical
+        and regulatory sign-off. CONSULTATION, NURSING and PHYSIOTHERAPY need a hospital, clinic or (not physiotherapy)
+        dispensary; PHARMACY a hospital, dispensary or pharmacy; LABORATORY a hospital, clinic, laboratory or diagnostic
+        centre; RADIOLOGY a hospital or diagnostic centre.
+      enum: [CONSULTATION, NURSING, PHYSIOTHERAPY, PHARMACY, LABORATORY, RADIOLOGY]
+    ServiceMode:
+      type: string
+      description: HOME_VISIT has no service area yet, so the distance to such a result is the distance to the facility.
+      enum: [FACILITY, HOME_VISIT, TELE_CONSULT]
+    ServiceOffer:
+      type: object
+      required: [family, modes]
+      properties:
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        modes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceMode"
+    ServicesRequest:
+      type: object
+      additionalProperties: false
+      required: [services]
+      properties:
+        services:
+          type: array
+          maxItems: 6
+          description: One entry per family; an empty list clears everything.
+          items:
+            $ref: "#/components/schemas/ServiceRequest"
+    ServiceRequest:
+      type: object
+      additionalProperties: false
+      required: [family, modes]
+      properties:
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        modes:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/ServiceMode"
+    FacilityResult:
+      type: object
+      required: [id, name, type, jurisdiction, addressText, latitude, longitude, distanceKm, verified, services]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/FacilityType"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        addressText:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        distanceKm:
+          type: number
+          description: Rounded to 0.1 km.
+        openNow:
+          type: [boolean, "null"]
+          description: Null when the facility has published no opening hours.
+        verified:
+          type: boolean
+          description: The facility is verified. Always true here, because only verified facilities are returned.
+        services:
+          type: array
+          description: What the facility says it offers. These are its own claims, not verified facts.
+          items:
+            $ref: "#/components/schemas/ServiceOffer"
+    FacilitySearchResult:
+      type: object
+      required: [items, searchedRadiusKm, expanded]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacilityResult"
+        searchedRadiusKm:
+          type: integer
+          description: The ring that produced the items.
+        expanded:
+          type: boolean
+          description: True if nothing was found in the first ring asked for and the search went wider.
+    ProviderFacility:
+      type: object
+      required: [id, name, type, addressText, distanceKm]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/FacilityType"
+        addressText:
+          type: string
+        distanceKm:
+          type: number
+        openNow:
+          type: [boolean, "null"]
+    ProviderResult:
+      type: object
+      required: [providerId, displayName, profession, jurisdiction, verified, facility]
+      properties:
+        providerId:
+          type: string
+          format: uuid
+          description: An opaque identifier. It is not the person's account identifier.
+        displayName:
+          type: string
+        profession:
+          $ref: "#/components/schemas/Profession"
+        jurisdiction:
+          $ref: "#/components/schemas/Jurisdiction"
+        roleAtFacility:
+          type: string
+          description: Entered when the facility approved the affiliation.
+        verified:
+          type: boolean
+          description: Profile and registration verified and current. Always true here.
+        facility:
+          $ref: "#/components/schemas/ProviderFacility"
+    ProviderSearchResult:
+      type: object
+      required: [items, searchedRadiusKm, expanded]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProviderResult"
+        searchedRadiusKm:
+          type: integer
+        expanded:
+          type: boolean
     Role:
       type: string
       enum: [SUPER_ADMIN, PLATFORM_ADMIN, VERIFICATION_OFFICER, CLINICAL_REVIEWER, SUPPORT_AGENT, COMPLIANCE_OFFICER, DPO_SECURITY_OFFICER]

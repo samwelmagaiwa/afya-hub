@@ -5,20 +5,20 @@
 services:
   postgres:
     ports:
-      - "127.0.0.1:5433:5432"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_HOST_PORT:-5433}:5432"
 
   redis:
     ports:
-      - "127.0.0.1:6380:6379"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${REDIS_HOST_PORT:-6380}:6379"
 
   rabbitmq:
     ports:
-      - "127.0.0.1:5673:5672"
-      - "127.0.0.1:15673:15672"   # management console
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_HOST_PORT:-5673}:5672"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_CONSOLE_HOST_PORT:-15673}:15672"   # management console
 
   keycloak:
     ports:
-      - "127.0.0.1:8180:8080"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${KEYCLOAK_HOST_PORT:-8180}:8080"
 
   # API documentation (read-only): renders docs/api/openapi-v1.yaml. "Try it out" is switched off, so this page never
   # sends requests or handles tokens. It exists only in this development overlay.
@@ -33,7 +33,7 @@ services:
       - ../../docs/api/openapi-v1.yaml:/spec/openapi-v1.yaml:ro
       - ./swagger-ui/index.css:/usr/share/nginx/html/index.css:ro
     ports:
-      - "127.0.0.1:8190:8080"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${SWAGGER_HOST_PORT:-8190}:8080"
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]

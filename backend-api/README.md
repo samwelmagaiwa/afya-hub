@@ -14,8 +14,8 @@ The security tests are described in `docs/security/BASELINE_SECURITY_REPORT.md`.
 
 ## Configuration
 
-Settings come from environment variables; there are no secrets in the repository. Variables without a default are mandatory, and the app refuses to start without them:
-`DB_URL`, `DB_USER`, `DB_PASSWORD`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `KEYCLOAK_ISSUER_URI`.
+Settings come from environment variables, or from an optional `backend-api/.env` (copy `.env.example`; Git-ignored; environment variables win over it). No host or URL is set in code; there are no secrets in the repository. Variables without a default are mandatory, and the app refuses to start without them:
+`DB_URL`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `RABBITMQ_HOST`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `KEYCLOAK_ISSUER_URI`.
 Optional: `FLYWAY_USER`/`FLYWAY_PASSWORD` (separate migration account), `SERVER_PORT`, `RABBITMQ_VHOST` (default `/`; the dev stack uses `afya`), `REDIS_PASSWORD`, `JWT_AUDIENCE` (default `afya-api`), `CORS_ALLOWED_ORIGINS`, `REDIS_*`, `RABBITMQ_*`.
 
 ## What the baseline does

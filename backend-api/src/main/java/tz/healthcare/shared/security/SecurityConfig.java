@@ -47,7 +47,8 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, CorsConfigurationSource corsSource,
 			ActorDirectory actors, AuditRecorder audit, RateLimiter limiter, RateLimitProperties limits,
-			SecurityProperties properties)
+			SecurityProperties properties,
+			@org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping") org.springframework.beans.factory.ObjectProvider<org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping> mappings)
 			throws Exception {
 		http
 				// The API is stateless and uses bearer tokens in the Authorization header, not cookies,
@@ -60,15 +61,34 @@ public class SecurityConfig {
 						.requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
 						// Emergency guidance needs no account and no payment (HCP-CLIN-002 section 9).
 						.requestMatchers(HttpMethod.GET, "/api/v1/public/emergency-guidance").permitAll()
+						// Platform staff routes: refused before the request body or path is read, so a person without a
+						// platform role learns nothing about what the route accepts. Each endpoint still checks its own
+						// permission (defence in depth).
+						.requestMatchers("/api/v1/admin/**", "/api/v1/audit/**")
+						.hasAnyRole(java.util.Arrays.stream(Role.values()).map(Enum::name).toArray(String[]::new))
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(publicRoutesIgnoreCredentials())
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(new ActorJwtConverter(actors, properties.mfa().requiredLevel()))))
-				.exceptionHandling(e -> e.accessDeniedHandler(new AuditingAccessDeniedHandler(audit)))
+				.exceptionHandling(e -> e.accessDeniedHandler(new AuditingAccessDeniedHandler(audit, request -> {
+					// Matching a request to its handler records the route pattern on the request, which is all the
+					// audit entry uses; the handler itself is never run.
+					try {
+						var mapping = mappings.getIfAvailable();
+						if (mapping != null) {
+							org.springframework.web.util.ServletRequestPathUtils.parseAndCache(request);
+							mapping.getHandler(request);
+						}
+					}
+					catch (Exception ignored) {
+						// no route recorded; the denial itself is still audited
+					}
+				})))
 				.addFilterAfter(new RateLimitFilter(limiter, limits), BearerTokenAuthenticationFilter.class)
 				.headers(headers -> headers
 						.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
 						.frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
 						.referrerPolicy(ref -> ref.policy(ReferrerPolicy.NO_REFERRER))
+						.permissionsPolicyHeader(pp -> pp.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
 						.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
 		return http.build();
 	}

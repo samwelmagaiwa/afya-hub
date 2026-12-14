@@ -1,0 +1,4 @@
+# One reviewed false positive: a deliberately unsigned ("alg": "none") JWT used as a negative test input in
+# EndpointHardeningIT, in the first commit of the pull request. It protects nothing and is built at run time in
+# the current source, so the scanner no longer sees it there; this line covers the commit that still holds it.
+300069e7c7582328b511cbdb6dda5fa926b48a9d:backend-api/src/test/java/tz/healthcare/security/EndpointHardeningIT.java:jwt:115

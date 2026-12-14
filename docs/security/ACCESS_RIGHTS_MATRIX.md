@@ -23,6 +23,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 
 | Permission | Scope | Clinical | medical practitioner | dentist | nurse | midwife | pharmacist | physiotherapist | laboratory practitioner | laboratory technician | radiographer |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| `DISCOVERY_SEARCH` | global |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `PROFESSIONAL_PROFILE_MANAGE` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `AFFILIATION_REQUEST` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `AVAILABILITY_MANAGE` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -46,6 +47,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 
 | Permission | Scope | Clinical | owner | admin | staff |
 |---|---|---|---|---|---|
+| `DISCOVERY_SEARCH` | global |  | yes | yes | yes |
 | `FACILITY_VIEW` | facility |  | yes | yes | yes |
 | `FACILITY_PROFILE_UPDATE` | facility |  | yes | yes |  |
 | `FACILITY_LICENCE_SUBMIT` | facility |  | yes | yes |  |
@@ -60,6 +62,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 
 | Permission | Scope | Clinical | patient |
 |---|---|---|---|
+| `DISCOVERY_SEARCH` | global |  | yes |
 | `PATIENT_PROFILE_MANAGE` | own |  | yes |
 | `DEPENDANT_MANAGE` | own |  | yes |
 | `CONSENT_MANAGE` | own |  | yes |

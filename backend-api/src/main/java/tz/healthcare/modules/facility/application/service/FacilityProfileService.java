@@ -3,6 +3,8 @@ package tz.healthcare.modules.facility.application.service;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.EnumSet;
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +24,7 @@ import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceDecisi
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceInput;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceView;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.ProfileUpdateCommand;
+import tz.healthcare.modules.facility.application.dto.FacilityDtos.ServiceOffer;
 import tz.healthcare.modules.facility.domain.enums.FacilityStatus;
 import tz.healthcare.modules.facility.domain.enums.FacilityType;
 import tz.healthcare.modules.facility.domain.enums.LicenceStatus;
@@ -41,6 +44,8 @@ import tz.healthcare.shared.error.DomainExceptions.Forbidden;
 import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
 import tz.healthcare.shared.model.Jurisdiction;
+import tz.healthcare.shared.model.ServiceFamily;
+import tz.healthcare.shared.model.ServiceMode;
 import tz.healthcare.shared.security.AccessMatrix;
 import tz.healthcare.shared.security.Actor;
 import tz.healthcare.shared.security.CurrentActor;
@@ -260,6 +265,95 @@ public class FacilityProfileService {
 		audit.record(AuditEntry.of("FACILITY_BRANCH_CLOSED", AuditOutcome.SUCCESS, actor.userId(), "facility",
 				facilityId.toString(), Map.of()));
 		return view(repository.findBranch(facilityId, branchId).orElseThrow());
+	}
+
+	// ---- services the facility says it offers ----
+
+	/**
+	 * Replaces the whole set of services, so repeating a call changes nothing more. Each family must fit the facility
+	 * type and each mode must be one the family allows. These are the facility's own claims, shown as claims in
+	 * discovery; nobody has verified them.
+	 */
+	@Transactional("facilitiesTx")
+	public List<ServiceOffer> replaceServices(UUID facilityId, List<ServiceOffer> offers) {
+		Actor actor = CurrentActor.require();
+		Facility facility = editableFacility(facilityId);
+		if (offers == null || offers.size() > ServiceFamily.values().length) {
+			throw new RuleViolation("The list of services is not valid.");
+		}
+		Map<ServiceFamily, Set<ServiceMode>> wanted = new EnumMap<>(ServiceFamily.class);
+		for (ServiceOffer offer : offers) {
+			ServiceFamily family = parseFamily(offer.family());
+			if (wanted.containsKey(family)) {
+				throw new RuleViolation("A service family can be listed only once.");
+			}
+			if (!family.offeredBy(facility.type().name())) {
+				throw new RuleViolation("A facility of this type cannot offer " + family.name() + ".");
+			}
+			if (offer.modes() == null || offer.modes().isEmpty() || offer.modes().size() > ServiceMode.values().length) {
+				throw new RuleViolation("Each service needs at least one way of delivering it.");
+			}
+			Set<ServiceMode> modes = EnumSet.noneOf(ServiceMode.class);
+			for (String m : offer.modes()) {
+				ServiceMode mode = parseMode(m);
+				if (!family.allows(mode)) {
+					throw new RuleViolation(family.name() + " cannot be delivered as " + mode.name() + ".");
+				}
+				modes.add(mode);
+			}
+			wanted.put(family, modes);
+		}
+		String before = describeServices(repository.findServices(facilityId));
+		repository.replaceServices(facilityId, wanted);
+		repository.insertChange(facilityId, new ChangeEvent(actor.userId(), Instant.now(), "SERVICES", clip(before),
+				clip(describeServices(wanted))));
+		audit.record(AuditEntry.of("FACILITY_SERVICES_REPLACED", AuditOutcome.SUCCESS, actor.userId(), "facility",
+				facilityId.toString(), Map.of("families", String.valueOf(wanted.size()))));
+		return offersOf(wanted);
+	}
+
+	/** Members see their facility's services, and so do verification officers. Everyone else gets "not found". */
+	@Transactional(value = "facilitiesTx", readOnly = true)
+	public List<ServiceOffer> services(UUID facilityId) {
+		Actor actor = CurrentActor.require();
+		if (repository.findActiveMemberRole(facilityId, actor.userId()).isEmpty()
+				&& !actor.can(Permission.FACILITY_VERIFY)) {
+			throw new NotFound("Facility not found.");
+		}
+		repository.findFacility(facilityId).orElseThrow(() -> new NotFound("Facility not found."));
+		return offersOf(repository.findServices(facilityId));
+	}
+
+	private static List<ServiceOffer> offersOf(Map<ServiceFamily, Set<ServiceMode>> services) {
+		return services.entrySet().stream().sorted(Map.Entry.comparingByKey())
+				.map(e -> new ServiceOffer(e.getKey().name(), e.getValue().stream().sorted().map(Enum::name).toList()))
+				.toList();
+	}
+
+	private static String describeServices(Map<ServiceFamily, Set<ServiceMode>> services) {
+		return services.isEmpty() ? "none"
+				: services.entrySet().stream().sorted(Map.Entry.comparingByKey())
+						.map(e -> e.getKey() + ":" + e.getValue().stream().sorted().map(Enum::name)
+								.collect(Collectors.joining("+")))
+						.collect(Collectors.joining("; "));
+	}
+
+	private static ServiceFamily parseFamily(String value) {
+		try {
+			return ServiceFamily.valueOf(value == null ? "" : value);
+		}
+		catch (IllegalArgumentException ex) {
+			throw new RuleViolation("The service family is not valid.");
+		}
+	}
+
+	private static ServiceMode parseMode(String value) {
+		try {
+			return ServiceMode.valueOf(value == null ? "" : value);
+		}
+		catch (IllegalArgumentException ex) {
+			throw new RuleViolation("The delivery mode is not valid.");
+		}
 	}
 
 	// ---- helpers ----

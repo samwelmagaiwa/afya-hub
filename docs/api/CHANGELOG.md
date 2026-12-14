@@ -22,6 +22,8 @@ mounted under `/api/v<N>`.
 | Facility licence review | `POST /api/v1/admin/facility-verifications/{id}/licences/{licenceId}/decision` | verification officer |
 | Consent | `GET`/`POST /api/v1/patients/me/consents` | the patient themself |
 | Dependants | `POST`/`GET /api/v1/patients/me/dependants`, `GET …/{dependantId}/identity`, `DELETE …/{dependantId}` | the patient themself |
+| Discovery | `GET /api/v1/discovery/facilities`, `GET /api/v1/discovery/providers` | any signed-in person (30 requests a minute, both searches together) |
+| Facility services | `PUT`/`GET /api/v1/facilities/{id}/services` | facility owner or administrator (change); members and verification officers (read) |
 | Audit | `GET /api/v1/audit/events`, `GET /api/v1/audit/chain-verification` | compliance officer, DPO / security officer |
 
 Errors use one JSON contract (RFC 9457 problem details): 400 invalid input, 401 not signed in, 403 not allowed,

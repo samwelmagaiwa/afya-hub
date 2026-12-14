@@ -112,6 +112,28 @@ class JdbcProfessionalRepository implements ProfessionalRepository {
 	}
 
 	@Override
+	public List<tz.healthcare.shared.ports.ProfessionalCatalogue.Discoverable> findDiscoverable(
+			java.util.Collection<UUID> ids, String professionCode) {
+		if (ids.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.sql("""
+				SELECT p.id, p.display_name, p.profession_code, p.jurisdiction
+				  FROM professionals.professional_profiles p
+				  JOIN professionals.professional_registrations r ON r.professional_id = p.id
+				 WHERE p.id IN (:ids)
+				   AND p.profile_status = 'VERIFIED'
+				   AND r.is_verified AND r.normalized_status = 'ACTIVE'
+				   AND (r.valid_to IS NULL OR r.valid_to >= CURRENT_DATE)
+				   AND (CAST(:profession AS varchar) IS NULL OR p.profession_code = :profession)
+				 ORDER BY p.display_name, p.id""").param("ids", ids).param("profession", professionCode)
+				.query((rs, n) -> new tz.healthcare.shared.ports.ProfessionalCatalogue.Discoverable(
+						rs.getObject("id", UUID.class), rs.getString("display_name"), rs.getString("profession_code"),
+						rs.getString("jurisdiction")))
+				.list();
+	}
+
+	@Override
 	public Optional<ProfessionalProfile> findProfile(UUID id) {
 		return jdbc.sql("SELECT " + PROFILE_COLUMNS + " FROM professionals.professional_profiles WHERE id = :id")
 				.param("id", id).query(JdbcProfessionalRepository::profile).optional();

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +36,7 @@ import tz.healthcare.modules.facility.application.dto.FacilityDtos.HoursInput;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceInput;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.LicenceView;
 import tz.healthcare.modules.facility.application.dto.FacilityDtos.ProfileUpdateCommand;
+import tz.healthcare.modules.facility.application.dto.FacilityDtos.ServiceOffer;
 import tz.healthcare.modules.facility.application.service.FacilityProfileService;
 
 /**
@@ -91,6 +93,25 @@ class FacilityProfileController {
 				: r.operatingHours().stream().map(h -> new HoursInput(h.weekday(), h.opens(), h.closes())).toList();
 		return profiles.updateProfile(facilityId,
 				new ProfileUpdateCommand(r.tradingName(), r.addressText(), r.latitude(), r.longitude(), hours));
+	}
+
+	record ServicesRequest(@NotNull @Size(max = 6) List<@Valid ServiceRequest> services) {
+	}
+
+	record ServiceRequest(@NotBlank @Pattern(regexp = "^[A-Z_]{1,16}$") String family,
+			@NotNull @Size(min = 1, max = 3) List<@NotBlank @Pattern(regexp = "^[A-Z_]{1,16}$") String> modes) {
+	}
+
+	/** Replaces what the facility says it offers. Facility owners and administrators only. */
+	@PutMapping("/{facilityId}/services")
+	List<ServiceOffer> replaceServices(@PathVariable UUID facilityId, @Valid @RequestBody ServicesRequest r) {
+		return profiles.replaceServices(facilityId,
+				r.services().stream().map(x -> new ServiceOffer(x.family(), x.modes())).toList());
+	}
+
+	@GetMapping("/{facilityId}/services")
+	List<ServiceOffer> services(@PathVariable UUID facilityId) {
+		return profiles.services(facilityId);
 	}
 
 	@GetMapping("/{facilityId}/changes")
