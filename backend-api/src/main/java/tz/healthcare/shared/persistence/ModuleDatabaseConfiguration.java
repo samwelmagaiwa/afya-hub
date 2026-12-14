@@ -71,6 +71,16 @@ class ModuleDatabaseConfiguration {
 		return new DataSourceTransactionManager(sources.forModule("appointments"));
 	}
 
+	@Bean("notificationsJdbc")
+	JdbcClient notificationsJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("notifications"));
+	}
+
+	@Bean("notificationsTx")
+	DataSourceTransactionManager notificationsTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("notifications"));
+	}
+
 	@Bean("auditJdbc")
 	JdbcClient auditJdbc(ModuleDataSources sources) {
 		return JdbcClient.create(sources.forModule("audit"));

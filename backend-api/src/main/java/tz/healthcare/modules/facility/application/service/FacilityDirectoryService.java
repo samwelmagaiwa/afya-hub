@@ -67,6 +67,12 @@ class FacilityDirectoryService implements FacilityDirectory {
 
 	@Override
 	@Transactional(value = "facilitiesTx", readOnly = true)
+	public Optional<String> activeMemberRole(UUID facilityId, UUID userId) {
+		return repository.findActiveMemberRole(facilityId, userId).map(Enum::name);
+	}
+
+	@Override
+	@Transactional(value = "facilitiesTx", readOnly = true)
 	public List<Affiliate> approvedAffiliates(Collection<UUID> facilityIds) {
 		return repository.findApprovedAffiliates(facilityIds);
 	}

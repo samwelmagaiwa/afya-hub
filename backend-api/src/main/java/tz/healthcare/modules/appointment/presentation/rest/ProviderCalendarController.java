@@ -46,15 +46,16 @@ class ProviderCalendarController {
 	}
 
 	record PublishRequest(@NotNull UUID facilityId, @NotNull @Pattern(regexp = "^[A-Z_]{1,16}$") String family,
-			@NotNull @Pattern(regexp = "^[A-Z_]{1,16}$") String mode, @NotNull OffsetDateTime startsAt,
+			@NotNull @Pattern(regexp = "^[A-Z_]{1,16}$") String mode,
+			@Pattern(regexp = "^[A-Z_]{1,20}$") String equipmentModel, @NotNull OffsetDateTime startsAt,
 			@NotNull OffsetDateTime endsAt, @NotNull @Min(10) @Max(120) Integer slotMinutes) {
 	}
 
 	@PostMapping("/availability")
 	@ResponseStatus(HttpStatus.CREATED)
 	List<ProviderSlotView> publish(@Valid @RequestBody PublishRequest r) {
-		return availability.publish(new PublishCommand(r.facilityId(), r.family(), r.mode(), r.startsAt().toInstant(),
-				r.endsAt().toInstant(), r.slotMinutes()));
+		return availability.publish(new PublishCommand(r.facilityId(), r.family(), r.mode(), r.equipmentModel(),
+				r.startsAt().toInstant(), r.endsAt().toInstant(), r.slotMinutes()));
 	}
 
 	@GetMapping("/availability")

@@ -43,10 +43,6 @@ class AppointmentLifecycleIT extends AppointmentTestBase {
 				+ "where id = ?::uuid", id);
 	}
 
-	private String statusOf(String id) {
-		return jdbc.queryForObject("select status from appointments.appointments where id = ?::uuid", String.class, id);
-	}
-
 	private long history(String id) {
 		return jdbc.queryForObject("select count(*) from appointments.appointment_status_history where appointment_id = ?::uuid",
 				Long.class, id);
@@ -91,7 +87,7 @@ class AppointmentLifecycleIT extends AppointmentTestBase {
 	void eitherSideCancels_withTheRightReason_andCancellingTwiceChangesNothing() throws Exception {
 		Clinic c = clinic();
 		String patient = patient();
-		String byPatient = booked(patient, oneSlot(c, 120));
+		String byPatient = booked(patient, oneSlot(c, 300)); // well outside the late-cancel window
 		cancel(patient, byPatient).andExpect(status().isOk()).andExpect(jsonPath("$.statusReason").value("PATIENT_REQUEST"));
 		long before = history(byPatient);
 		cancel(patient, byPatient).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));

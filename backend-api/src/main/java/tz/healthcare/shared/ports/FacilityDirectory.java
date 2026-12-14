@@ -39,6 +39,9 @@ public interface FacilityDirectory {
 	/** True if the professional's affiliation with the facility is approved, current and started. */
 	boolean isApprovedAffiliate(UUID facilityId, UUID professionalId);
 
+	/** The caller's role at the facility ({@code OWNER}, {@code ADMIN} or {@code STAFF}) if they are an active member. */
+	Optional<String> activeMemberRole(UUID facilityId, UUID userId);
+
 	record VerifiedFacility(UUID id, String name, String type, String addressText,
 			Map<ServiceFamily, Set<ServiceMode>> services) {
 	}

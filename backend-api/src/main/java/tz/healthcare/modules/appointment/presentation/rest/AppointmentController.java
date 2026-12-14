@@ -25,6 +25,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.AppointmentView;
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.BookCommand;
+import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.RescheduleCommand;
 import tz.healthcare.modules.appointment.application.service.AppointmentService;
 
 /**
@@ -43,7 +44,12 @@ class AppointmentController {
 		this.appointments = appointments;
 	}
 
-	record BookRequest(@NotNull UUID slotId, UUID dependantId) {
+	record BookRequest(@NotNull UUID slotId, UUID dependantId,
+			@Pattern(regexp = "^[A-Z_]{1,20}$") String acknowledgedEquipment,
+			@Size(max = 400) String visitAddress) {
+	}
+
+	record RescheduleRequest(@NotNull UUID slotId, @Pattern(regexp = "^[A-Z_]{1,20}$") String acknowledgedEquipment) {
 	}
 
 	record DecisionRequest(@NotNull @Pattern(regexp = "^(ACCEPT|DECLINE)$") String decision) {
@@ -56,7 +62,8 @@ class AppointmentController {
 	@ResponseStatus(HttpStatus.CREATED)
 	AppointmentView book(@Valid @RequestBody BookRequest r,
 			@RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String idempotencyKey) {
-		return appointments.book(new BookCommand(r.slotId(), r.dependantId()), idempotencyKey);
+		return appointments.book(new BookCommand(r.slotId(), r.dependantId(), r.acknowledgedEquipment(), r.visitAddress()),
+				idempotencyKey);
 	}
 
 	@GetMapping
@@ -76,6 +83,23 @@ class AppointmentController {
 	@PostMapping("/{id}/cancel")
 	AppointmentView cancel(@PathVariable UUID id) {
 		return appointments.cancel(id);
+	}
+
+	@PostMapping("/{id}/reschedule")
+	@ResponseStatus(HttpStatus.CREATED)
+	AppointmentView reschedule(@PathVariable UUID id, @Valid @RequestBody RescheduleRequest r,
+			@RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String idempotencyKey) {
+		return appointments.reschedule(id, new RescheduleCommand(r.slotId(), r.acknowledgedEquipment()), idempotencyKey);
+	}
+
+	@PostMapping("/{id}/reschedule-request")
+	AppointmentView requestReschedule(@PathVariable UUID id) {
+		return appointments.requestReschedule(id);
+	}
+
+	@PostMapping("/{id}/check-in")
+	AppointmentView checkIn(@PathVariable UUID id) {
+		return appointments.checkIn(id);
 	}
 
 	@PostMapping("/{id}/decision")

@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: Afya Hub API
   version: 1.0.0
-  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation and Phase 2 discovery).
+  summary: Tanzania Integrated Healthcare Platform, version 1 of the backend API (Phase 1 foundation, Phase 2 discovery, Phase 3 booking).
   description: |
     Phase 1: accounts and roles, patient registry, professional and facility verification, audit trail, emergency guidance.
 
@@ -47,7 +47,9 @@ tags:
   - name: Discovery
     description: Finding verified facilities and professionals near a place. Signed-in callers; public facts only.
   - name: Appointments
-    description: Providers publish slots; patients and guardians book them; the provider accepts, declines or records the outcome.
+    description: Providers publish slots; patients and guardians book, move or cancel them; the provider accepts, declines, asks for a new time or records the outcome; facility staff check patients in.
+  - name: Notifications
+    description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
     description: Compliance read access to the audit trail.
   - name: System
@@ -1749,6 +1751,9 @@ paths:
         window holds at most 60 slots, of 10 to 120 minutes, filling the window exactly; a professional keeps at most
         300 open future slots. A professional cannot hold two overlapping open slots, at any facility: the database
         refuses it, so a failed request publishes nothing.
+
+        A `HOME_VISIT` slot must say who supplies the equipment (`equipmentModel`); the patient is shown it before
+        booking and must acknowledge it. A slot of any other mode must not send one (`422`).
       requestBody:
         required: true
         content:
@@ -1936,6 +1941,10 @@ paths:
         `422`. A slot that is gone, past, withdrawn or no longer bookable is `404`; a slot someone else took first is
         `409`. At most 5 upcoming appointments per patient, and one subject cannot hold two overlapping ones (`409`).
         20 bookings a minute per user.
+
+        A `HOME_VISIT` slot also needs `acknowledgedEquipment` equal to the slot's `equipmentModel` as it is now, and a
+        `visitAddress` (10 to 200 characters, plain text). A slot of any other mode takes neither (`422`). The address
+        is stored encrypted, shown only to the patient and the provider, and erased when the appointment ends.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -2032,9 +2041,10 @@ paths:
       operationId: cancelAppointment
       summary: Cancel an appointment
       description: |
-        Either party, before it starts. The reason recorded is `PATIENT_REQUEST` or `PROVIDER_REQUEST`. The slot is
-        offered again. Cancelling an already cancelled appointment returns it unchanged. Cancellation-notice rules
-        are not decided yet.
+        Either party, before it starts. The reason recorded is `PATIENT_REQUEST`, `PATIENT_LATE_CANCEL` (the patient
+        cancelled less than 120 minutes before the start) or `PROVIDER_REQUEST`. A late cancellation is recorded, never
+        refused: no fee or penalty follows from it yet. The slot is offered again and the other party is notified.
+        Cancelling an already cancelled appointment returns it unchanged. The visit address is erased.
       parameters:
         - $ref: "#/components/parameters/Id"
       responses:
@@ -2103,7 +2113,7 @@ paths:
       operationId: recordAppointmentOutcome
       summary: Record whether the appointment took place
       description: |
-        Only the assigned professional, only for a `CONFIRMED` appointment, and only once it has started.
+        Only the assigned professional, and only once it has started. `COMPLETED` is allowed from `CONFIRMED` or `CHECKED_IN`; `NO_SHOW` only from `CONFIRMED` (a patient who was checked in arrived).
       parameters:
         - $ref: "#/components/parameters/Id"
       requestBody:
@@ -2133,6 +2143,231 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/reschedule:
+    post:
+      tags: [Appointments]
+      operationId: rescheduleAppointment
+      summary: Move an appointment to another slot of the same provider
+      description: |
+        The patient who booked it, for a request that is `PENDING_PROVIDER`, `CONFIRMED` or `RESCHEDULE_REQUESTED` and
+        has not started. In one step the old appointment is cancelled (reason `PATIENT_RESCHEDULE`, its slot is offered
+        again) and a new one is created for the chosen slot, which goes to the provider for approval: a confirmed time is
+        never kept while a new one is pending. Either both happen or neither. The new slot must be the same provider,
+        service family and mode (`422`). An appointment can be moved at most 3 times in a chain (`422`). A home visit
+        keeps its address and needs `acknowledgedEquipment` for the new slot's arrangement. `Idempotency-Key` is
+        required: the same key and request returns the same new appointment. Racing requests on one appointment produce
+        one new appointment. 20 requests a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RescheduleAppointmentRequest"
+            example:
+              slotId: 7b0f8f4e-1d52-4c5d-8d3a-9a1f6a2c3b44
+      responses:
+        "201":
+          description: The new appointment, awaiting the provider. `rescheduledFrom` names the one it replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/reschedule-request:
+    post:
+      tags: [Appointments]
+      operationId: requestAppointmentReschedule
+      summary: Ask the patient to choose another time
+      description: |
+        Only the assigned, current professional, for an appointment that is `PENDING_PROVIDER` or `CONFIRMED` and has
+        not started. The appointment becomes `RESCHEDULE_REQUESTED` (reason `PROVIDER_REQUEST`) and the patient is
+        notified. The patient has 24 hours (and until the start) to move it with `rescheduleAppointment` or cancel it;
+        after that it expires and the slot is offered again.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The appointment, now `RESCHEDULE_REQUESTED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/appointments/{id}/check-in:
+    post:
+      tags: [Appointments]
+      operationId: checkInAppointment
+      summary: Check a patient in at the facility
+      description: |
+        For a `CONFIRMED` visit at the facility (mode `FACILITY`), from 60 minutes before the start until it ends, while
+        the facility is still verified. By an active member of the appointment's facility who may check people in (owner,
+        administrator or staff), or by the assigned professional. Never by the patient. Anyone else, including a member
+        of another facility, gets `404`. The assigned professional is notified when staff check the patient in.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The appointment, now `CHECKED_IN`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/facilities/{facilityId}/appointments:
+    get:
+      tags: [Appointments]
+      operationId: listFacilityAppointments
+      summary: A facility's appointments, for its staff
+      description: |
+        Active members of the facility who may check people in (owner, administrator, staff). Anyone else, and a
+        facility that does not exist, gets the same `404`. Shows the time, status, service, provider name and the
+        patient's public reference only: no name, contact, relationship or visit address. Default window is 6 hours
+        back to 24 hours ahead; at most 7 days.
+      parameters:
+        - $ref: "#/components/parameters/FacilityId"
+        - $ref: "#/components/parameters/AppointmentStatusFilter"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Appointments in time order, possibly none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacilityAppointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listMyNotifications
+      summary: My inbox
+      description: |
+        Only the signed-in user's own entries, newest first. An entry says what happened and to which appointment
+        (`subjectId`); it carries no name, time, place or address, so it exposes nothing if shown on a lock screen. Look
+        the appointment up with `getAppointment`. `unread` counts all unread entries, not only this page. Entries are
+        kept 90 days.
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: The inbox page, possibly empty.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Mark one entry read
+      description: Only the owner's own entry; another person's, or one that does not exist, is `404`. Doing it twice changes nothing.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: The entry is read.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Mark all of my entries read
+      responses:
+        "204":
+          description: Every unread entry of the caller is read; nobody else's changes.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
@@ -3286,7 +3521,11 @@ components:
           format: int64
     AppointmentStatus:
       type: string
-      enum: [PENDING_PROVIDER, CONFIRMED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+      enum: [PENDING_PROVIDER, CONFIRMED, CHECKED_IN, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+    EquipmentModel:
+      type: string
+      enum: [PROVIDER_SUPPLIED, PATIENT_SUPPLIED, FACILITY_SUPPLIED]
+      description: Who provides the equipment for a home visit. Required for `HOME_VISIT` slots, not allowed for other modes.
     PublishAvailabilityRequest:
       type: object
       additionalProperties: false
@@ -3299,6 +3538,8 @@ components:
           $ref: "#/components/schemas/ServiceFamily"
         mode:
           $ref: "#/components/schemas/ServiceMode"
+        equipmentModel:
+          $ref: "#/components/schemas/EquipmentModel"
         startsAt:
           type: string
           format: date-time
@@ -3323,6 +3564,10 @@ components:
           $ref: "#/components/schemas/ServiceFamily"
         mode:
           $ref: "#/components/schemas/ServiceMode"
+        equipmentModel:
+          oneOf:
+            - $ref: "#/components/schemas/EquipmentModel"
+            - type: "null"
         startsAt:
           type: string
           format: date-time
@@ -3348,6 +3593,10 @@ components:
           $ref: "#/components/schemas/ServiceFamily"
         mode:
           $ref: "#/components/schemas/ServiceMode"
+        equipmentModel:
+          oneOf:
+            - $ref: "#/components/schemas/EquipmentModel"
+            - type: "null"
         startsAt:
           type: string
           format: date-time
@@ -3374,6 +3623,23 @@ components:
           type: string
           format: uuid
           description: One of the caller's dependants in force. Omit to book for the caller.
+        acknowledgedEquipment:
+          $ref: "#/components/schemas/EquipmentModel"
+        visitAddress:
+          type: string
+          minLength: 10
+          maxLength: 200
+          description: Home visits only. Plain text. Stored encrypted and erased when the appointment ends.
+    RescheduleAppointmentRequest:
+      type: object
+      additionalProperties: false
+      required: [slotId]
+      properties:
+        slotId:
+          type: string
+          format: uuid
+        acknowledgedEquipment:
+          $ref: "#/components/schemas/EquipmentModel"
     AppointmentDecisionRequest:
       type: object
       additionalProperties: false
@@ -3415,7 +3681,7 @@ components:
           type:
             - string
             - "null"
-          enum: [PATIENT_REQUEST, PROVIDER_REQUEST, PROVIDER_DECLINED, NO_RESPONSE, null]
+          enum: [PATIENT_REQUEST, PATIENT_LATE_CANCEL, PATIENT_RESCHEDULE, PROVIDER_REQUEST, PROVIDER_DECLINED, NO_RESPONSE, null]
         startsAt:
           type: string
           format: date-time
@@ -3426,6 +3692,10 @@ components:
           $ref: "#/components/schemas/ServiceFamily"
         mode:
           $ref: "#/components/schemas/ServiceMode"
+        equipmentModel:
+          oneOf:
+            - $ref: "#/components/schemas/EquipmentModel"
+            - type: "null"
         providerId:
           type: string
           format: uuid
@@ -3444,9 +3714,76 @@ components:
             - "null"
         subject:
           $ref: "#/components/schemas/AppointmentSubject"
+        visitAddress:
+          type:
+            - string
+            - "null"
+          description: Home visits only, and only until the appointment ends. Shown to the patient and the provider.
+        rescheduledFrom:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: The appointment this one replaced, when the patient moved it.
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
+    FacilityAppointment:
+      type: object
+      required: [id, status, startsAt, endsAt, family, mode, providerName, subjectPublicId]
+      description: What a facility's staff see. No name, contact, relationship, provider id or visit address.
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        family:
+          $ref: "#/components/schemas/ServiceFamily"
+        mode:
+          $ref: "#/components/schemas/ServiceMode"
+        providerName:
+          type: string
+        subjectPublicId:
+          type: string
+    NotificationEntry:
+      type: object
+      required: [id, kind, subjectType, subjectId, createdAt, read]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_REMINDER]
+        subjectType:
+          type: string
+          enum: [APPOINTMENT]
+        subjectId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    InboxPage:
+      type: object
+      required: [items, unread]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationEntry"
+        unread:
+          type: integer
+          format: int64

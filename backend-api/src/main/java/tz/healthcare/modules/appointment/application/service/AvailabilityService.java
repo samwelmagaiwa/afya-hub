@@ -43,6 +43,8 @@ public class AvailabilityService {
 
 	private static final Duration LONGEST_SEARCH = Duration.ofDays(31);
 	private static final int MAX_PAGE = 100;
+	static final java.util.List<String> EQUIPMENT_MODELS = java.util.List.of("PROVIDER_SUPPLIED", "PATIENT_SUPPLIED",
+			"FACILITY_SUPPLIED");
 
 	private final AppointmentRepository repository;
 	private final ProviderAccess providers;
@@ -71,6 +73,7 @@ public class AvailabilityService {
 		if (c.facilityId() == null || c.startsAt() == null || c.endsAt() == null || c.slotMinutes() == null) {
 			throw new RuleViolation("The facility, the period and the slot length are required.");
 		}
+		String equipment = equipmentFor(mode, c.equipmentModel());
 		if (!family.practisedBy(provider.profession())) {
 			throw new RuleViolation("Your profession does not offer that service.");
 		}
@@ -113,8 +116,8 @@ public class AvailabilityService {
 		List<Slot> slots = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			Instant s = start.plus(Duration.ofMinutes((long) i * minutes));
-			slots.add(new Slot(UUID.randomUUID(), provider.professionalId(), facility.id(), family, mode, s,
-					s.plus(Duration.ofMinutes(minutes)), "OPEN", now));
+			slots.add(new Slot(UUID.randomUUID(), provider.professionalId(), actor.userId(), facility.id(), family, mode,
+					equipment, s, s.plus(Duration.ofMinutes(minutes)), "OPEN", now));
 		}
 		repository.insertSlots(slots);
 		audit.record(AuditEntry.of("AVAILABILITY_PUBLISHED", AuditOutcome.SUCCESS, actor.userId(), "slot",
@@ -181,8 +184,26 @@ public class AvailabilityService {
 		return new SlotPage(slots.stream().filter(s -> usable.containsKey(s.facilityId()))
 				.filter(s -> usable.get(s.facilityId()).services().getOrDefault(s.family(), Set.of()).contains(s.mode()))
 				.map(s -> new OpenSlotView(s.id(), s.facilityId(), usable.get(s.facilityId()).name(), s.family().name(),
-						s.mode().name(), s.startsAt(), s.endsAt()))
+						s.mode().name(), s.equipmentModel(), s.startsAt(), s.endsAt()))
 				.toList());
+	}
+
+	/**
+	 * Who supplies the equipment and consumables is part of every home visit (PRD section 10) and of nothing else.
+	 * Returns the arrangement to store, or null for a visit that takes none.
+	 */
+	private static String equipmentFor(ServiceMode mode, String requested) {
+		if (mode != ServiceMode.HOME_VISIT) {
+			if (requested != null) {
+				throw new RuleViolation("An equipment arrangement applies to home visits only.");
+			}
+			return null;
+		}
+		if (requested == null || !EQUIPMENT_MODELS.contains(requested)) {
+			throw new RuleViolation("A home visit must say who supplies the equipment: "
+					+ String.join(", ", EQUIPMENT_MODELS) + ".");
+		}
+		return requested;
 	}
 
 	/** Far-off instants are refused before any date arithmetic, so nothing below can overflow. */

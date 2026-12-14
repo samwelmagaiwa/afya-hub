@@ -11,11 +11,21 @@ import java.util.UUID;
 
 import org.springframework.test.web.servlet.ResultActions;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import tz.healthcare.IntegrationTestBase;
+import tz.healthcare.modules.appointment.application.service.AppointmentService;
+import tz.healthcare.modules.appointment.application.service.OutboxRelay;
 import tz.healthcare.shared.security.Role;
 
 /** Shared set-up for the appointment tests: a verified clinic, a verified affiliated nurse, patients and slots. */
 abstract class AppointmentTestBase extends IntegrationTestBase {
+
+	@Autowired
+	protected OutboxRelay relay;
+
+	@Autowired
+	protected AppointmentService appointmentService;
 
 	/** A verified clinic that offers nursing at the facility and by home visit, and a verified nurse approved there. */
 	record Clinic(String owner, String facility, String nurse, String professional) {
@@ -125,5 +135,51 @@ abstract class AppointmentTestBase extends IntegrationTestBase {
 
 	protected String booked(String patientSub, String slotId) throws Exception {
 		return read(book(patientSub, slotId, key()).andExpect(status().isCreated()), "$.id");
+	}
+
+	/** Publishes one 30-minute home-visit slot with the given equipment arrangement and returns its id. */
+	protected String homeSlot(Clinic c, long startMinutes, String equipment) throws Exception {
+		return read(mvc.perform(json(as(post("/api/v1/professionals/me/availability"), c.nurse()),
+				"{\"facilityId\":\"%s\",\"family\":\"NURSING\",\"mode\":\"HOME_VISIT\",\"equipmentModel\":\"%s\",\"startsAt\":\"%s\",\"endsAt\":\"%s\",\"slotMinutes\":30}"
+						.formatted(c.facility(), equipment, in(startMinutes), in(startMinutes + 30))))
+				.andExpect(status().isCreated()), "$[0].id");
+	}
+
+	protected static final String HOME_ADDRESS = "Plot 12, Mikocheni B, behind the white gate, Dar es Salaam";
+
+	protected ResultActions bookHome(String patientSub, String slotId, String equipment, String address, String key) throws Exception {
+		String body = "{\"slotId\":\"" + slotId + "\"" + (equipment == null ? "" : ",\"acknowledgedEquipment\":\"" + equipment + "\"")
+				+ (address == null ? "" : ",\"visitAddress\":\"" + address + "\"") + "}";
+		return mvc.perform(json(as(post("/api/v1/appointments"), patientSub), body).header("Idempotency-Key", key));
+	}
+
+	/** A member of the facility with the given role (ADMIN or STAFF). The owner is the person who registered it. */
+	protected String memberOf(String facility, String role) throws Exception {
+		String sub = newSubject();
+		jdbc.update("insert into facilities.facility_members (facility_id, user_id, member_role) values (?::uuid, ?, ?)",
+				facility, userId(sub), role);
+		return sub;
+	}
+
+	/** Moves the appointment and its slot so that it starts this many minutes from now and lasts 30 minutes. */
+	protected void startsIn(String appointment, long minutes) {
+		int m = (int) minutes;
+		jdbc.update("update appointments.slots set starts_at = now() + (?::int * interval '1 minute'), "
+				+ "ends_at = now() + ((?::int + 30) * interval '1 minute') where id = (select slot_id from appointments.appointments where id = ?::uuid)",
+				m, m, appointment);
+		jdbc.update("update appointments.appointments set starts_at = now() + (?::int * interval '1 minute'), "
+				+ "ends_at = now() + ((?::int + 30) * interval '1 minute') where id = ?::uuid", m, m, appointment);
+	}
+
+	protected String statusOf(String appointment) {
+		return jdbc.queryForObject("select status from appointments.appointments where id = ?::uuid", String.class, appointment);
+	}
+
+	protected String reasonOf(String appointment) {
+		return jdbc.queryForObject("select status_reason from appointments.appointments where id = ?::uuid", String.class, appointment);
+	}
+
+	protected ResultActions inbox(String sub) throws Exception {
+		return mvc.perform(as(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/notifications"), sub));
 	}
 }
