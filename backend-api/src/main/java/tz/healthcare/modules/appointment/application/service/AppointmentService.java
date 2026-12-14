@@ -19,6 +19,7 @@ import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.Facilit
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.RescheduleCommand;
 import tz.healthcare.modules.appointment.domain.enums.AppointmentStatus;
 import tz.healthcare.modules.appointment.domain.model.Appointment;
+import tz.healthcare.modules.appointment.domain.model.Price;
 import tz.healthcare.modules.appointment.domain.model.Slot;
 import tz.healthcare.modules.appointment.domain.repository.AppointmentRepository;
 import tz.healthcare.shared.audit.AuditEntry;
@@ -95,7 +96,7 @@ public class AppointmentService {
 		String address = checkedAddress(c.visitAddress());
 		var patient = requirePatient(actor);
 		String requestHash = cipher.blindIndex("appointment.book|" + c.slotId() + "|" + c.dependantId() + "|"
-				+ c.acknowledgedEquipment() + "|" + address);
+				+ c.acknowledgedEquipment() + "|" + address + "|" + c.acknowledgedTotalAmount());
 		var prior = repository.findIdempotent(actor.userId(), key);
 		if (prior.isPresent()) {
 			return replay(prior.get(), requestHash, patient.patientId());
@@ -120,13 +121,14 @@ public class AppointmentService {
 		Slot slot = bookableSlot(c.slotId(), now);
 		var offer = offer(slot);
 		requireDisclosure(slot, c.acknowledgedEquipment(), address != null);
+		requirePriceSeen(slot.price(), c.acknowledgedTotalAmount());
 
 		UUID id = UUID.randomUUID();
 		Appointment appointment = new Appointment(id, slot.id(), patient.patientId(), subjectId, subjectPublicId,
 				relationship, slot.professionalId(), slot.facilityId(), offer.providerName(), offer.facility().name(),
 				offer.facility().addressText(), slot.family(), slot.mode(), slot.startsAt(), slot.endsAt(),
 				AppointmentStatus.PENDING_PROVIDER, null, now, now, actor.userId(), slot.professionalUserId(),
-				slot.equipmentModel(), encrypt(address, id), null, 0);
+				slot.equipmentModel(), encrypt(address, id), null, 0, slot.price(), null);
 		repository.insert(appointment);
 		repository.appendHistory(id, null, AppointmentStatus.PENDING_PROVIDER, "PATIENT", actor.userId(), null, now);
 		repository.storeIdempotent(actor.userId(), key, requestHash, id, now);
@@ -171,6 +173,9 @@ public class AppointmentService {
 				|| slot.mode() != old.mode()) {
 			throw new RuleViolation("You can only move to another time with the same provider and service.");
 		}
+		if (!old.price().isFree() || !slot.price().isFree()) {
+			throw new RuleViolation("A priced appointment cannot be moved yet. Cancel it and book again.");
+		}
 		var offer = offer(slot);
 		requireDisclosure(slot, c.acknowledgedEquipment(), old.visitAddressEnc() != null);
 
@@ -189,7 +194,7 @@ public class AppointmentService {
 				offer.facility().name(), offer.facility().addressText(), slot.family(), slot.mode(), slot.startsAt(),
 				slot.endsAt(), AppointmentStatus.PENDING_PROVIDER, null, now, now, actor.userId(),
 				slot.professionalUserId(), slot.equipmentModel(), encrypt(carriedAddress, newId), old.id(),
-				old.rescheduleCount() + 1);
+				old.rescheduleCount() + 1, slot.price(), null);
 		repository.insert(moved);
 		repository.appendHistory(newId, null, AppointmentStatus.PENDING_PROVIDER, "PATIENT", actor.userId(), null, now);
 		repository.storeIdempotent(actor.userId(), key, requestHash, newId, now);
@@ -280,11 +285,20 @@ public class AppointmentService {
 		if (a.status() != AppointmentStatus.PENDING_PROVIDER) {
 			throw new RuleViolation("The request has already been dealt with.");
 		}
-		AppointmentView done = accept
-				? move(a, AppointmentStatus.CONFIRMED, null, "PROVIDER", actor, "APPOINTMENT_CONFIRMED")
-				: move(a, AppointmentStatus.CANCELLED, "PROVIDER_DECLINED", "PROVIDER", actor, "APPOINTMENT_DECLINED");
-		repository.enqueue(a.patientUserId(), accept ? NotificationKind.APPOINTMENT_CONFIRMED
-				: NotificationKind.APPOINTMENT_DECLINED, a.id(), now);
+		boolean toPay = accept && !a.price().isFree();
+		AppointmentView done;
+		if (toPay) {
+			// A priced appointment is held, not confirmed, until a verified payment arrives or the time runs out.
+			Instant due = now.plus(Duration.ofHours(properties.paymentWindowHours()));
+			due = due.isAfter(a.startsAt()) ? a.startsAt() : due;
+			done = move(a, AppointmentStatus.AWAITING_PAYMENT, null, "PROVIDER", actor, "APPOINTMENT_PAYMENT_REQUESTED", due);
+		}
+		else {
+			done = accept ? move(a, AppointmentStatus.CONFIRMED, null, "PROVIDER", actor, "APPOINTMENT_CONFIRMED")
+					: move(a, AppointmentStatus.CANCELLED, "PROVIDER_DECLINED", "PROVIDER", actor, "APPOINTMENT_DECLINED");
+		}
+		repository.enqueue(a.patientUserId(), toPay ? NotificationKind.APPOINTMENT_PAYMENT_REQUIRED
+				: accept ? NotificationKind.APPOINTMENT_CONFIRMED : NotificationKind.APPOINTMENT_DECLINED, a.id(), now);
 		return done;
 	}
 
@@ -479,8 +493,13 @@ public class AppointmentService {
 
 	private AppointmentView move(Appointment a, AppointmentStatus to, String reason, String actorKind, Actor actor,
 			String auditAction) {
+		return move(a, to, reason, actorKind, actor, auditAction, null);
+	}
+
+	private AppointmentView move(Appointment a, AppointmentStatus to, String reason, String actorKind, Actor actor,
+			String auditAction, Instant paymentDueAt) {
 		Instant now = clock.instant();
-		if (!repository.transition(a.id(), to.allowedFrom(), to, reason, now)) {
+		if (!repository.transition(a.id(), to.allowedFrom(), to, reason, now, paymentDueAt)) {
 			throw new Conflict("The appointment changed. Reload and try again.");
 		}
 		repository.appendHistory(a.id(), a.status(), to, actorKind, actor.userId(), reason, now);
@@ -499,6 +518,17 @@ public class AppointmentService {
 		IdempotencyKey.requireSameRequest(prior, requestHash);
 		return repository.find(prior.resourceId()).filter(a -> a.patientId().equals(patientId)).map(this::view)
 				.orElseThrow(() -> new NotFound("Appointment not found."));
+	}
+
+	/**
+	 * The patient must have been shown the total: a priced slot is booked only with its exact total (a slot's price
+	 * cannot change, so a mismatch means the client did not show the real one). A free slot needs no figure.
+	 */
+	private static void requirePriceSeen(Price price, Long acknowledgedTotal) {
+		if (acknowledgedTotal == null ? !price.isFree() : acknowledgedTotal != price.total()) {
+			throw new RuleViolation(price.isFree() ? "This visit is free; do not send a total."
+					: "Confirm the total price shown for this visit (" + price.total() + " " + Price.CURRENCY + ").");
+		}
 	}
 
 	private static String requireKey(String idempotencyKey) {

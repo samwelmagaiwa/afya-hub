@@ -1,5 +1,6 @@
 package tz.healthcare.modules.appointment.presentation.rest;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +30,7 @@ import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.Provide
 import tz.healthcare.modules.appointment.application.dto.AppointmentDtos.PublishCommand;
 import tz.healthcare.modules.appointment.application.service.AppointmentService;
 import tz.healthcare.modules.appointment.application.service.AvailabilityService;
+import tz.healthcare.shared.validation.WholeAmount;
 
 /**
  * A professional's own calendar and the appointments assigned to them. There is no professional id in any path or
@@ -48,14 +52,18 @@ class ProviderCalendarController {
 	record PublishRequest(@NotNull UUID facilityId, @NotNull @Pattern(regexp = "^[A-Z_]{1,16}$") String family,
 			@NotNull @Pattern(regexp = "^[A-Z_]{1,16}$") String mode,
 			@Pattern(regexp = "^[A-Z_]{1,20}$") String equipmentModel, @NotNull OffsetDateTime startsAt,
-			@NotNull OffsetDateTime endsAt, @NotNull @Min(10) @Max(120) Integer slotMinutes) {
+			@NotNull OffsetDateTime endsAt, @NotNull @Min(10) @Max(120) Integer slotMinutes,
+			@DecimalMin("0") @DecimalMax("10000000") BigDecimal serviceAmount,
+			@DecimalMin("0") @DecimalMax("10000000") BigDecimal travelAmount,
+			@DecimalMin("0") @DecimalMax("10000000") BigDecimal consumablesAmount) {
 	}
 
 	@PostMapping("/availability")
 	@ResponseStatus(HttpStatus.CREATED)
 	List<ProviderSlotView> publish(@Valid @RequestBody PublishRequest r) {
 		return availability.publish(new PublishCommand(r.facilityId(), r.family(), r.mode(), r.equipmentModel(),
-				r.startsAt().toInstant(), r.endsAt().toInstant(), r.slotMinutes()));
+				r.startsAt().toInstant(), r.endsAt().toInstant(), r.slotMinutes(), WholeAmount.of(r.serviceAmount(), "service amount"),
+				WholeAmount.of(r.travelAmount(), "travel amount"), WholeAmount.of(r.consumablesAmount(), "consumables amount")));
 	}
 
 	@GetMapping("/availability")

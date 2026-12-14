@@ -54,6 +54,8 @@ tags:
     description: The catalogue of nursing procedures (written by clinical reviewers, published by a second reviewer, read by everyone signed in) and the signed records of procedures done in a consultation.
   - name: Prescriptions
     description: Signed prescriptions written in a consultation by a doctor or dentist. Only the prescriber and the patient it is about; every read is audited.
+  - name: Payments
+    description: Paying for a priced appointment (the amount is the price stored on the appointment, never taken from the request), and the payment provider's signed callbacks. Only the account that booked may pay and read.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -1951,6 +1953,9 @@ paths:
         A `HOME_VISIT` slot also needs `acknowledgedEquipment` equal to the slot's `equipmentModel` as it is now, and a
         `visitAddress` (10 to 200 characters, plain text). A slot of any other mode takes neither (`422`). The address
         is stored encrypted, shown only to the patient and the provider, and erased when the appointment ends.
+
+        A priced slot also needs `acknowledgedTotalAmount` equal to its `price.totalAmount` (`422` otherwise, including a
+        price that changed after the patient looked). The price is copied to the appointment and never changes afterwards.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -2082,6 +2087,10 @@ paths:
       description: |
         Only the assigned professional, and only while it is `PENDING_PROVIDER` and not expired. Accepting needs a
         verified, current professional; declining stays possible after a suspension so the patient is released.
+
+        Accepting a free appointment confirms it (`CONFIRMED`). Accepting a priced one moves it to `AWAITING_PAYMENT` with a
+        `paymentDueAt` (12 hours, never past the start) and tells the patient to pay; it becomes `CONFIRMED` only when the
+        payment is confirmed by the provider, and `EXPIRED` (reason `PAYMENT_NOT_MADE`) if it is not.
       parameters:
         - $ref: "#/components/parameters/Id"
       requestBody:
@@ -2167,6 +2176,9 @@ paths:
         keeps its address and needs `acknowledgedEquipment` for the new slot's arrangement. `Idempotency-Key` is
         required: the same key and request returns the same new appointment. Racing requests on one appointment produce
         one new appointment. 20 requests a minute per user.
+
+        A priced appointment, or a move to a priced slot, is `422`: cancel and book again, so the price is acknowledged
+        afresh and no payment is left attached to the wrong time.
       parameters:
         - $ref: "#/components/parameters/Id"
         - name: Idempotency-Key
@@ -3070,6 +3082,143 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payments/intents:
+    post:
+      tags: [Payments]
+      operationId: createPaymentIntent
+      summary: Pay for an appointment
+      description: |
+        Opens a payment for an appointment that is `AWAITING_PAYMENT` and not past `paymentDueAt`. Only the account that
+        booked it may pay: another patient gets `404`, anyone who is not a patient gets `403`. The request names the
+        appointment and nothing else: the amount, currency and breakdown are the price stored on the appointment when it was
+        booked, and a request with any other field is `400`. An appointment that is not waiting for payment (not yet accepted,
+        free, paid, cancelled, expired or past its due time) is `422`, and so is a platform with no payment provider switched on.
+
+        `Idempotency-Key` is required: the same key and request returns the first payment, the same key with another request
+        is `422`. There is one live payment per appointment, so asking again, with any key, returns the live one; after it
+        expires or fails a new one can be opened. The payment expires at the earlier of 30 minutes and the due time. 10
+        requests a minute per user. The amount is whole Tanzanian shillings; `invoiceNumber` is a record number, not a tax invoice.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentIntentRequest"
+            example:
+              appointmentId: 7b0f8f4e-1d52-4c5d-8d3a-9a1f6a2c3b44
+      responses:
+        "201":
+          description: The payment, `PENDING` with the provider.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payments/{id}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: One payment
+      description: |
+        Only the account that opened the payment. Anyone else, and a payment that does not exist, get the same `404`. The
+        status moves to `SUCCEEDED` only after the provider's confirmed callback, so poll this or the appointment. No payer,
+        patient or provider identifier is returned. 60 reads a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/webhooks/payments/{provider}:
+    post:
+      tags: [Payments]
+      operationId: receivePaymentCallback
+      summary: The payment provider's callback
+      description: |
+        For the payment provider's servers, not for apps. It has no sign-in: the caller is proved by the
+        `X-Afya-Signature` header, `t=<seconds>,v1=<hex HMAC-SHA256 of "t.body">`, checked in constant time before the body is
+        read, with a five-minute tolerance either way. A missing or wrong signature is `401` with no body and nothing is
+        recorded. A provider that is not switched on is `404` (none is on by default; the sandbox provider is for development
+        and tests). A body over 16 KB is `413`, a malformed one `400`.
+
+        The callback is a claim, not a fact. Each event id is accepted once (a repeat gets `200` and changes nothing); the
+        reference, amount and currency must match the stored payment (a mismatch is recorded as rejected and changes nothing);
+        and a claimed success or failure takes effect only after the provider itself confirms it. A success that arrives after the payment expired or the
+        appointment was cancelled is recorded and flagged `REFUND_REQUIRED`. Answers carry no body. 120 requests a minute per source.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          description: The provider's code, for example `sandbox` (case is ignored).
+          schema:
+            type: string
+            maxLength: 20
+        - name: X-Afya-Signature
+          in: header
+          required: true
+          description: '`t=<seconds>,v1=<64 hex characters>`.'
+          schema:
+            type: string
+            maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentCallback"
+            example:
+              eventId: evt_0f5a3c1b9d2e4a7f
+              merchantReference: AFY0F5A3C1B9D2E4A7F8B6C1D2E3F4A5B
+              status: SUCCEEDED
+              amount: 25000
+              currency: TZS
+      responses:
+        "200":
+          description: Received. Also returned for a repeated event and for a callback that changed nothing.
+        "400":
+          description: The body is not in the provider's format.
+        "401":
+          description: The signature is missing, wrong or outside the time tolerance. No body.
+        "404":
+          description: No such provider is switched on.
+        "413":
+          description: The body is over 16 KB.
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
@@ -4324,19 +4473,156 @@ components:
           format: int64
     AppointmentStatus:
       type: string
-      enum: [PENDING_PROVIDER, CONFIRMED, CHECKED_IN, IN_PROGRESS, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+      enum: [PENDING_PROVIDER, AWAITING_PAYMENT, CONFIRMED, CHECKED_IN, IN_PROGRESS, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
       description: |
+        `AWAITING_PAYMENT` is a priced appointment the provider accepted: it waits for payment until `paymentDueAt` (12 hours
+        after acceptance, never past the start), then becomes `CONFIRMED` on a confirmed payment or `EXPIRED` (reason
+        `PAYMENT_NOT_MADE`, slot offered again). A free appointment goes straight from `PENDING_PROVIDER` to `CONFIRMED`.
         `CHECKED_IN` means the patient arrived (visit at the facility) or the provider arrived (home visit). `IN_PROGRESS` is set
         by starting the consultation and left only by completing it.
     EquipmentModel:
       type: string
       enum: [PROVIDER_SUPPLIED, PATIENT_SUPPLIED, FACILITY_SUPPLIED]
       description: Who provides the equipment for a home visit. Required for `HOME_VISIT` slots, not allowed for other modes.
+    Price:
+      type: object
+      required: [serviceAmount, travelAmount, consumablesAmount, platformFeeAmount, taxAmount, totalAmount, currency]
+      description: |
+        The price breakdown in whole Tanzanian shillings. `totalAmount` is the sum of the lines. Travel and consumables
+        apply to home visits only. The platform fee and tax are `0` in this version. A free slot has every amount `0`.
+      properties:
+        serviceAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000
+        travelAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000
+        consumablesAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000
+        platformFeeAmount:
+          type: integer
+          format: int64
+          minimum: 0
+        taxAmount:
+          type: integer
+          format: int64
+          minimum: 0
+        totalAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000
+        currency:
+          type: string
+          enum: [TZS]
+    CreatePaymentIntentRequest:
+      type: object
+      additionalProperties: false
+      required: [appointmentId]
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+    Payment:
+      type: object
+      required: [id, appointmentId, status, invoiceNumber, amounts, provider, createdAt]
+      description: A payment and its invoice record. No payer, patient or provider identifier is returned.
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [INITIATED, PENDING, SUCCEEDED, FAILED, EXPIRED]
+          description: Only `PENDING` can still succeed in the normal course; `SUCCEEDED` follows a confirmed callback.
+        invoiceNumber:
+          type: string
+          pattern: "^INV-[0-9]{4}-[0-9]{7}$"
+          description: A record number, not a tax invoice.
+        amounts:
+          $ref: "#/components/schemas/Price"
+        provider:
+          type: string
+          description: The payment provider's code.
+        paymentReference:
+          type:
+            - string
+            - "null"
+          description: The provider's reference for the charge.
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        followUp:
+          type:
+            - string
+            - "null"
+          enum: [REFUND_REQUIRED, null]
+          description: '`REFUND_REQUIRED` when money arrived that the appointment cannot use. Refunds are handled in a later release.'
+    PaymentCallback:
+      type: object
+      additionalProperties: false
+      required: [eventId, merchantReference, status, amount, currency]
+      description: The sandbox provider's callback body. A real provider has its own adapter and format.
+      properties:
+        eventId:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{8,64}$"
+        merchantReference:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{8,40}$"
+        status:
+          type: string
+          enum: [SUCCEEDED, FAILED]
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
     PublishAvailabilityRequest:
       type: object
       additionalProperties: false
       required: [facilityId, family, mode, startsAt, endsAt, slotMinutes]
       properties:
+        serviceAmount:
+          type: number
+          minimum: 0
+          maximum: 10000000
+          description: |
+            Price of the service in whole shillings, copied to every slot published. A fraction, a negative number or a
+            value over 10,000,000 is `400` or `422`; omit for a free slot. Currency is always `TZS` and cannot be sent.
+        travelAmount:
+          type: number
+          minimum: 0
+          maximum: 10000000
+          description: Home visits only (`422` for other modes). The three lines together may not exceed 10,000,000.
+        consumablesAmount:
+          type: number
+          minimum: 0
+          maximum: 10000000
+          description: Home visits only (`422` for other modes).
         facilityId:
           type: string
           format: uuid
@@ -4383,6 +4669,8 @@ components:
         state:
           type: string
           enum: [OPEN, BOOKED, WITHDRAWN]
+        price:
+          $ref: "#/components/schemas/Price"
     OpenSlot:
       type: object
       required: [id, facilityId, facilityName, family, mode, startsAt, endsAt]
@@ -4409,6 +4697,8 @@ components:
         endsAt:
           type: string
           format: date-time
+        price:
+          $ref: "#/components/schemas/Price"
     OpenSlotPage:
       type: object
       required: [items]
@@ -4436,6 +4726,13 @@ components:
           minLength: 10
           maxLength: 200
           description: Home visits only. Plain text. Stored encrypted and erased when the appointment ends.
+        acknowledgedTotalAmount:
+          type: number
+          minimum: 0
+          maximum: 10000000
+          description: |
+            Required for a priced slot and equal to the slot's `price.totalAmount` as it is now (`422` otherwise, so a price
+            changed under the patient is never charged). A free slot takes none, or `0`.
     RescheduleAppointmentRequest:
       type: object
       additionalProperties: false
@@ -4487,7 +4784,7 @@ components:
           type:
             - string
             - "null"
-          enum: [PATIENT_REQUEST, PATIENT_LATE_CANCEL, PATIENT_RESCHEDULE, PROVIDER_REQUEST, PROVIDER_DECLINED, NO_RESPONSE, null]
+          enum: [PATIENT_REQUEST, PATIENT_LATE_CANCEL, PATIENT_RESCHEDULE, PROVIDER_REQUEST, PROVIDER_DECLINED, NO_RESPONSE, PAYMENT_NOT_MADE, null]
         startsAt:
           type: string
           format: date-time
@@ -4531,6 +4828,14 @@ components:
             - "null"
           format: uuid
           description: The appointment this one replaced, when the patient moved it.
+        price:
+          $ref: "#/components/schemas/Price"
+        paymentDueAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: "While `AWAITING_PAYMENT`: the time by which the payment must be confirmed."
         createdAt:
           type: string
           format: date-time
@@ -4570,7 +4875,7 @@ components:
           format: uuid
         kind:
           type: string
-          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_REMINDER]
+          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER]
         subjectType:
           type: string
           enum: [APPOINTMENT]
