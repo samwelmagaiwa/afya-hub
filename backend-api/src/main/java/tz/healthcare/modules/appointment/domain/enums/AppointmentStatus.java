@@ -3,11 +3,12 @@ package tz.healthcare.modules.appointment.domain.enums;
 import java.util.Set;
 
 /**
- * Appointment states (PRD section 13). In-progress belongs to the consultation workflow of Phase 4 and is not
- * representable yet: the database refuses a state it does not list.
+ * Appointment states (PRD section 13). For a facility visit CHECKED_IN means the patient arrived; for a home visit it
+ * means the provider arrived. IN_PROGRESS is set only by starting the consultation, and only completing the consultation
+ * leaves it. The database refuses a state it does not list.
  */
 public enum AppointmentStatus {
-	PENDING_PROVIDER, CONFIRMED, CHECKED_IN, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED;
+	PENDING_PROVIDER, CONFIRMED, CHECKED_IN, IN_PROGRESS, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED;
 
 	/** Final: nothing changes after it, and personal details kept only for the visit (an address) are erased. */
 	public boolean terminal() {
@@ -24,9 +25,11 @@ public enum AppointmentStatus {
 		return switch (this) {
 			case CONFIRMED -> Set.of(PENDING_PROVIDER);
 			case CHECKED_IN -> Set.of(CONFIRMED);
+			case IN_PROGRESS -> Set.of(CONFIRMED, CHECKED_IN);
 			case RESCHEDULE_REQUESTED -> Set.of(PENDING_PROVIDER, CONFIRMED);
-			case COMPLETED -> Set.of(CONFIRMED, CHECKED_IN);
-			case NO_SHOW -> Set.of(CONFIRMED);
+			case COMPLETED -> Set.of(CONFIRMED, CHECKED_IN, IN_PROGRESS);
+			// From CHECKED_IN only for a home visit (the provider came and nobody was there); the service enforces the mode.
+			case NO_SHOW -> Set.of(CONFIRMED, CHECKED_IN);
 			case CANCELLED -> Set.of(PENDING_PROVIDER, CONFIRMED, RESCHEDULE_REQUESTED);
 			case EXPIRED -> Set.of(PENDING_PROVIDER, RESCHEDULE_REQUESTED);
 			case PENDING_PROVIDER -> Set.of();

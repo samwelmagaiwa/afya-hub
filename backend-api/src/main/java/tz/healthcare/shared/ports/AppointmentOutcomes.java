@@ -9,10 +9,19 @@ import java.util.UUID;
 public interface AppointmentOutcomes {
 
 	/**
-	 * Marks the appointment completed if it is confirmed or checked in and belongs to this professional.
+	 * Marks the appointment completed if it is confirmed, checked in or in progress and belongs to this professional.
 	 *
 	 * @return true if the appointment is completed after the call; false if it was left as it is (cancelled, expired,
 	 *         no-show, or not this professional's)
 	 */
 	boolean markCompleted(UUID appointmentId, UUID professionalId, UUID actorUserId);
+
+	/**
+	 * Marks the appointment in progress because its consultation has started. A home visit must have the provider's
+	 * arrival recorded first (checked in); any other appointment may be confirmed or checked in. Idempotent.
+	 *
+	 * @return true if the appointment is in progress after the call; false if it was left as it is (cancelled, expired,
+	 *         finished, a home visit without arrival, or not this professional's)
+	 */
+	boolean markInProgress(UUID appointmentId, UUID professionalId, UUID actorUserId);
 }

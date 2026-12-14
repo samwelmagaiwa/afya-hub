@@ -102,6 +102,11 @@ class AppointmentController {
 		return appointments.checkIn(id);
 	}
 
+	@PostMapping("/{id}/arrival")
+	AppointmentView arrival(@PathVariable UUID id) {
+		return appointments.recordArrival(id);
+	}
+
 	@PostMapping("/{id}/decision")
 	AppointmentView decide(@PathVariable UUID id, @Valid @RequestBody DecisionRequest r) {
 		return appointments.decide(id, r.decision());
