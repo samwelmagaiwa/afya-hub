@@ -10,6 +10,7 @@ import '../../../../shared/models/registration_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 
@@ -70,14 +71,26 @@ class _FacilityCheckInScreenState extends ConsumerState<FacilityCheckInScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: AfyaSpacing.s),
               itemBuilder: (context, i) {
                 if (i == 0) {
-                  return Text(widget.facility.displayName, style: Theme.of(context).textTheme.titleMedium);
+                  return SoftCard(
+                    color: AfyaColors.tint,
+                    child: Row(
+                      children: [
+                        const CircleIcon(Icons.local_hospital_outlined, size: 44, background: Colors.white),
+                        const SizedBox(width: AfyaSpacing.m),
+                        Expanded(
+                          child: Text(
+                            widget.facility.displayName,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
                 }
                 final a = items[i - 1];
                 final canCheckIn = a.status == AppointmentStatus.confirmed && a.mode == ServiceMode.facility;
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AfyaSpacing.m),
-                    child: Column(
+                return SoftCard(
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
@@ -103,7 +116,6 @@ class _FacilityCheckInScreenState extends ConsumerState<FacilityCheckInScreen> {
                           ),
                         ],
                       ],
-                    ),
                   ),
                 );
               },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../design_system/afya_theme.dart';
+import 'design_widgets.dart';
 
 /// Banner for a screen whose feature has no backend yet.
 class NotAvailableBanner extends StatelessWidget {
@@ -21,8 +22,8 @@ class NotAvailableBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.hourglass_empty, color: colors.foreground),
-          const SizedBox(width: AfyaSpacing.s),
+          CircleIcon(Icons.hourglass_empty, size: 40, background: Colors.white, color: colors.foreground),
+          const SizedBox(width: AfyaSpacing.m - 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +102,7 @@ class Skeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: AfyaColors.tintStrong,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -119,9 +120,9 @@ class SkeletonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AfyaSpacing.m),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+      child: SoftCard(
         child: Row(
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: AfyaSpacing.m)],

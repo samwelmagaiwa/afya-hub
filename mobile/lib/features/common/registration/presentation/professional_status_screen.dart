@@ -8,6 +8,7 @@ import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/registration_models.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import 'facility_registration_screen.dart';
@@ -103,28 +104,37 @@ class _BodyState extends ConsumerState<_Body> {
     return ListView(
       padding: const EdgeInsets.all(AfyaSpacing.screen),
       children: [
-        Row(
-          children: [
-            InitialsAvatar(name: p.displayName, radius: 28),
-            const SizedBox(width: AfyaSpacing.m),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(p.displayName, style: theme.textTheme.titleLarge),
-                  Text(p.profession.label(l)),
-                ],
-              ),
-            ),
-          ],
+        GradientHeaderCard(
+          leading: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            child: InitialsAvatar(name: p.displayName, radius: 20),
+          ),
+          title: p.displayName,
+          subtitle: p.profession.label(l),
+          trailing: StatusChip(label: p.status.label(l), tone: p.status.tone),
         ),
         const SizedBox(height: AfyaSpacing.m),
-        Align(alignment: Alignment.centerLeft, child: StatusChip(label: p.status.label(l), tone: p.status.tone)),
+        SoftCard(
+          color: AfyaColors.tint,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleIcon(Icons.info_outline, size: 44, background: Colors.white),
+              const SizedBox(width: AfyaSpacing.m),
+              Expanded(child: Text(explanation, style: theme.textTheme.bodyLarge)),
+            ],
+          ),
+        ),
         const SizedBox(height: AfyaSpacing.m),
-        Text(explanation, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: AfyaSpacing.m),
-        LabeledValue(label: l.fieldRegistrationNumber, value: p.registrationNumberMasked),
-        LabeledValue(label: l.fieldJurisdiction, value: p.jurisdiction.label(l)),
+        SoftCard(
+          child: Column(
+            children: [
+              DetailRow(icon: Icons.badge_outlined, label: l.fieldRegistrationNumber, value: p.registrationNumberMasked),
+              DetailRow(icon: Icons.public, label: l.fieldJurisdiction, value: p.jurisdiction.label(l)),
+            ],
+          ),
+        ),
         if (p.status == ProfessionalStatus.infoRequested) ...[
           const SizedBox(height: AfyaSpacing.m),
           TextField(

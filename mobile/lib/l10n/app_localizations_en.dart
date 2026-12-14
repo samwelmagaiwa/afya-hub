@@ -1708,4 +1708,670 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brandTagline => 'Better care, healthier you';
+
+  @override
+  String get stepRegistration => 'Registration number';
+
+  @override
+  String get patientIdTitle => 'Your Patient ID';
+
+  @override
+  String get patientIdHeadline => 'You are registered';
+
+  @override
+  String get patientIdExplain =>
+      'This is the number that identifies you on Afya Hub. Use it when a health facility needs to identify you.';
+
+  @override
+  String get patientIdNotPassword =>
+      'It is not a password. It does not let anyone sign in to your account.';
+
+  @override
+  String get patientIdCaution =>
+      'It also stays in Profile. Share it with care: anyone who has it can look you up.';
+
+  @override
+  String get previewHealthStatusTitle => 'Health status';
+
+  @override
+  String get hsOverall => 'Overall status';
+
+  @override
+  String get hsTabAnalytics => 'Analytics';
+
+  @override
+  String get hsTabCompare => 'Comparisons';
+
+  @override
+  String get hsTrend => 'Trend';
+
+  @override
+  String get hsHighlights => 'Highlights';
+
+  @override
+  String get hsPeriodDay => '1 day';
+
+  @override
+  String get hsPeriodWeek => '1 week';
+
+  @override
+  String get hsPeriodMonth => '1 month';
+
+  @override
+  String get hsPeriodYear => '1 year';
+
+  @override
+  String get hsNormal => 'Normal';
+
+  @override
+  String get hsAbnormal => 'Abnormal';
+
+  @override
+  String get hsReport => 'Report';
+
+  @override
+  String get previewActivityTitle => 'Activity';
+
+  @override
+  String get actBloodPressure => 'Blood pressure';
+
+  @override
+  String get actHeartRate => 'Heart rate';
+
+  @override
+  String get actSteps => 'Steps';
+
+  @override
+  String get actShared => 'Shared materials';
+
+  @override
+  String get previewRxDetailTitle => 'Prescription details';
+
+  @override
+  String get rxPickUp => 'Pick up';
+
+  @override
+  String get rxDelivery => 'Delivery';
+
+  @override
+  String get rxRefill => 'Refill reminder';
+
+  @override
+  String get rxHelp => 'Help with this medicine';
+
+  @override
+  String get rxDetails => 'Details';
+
+  @override
+  String get rxDose => 'Dose';
+
+  @override
+  String get rxDuration => 'Duration';
+
+  @override
+  String get previewCheckInTitle => 'Check-in';
+
+  @override
+  String get ciWelcome => 'Welcome to mobile check-in';
+
+  @override
+  String get ciWelcomeBody =>
+      'When you arrive, the facility\'s staff check you in. You cannot check yourself in from the app.';
+
+  @override
+  String get ciYourTurn => 'Now it\'s your turn';
+
+  @override
+  String get ciRoom => 'Room';
+
+  @override
+  String get ciQueue => 'Your queue number';
+
+  @override
+  String get previewEmergencyContactTitle => 'Emergency contact';
+
+  @override
+  String get ecIntro =>
+      'Optional. Someone we can call in an emergency. We explain why we ask before anything is saved.';
+
+  @override
+  String get ecName => 'Contact name';
+
+  @override
+  String get ecPhone => 'Phone number';
+
+  @override
+  String get ecRelationship => 'Relationship';
+
+  @override
+  String get ecSave => 'Save contact';
+
+  @override
+  String get previewPrivacyTitle => 'Privacy centre';
+
+  @override
+  String get pcNotice => 'Privacy notice';
+
+  @override
+  String get pcNoticeBody => 'Read how your information is used and protected.';
+
+  @override
+  String get pcConsents => 'Your permissions';
+
+  @override
+  String get pcConsentsBody => 'Review and change the permissions you gave.';
+
+  @override
+  String get pcRequest => 'Request a copy of your data';
+
+  @override
+  String get pcRequestBody =>
+      'You are told when your request has been handled.';
+
+  @override
+  String get previewPharmacyTitle => 'Pharmacy';
+
+  @override
+  String get phSearchHint => 'Search by medicine name or ingredient';
+
+  @override
+  String get phStrength => 'Strength';
+
+  @override
+  String get phForm => 'Dosage form';
+
+  @override
+  String get phPack => 'Pack size';
+
+  @override
+  String get phRxRequired => 'Prescription required';
+
+  @override
+  String get phStock => 'Stock updated';
+
+  @override
+  String get phStatusAwaiting => 'Awaiting pharmacist';
+
+  @override
+  String get phStatusAccepted => 'Accepted';
+
+  @override
+  String get phStatusAlternative => 'Alternative proposed';
+
+  @override
+  String get phStatusUnavailable => 'Unavailable';
+
+  @override
+  String get phReviewState => 'Pharmacist review state';
+
+  @override
+  String get previewFollowUpTitle => 'Follow-up';
+
+  @override
+  String get fuNotice => 'You have a care follow-up to complete';
+
+  @override
+  String get fuQuestion => 'How do you feel today compared with your visit?';
+
+  @override
+  String get fuBetter => 'Better';
+
+  @override
+  String get fuSame => 'The same';
+
+  @override
+  String get fuWorse => 'Worse';
+
+  @override
+  String get fuRedFlag =>
+      'If you notice warning signs, call the emergency number now. Do not wait for the app to answer.';
+
+  @override
+  String get fuReviewed => 'Not yet reviewed by a professional';
+
+  @override
+  String get fuNoMonitoring =>
+      'This is not continuous monitoring. A professional reviews your answers.';
+
+  @override
+  String get previewTeleCheckTitle => 'Before your session';
+
+  @override
+  String get tcCamera => 'Camera';
+
+  @override
+  String get tcMic => 'Microphone';
+
+  @override
+  String get tcNetwork => 'Network';
+
+  @override
+  String get tcPrivacy => 'Find a quiet, private place.';
+
+  @override
+  String get tcWaiting => 'Waiting room';
+
+  @override
+  String get tcWaitingBody =>
+      'The professional lets you in when ready. There is no permanent meeting link.';
+
+  @override
+  String get tcFallback =>
+      'If the connection drops, the professional will phone you.';
+
+  @override
+  String get tcEnded => 'Session ended';
+
+  @override
+  String get tcNextSteps => 'Next steps';
+
+  @override
+  String get availTitle => 'My availability';
+
+  @override
+  String get availHint => 'Publish and withdraw the times patients can book';
+
+  @override
+  String get availIntro =>
+      'Patients see open times only. A booked time cannot be withdrawn: cancel the appointment first.';
+
+  @override
+  String get availPublish => 'Publish time';
+
+  @override
+  String get availPublishTitle => 'Publish open time';
+
+  @override
+  String get availEmpty => 'You have not published any upcoming time yet.';
+
+  @override
+  String get availStateOpen => 'Open';
+
+  @override
+  String get availStateBooked => 'Booked';
+
+  @override
+  String get availStateWithdrawn => 'Withdrawn';
+
+  @override
+  String get availWithdraw => 'Withdraw';
+
+  @override
+  String get availWithdrawTitle => 'Withdraw this time?';
+
+  @override
+  String get availWithdrawBody => 'Patients will no longer be able to book it.';
+
+  @override
+  String get availWithdrawDone => 'The time was withdrawn.';
+
+  @override
+  String get availWithdrawBooked =>
+      'A booked time cannot be withdrawn. Cancel the appointment first.';
+
+  @override
+  String get availFacility => 'Facility';
+
+  @override
+  String get availFamily => 'Service';
+
+  @override
+  String get availMode => 'How it is delivered';
+
+  @override
+  String get availEquipment => 'Who brings the equipment?';
+
+  @override
+  String get availEquipmentHint =>
+      'The patient sees this before booking and must accept it.';
+
+  @override
+  String get availDate => 'Date';
+
+  @override
+  String get availFrom => 'From';
+
+  @override
+  String get availTo => 'To';
+
+  @override
+  String get availSlotLength => 'Length of each slot';
+
+  @override
+  String availMinutes(String n) {
+    return '$n minutes';
+  }
+
+  @override
+  String availSlotCount(String n) {
+    return 'Slots that will be created: $n';
+  }
+
+  @override
+  String availPublished(String n) {
+    return '$n slots were published.';
+  }
+
+  @override
+  String get availNoFacility =>
+      'You have no verified facility to publish time at. An affiliation request must be approved first.';
+
+  @override
+  String get availErrSoon =>
+      'The time must start at least 30 minutes from now.';
+
+  @override
+  String get availErrFar => 'The time must be within 60 days.';
+
+  @override
+  String get availErrOrder => 'The end must be after the start.';
+
+  @override
+  String get availErrFit =>
+      'The window must divide exactly into slots of the chosen length.';
+
+  @override
+  String get availErrMax => 'A window holds at most 60 slots.';
+
+  @override
+  String get availErrRule =>
+      'The server refused this time: the facility does not offer this service this way, you have no approved affiliation, or you reached the limit of open slots.';
+
+  @override
+  String get availErrOverlap =>
+      'This overlaps another open time you already have.';
+
+  @override
+  String get labPast12 => 'Past 12 months';
+
+  @override
+  String get trendTitle => 'Result trend';
+
+  @override
+  String get trendRange => 'Range';
+
+  @override
+  String get periodAll => 'All';
+
+  @override
+  String get medAntibiotics => 'Antibiotics';
+
+  @override
+  String get medAntacids => 'Antacids';
+
+  @override
+  String get medInhalers => 'Inhalers';
+
+  @override
+  String get rangeIn => 'In range';
+
+  @override
+  String get rangeBelow => 'Below range';
+
+  @override
+  String get rangeAbove => 'Above range';
+
+  @override
+  String get hsOverallCaps => 'OVERALL HEALTH STATUS';
+
+  @override
+  String get hsBasedOn => 'Based on reports';
+
+  @override
+  String get hsLatest => 'Latest report analysis';
+
+  @override
+  String get hsLatestCard => 'Latest test';
+
+  @override
+  String get previewEPrescriptionTitle => 'E-prescription';
+
+  @override
+  String get rxMedication => 'Medication';
+
+  @override
+  String get rxFrequency => 'Frequency / Dose';
+
+  @override
+  String get rxComments => 'Comments';
+
+  @override
+  String get rxDetailsTitle => 'E-prescription details';
+
+  @override
+  String get rxId => 'E-prescription ID';
+
+  @override
+  String get rxIssued => 'Issued date';
+
+  @override
+  String get rxOverview => 'Overview';
+
+  @override
+  String get rxBrand => 'Brand name';
+
+  @override
+  String get rxPrice => 'Price';
+
+  @override
+  String get rxDeliveryMethod => 'Delivery method';
+
+  @override
+  String get rxPrescribedBy => 'Prescribed by';
+
+  @override
+  String get previewRefillTitle => 'Set refill reminder';
+
+  @override
+  String get refillIntro =>
+      'Stay on track with your medications. Get notified when it\'s time to refill.';
+
+  @override
+  String get refillAll => 'All reminders';
+
+  @override
+  String get refillLeft => 'Refills left';
+
+  @override
+  String get refillLast => 'Last refilled';
+
+  @override
+  String get refillDue => 'Due';
+
+  @override
+  String get previewHelpTitle => 'Prescription help';
+
+  @override
+  String get helpTitle => 'I need help with my prescription';
+
+  @override
+  String get helpBody =>
+      'Do you have any trouble with your prescription? Let\'s get in touch.';
+
+  @override
+  String get helpChat => 'Chat live support';
+
+  @override
+  String get helpAssistant => 'Ask the assistant';
+
+  @override
+  String get qrExpires => 'Expires soon';
+
+  @override
+  String get qrCollected => 'Mark as collected';
+
+  @override
+  String get qrOptions => 'Options';
+
+  @override
+  String get qrValidity => 'Valid until';
+
+  @override
+  String get qrIssuedBy => 'Issued by';
+
+  @override
+  String get ciHi => 'Hi';
+
+  @override
+  String get ciProgram => 'Here\'s your program for today.';
+
+  @override
+  String get ciNextUp => 'Next up today';
+
+  @override
+  String get ciSeeDetails => 'See details';
+
+  @override
+  String get ciArrived => 'I\'ve arrived';
+
+  @override
+  String get ciOther => 'Other appointments';
+
+  @override
+  String get ciSeeAll => 'See all';
+
+  @override
+  String get ciUpcoming => 'Upcoming';
+
+  @override
+  String get ciCheckedIn => 'Checked in';
+
+  @override
+  String get ciNumber => 'Number';
+
+  @override
+  String get ciLobby => 'You\'re in the correct lobby';
+
+  @override
+  String get ciWait => 'Please sit down and wait to be called in.';
+
+  @override
+  String get ciCalledIn => 'Called in';
+
+  @override
+  String get ciArrivedLbl => 'Arrived';
+
+  @override
+  String get ciInfo => 'Info';
+
+  @override
+  String get ciCalledBody => 'You\'ve been called in for your appointment.';
+
+  @override
+  String get ciVerify => 'First, let\'s verify your identity';
+
+  @override
+  String get ciStart => 'Start identification';
+
+  @override
+  String get surveyTitle => 'Personal details';
+
+  @override
+  String get surveyHeight => 'How tall are you?';
+
+  @override
+  String get surveyBmi => 'Calculating your body mass index';
+
+  @override
+  String get surveyBmiBody =>
+      'BMI is a quick way to see if your weight is healthy for your height.';
+
+  @override
+  String get surveyPain => 'Do you have any discomfort or pain in these areas?';
+
+  @override
+  String get surveyPainHint => 'Choose all that apply';
+
+  @override
+  String get surveyNoIssues => 'I have no issues';
+
+  @override
+  String get bodyKnees => 'Knees';
+
+  @override
+  String get bodyElbows => 'Elbows';
+
+  @override
+  String get bodyNeck => 'Neck';
+
+  @override
+  String get myHealth => 'My health';
+
+  @override
+  String get hubMedical => 'Medical';
+
+  @override
+  String get hubPersonal => 'Personal';
+
+  @override
+  String get hubLifestyle => 'Lifestyle';
+
+  @override
+  String get hubDiscover => 'Discover';
+
+  @override
+  String get hubYourAppointments => 'Your appointments';
+
+  @override
+  String get hubNextAppointment => 'Next appointment';
+
+  @override
+  String get medDiagnosed => 'Diagnosed conditions';
+
+  @override
+  String get medIllness => 'Illness';
+
+  @override
+  String get medSurgical => 'Surgical history';
+
+  @override
+  String get callEnd => 'End call';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatVoice => 'Voice message';
+
+  @override
+  String get chatType => 'Type your message ...';
+
+  @override
+  String get rxRecent => 'Your recent prescriptions';
+
+  @override
+  String get rxViewAll => 'View all prescriptions';
+
+  @override
+  String get rxStepCollect => 'Collect';
+
+  @override
+  String get rxStepDispensed => 'Dispensed';
+
+  @override
+  String get rxWaiting => 'Waiting for offers from pharmacies';
+
+  @override
+  String get rxSendMore => 'Send to more pharmacies';
+
+  @override
+  String get rxMedicines => 'Medicines';
+
+  @override
+  String get rxNote => 'Important note';
+
+  @override
+  String get rxTypeHere => 'Type here';
+
+  @override
+  String get rxToBeTaken => 'To be taken';
+
+  @override
+  String get rxMedicationTime => 'Medication time';
+
+  @override
+  String get timeNight => 'Night';
+
+  @override
+  String get unitWeek => '1 week';
 }

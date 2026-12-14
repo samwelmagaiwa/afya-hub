@@ -8,6 +8,7 @@ import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/appointment_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../patient/appointments/presentation/appointment_details_screen.dart';
@@ -83,24 +84,43 @@ class NotificationsScreen extends ConsumerWidget {
               itemBuilder: (context, i) {
                 final e = inbox.items[i];
                 final colors = toneColors(context, _tone(e.kind));
-                return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: colors.background,
-                      child: Icon(_icon(e.kind), color: colors.foreground),
-                    ),
-                    title: Text(
-                      e.kind.label(l),
-                      style: TextStyle(fontWeight: e.read ? FontWeight.w400 : FontWeight.w700),
-                    ),
-                    subtitle: Text(Fmt.dayAndTime(context, e.createdAt)),
-                    trailing: e.read
-                        ? null
-                        : Semantics(
-                            label: l.unread,
-                            child: Icon(Icons.circle, size: 12, color: Theme.of(context).colorScheme.primary),
-                          ),
-                    onTap: () => _open(context, ref, e),
+                return SoftCard(
+                  // An unread entry is tinted and bold; the dot and the label say "unread" without colour.
+                  color: e.read ? Colors.white : AfyaColors.tint,
+                  onTap: () => _open(context, ref, e),
+                  child: Row(
+                    children: [
+                      CircleIcon(
+                        _icon(e.kind),
+                        size: 46,
+                        background: e.read ? colors.background : Colors.white,
+                        color: colors.foreground,
+                      ),
+                      const SizedBox(width: AfyaSpacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              e.kind.label(l),
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: e.read ? FontWeight.w500 : FontWeight.w800,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              Fmt.dayAndTime(context, e.createdAt),
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkHint),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!e.read)
+                        Semantics(
+                          label: l.unread,
+                          child: const Icon(Icons.circle, size: 12, color: AfyaColors.primary),
+                        ),
+                    ],
                   ),
                 );
               },

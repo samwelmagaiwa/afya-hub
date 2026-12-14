@@ -93,17 +93,17 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
           if (patient != null && !asProvider) ...[
-            const SizedBox(height: AfyaSpacing.s),
-            const Center(child: CircleIcon(Icons.person_outline, size: 88)),
-            const SizedBox(height: AfyaSpacing.m - 4),
-            Center(
+            SoftCard(
+              color: AfyaColors.tint,
+              padding: const EdgeInsets.fromLTRB(AfyaSpacing.m - 4, AfyaSpacing.s, AfyaSpacing.xs, AfyaSpacing.s),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
+                  const CircleIcon(Icons.person_outline, size: 48, background: Colors.white),
+                  const SizedBox(width: AfyaSpacing.m - 4),
+                  Expanded(
                     child: SelectableText(
                       '${l.patientIdLabel}: ${patient.patientId}',
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                   IconButton(

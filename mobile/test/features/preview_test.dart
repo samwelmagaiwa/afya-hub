@@ -1,5 +1,9 @@
+import 'package:afya_hub/features/patient/more/presentation/kit_more_screens.dart';
 import 'package:afya_hub/features/patient/more/presentation/more_screen.dart';
+import 'package:afya_hub/features/patient/more/presentation/kit_care_screens.dart';
+import 'package:afya_hub/features/patient/more/presentation/kit_results_screens.dart';
 import 'package:afya_hub/features/patient/more/presentation/preview_screens.dart';
+import 'package:afya_hub/features/patient/more/presentation/preview_screens_extra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,16 +14,34 @@ void main() {
     'health survey': const HealthSurveyPreview(),
     'health summary': const HealthSummaryPreview(),
     'lab results': const LabResultsPreview(),
+    'lab results (kit)': const LabResultsKitPreview(),
     'medication record': const MedicationRecordPreview(),
     'prescriptions': const PrescriptionsPreview(),
     'telehealth': const TelehealthPreview(),
     'queue': const QueuePreview(),
     'create prescription': const CreatePrescriptionPreview(),
+    'health status': const HealthStatusPreview(),
+    'activity': const ActivityPreview(),
+    'medical categories': const MedicalCategoriesPreview(),
+    'prescription detail': const PrescriptionDetailPreview(),
+    'check-in': const CheckInPreview(),
+    'result trend': const ResultTrendPreview(),
+    'e-prescription': const EPrescriptionPreview(),
+    'refill reminder': const RefillReminderPreview(),
+    'prescription help': const PrescriptionHelpPreview(),
+    'prescription qr': const PrescriptionQrPreview(),
+    'emergency contact': const EmergencyContactPreview(),
+    'privacy centre': const PrivacyCentrePreview(),
+    'pharmacy search': const PharmacySearchPreview(),
+    'follow-up': const FollowUpPreview(),
+    'before a video session': const TeleCheckPreview(),
   };
 
   previews.forEach((name, screen) {
     for (final locale in const [Locale('en'), Locale('sw')]) {
-      testWidgets('$name (${locale.languageCode}) is marked "not available", inert and makes no request', (tester) async {
+      testWidgets('$name (${locale.languageCode}) is marked "not available", inert and makes no request', (
+        tester,
+      ) async {
         final backend = FakeBackend();
         await pumpScreen(tester, screen, backend, locale: locale);
         expect(find.text(locale.languageCode == 'en' ? 'Not available yet' : 'Bado haipatikani'), findsOneWidget);
@@ -34,7 +56,9 @@ void main() {
     }
   });
 
-  testWidgets('the More list separates what works from what is coming and opens previews without any request', (tester) async {
+  testWidgets('the More list separates what works from what is coming and opens previews without any request', (
+    tester,
+  ) async {
     final backend = FakeBackend();
     await pumpScreen(tester, const MoreScreen(), backend);
     expect(find.text('Available now'), findsOneWidget);

@@ -11,6 +11,7 @@ import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/services/validators.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/form_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
@@ -71,24 +72,41 @@ class DependantsScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AfyaSpacing.s),
             itemBuilder: (context, i) {
               final d = items[i];
-              return Card(
-                child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.child_care)),
-                  title: Text(d.relationship.label(l)),
-                  subtitle: Text('${d.patientId}\n${l.dependantValidUntil(Fmt.dateString(context, d.validUntil))}'),
-                  isThreeLine: true,
-                  trailing: Wrap(
-                    spacing: AfyaSpacing.s,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      StatusChip(label: d.inForce ? l.dependantInForce : l.dependantExpired, tone: d.inForce ? Tone.success : Tone.neutral),
-                      IconButton(
-                        tooltip: l.dependantRemoveTitle,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _remove(context, ref, d),
+              return SoftCard(
+                padding: const EdgeInsets.fromLTRB(AfyaSpacing.m, AfyaSpacing.m, AfyaSpacing.s, AfyaSpacing.m),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CircleIcon(Icons.child_care, size: 48),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            d.relationship.label(l),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(d.patientId, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            l.dependantValidUntil(Fmt.dateString(context, d.validUntil)),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkHint),
+                          ),
+                          const SizedBox(height: AfyaSpacing.s),
+                          StatusChip(
+                            label: d.inForce ? l.dependantInForce : l.dependantExpired,
+                            tone: d.inForce ? Tone.success : Tone.neutral,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      tooltip: l.dependantRemoveTitle,
+                      icon: const Icon(Icons.delete_outline, color: AfyaColors.danger),
+                      onPressed: () => _remove(context, ref, d),
+                    ),
+                  ],
                 ),
               );
             },
@@ -165,7 +183,17 @@ class _AddDependantScreenState extends ConsumerState<AddDependantScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
-              Text(l.dependantAddIntro),
+              SoftCard(
+                color: AfyaColors.tint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CircleIcon(Icons.family_restroom, size: 44, background: Colors.white),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(child: Text(l.dependantAddIntro)),
+                  ],
+                ),
+              ),
               const SizedBox(height: AfyaSpacing.l),
               TextFormField(
                 controller: _name,

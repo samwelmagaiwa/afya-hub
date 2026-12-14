@@ -23,89 +23,61 @@ class ProviderProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final open = p.facility.openNow;
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        title: Text(
-          l.providerProfileTitle,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-        ),
-      ),
+      appBar: AppBar(title: Text(l.providerProfileTitle)),
       body: ListView(
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
-          Container(
-            height: 250,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
-              ),
-            ),
-            alignment: Alignment.bottomCenter,
-            padding: const EdgeInsets.only(bottom: 44),
-            child: Container(
-              padding: const EdgeInsets.all(5),
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: InitialsAvatar(name: p.displayName, radius: 48),
+          // One compact band: the person, what they are, and two status chips. No tall banner.
+          SoftCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InitialsAvatar(name: p.displayName, radius: 32),
+                const SizedBox(width: AfyaSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.displayName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        p.profession.label(l),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+                      ),
+                      if (p.roleAtFacility != null)
+                        Text(
+                          p.roleAtFacility!,
+                          style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
+                        ),
+                      const SizedBox(height: AfyaSpacing.s),
+                      Wrap(
+                        spacing: AfyaSpacing.s,
+                        runSpacing: AfyaSpacing.xs,
+                        children: [
+                          StatusChip(label: l.verifiedProfessional, tone: Tone.success),
+                          if (open != null)
+                            StatusChip(label: open ? l.openNow : l.closedNow, tone: open ? Tone.success : Tone.neutral),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          Transform.translate(
-            offset: const Offset(0, -28),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.l, AfyaSpacing.screen, AfyaSpacing.l),
-              decoration: const BoxDecoration(
-                color: AfyaColors.background,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(p.displayName, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
-                  const SizedBox(height: 2),
-                  Text(
-                    p.profession.label(l),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
-                  ),
-                  if (p.roleAtFacility != null)
-                    Text(
-                      p.roleAtFacility!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
-                    ),
-                  const SizedBox(height: AfyaSpacing.m - 4),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AfyaSpacing.s,
-                    runSpacing: AfyaSpacing.s,
-                    children: [
-                      StatusChip(label: l.verifiedProfessional, tone: Tone.success),
-                      if (open != null)
-                        StatusChip(label: open ? l.openNow : l.closedNow, tone: open ? Tone.success : Tone.neutral),
-                    ],
-                  ),
-                  const SizedBox(height: AfyaSpacing.l),
-                  StatRow(
-                    items: [
-                      (Fmt.distance(context, p.facility.distanceKm), l.labelDistance),
-                      (p.profession.label(l), l.filterProfession),
-                    ],
-                  ),
-                  SectionHeader(l.providerWorksAt),
-                  SoftCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        LabeledValue(label: l.labelFacility, value: p.facility.name),
-                        LabeledValue(label: l.labelAddress, value: p.facility.addressText),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+          const SizedBox(height: AfyaSpacing.m),
+          StatRow(
+            items: [
+              (Fmt.distance(context, p.facility.distanceKm), l.labelDistance),
+              (p.profession.label(l), l.filterProfession),
+            ],
+          ),
+          SectionHeader(l.providerWorksAt),
+          SoftCard(
+            child: Column(
+              children: [
+                DetailRow(icon: Icons.local_hospital_outlined, label: l.labelFacility, value: p.facility.name),
+                DetailRow(icon: Icons.place_outlined, label: l.labelAddress, value: p.facility.addressText),
+              ],
             ),
           ),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../design_system/afya_theme.dart';
+import 'design_widgets.dart';
 import 'failure_message.dart';
 
 /// Centred spinner for a screen that is loading.
@@ -14,7 +15,17 @@ class LoadingView extends StatelessWidget {
     return Center(
       child: Semantics(
         label: AppLocalizations.of(context).loading,
-        child: const CircularProgressIndicator(),
+        child: Container(
+          width: 64,
+          height: 64,
+          padding: const EdgeInsets.all(18),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Color(0x1A0450D6), blurRadius: 16, offset: Offset(0, 4))],
+          ),
+          child: const CircularProgressIndicator(strokeWidth: 3),
+        ),
       ),
     );
   }
@@ -35,17 +46,26 @@ class ErrorView extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final canRetry = onRetry != null;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AfyaSpacing.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_outlined, size: 48, color: Theme.of(context).colorScheme.outline),
+            const CircleIcon(Icons.cloud_off_outlined, size: 84, background: AfyaColors.dangerTint, color: AfyaColors.danger),
             const SizedBox(height: AfyaSpacing.m),
-            Text(message ?? failureMessage(l, error), textAlign: TextAlign.center),
+            Text(
+              message ?? failureMessage(l, error),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AfyaColors.ink),
+            ),
             if (canRetry) ...[
               const SizedBox(height: AfyaSpacing.m),
-              OutlinedButton(onPressed: onRetry, child: Text(l.retry)),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh, size: 20),
+                label: Text(l.retry),
+              ),
             ],
           ],
         ),
@@ -67,17 +87,28 @@ class EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AfyaSpacing.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.outline),
+            // A soft halo behind the glyph so an empty screen feels intentional, not broken.
+            Container(
+              width: 120,
+              height: 120,
+              decoration: const BoxDecoration(color: AfyaColors.tint, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: CircleIcon(icon, size: 72, background: Colors.white),
+            ),
             const SizedBox(height: AfyaSpacing.m),
-            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(title, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: AfyaSpacing.s),
-              Text(message!, style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
+              Text(
+                message!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (action != null) ...[const SizedBox(height: AfyaSpacing.m), action!],
           ],

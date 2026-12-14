@@ -14,10 +14,12 @@ import '../../appointments/presentation/appointment_providers.dart';
 import '../../consultations/presentation/medical_records_screen.dart';
 import '../../more/presentation/more_screen.dart';
 import '../../more/presentation/preview_screens.dart';
+import '../../more/presentation/kit_more_screens.dart';
 import '../../provider_discovery/presentation/find_screen.dart';
 
-/// Home as in the design: greeting row with the bell, the blue "Book an appointment" banner, six quick actions,
-/// Featured services. The greeting has no name (names stay on the server). The next appointment sits below.
+/// Home, content first: a slim greeting row with the bell, a search bar that opens Find care, six quick actions, the
+/// next appointment and a slim support strip. There is no tall banner, so the first screen already shows real content.
+/// The greeting has no name (names stay on the server).
 /// [onGoTo] switches the shell's tab (1 = appointments, 2 = notifications).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.account, required this.onGoTo});
@@ -47,8 +49,8 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircleIcon(icon, size: 56),
-                const SizedBox(height: 8),
+                CircleIcon(icon, size: 48),
+                const SizedBox(height: 6),
                 Text(
                   label,
                   textAlign: TextAlign.center,
@@ -75,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const CircleIcon(Icons.person_outline, size: 48),
+                  const CircleIcon(Icons.person_outline, size: 40),
                   const SizedBox(width: AfyaSpacing.m - 4),
                   Expanded(
                     child: Column(
@@ -101,11 +103,7 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AfyaSpacing.m),
-              HeroBanner(
-                title: l.homeHeroTitle,
-                action: l.homeHeroAction,
-                onTap: () => _open(context, const FindScreen()),
-              ),
+              _SearchPill(label: l.actionFindProvider, onTap: () => _open(context, const FindScreen())),
               const SizedBox(height: AfyaSpacing.m),
               SoftCard(
                 padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.s, vertical: AfyaSpacing.s),
@@ -113,7 +111,7 @@ class HomeScreen extends ConsumerWidget {
                   crossAxisCount: 3,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.0,
+                  childAspectRatio: 1.4,
                   children: [
                     action(Icons.health_and_safety_outlined, l.actionBook, () => _open(context, const FindScreen())),
                     action(Icons.calendar_month_outlined, l.actionAppointments, () => onGoTo(1)),
@@ -131,21 +129,6 @@ class HomeScreen extends ConsumerWidget {
                     action(Icons.more_horiz, l.moreTitle, () => _open(context, const MoreScreen())),
                   ],
                 ),
-              ),
-              SectionHeader(
-                l.homeFeatured,
-                trailing: TextButton(
-                  onPressed: () => _open(context, const MoreScreen()),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [Text(l.viewAll), const SizedBox(width: 4), const Icon(Icons.arrow_forward, size: 14)],
-                  ),
-                ),
-              ),
-              _SupportBanner(
-                title: l.homeSupportTitle,
-                text: l.homeSupportText,
-                onTap: () => _open(context, const EmergencyScreen()),
               ),
               SectionHeader(
                 l.homeNextAppointment,
@@ -191,6 +174,12 @@ class HomeScreen extends ConsumerWidget {
                   );
                 },
               ),
+              const SizedBox(height: AfyaSpacing.m),
+              _SupportStrip(
+                title: l.homeSupportTitle,
+                text: l.homeSupportText,
+                onTap: () => _open(context, const EmergencyScreen()),
+              ),
               if (account.patient != null) ...[
                 const SizedBox(height: AfyaSpacing.m),
                 Text(
@@ -206,9 +195,61 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// "24/7 Health Support" banner (opens the public emergency guidance, the one support content that exists).
-class _SupportBanner extends StatelessWidget {
-  const _SupportBanner({required this.title, required this.text, required this.onTap});
+/// A search-style bar. It is a button, not a text field: tapping it opens Find care, where the real search lives.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.white,
+        shape: const StadiumBorder(side: BorderSide(color: AfyaColors.hairline)),
+        shadowColor: const Color(0x1A0450D6),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.only(left: AfyaSpacing.m, right: 6, top: 6, bottom: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search, color: AfyaColors.inkHint),
+                    const SizedBox(width: AfyaSpacing.s),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AfyaColors.inkHint),
+                      ),
+                    ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(color: AfyaColors.primary, shape: BoxShape.circle),
+                      child: const Icon(Icons.tune, color: Colors.white, size: 20),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A slim "24/7 health support" strip (opens the public emergency guidance, the one support content that exists).
+class _SupportStrip extends StatelessWidget {
+  const _SupportStrip({required this.title, required this.text, required this.onTap});
 
   final String title;
   final String text;
@@ -220,37 +261,26 @@ class _SupportBanner extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$title. $text',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Material(
-          color: AfyaColors.tintStrong,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: 92,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AfyaSpacing.m),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 2),
-                          Text(text, style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.only(right: AfyaSpacing.m),
-                    child: CircleIcon(Icons.support_agent, size: 64, background: Colors.white),
-                  ),
-                ],
+      child: ExcludeSemantics(
+        child: SoftCard(
+          color: AfyaColors.tint,
+          padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m - 4, vertical: AfyaSpacing.s + 2),
+          onTap: onTap,
+          child: Row(
+            children: [
+              const CircleIcon(Icons.support_agent, size: 44, background: Colors.white),
+              const SizedBox(width: AfyaSpacing.m - 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(text, style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft)),
+                  ],
+                ),
               ),
-            ),
+              const Icon(Icons.chevron_right, color: AfyaColors.inkHint),
+            ],
           ),
         ),
       ),

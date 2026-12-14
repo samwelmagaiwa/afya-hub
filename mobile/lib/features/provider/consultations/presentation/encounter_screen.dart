@@ -10,6 +10,8 @@ import '../../../../shared/models/clinical_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
+
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/form_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
@@ -88,28 +90,18 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
           return ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AfyaSpacing.m),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(l.patientReference(b.encounter.subject.publicId),
-                                style: Theme.of(context).textTheme.titleMedium),
-                          ),
-                          StatusChip(label: b.encounter.status.label(l), tone: b.encounter.status.tone),
-                        ],
-                      ),
-                      LabeledValue(label: l.labelWhen, value: Fmt.dayAndTime(context, b.encounter.startedAt)),
-                      LabeledValue(
-                        label: l.labelService,
-                        value: '${b.encounter.family.label(l)} · ${b.encounter.mode.label(l)}',
-                      ),
-                    ],
-                  ),
+              GradientHeaderCard(
+                leading: const CircleIcon(Icons.medical_services_outlined, size: 44, background: Colors.white),
+                title: l.patientReference(b.encounter.subject.publicId),
+                subtitle: Fmt.dayAndTime(context, b.encounter.startedAt),
+                trailing: StatusChip(label: b.encounter.status.label(l), tone: b.encounter.status.tone),
+              ),
+              const SizedBox(height: AfyaSpacing.s),
+              SoftCard(
+                child: DetailRow(
+                  icon: Icons.medical_services_outlined,
+                  label: l.labelService,
+                  value: '${b.encounter.family.label(l)} · ${b.encounter.mode.label(l)}',
                 ),
               ),
               SectionHeader(
@@ -125,7 +117,9 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                 Text(l.recordsEmpty)
               else
                 for (final r in b.records)
-                  Card(
+                  SoftCard(
+                    margin: const EdgeInsets.only(bottom: AfyaSpacing.s),
+                    padding: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(AfyaSpacing.m),
                       child: Column(
@@ -171,7 +165,9 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                   Text(l.proceduresEmpty)
                 else
                   for (final p in b.procedures)
-                    Card(
+                    SoftCard(
+                      margin: const EdgeInsets.only(bottom: AfyaSpacing.s),
+                      padding: EdgeInsets.zero,
                       child: ListTile(
                         title: Text(p.procedureCode),
                         subtitle: Text(p.note.isEmpty ? p.outcome.label(l) : '${p.outcome.label(l)}\n${p.note}'),

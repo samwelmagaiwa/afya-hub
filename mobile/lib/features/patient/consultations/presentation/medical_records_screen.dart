@@ -4,6 +4,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../more/presentation/preview_screens.dart';
+import '../../more/presentation/kit_more_screens.dart';
 import 'visit_history_screen.dart';
 
 /// Medical records hub (design one, screen 11): four tiles. Visit history is wired to the encounters API; the other

@@ -9,6 +9,7 @@ import '../../../../shared/models/appointment_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../provider/consultations/presentation/encounter_screen.dart';
@@ -124,25 +125,27 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
           children: [
             _Header(appointment: a, asProvider: widget.asProvider),
             const SizedBox(height: AfyaSpacing.m),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AfyaSpacing.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LabeledValue(label: l.labelDate, value: Fmt.day(context, a.startsAt)),
-                    LabeledValue(label: l.labelTime, value: Fmt.range(context, a.startsAt, a.endsAt)),
-                    LabeledValue(label: l.labelService, value: '${a.family.label(l)} · ${a.mode.label(l)}'),
-                    LabeledValue(label: l.labelFacility, value: a.facilityName),
-                    if (a.facilityAddress != null && !a.isHomeVisit)
-                      LabeledValue(label: l.labelAddress, value: a.facilityAddress!),
-                    if (a.visitAddress != null) LabeledValue(label: l.labelVisitAddress, value: a.visitAddress!),
-                    if (a.isHomeVisit && a.equipmentModel != null)
-                      LabeledValue(label: l.labelEquipment, value: a.equipmentModel!.label(l)),
-                    LabeledValue(label: l.labelPatientRef, value: a.subject.publicId),
-                    if (a.statusReason != null) LabeledValue(label: l.labelReason, value: a.statusReason!.label(l)),
-                  ],
-                ),
+            SoftCard(
+              child: Column(
+                children: [
+                  DetailRow(icon: Icons.calendar_today_outlined, label: l.labelDate, value: Fmt.day(context, a.startsAt)),
+                  DetailRow(icon: Icons.schedule, label: l.labelTime, value: Fmt.range(context, a.startsAt, a.endsAt)),
+                  DetailRow(
+                    icon: Icons.medical_services_outlined,
+                    label: l.labelService,
+                    value: '${a.family.label(l)} · ${a.mode.label(l)}',
+                  ),
+                  DetailRow(icon: Icons.local_hospital_outlined, label: l.labelFacility, value: a.facilityName),
+                  if (a.facilityAddress != null && !a.isHomeVisit)
+                    DetailRow(icon: Icons.place_outlined, label: l.labelAddress, value: a.facilityAddress!),
+                  if (a.visitAddress != null)
+                    DetailRow(icon: Icons.home_outlined, label: l.labelVisitAddress, value: a.visitAddress!),
+                  if (a.isHomeVisit && a.equipmentModel != null)
+                    DetailRow(icon: Icons.handyman_outlined, label: l.labelEquipment, value: a.equipmentModel!.label(l)),
+                  DetailRow(icon: Icons.badge_outlined, label: l.labelPatientRef, value: a.subject.publicId),
+                  if (a.statusReason != null)
+                    DetailRow(icon: Icons.info_outline, label: l.labelReason, value: a.statusReason!.label(l)),
+                ],
               ),
             ),
             if (a.rescheduledFrom != null) ...[
@@ -236,22 +239,15 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final a = appointment;
-    return Row(
-      children: [
-        InitialsAvatar(name: a.providerName, radius: 28),
-        const SizedBox(width: AfyaSpacing.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(asProvider ? l.patientReference(a.subject.publicId) : a.providerName,
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              StatusChip(label: a.status.label(l), tone: a.status.tone),
-            ],
-          ),
-        ),
-      ],
+    return GradientHeaderCard(
+      leading: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        child: InitialsAvatar(name: a.providerName, radius: 20),
+      ),
+      title: asProvider ? l.patientReference(a.subject.publicId) : a.providerName,
+      subtitle: Fmt.dayAndTime(context, a.startsAt),
+      trailing: StatusChip(label: a.status.label(l), tone: a.status.tone),
     );
   }
 }

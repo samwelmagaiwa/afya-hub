@@ -10,6 +10,7 @@ import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/services/validators.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/form_widgets.dart';
 import '../../../patient/provider_discovery/data/location_service.dart';
@@ -157,7 +158,17 @@ class _FacilityRegistrationScreenState extends ConsumerState<FacilityRegistratio
           child: ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
-              Text(l.facilityRegisterIntro),
+              SoftCard(
+                color: AfyaColors.tint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CircleIcon(Icons.local_hospital_outlined, size: 44, background: Colors.white),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(child: Text(l.facilityRegisterIntro)),
+                  ],
+                ),
+              ),
               const SizedBox(height: AfyaSpacing.m),
               TextFormField(
                 controller: _legal,

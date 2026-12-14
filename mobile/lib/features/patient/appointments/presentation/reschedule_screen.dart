@@ -10,6 +10,7 @@ import '../../../../shared/models/discovery_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import 'slot_picker.dart';
 
@@ -76,8 +77,28 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
-          Text(a.providerName, style: Theme.of(context).textTheme.titleMedium),
-          Text(l.rescheduleCurrent(Fmt.dayAndTime(context, a.startsAt))),
+          SoftCard(
+            color: AfyaColors.tint,
+            child: Row(
+              children: [
+                InitialsAvatar(name: a.providerName, radius: 26),
+                const SizedBox(width: AfyaSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a.providerName, style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        l.rescheduleCurrent(Fmt.dayAndTime(context, a.startsAt)),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: AfyaSpacing.m),
           InlineMessage(l.rescheduleExplain, tone: Tone.info),
           const SizedBox(height: AfyaSpacing.m),
@@ -93,12 +114,15 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
           ),
           if (_needsAcknowledgement) ...[
             const SizedBox(height: AfyaSpacing.m),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _acknowledged,
-              onChanged: (v) => setState(() => _acknowledged = v ?? false),
-              title: Text(l.equipmentAcknowledge(slot!.equipmentModel!.label(l))),
+            SoftCard(
+              padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.s),
+              child: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _acknowledged,
+                onChanged: (v) => setState(() => _acknowledged = v ?? false),
+                title: Text(l.equipmentAcknowledge(slot!.equipmentModel!.label(l))),
+              ),
             ),
           ],
           if (_error != null) ...[const SizedBox(height: AfyaSpacing.s), InlineMessage(_error!)],

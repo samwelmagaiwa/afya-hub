@@ -9,10 +9,12 @@ import 'package:afya_hub/features/common/authentication/presentation/welcome_scr
 import 'package:afya_hub/features/common/notifications/presentation/notifications_screen.dart';
 import 'package:afya_hub/features/common/profile/presentation/consents_screen.dart';
 import 'package:afya_hub/features/common/profile/presentation/dependants_screen.dart';
+import 'package:afya_hub/features/common/registration/presentation/patient_id_screen.dart';
 import 'package:afya_hub/features/common/registration/presentation/patient_registration_screen.dart';
 import 'package:afya_hub/features/provider/appointments/presentation/facility_checkin_screen.dart';
 import 'package:afya_hub/shared/models/registration_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -145,6 +147,35 @@ void main() {
       expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
       expect(find.text('You must accept the privacy notice to continue.'), findsOneWidget);
       expect(backend.requests, isEmpty);
+    });
+  });
+
+  group('Patient ID screen', () {
+    testWidgets('shows the ID, says it is not a password, copies it and sends nothing', (tester) async {
+      final backend = FakeBackend();
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await pumpScreen(tester, const PatientIdScreen(patientId: 'PTZ-7K2M9-QX4R8'), backend);
+      expect(find.text('PTZ-7K2M9-QX4R8'), findsOneWidget);
+      expect(find.textContaining('not a password'), findsOneWidget);
+      await tester.tap(find.byTooltip('Copy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copied'), findsOneWidget);
+      expect(copied, 'PTZ-7K2M9-QX4R8');
+      expect(backend.requests, isEmpty);
+    });
+
+    testWidgets('fits a small phone at large text', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await pumpScreen(tester, const PatientIdScreen(patientId: 'PTZ-7K2M9-QX4R8'), FakeBackend());
+      expect(tester.takeException(), isNull);
     });
   });
 

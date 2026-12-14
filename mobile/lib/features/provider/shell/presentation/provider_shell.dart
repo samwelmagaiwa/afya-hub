@@ -5,13 +5,15 @@ import '../../../../app/providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../common/notifications/presentation/notifications_screen.dart';
 import '../../../common/profile/presentation/profile_screen.dart';
 import '../../../patient/appointments/presentation/my_appointments_screen.dart';
 import '../../../patient/consultations/presentation/visit_history_screen.dart';
-import '../../../patient/more/presentation/preview_screens.dart';
+import '../../../patient/more/presentation/kit_more_screens.dart';
 import '../../../patient/nursing_services/presentation/nursing_catalogue_screen.dart';
 import '../../../patient/shell/presentation/patient_shell.dart';
+import '../../availability/presentation/availability_screen.dart';
 
 /// The provider area, for a professional whose registration is verified and current: assigned appointments,
 /// consultations, procedures and the account menu. What each button does is checked again by the server.
@@ -53,23 +55,45 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
 
     return Scaffold(
       body: IndexedStack(index: _index, children: [for (var i = 0; i < 5; i++) tab(i)]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() {
-          _index = i;
-          _visited.add(i);
-        }),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.event_note_outlined), selectedIcon: const Icon(Icons.event_note), label: l.tabAppointments),
-          NavigationDestination(icon: const Icon(Icons.medical_services_outlined), selectedIcon: const Icon(Icons.medical_services), label: l.tabConsultations),
-          NavigationDestination(icon: const Icon(Icons.healing_outlined), selectedIcon: const Icon(Icons.healing), label: l.tabProcedures),
-          NavigationDestination(
-            icon: Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: const Icon(Icons.notifications_none)),
-            selectedIcon: const Icon(Icons.notifications),
-            label: l.tabNotifications,
-          ),
-          NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: l.tabProfile),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AfyaColors.hairline)),
+          boxShadow: [BoxShadow(color: Color(0x0F0450D6), blurRadius: 16, offset: Offset(0, -4))],
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() {
+            _index = i;
+            _visited.add(i);
+          }),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.event_note_outlined),
+              selectedIcon: const Icon(Icons.event_note),
+              label: l.tabAppointments,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.medical_services_outlined),
+              selectedIcon: const Icon(Icons.medical_services),
+              label: l.tabConsultations,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.healing_outlined),
+              selectedIcon: const Icon(Icons.healing),
+              label: l.tabProcedures,
+            ),
+            NavigationDestination(
+              icon: NavIcon(icon: Icons.notifications_none, count: unread),
+              selectedIcon: NavIcon(icon: Icons.notifications, count: unread),
+              label: l.tabNotifications,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l.tabProfile,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -88,13 +112,19 @@ class _ToolsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
           CardTile(
-            leading: const Icon(Icons.healing_outlined),
+            leading: const CircleIcon(Icons.event_available_outlined, size: 44),
+            title: l.availTitle,
+            subtitle: l.availHint,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvailabilityScreen())),
+          ),
+          CardTile(
+            leading: const CircleIcon(Icons.healing_outlined, size: 44),
             title: l.nursingTitle,
             subtitle: l.nursingProviderHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NursingCatalogueScreen())),
           ),
           CardTile(
-            leading: const Icon(Icons.receipt_long_outlined),
+            leading: const CircleIcon(Icons.receipt_long_outlined, size: 44),
             title: l.previewCreatePrescriptionTitle,
             trailing: StatusChip(label: l.soon),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CreatePrescriptionPreview())),

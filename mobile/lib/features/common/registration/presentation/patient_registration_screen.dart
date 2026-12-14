@@ -7,6 +7,8 @@ import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/validators.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
+import 'patient_id_screen.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/form_widgets.dart';
 
@@ -54,7 +56,7 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
       _error = null;
     });
     try {
-      await ref.read(accountRepositoryProvider).registerPatient(
+      final profile = await ref.read(accountRepositoryProvider).registerPatient(
             legalName: _name.text.trim(),
             dateOfBirth: Fmt.apiDate(_birth!),
             phone: _phone.text.replaceAll(RegExp(r'[ \-]'), ''),
@@ -62,7 +64,11 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
             privacyNoticeVersion: version,
           );
       ref.invalidate(accountContextProvider);
-      navigator.popUntil((r) => r.isFirst);
+      // The Patient ID is shown once, on top of the home route, before the person continues into the app.
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => PatientIdScreen(patientId: profile.patientId)),
+        (r) => r.isFirst,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -87,8 +93,18 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
           child: ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
-              Text(l.registerPatientIntro, style: Theme.of(context).textTheme.bodyLarge),
-              const SizedBox(height: AfyaSpacing.l),
+              SoftCard(
+                color: AfyaColors.tint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CircleIcon(Icons.person_add_alt_1_outlined, size: 44, background: Colors.white),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(child: Text(l.registerPatientIntro)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AfyaSpacing.m),
               TextFormField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,

@@ -8,6 +8,7 @@ import '../../../../shared/models/clinical_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 
 class VisitBundle {
@@ -47,30 +48,30 @@ class VisitDetailScreen extends ConsumerWidget {
         data: (b) => ListView(
           padding: const EdgeInsets.all(AfyaSpacing.screen),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AfyaSpacing.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            asProvider ? l.patientReference(b.encounter.subject.publicId) : b.encounter.providerName,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        StatusChip(label: b.encounter.status.label(l), tone: b.encounter.status.tone),
-                      ],
-                    ),
-                    LabeledValue(label: l.labelWhen, value: Fmt.dayAndTime(context, b.encounter.startedAt)),
-                    LabeledValue(
-                      label: l.labelService,
-                      value: '${b.encounter.family.label(l)} · ${b.encounter.mode.label(l)}',
-                    ),
-                  ],
+            GradientHeaderCard(
+              leading: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: InitialsAvatar(
+                  name: asProvider ? b.encounter.subject.publicId : b.encounter.providerName,
+                  radius: 20,
                 ),
+              ),
+              title: asProvider ? l.patientReference(b.encounter.subject.publicId) : b.encounter.providerName,
+              subtitle: Fmt.dayAndTime(context, b.encounter.startedAt),
+              trailing: StatusChip(label: b.encounter.status.label(l), tone: b.encounter.status.tone),
+            ),
+            const SizedBox(height: AfyaSpacing.m),
+            SoftCard(
+              child: Column(
+                children: [
+                  DetailRow(icon: Icons.event_outlined, label: l.labelWhen, value: Fmt.dayAndTime(context, b.encounter.startedAt)),
+                  DetailRow(
+                    icon: Icons.medical_services_outlined,
+                    label: l.labelService,
+                    value: '${b.encounter.family.label(l)} · ${b.encounter.mode.label(l)}',
+                  ),
+                ],
               ),
             ),
             SectionHeader(l.recordsSection),
@@ -98,14 +99,16 @@ class _RecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AfyaSpacing.m),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+      child: SoftCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                const CircleIcon(Icons.description_outlined, size: 36),
+                const SizedBox(width: AfyaSpacing.s),
                 StatusChip(label: record.type.label(l), tone: Tone.info),
                 if (record.amendsRecordId != null) ...[
                   const SizedBox(width: AfyaSpacing.s),
@@ -136,14 +139,16 @@ class _ProcedureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AfyaSpacing.m),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+      child: SoftCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                const CircleIcon(Icons.healing_outlined, size: 36),
+                const SizedBox(width: AfyaSpacing.s),
                 Expanded(child: Text(record.procedureCode, style: Theme.of(context).textTheme.titleSmall)),
                 StatusChip(label: record.outcome.label(l)),
               ],

@@ -54,10 +54,14 @@ class SoftCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AfyaSpacing.m),
     this.onTap,
     this.color = Colors.white,
+    this.margin = EdgeInsets.zero,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// Space around the card, so a list of cards needs no separators.
+  final EdgeInsetsGeometry margin;
   final VoidCallback? onTap;
   final Color color;
 
@@ -65,6 +69,7 @@ class SoftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16);
     return Container(
+      margin: margin,
       decoration: BoxDecoration(
         color: color,
         borderRadius: radius,
@@ -388,3 +393,109 @@ class NavIcon extends StatelessWidget {
     );
   }
 }
+
+/// A blue gradient card that opens a detail screen: who or what it is about, a line of context and a status.
+/// Server text goes in as plain strings and is drawn as plain text.
+class GradientHeaderCard extends StatelessWidget {
+  const GradientHeaderCard({super.key, required this.title, this.subtitle, this.leading, this.trailing});
+
+  final String title;
+  final String? subtitle;
+
+  /// Usually a small avatar or a [CircleIcon] (about 44 px).
+  final Widget? leading;
+
+  /// Usually a status chip, shown at the end of the same row so the card stays one compact band.
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m - 2, vertical: AfyaSpacing.m - 4),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+          ),
+        ),
+        child: Stack(
+          // The circle bleeds past the padding; the rounded ClipRRect around the card trims it.
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              right: -30,
+              top: -44,
+              child: Container(
+                width: 110,
+                height: 110,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
+              ),
+            ),
+            Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: AfyaSpacing.m - 4)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[const SizedBox(width: AfyaSpacing.s), trailing!],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One fact on a detail screen: a small round icon, a label and the value. The value is plain text.
+class DetailRow extends StatelessWidget {
+  const DetailRow({super.key, required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleIcon(icon, size: 40),
+          const SizedBox(width: AfyaSpacing.m - 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AfyaColors.inkHint)),
+                const SizedBox(height: 2),
+                Text(value, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

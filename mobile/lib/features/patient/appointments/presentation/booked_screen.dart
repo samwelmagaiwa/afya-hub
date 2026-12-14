@@ -26,17 +26,39 @@ class BookedScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
-          const SizedBox(height: AfyaSpacing.l),
-          const Center(child: _SuccessMark()),
-          const SizedBox(height: AfyaSpacing.l),
-          Text(l.bookedHeadline, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
-          const SizedBox(height: AfyaSpacing.s),
-          Text(
-            l.bookedExplain,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+          // Good news in one compact row: a green tick beside the words, so the details are on the first screen.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: AfyaColors.success,
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: Color(0x4006AF64), blurRadius: 16, offset: Offset(0, 6))],
+                  ),
+                  child: const Icon(Icons.check, size: 30, color: Colors.white),
+                ),
+              ),
+              const SizedBox(width: AfyaSpacing.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.bookedHeadline, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: AfyaSpacing.xs),
+                    Text(
+                      l.bookedExplain,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AfyaSpacing.l),
+          const SizedBox(height: AfyaSpacing.m),
           Container(
             padding: const EdgeInsets.all(AfyaSpacing.m),
             decoration: BoxDecoration(color: AfyaColors.tint, borderRadius: BorderRadius.circular(18)),
@@ -68,9 +90,10 @@ class BookedScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    StatusChip(label: a.status.label(l), tone: a.status.tone),
                   ],
                 ),
+                const SizedBox(height: AfyaSpacing.s),
+                StatusChip(label: a.status.label(l), tone: a.status.tone),
               ],
             ),
           ),
@@ -87,56 +110,6 @@ class BookedScreen extends StatelessWidget {
             child: Text(l.backToHome, style: const TextStyle(decoration: TextDecoration.underline)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The green tick with a few confetti dots around it.
-class _SuccessMark extends StatelessWidget {
-  const _SuccessMark();
-
-  @override
-  Widget build(BuildContext context) {
-    const dots = <(double, double, double, Color)>[
-      (8, 20, 7, AfyaColors.primary),
-      (30, 2, 6, Color(0xFFB04CE0)),
-      (122, 6, 6, AfyaColors.star),
-      (136, 52, 7, Color(0xFF29B6F6)),
-      (4, 84, 6, Color(0xFFE5484D)),
-      (118, 120, 6, AfyaColors.primary),
-      (22, 128, 7, AfyaColors.star),
-    ];
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: 150,
-        height: 150,
-        child: Stack(
-          children: [
-            for (final d in dots)
-              Positioned(
-                left: d.$1,
-                top: d.$2,
-                child: Container(
-                  width: d.$3,
-                  height: d.$3,
-                  decoration: BoxDecoration(color: d.$4, shape: BoxShape.circle),
-                ),
-              ),
-            Center(
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: const BoxDecoration(
-                  color: AfyaColors.success,
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Color(0x4006AF64), blurRadius: 24, offset: Offset(0, 10))],
-                ),
-                child: const Icon(Icons.check, size: 58, color: Colors.white),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

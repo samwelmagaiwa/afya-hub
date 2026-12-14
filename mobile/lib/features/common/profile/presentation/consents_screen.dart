@@ -7,6 +7,7 @@ import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/models/account_models.dart';
 import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/services/labels.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import 'profile_providers.dart';
@@ -56,15 +57,34 @@ class _ConsentsScreenState extends ConsumerState<ConsentsScreen> {
           return ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
-              Text(l.consentsIntro),
+              SoftCard(
+                color: AfyaColors.tint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CircleIcon(Icons.privacy_tip_outlined, size: 44, background: Colors.white),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(child: Text(l.consentsIntro)),
+                  ],
+                ),
+              ),
               const SizedBox(height: AfyaSpacing.m),
               for (final purpose in const [ConsentPurpose.notifications, ConsentPurpose.serviceImprovement])
-                Card(
-                  child: SwitchListTile(
-                    title: Text(purpose.label(l)),
-                    subtitle: Text(statusOf(purpose).label(l)),
-                    value: statusOf(purpose) == ConsentStatus.granted,
-                    onChanged: _busy.contains(purpose) ? null : (v) => _set(purpose, v),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+                  child: SoftCard(
+                    padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.s, vertical: AfyaSpacing.xs),
+                    child: SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.s),
+                      secondary: CircleIcon(
+                        purpose == ConsentPurpose.notifications ? Icons.notifications_none : Icons.insights_outlined,
+                        size: 44,
+                      ),
+                      title: Text(purpose.label(l), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(statusOf(purpose).label(l)),
+                      value: statusOf(purpose) == ConsentStatus.granted,
+                      onChanged: _busy.contains(purpose) ? null : (v) => _set(purpose, v),
+                    ),
                   ),
                 ),
             ],

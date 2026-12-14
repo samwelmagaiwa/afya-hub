@@ -71,6 +71,11 @@ class ApiClient {
     await _send('POST', path, body: body);
   }
 
+  /// For answers with no body (204).
+  Future<void> deleteNoContent(String path) async {
+    await _send('DELETE', path);
+  }
+
   Future<T> deleteObject<T>(String path, T Function(JsonObject) parse) async {
     final json = await _send('DELETE', path);
     return _decode(() => parse(_asObject(json)));

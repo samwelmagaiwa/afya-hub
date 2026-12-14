@@ -1697,4 +1697,668 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get brandTagline => 'Huduma bora, afya bora';
+
+  @override
+  String get stepRegistration => 'Nambari ya usajili';
+
+  @override
+  String get patientIdTitle => 'Namba yako ya mgonjwa';
+
+  @override
+  String get patientIdHeadline => 'Umesajiliwa';
+
+  @override
+  String get patientIdExplain =>
+      'Hii ndiyo namba inayokutambulisha kwenye Afya Hub. Itumie unapohitaji kutambuliwa na kituo cha afya.';
+
+  @override
+  String get patientIdNotPassword =>
+      'Si nenosiri. Haikuruhusu kuingia kwenye akaunti yako.';
+
+  @override
+  String get patientIdCaution =>
+      'Itaonekana pia kwenye Wasifu. Shiriki kwa uangalifu: mtu mwenye namba hii anaweza kukutafuta.';
+
+  @override
+  String get previewHealthStatusTitle => 'Hali ya afya';
+
+  @override
+  String get hsOverall => 'Hali ya jumla';
+
+  @override
+  String get hsTabAnalytics => 'Uchambuzi';
+
+  @override
+  String get hsTabCompare => 'Ulinganisho';
+
+  @override
+  String get hsTrend => 'Mwenendo';
+
+  @override
+  String get hsHighlights => 'Muhimu';
+
+  @override
+  String get hsPeriodDay => 'Siku 1';
+
+  @override
+  String get hsPeriodWeek => 'Wiki 1';
+
+  @override
+  String get hsPeriodMonth => 'Mwezi 1';
+
+  @override
+  String get hsPeriodYear => 'Mwaka 1';
+
+  @override
+  String get hsNormal => 'Kawaida';
+
+  @override
+  String get hsAbnormal => 'Si kawaida';
+
+  @override
+  String get hsReport => 'Ripoti';
+
+  @override
+  String get previewActivityTitle => 'Shughuli';
+
+  @override
+  String get actBloodPressure => 'Shinikizo la damu';
+
+  @override
+  String get actHeartRate => 'Mapigo ya moyo';
+
+  @override
+  String get actSteps => 'Hatua';
+
+  @override
+  String get actShared => 'Nyenzo zilizoshirikiwa';
+
+  @override
+  String get previewRxDetailTitle => 'Maelezo ya dawa';
+
+  @override
+  String get rxPickUp => 'Kuchukua';
+
+  @override
+  String get rxDelivery => 'Kupelekewa';
+
+  @override
+  String get rxRefill => 'Kikumbusho cha kujaza';
+
+  @override
+  String get rxHelp => 'Msaada kuhusu dawa hii';
+
+  @override
+  String get rxDetails => 'Maelezo';
+
+  @override
+  String get rxDose => 'Kipimo';
+
+  @override
+  String get rxDuration => 'Muda';
+
+  @override
+  String get previewCheckInTitle => 'Kuingia kituoni';
+
+  @override
+  String get ciWelcome => 'Karibu kwenye kuingia kwa simu';
+
+  @override
+  String get ciWelcomeBody =>
+      'Ukifika, wafanyakazi wa kituo watakuingiza. Huwezi kujiingiza mwenyewe kutoka kwenye app.';
+
+  @override
+  String get ciYourTurn => 'Sasa ni zamu yako';
+
+  @override
+  String get ciRoom => 'Chumba';
+
+  @override
+  String get ciQueue => 'Namba yako ya foleni';
+
+  @override
+  String get previewEmergencyContactTitle => 'Mawasiliano ya dharura';
+
+  @override
+  String get ecIntro =>
+      'Hiari. Mtu tunayeweza kumpigia ikiwa kuna dharura. Tunaeleza kwa nini tunauliza kabla ya kuhifadhi.';
+
+  @override
+  String get ecName => 'Jina la mtu huyo';
+
+  @override
+  String get ecPhone => 'Namba ya simu';
+
+  @override
+  String get ecRelationship => 'Uhusiano';
+
+  @override
+  String get ecSave => 'Hifadhi mawasiliano';
+
+  @override
+  String get previewPrivacyTitle => 'Kituo cha faragha';
+
+  @override
+  String get pcNotice => 'Notisi ya faragha';
+
+  @override
+  String get pcNoticeBody =>
+      'Soma jinsi taarifa zako zinavyotumika na kulindwa.';
+
+  @override
+  String get pcConsents => 'Idhini zako';
+
+  @override
+  String get pcConsentsBody => 'Angalia na ubadilishe idhini ulizotoa.';
+
+  @override
+  String get pcRequest => 'Omba nakala ya taarifa zako';
+
+  @override
+  String get pcRequestBody => 'Utajulishwa ombi lako likishughulikiwa.';
+
+  @override
+  String get previewPharmacyTitle => 'Duka la dawa';
+
+  @override
+  String get phSearchHint => 'Tafuta kwa jina la dawa au kiambato';
+
+  @override
+  String get phStrength => 'Nguvu';
+
+  @override
+  String get phForm => 'Aina ya dawa';
+
+  @override
+  String get phPack => 'Ukubwa wa pakiti';
+
+  @override
+  String get phRxRequired => 'Inahitaji dawa ya daktari';
+
+  @override
+  String get phStock => 'Hisa ilisasishwa';
+
+  @override
+  String get phStatusAwaiting => 'Inasubiri mfamasia';
+
+  @override
+  String get phStatusAccepted => 'Imekubaliwa';
+
+  @override
+  String get phStatusAlternative => 'Mbadala umependekezwa';
+
+  @override
+  String get phStatusUnavailable => 'Haipatikani';
+
+  @override
+  String get phReviewState => 'Hali ya mapitio ya mfamasia';
+
+  @override
+  String get previewFollowUpTitle => 'Ufuatiliaji';
+
+  @override
+  String get fuNotice => 'Una ufuatiliaji wa huduma wa kukamilisha';
+
+  @override
+  String get fuQuestion => 'Unajisikiaje leo ikilinganishwa na ziara yako?';
+
+  @override
+  String get fuBetter => 'Vizuri zaidi';
+
+  @override
+  String get fuSame => 'Vile vile';
+
+  @override
+  String get fuWorse => 'Vibaya zaidi';
+
+  @override
+  String get fuRedFlag =>
+      'Ukiona dalili za hatari, piga simu ya dharura mara moja. Usisubiri jibu la app.';
+
+  @override
+  String get fuReviewed => 'Bado haijakaguliwa na mtaalamu';
+
+  @override
+  String get fuNoMonitoring =>
+      'Huu si ufuatiliaji wa kila wakati. Mtaalamu hukagua majibu yako.';
+
+  @override
+  String get previewTeleCheckTitle => 'Kabla ya kikao';
+
+  @override
+  String get tcCamera => 'Kamera';
+
+  @override
+  String get tcMic => 'Maikrofoni';
+
+  @override
+  String get tcNetwork => 'Mtandao';
+
+  @override
+  String get tcPrivacy => 'Tafuta mahali tulivu na penye faragha.';
+
+  @override
+  String get tcWaiting => 'Chumba cha kusubiri';
+
+  @override
+  String get tcWaitingBody =>
+      'Mtaalamu atakuingiza atakapokuwa tayari. Kikao hakina kiungo cha kudumu.';
+
+  @override
+  String get tcFallback => 'Muunganisho ukikatika, mtaalamu atakupigia simu.';
+
+  @override
+  String get tcEnded => 'Kikao kimeisha';
+
+  @override
+  String get tcNextSteps => 'Hatua zinazofuata';
+
+  @override
+  String get availTitle => 'Muda wangu wa kupokea wagonjwa';
+
+  @override
+  String get availHint =>
+      'Weka na uondoe muda ambao wagonjwa wanaweza kuweka miadi';
+
+  @override
+  String get availIntro =>
+      'Wagonjwa huona muda ulio wazi tu. Muda uliowekwa nafasi hauwezi kuondolewa; ghairi miadi kwanza.';
+
+  @override
+  String get availPublish => 'Weka muda';
+
+  @override
+  String get availPublishTitle => 'Weka muda wa kupokea wagonjwa';
+
+  @override
+  String get availEmpty => 'Bado hujaweka muda wowote ujao.';
+
+  @override
+  String get availStateOpen => 'Wazi';
+
+  @override
+  String get availStateBooked => 'Imewekwa nafasi';
+
+  @override
+  String get availStateWithdrawn => 'Imeondolewa';
+
+  @override
+  String get availWithdraw => 'Ondoa';
+
+  @override
+  String get availWithdrawTitle => 'Kuondoa muda huu?';
+
+  @override
+  String get availWithdrawBody => 'Wagonjwa hawataweza tena kuuweka nafasi.';
+
+  @override
+  String get availWithdrawDone => 'Muda umeondolewa.';
+
+  @override
+  String get availWithdrawBooked =>
+      'Muda uliowekwa nafasi hauwezi kuondolewa. Ghairi miadi kwanza.';
+
+  @override
+  String get availFacility => 'Kituo';
+
+  @override
+  String get availFamily => 'Huduma';
+
+  @override
+  String get availMode => 'Njia ya huduma';
+
+  @override
+  String get availEquipment => 'Nani analeta vifaa?';
+
+  @override
+  String get availEquipmentHint =>
+      'Mgonjwa ataona hili kabla ya kuweka nafasi na lazima akubali.';
+
+  @override
+  String get availDate => 'Tarehe';
+
+  @override
+  String get availFrom => 'Kuanzia';
+
+  @override
+  String get availTo => 'Hadi';
+
+  @override
+  String get availSlotLength => 'Urefu wa kila kipindi';
+
+  @override
+  String availMinutes(String n) {
+    return 'Dakika $n';
+  }
+
+  @override
+  String availSlotCount(String n) {
+    return 'Vipindi vitakavyotengenezwa: $n';
+  }
+
+  @override
+  String availPublished(String n) {
+    return 'Vipindi $n vimewekwa.';
+  }
+
+  @override
+  String get availNoFacility =>
+      'Huna kituo kilichothibitishwa unachoweza kuweka muda kwake. Ombi la ushirika lazima likubaliwe kwanza.';
+
+  @override
+  String get availErrSoon => 'Muda lazima uanze angalau dakika 30 kutoka sasa.';
+
+  @override
+  String get availErrFar => 'Muda lazima uwe ndani ya siku 60.';
+
+  @override
+  String get availErrOrder => 'Muda wa kuisha lazima uwe baada ya wa kuanza.';
+
+  @override
+  String get availErrFit =>
+      'Dirisha lazima ligawanywe kwa vipindi vizima vya urefu uliochagua.';
+
+  @override
+  String get availErrMax => 'Dirisha lisizidi vipindi 60.';
+
+  @override
+  String get availErrRule =>
+      'Seva imekataa muda huu: kituo hakitoi huduma hii kwa njia hii, au huna ushirika uliokubaliwa, au umefikia kikomo cha vipindi.';
+
+  @override
+  String get availErrOverlap =>
+      'Muda huu unaingiliana na muda mwingine ulio wazi ulio nao.';
+
+  @override
+  String get labPast12 => 'Miezi 12 iliyopita';
+
+  @override
+  String get trendTitle => 'Mwenendo wa matokeo';
+
+  @override
+  String get trendRange => 'Kiwango';
+
+  @override
+  String get periodAll => 'Yote';
+
+  @override
+  String get medAntibiotics => 'Dawa za bakteria';
+
+  @override
+  String get medAntacids => 'Dawa za asidi';
+
+  @override
+  String get medInhalers => 'Vipulizi';
+
+  @override
+  String get rangeIn => 'Ndani ya kiwango';
+
+  @override
+  String get rangeBelow => 'Chini ya kiwango';
+
+  @override
+  String get rangeAbove => 'Juu ya kiwango';
+
+  @override
+  String get hsOverallCaps => 'HALI YA JUMLA YA AFYA';
+
+  @override
+  String get hsBasedOn => 'Kulingana na ripoti';
+
+  @override
+  String get hsLatest => 'Uchambuzi wa ripoti ya hivi karibuni';
+
+  @override
+  String get hsLatestCard => 'Kipimo cha hivi karibuni';
+
+  @override
+  String get previewEPrescriptionTitle => 'E-dawa';
+
+  @override
+  String get rxMedication => 'Dawa';
+
+  @override
+  String get rxFrequency => 'Mara ngapi / Kipimo';
+
+  @override
+  String get rxComments => 'Maelezo ya ziada';
+
+  @override
+  String get rxDetailsTitle => 'Maelezo ya e-dawa';
+
+  @override
+  String get rxId => 'Namba ya e-dawa';
+
+  @override
+  String get rxIssued => 'Tarehe ya kutolewa';
+
+  @override
+  String get rxOverview => 'Muhtasari';
+
+  @override
+  String get rxBrand => 'Jina la biashara';
+
+  @override
+  String get rxPrice => 'Bei';
+
+  @override
+  String get rxDeliveryMethod => 'Njia ya kupata';
+
+  @override
+  String get rxPrescribedBy => 'Aliyeandika';
+
+  @override
+  String get previewRefillTitle => 'Weka kikumbusho cha kujaza';
+
+  @override
+  String get refillIntro =>
+      'Fuata dawa zako. Pata taarifa ukifika wakati wa kujaza.';
+
+  @override
+  String get refillAll => 'Vikumbusho vyote';
+
+  @override
+  String get refillLeft => 'Kujaza kulichobaki';
+
+  @override
+  String get refillLast => 'Mara ya mwisho kujaza';
+
+  @override
+  String get refillDue => 'Inastahili';
+
+  @override
+  String get previewHelpTitle => 'Msaada wa dawa';
+
+  @override
+  String get helpTitle => 'Nahitaji msaada na dawa yangu';
+
+  @override
+  String get helpBody => 'Una tatizo na dawa yako? Tuwasiliane.';
+
+  @override
+  String get helpChat => 'Ongea na msaada wa moja kwa moja';
+
+  @override
+  String get helpAssistant => 'Uliza msaidizi';
+
+  @override
+  String get qrExpires => 'Inakwisha karibuni';
+
+  @override
+  String get qrCollected => 'Weka kama imechukuliwa';
+
+  @override
+  String get qrOptions => 'Chaguo';
+
+  @override
+  String get qrValidity => 'Inatumika hadi';
+
+  @override
+  String get qrIssuedBy => 'Aliyetoa';
+
+  @override
+  String get ciHi => 'Habari';
+
+  @override
+  String get ciProgram => 'Ratiba yako ya leo.';
+
+  @override
+  String get ciNextUp => 'Anayefuata leo';
+
+  @override
+  String get ciSeeDetails => 'Ona maelezo';
+
+  @override
+  String get ciArrived => 'Nimefika';
+
+  @override
+  String get ciOther => 'Miadi mingine';
+
+  @override
+  String get ciSeeAll => 'Ona yote';
+
+  @override
+  String get ciUpcoming => 'Inakuja';
+
+  @override
+  String get ciCheckedIn => 'Umeingizwa';
+
+  @override
+  String get ciNumber => 'Namba';
+
+  @override
+  String get ciLobby => 'Uko kwenye ukumbi sahihi';
+
+  @override
+  String get ciWait => 'Tafadhali kaa chini na usubiri kuitwa.';
+
+  @override
+  String get ciCalledIn => 'Umeitwa';
+
+  @override
+  String get ciArrivedLbl => 'Umefika';
+
+  @override
+  String get ciInfo => 'Taarifa';
+
+  @override
+  String get ciCalledBody => 'Umeitwa kwa miadi yako.';
+
+  @override
+  String get ciVerify => 'Kwanza, tuthibitishe utambulisho wako';
+
+  @override
+  String get ciStart => 'Anza utambulisho';
+
+  @override
+  String get surveyTitle => 'Maelezo binafsi';
+
+  @override
+  String get surveyHeight => 'Una urefu gani?';
+
+  @override
+  String get surveyBmi => 'Kukokotoa BMI yako';
+
+  @override
+  String get surveyBmiBody =>
+      'BMI ni njia ya haraka kuona kama uzito wako unafaa kwa urefu wako.';
+
+  @override
+  String get surveyPain => 'Una maumivu au usumbufu katika sehemu hizi?';
+
+  @override
+  String get surveyPainHint => 'Chagua zote zinazofaa';
+
+  @override
+  String get surveyNoIssues => 'Sina tatizo';
+
+  @override
+  String get bodyKnees => 'Magoti';
+
+  @override
+  String get bodyElbows => 'Viwiko';
+
+  @override
+  String get bodyNeck => 'Shingo';
+
+  @override
+  String get myHealth => 'Afya yangu';
+
+  @override
+  String get hubMedical => 'Matibabu';
+
+  @override
+  String get hubPersonal => 'Binafsi';
+
+  @override
+  String get hubLifestyle => 'Mtindo wa maisha';
+
+  @override
+  String get hubDiscover => 'Gundua';
+
+  @override
+  String get hubYourAppointments => 'Miadi yako';
+
+  @override
+  String get hubNextAppointment => 'Miadi inayofuata';
+
+  @override
+  String get medDiagnosed => 'Magonjwa yaliyogunduliwa';
+
+  @override
+  String get medIllness => 'Magonjwa';
+
+  @override
+  String get medSurgical => 'Historia ya upasuaji';
+
+  @override
+  String get callEnd => 'Maliza simu';
+
+  @override
+  String get chatToday => 'Leo';
+
+  @override
+  String get chatVoice => 'Ujumbe wa sauti';
+
+  @override
+  String get chatType => 'Andika ujumbe ...';
+
+  @override
+  String get rxRecent => 'Dawa zako za hivi karibuni';
+
+  @override
+  String get rxViewAll => 'Ona dawa zote';
+
+  @override
+  String get rxStepCollect => 'Kuchukua';
+
+  @override
+  String get rxStepDispensed => 'Imetolewa';
+
+  @override
+  String get rxWaiting => 'Tunasubiri ofa kutoka kwa maduka ya dawa';
+
+  @override
+  String get rxSendMore => 'Tuma kwa maduka zaidi';
+
+  @override
+  String get rxMedicines => 'Dawa';
+
+  @override
+  String get rxNote => 'Maelezo muhimu';
+
+  @override
+  String get rxTypeHere => 'Andika hapa';
+
+  @override
+  String get rxToBeTaken => 'Wakati wa kutumia';
+
+  @override
+  String get rxMedicationTime => 'Muda wa kutumia dawa';
+
+  @override
+  String get timeNight => 'Usiku';
+
+  @override
+  String get unitWeek => 'Wiki 1';
 }

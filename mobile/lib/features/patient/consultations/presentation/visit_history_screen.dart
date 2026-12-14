@@ -8,6 +8,7 @@ import '../../../../shared/models/clinical_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 import 'visit_detail_screen.dart';
 
@@ -48,16 +49,38 @@ class VisitHistoryScreen extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(height: AfyaSpacing.s),
               itemBuilder: (context, i) {
                 final e = items[i];
-                return Card(
-                  child: ListTile(
-                    leading: InitialsAvatar(name: asProvider ? e.subject.publicId : e.providerName),
-                    title: Text(asProvider ? l.patientReference(e.subject.publicId) : e.providerName),
-                    subtitle: Text('${Fmt.dayAndTime(context, e.startedAt)}\n${e.family.label(l)} · ${e.mode.label(l)}'),
-                    isThreeLine: true,
-                    trailing: StatusChip(label: e.status.label(l), tone: e.status.tone),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => VisitDetailScreen(encounterId: e.id, asProvider: asProvider),
-                    )),
+                return SoftCard(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => VisitDetailScreen(encounterId: e.id, asProvider: asProvider),
+                  )),
+                  child: Row(
+                    children: [
+                      InitialsAvatar(name: asProvider ? e.subject.publicId : e.providerName),
+                      const SizedBox(width: AfyaSpacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              asProvider ? l.patientReference(e.subject.publicId) : e.providerName,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              Fmt.dayAndTime(context, e.startedAt),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            Text(
+                              '${e.family.label(l)} · ${e.mode.label(l)}',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkHint),
+                            ),
+                            const SizedBox(height: AfyaSpacing.s),
+                            StatusChip(label: e.status.label(l), tone: e.status.tone),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: AfyaColors.inkHint),
+                    ],
                   ),
                 );
               },

@@ -56,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Illustration(s.$1, height: 220),
+                          Illustration(s.$1, height: 170),
                           const SizedBox(height: AfyaSpacing.l),
                           Text(s.$2, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
                           const SizedBox(height: AfyaSpacing.s),

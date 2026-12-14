@@ -58,9 +58,9 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: AfyaSpacing.l),
+                        const SizedBox(height: AfyaSpacing.m),
                         const _HeroPanel(),
-                        const SizedBox(height: AfyaSpacing.l),
+                        const SizedBox(height: AfyaSpacing.m),
                         Text(l.welcomeTitle, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
                         const SizedBox(height: AfyaSpacing.s),
                         Text(
@@ -116,9 +116,7 @@ class _HeroPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: const AspectRatio(aspectRatio: 320 / 220, child: Illustration(IllustrationKind.hospital)),
-    );
+    // A short picture, not a tall panel: the title and the Get started button must be on the first screen.
+    return const Center(child: Illustration(IllustrationKind.hospital, height: 140));
   }
 }

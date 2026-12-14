@@ -53,6 +53,8 @@ http.Response jsonResponse(Object? body, {int status = 200, Map<String, String> 
       headers: {'content-type': 'application/json', ...headers},
     );
 
+http.Response emptyResponse(int status) => http.Response('', status);
+
 http.Response problem(int status, {Map<String, String> headers = const {}}) =>
     jsonResponse({'title': 'x', 'status': status, 'detail': 'SECRET SERVER DETAIL'}, status: status, headers: headers);
 

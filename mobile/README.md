@@ -28,6 +28,16 @@ Security notes (see HCP-ARCH-003 section 31.9): tokens only in Android Keystore 
 TLS validation never disabled, no secrets in the app. The Android manifest already disables backups and cleartext traffic.
 Generated with Flutter 3.44.1 / Dart 3.12.1.
 
+## Running with mock data (no backend)
+
+To use or look at the whole app with no server and no Keycloak:
+
+    flutter run --dart-define=USE_MOCK_DATA=true
+
+Add `--dart-define=MOCK_ROLE=professional` (or `both`) for the provider area, `MOCK_ROLE=new` for a new account (role chooser, registration forms) and `--dart-define=MOCK_SIGNED_OUT=true` to
+start at the welcome screen. The data is invented and kept in memory (`lib/dev/mock_backend.dart`); a booking or a recorded
+consultation changes it until the app restarts. The flag is ignored in release builds, where the mock code is compiled out.
+
 ## Running against a backend
 
 The app reads its configuration at build time. Nothing about an environment is in the code. Copy

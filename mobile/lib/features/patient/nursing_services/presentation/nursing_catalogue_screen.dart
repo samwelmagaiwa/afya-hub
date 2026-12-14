@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/models/clinical_models.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 
 final nursingProceduresProvider = FutureProvider.autoDispose<List<NursingProcedure>>((ref) {
@@ -38,14 +39,32 @@ class NursingCatalogueScreen extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(height: AfyaSpacing.s),
               itemBuilder: (context, i) {
                 final p = items[i];
-                return Card(
-                  child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.healing_outlined)),
-                    title: Text(p.name),
-                    subtitle: Text(p.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    trailing: StatusChip(label: l.minutes(p.expectedMinutes.toString())),
-                    onTap: () => Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => NursingProcedureScreen(procedure: p))),
+                return SoftCard(
+                  onTap: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => NursingProcedureScreen(procedure: p))),
+                  child: Row(
+                    children: [
+                      const CircleIcon(Icons.healing_outlined, size: 48),
+                      const SizedBox(width: AfyaSpacing.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(p.name, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text(
+                              p.summary,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
+                            ),
+                            const SizedBox(height: AfyaSpacing.s),
+                            StatusChip(label: l.minutes(p.expectedMinutes.toString())),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: AfyaColors.inkHint),
+                    ],
                   ),
                 );
               },
@@ -87,9 +106,9 @@ class NursingProcedureScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AfyaSpacing.m),
-          Card(
+          SoftCard(
             child: Padding(
-              padding: const EdgeInsets.all(AfyaSpacing.m),
+              padding: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -106,11 +125,15 @@ class NursingProcedureScreen extends StatelessWidget {
           if (p.items.isNotEmpty) ...[
             SectionHeader(l.procItems),
             for (final item in p.items)
-              Card(
-                child: ListTile(
-                  title: Text(item.name),
-                  subtitle: Text(item.note == null ? item.kind : '${item.kind}\n${item.note}'),
-                  trailing: StatusChip(label: item.responsible == 'PATIENT' ? l.responsiblePatient : l.responsibleProvider),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+                child: SoftCard(
+                  padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.s, vertical: AfyaSpacing.xs),
+                  child: ListTile(
+                    title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(item.note == null ? item.kind : '${item.kind}\n${item.note}'),
+                    trailing: StatusChip(label: item.responsible == 'PATIENT' ? l.responsiblePatient : l.responsibleProvider),
+                  ),
                 ),
               ),
           ],

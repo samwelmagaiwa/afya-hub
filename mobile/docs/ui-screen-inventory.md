@@ -9,7 +9,7 @@ kit that matches the real flow (welcome, sign-in, home, find, doctor profile, th
 profile). Its palette was measured from the image and lives in `lib/shared/design_system/afya_theme.dart` (`AfyaColors`:
 primary `#0450D6`, background `#F7FAFF`, ink `#0B1033`, success `#06AF64`, and so on); the shared pieces (logo, soft
 cards, hero banner, pill tabs, step indicator, flat 4-tab navigation) are in `lib/shared/widgets/design_widgets.dart`.
-Screens that exist only as layout from the *other* kits use design one's palette too, not their own.
+Wired screens keep design one's palette so the product reads as one product. Screens that exist only as layout from the *other* kits take their own kit's palette and widget arrangement (`lib/shared/widgets/kit_widgets.dart`: `KitPalette`, `KitScaffold`), in `kit_results_screens.dart`, `kit_care_screens.dart` and `kit_more_screens.dart`. They draw bars and dashes, never sample values.
 
 Pictures: the kits' photos and artwork are redrawn as flat vector illustrations in code
 (`lib/shared/widgets/illustrations.dart`: hospital scene on Welcome, a doctor on the Home banner, three onboarding
@@ -235,6 +235,16 @@ Mirrored with the same components so the whole flow exists:
 - Home-visit disclosure (equipment arrangement acknowledgement and visit address) in booking and reschedule.
 - Emergency guidance (public).
 
+## Screens added from the UI specification (docs/04, sections 4.1, 8, 10, 11)
+
+| Screen | Status |
+|---|---|
+| Patient ID (shown once after registering; copy button; "not a password" notice) | **Wired**: shows the ID returned by `POST /patients/me`; no extra request |
+| Health status and trend (designs 18, 24), Activity (design 7), Prescription details (designs 22, 23), Check-in (design 26) | **Layout only**, listed under More |
+| Pharmacy search with the pharmacist review states (spec 8), Follow-up (spec 11), Before your session (spec 10), Emergency contact and Privacy centre (spec 4.1) | **Layout only**: no pharmacy, follow-up, video or privacy-request endpoints exist |
+
+All of them sit inside the "not available yet" wrapper, hold no data and make no request (`test/features/preview_test.dart`).
+
 ## Not built on purpose (backend exists, outside the listed flows)
 
 Availability publishing, facility licences, branches, hours and affiliations, and every `/admin` and `/audit` route
@@ -278,8 +288,12 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
   mapping, wrong shapes), the session manager, validators, EAT time and the models; widget tests for the main screens
   with their error and empty states, booking and clinical writes (request bodies and headers), the gate after sign-in,
   and every layout-only screen (inert, banner shown, no request made, Swahili and English).
-- `tool/ui_preview/main.dart` runs the real app against canned, invented data so the screens can be looked at on an
-  emulator or in a browser without a backend. It is not part of `lib/` and is never built into a release.
+- Mock data: `lib/dev/mock_backend.dart` is an in-memory stand-in for the backend (invented people, appointments, notifications,
+  dependants, consents, consultations and a nursing procedure). Start it with `flutter run --dart-define=USE_MOCK_DATA=true`
+  (add `--dart-define=MOCK_ROLE=professional` or `both` for the provider area, `MOCK_ROLE=new` for the role chooser and registration forms, `--dart-define=MOCK_SIGNED_OUT=true` to start
+  at Welcome). Bookings, cancellations, rescheduling, read notifications, dependants, consents, accepting a request,
+  check-in and a recorded consultation change the data until the app restarts. It is off unless asked for and a release build
+  ignores the flag (the code is compiled out). No request leaves the device and nothing is stored. `tool/ui_preview/main.dart` starts the same mock.
 - Emulator check (Android API 37, debug build of `tool/ui_preview/main.dart`, Swahili, canned data): home, my
   appointments, find (place chooser, provider results), provider profile, booking with a chosen time, notifications,
   profile, More and a layout-only screen were opened and compared with designs 15 and 21. Structure matches (date strip,
@@ -288,7 +302,13 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
   find, provider profile, the three booking steps and my appointments matching design one's layout and colours. The checks
   found two real defects, both fixed and covered by tests: day chips overflowing with long Swahili weekday names, and the
   profile screen rendering blank because of an unbounded unread badge in a list tile.
-- Not checked on the emulator after the restyle: welcome, sign-in (widget tests only, at 360x640 and 1.6x text), notifications,
-  appointment details, visit history and the provider area. Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
+- Second restyle pass (shared state views, detail screens, notifications, dependants, consents, registration forms, More,
+  emergency, nursing, facility detail, provider area, a theme for dialogs, sheets, snack bars and form controls). Checked on
+  the emulator (English, canned data): notifications, appointment details, home, More, nursing catalogue, visit history and
+  visit details. The check found one defect, fixed: the decorative circle on the blue header cards was clipped into a stray
+  shape. Widget tests cover the shared pieces (`test/shared/design_widgets_test.dart`).
+- Not checked on the emulator after the restyle: welcome, sign-in (widget tests only, at 360x640 and 1.6x text), reschedule,
+  dependants, consents, the role chooser, registration forms, emergency, facility detail and the provider area.
+  Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
   physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
   detail screens that need a deeper tap path (appointment details, visit history, nursing, registration).

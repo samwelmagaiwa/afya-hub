@@ -8,6 +8,7 @@ import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/registration_models.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../provider/appointments/presentation/facility_checkin_screen.dart';
 import 'facility_registration_screen.dart';
@@ -54,7 +55,7 @@ class MyFacilitiesScreen extends ConsumerWidget {
                 final f = facilities[i];
                 final canOpen = f.status == FacilityStatus.verified && f.canCheckIn;
                 return CardTile(
-                  leading: const Icon(Icons.local_hospital_outlined),
+                  leading: const CircleIcon(Icons.local_hospital_outlined, size: 46),
                   title: f.displayName,
                   subtitle: '${f.facilityType.label(l)} · ${f.addressText}',
                   trailing: StatusChip(label: f.status.label(l), tone: f.status.tone),

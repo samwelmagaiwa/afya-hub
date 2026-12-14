@@ -147,10 +147,10 @@ class BusyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    // A destructive action is quiet (pink tint, red text) so it is never the most inviting button on screen.
     return FilledButton(
       style: destructive
-          ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
+          ? FilledButton.styleFrom(backgroundColor: AfyaColors.dangerTint, foregroundColor: AfyaColors.danger)
           : null,
       onPressed: busy ? null : onPressed,
       child: busy
@@ -176,8 +176,28 @@ class InlineMessage extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(AfyaSpacing.m),
         decoration: BoxDecoration(color: colors.background, borderRadius: BorderRadius.circular(AfyaSpacing.radius)),
-        child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.foreground)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // The icon repeats the meaning of the colour, so it never depends on colour alone.
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(_icon(tone), size: 20, color: colors.foreground),
+            ),
+            const SizedBox(width: AfyaSpacing.s + 2),
+            Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.foreground)),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  static IconData _icon(Tone tone) => switch (tone) {
+        Tone.danger => Icons.error_outline,
+        Tone.success => Icons.check_circle_outline,
+        Tone.warning => Icons.warning_amber_rounded,
+        Tone.info || Tone.neutral => Icons.info_outline,
+      };
 }

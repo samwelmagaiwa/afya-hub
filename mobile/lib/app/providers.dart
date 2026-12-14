@@ -11,6 +11,7 @@ import '../core/storage/token_store.dart';
 import '../features/common/notifications/data/notification_repository.dart';
 import '../features/common/profile/data/account_repository.dart';
 import '../features/common/registration/data/registration_repository.dart';
+import '../features/provider/availability/data/availability_repository.dart';
 import '../features/patient/appointments/data/appointment_repository.dart';
 import '../features/patient/consultations/data/encounter_repository.dart';
 import '../features/patient/nursing_services/data/nursing_repository.dart';
@@ -50,6 +51,7 @@ final accountRepositoryProvider = Provider((ref) => AccountRepository(ref.watch(
 final registrationRepositoryProvider = Provider((ref) => RegistrationRepository(ref.watch(apiClientProvider)));
 final discoveryRepositoryProvider = Provider((ref) => DiscoveryRepository(ref.watch(apiClientProvider)));
 final appointmentRepositoryProvider = Provider((ref) => AppointmentRepository(ref.watch(apiClientProvider)));
+final availabilityRepositoryProvider = Provider((ref) => AvailabilityRepository(ref.watch(apiClientProvider)));
 final notificationRepositoryProvider = Provider((ref) => NotificationRepository(ref.watch(apiClientProvider)));
 final encounterRepositoryProvider = Provider((ref) => EncounterRepository(ref.watch(apiClientProvider)));
 final nursingRepositoryProvider = Provider((ref) => NursingRepository(ref.watch(apiClientProvider)));

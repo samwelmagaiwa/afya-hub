@@ -3271,6 +3271,1284 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Huduma bora, afya bora'**
   String get brandTagline;
+
+  /// No description provided for @stepRegistration.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nambari ya usajili'**
+  String get stepRegistration;
+
+  /// No description provided for @patientIdTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba yako ya mgonjwa'**
+  String get patientIdTitle;
+
+  /// No description provided for @patientIdHeadline.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umesajiliwa'**
+  String get patientIdHeadline;
+
+  /// No description provided for @patientIdExplain.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hii ndiyo namba inayokutambulisha kwenye Afya Hub. Itumie unapohitaji kutambuliwa na kituo cha afya.'**
+  String get patientIdExplain;
+
+  /// No description provided for @patientIdNotPassword.
+  ///
+  /// In sw, this message translates to:
+  /// **'Si nenosiri. Haikuruhusu kuingia kwenye akaunti yako.'**
+  String get patientIdNotPassword;
+
+  /// No description provided for @patientIdCaution.
+  ///
+  /// In sw, this message translates to:
+  /// **'Itaonekana pia kwenye Wasifu. Shiriki kwa uangalifu: mtu mwenye namba hii anaweza kukutafuta.'**
+  String get patientIdCaution;
+
+  /// No description provided for @previewHealthStatusTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali ya afya'**
+  String get previewHealthStatusTitle;
+
+  /// No description provided for @hsOverall.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali ya jumla'**
+  String get hsOverall;
+
+  /// No description provided for @hsTabAnalytics.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uchambuzi'**
+  String get hsTabAnalytics;
+
+  /// No description provided for @hsTabCompare.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ulinganisho'**
+  String get hsTabCompare;
+
+  /// No description provided for @hsTrend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwenendo'**
+  String get hsTrend;
+
+  /// No description provided for @hsHighlights.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muhimu'**
+  String get hsHighlights;
+
+  /// No description provided for @hsPeriodDay.
+  ///
+  /// In sw, this message translates to:
+  /// **'Siku 1'**
+  String get hsPeriodDay;
+
+  /// No description provided for @hsPeriodWeek.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wiki 1'**
+  String get hsPeriodWeek;
+
+  /// No description provided for @hsPeriodMonth.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwezi 1'**
+  String get hsPeriodMonth;
+
+  /// No description provided for @hsPeriodYear.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwaka 1'**
+  String get hsPeriodYear;
+
+  /// No description provided for @hsNormal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kawaida'**
+  String get hsNormal;
+
+  /// No description provided for @hsAbnormal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Si kawaida'**
+  String get hsAbnormal;
+
+  /// No description provided for @hsReport.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti'**
+  String get hsReport;
+
+  /// No description provided for @previewActivityTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Shughuli'**
+  String get previewActivityTitle;
+
+  /// No description provided for @actBloodPressure.
+  ///
+  /// In sw, this message translates to:
+  /// **'Shinikizo la damu'**
+  String get actBloodPressure;
+
+  /// No description provided for @actHeartRate.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mapigo ya moyo'**
+  String get actHeartRate;
+
+  /// No description provided for @actSteps.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatua'**
+  String get actSteps;
+
+  /// No description provided for @actShared.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nyenzo zilizoshirikiwa'**
+  String get actShared;
+
+  /// No description provided for @previewRxDetailTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo ya dawa'**
+  String get previewRxDetailTitle;
+
+  /// No description provided for @rxPickUp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuchukua'**
+  String get rxPickUp;
+
+  /// No description provided for @rxDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kupelekewa'**
+  String get rxDelivery;
+
+  /// No description provided for @rxRefill.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kikumbusho cha kujaza'**
+  String get rxRefill;
+
+  /// No description provided for @rxHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msaada kuhusu dawa hii'**
+  String get rxHelp;
+
+  /// No description provided for @rxDetails.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo'**
+  String get rxDetails;
+
+  /// No description provided for @rxDose.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo'**
+  String get rxDose;
+
+  /// No description provided for @rxDuration.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda'**
+  String get rxDuration;
+
+  /// No description provided for @previewCheckInTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuingia kituoni'**
+  String get previewCheckInTitle;
+
+  /// No description provided for @ciWelcome.
+  ///
+  /// In sw, this message translates to:
+  /// **'Karibu kwenye kuingia kwa simu'**
+  String get ciWelcome;
+
+  /// No description provided for @ciWelcomeBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ukifika, wafanyakazi wa kituo watakuingiza. Huwezi kujiingiza mwenyewe kutoka kwenye app.'**
+  String get ciWelcomeBody;
+
+  /// No description provided for @ciYourTurn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sasa ni zamu yako'**
+  String get ciYourTurn;
+
+  /// No description provided for @ciRoom.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chumba'**
+  String get ciRoom;
+
+  /// No description provided for @ciQueue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba yako ya foleni'**
+  String get ciQueue;
+
+  /// No description provided for @previewEmergencyContactTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mawasiliano ya dharura'**
+  String get previewEmergencyContactTitle;
+
+  /// No description provided for @ecIntro.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hiari. Mtu tunayeweza kumpigia ikiwa kuna dharura. Tunaeleza kwa nini tunauliza kabla ya kuhifadhi.'**
+  String get ecIntro;
+
+  /// No description provided for @ecName.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la mtu huyo'**
+  String get ecName;
+
+  /// No description provided for @ecPhone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu'**
+  String get ecPhone;
+
+  /// No description provided for @ecRelationship.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uhusiano'**
+  String get ecRelationship;
+
+  /// No description provided for @ecSave.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi mawasiliano'**
+  String get ecSave;
+
+  /// No description provided for @previewPrivacyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo cha faragha'**
+  String get previewPrivacyTitle;
+
+  /// No description provided for @pcNotice.
+  ///
+  /// In sw, this message translates to:
+  /// **'Notisi ya faragha'**
+  String get pcNotice;
+
+  /// No description provided for @pcNoticeBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Soma jinsi taarifa zako zinavyotumika na kulindwa.'**
+  String get pcNoticeBody;
+
+  /// No description provided for @pcConsents.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idhini zako'**
+  String get pcConsents;
+
+  /// No description provided for @pcConsentsBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Angalia na ubadilishe idhini ulizotoa.'**
+  String get pcConsentsBody;
+
+  /// No description provided for @pcRequest.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba nakala ya taarifa zako'**
+  String get pcRequest;
+
+  /// No description provided for @pcRequestBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Utajulishwa ombi lako likishughulikiwa.'**
+  String get pcRequestBody;
+
+  /// No description provided for @previewPharmacyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Duka la dawa'**
+  String get previewPharmacyTitle;
+
+  /// No description provided for @phSearchHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta kwa jina la dawa au kiambato'**
+  String get phSearchHint;
+
+  /// No description provided for @phStrength.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nguvu'**
+  String get phStrength;
+
+  /// No description provided for @phForm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aina ya dawa'**
+  String get phForm;
+
+  /// No description provided for @phPack.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ukubwa wa pakiti'**
+  String get phPack;
+
+  /// No description provided for @phRxRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inahitaji dawa ya daktari'**
+  String get phRxRequired;
+
+  /// No description provided for @phStock.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hisa ilisasishwa'**
+  String get phStock;
+
+  /// No description provided for @phStatusAwaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inasubiri mfamasia'**
+  String get phStatusAwaiting;
+
+  /// No description provided for @phStatusAccepted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imekubaliwa'**
+  String get phStatusAccepted;
+
+  /// No description provided for @phStatusAlternative.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mbadala umependekezwa'**
+  String get phStatusAlternative;
+
+  /// No description provided for @phStatusUnavailable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haipatikani'**
+  String get phStatusUnavailable;
+
+  /// No description provided for @phReviewState.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali ya mapitio ya mfamasia'**
+  String get phReviewState;
+
+  /// No description provided for @previewFollowUpTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji'**
+  String get previewFollowUpTitle;
+
+  /// No description provided for @fuNotice.
+  ///
+  /// In sw, this message translates to:
+  /// **'Una ufuatiliaji wa huduma wa kukamilisha'**
+  String get fuNotice;
+
+  /// No description provided for @fuQuestion.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unajisikiaje leo ikilinganishwa na ziara yako?'**
+  String get fuQuestion;
+
+  /// No description provided for @fuBetter.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vizuri zaidi'**
+  String get fuBetter;
+
+  /// No description provided for @fuSame.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vile vile'**
+  String get fuSame;
+
+  /// No description provided for @fuWorse.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vibaya zaidi'**
+  String get fuWorse;
+
+  /// No description provided for @fuRedFlag.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ukiona dalili za hatari, piga simu ya dharura mara moja. Usisubiri jibu la app.'**
+  String get fuRedFlag;
+
+  /// No description provided for @fuReviewed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado haijakaguliwa na mtaalamu'**
+  String get fuReviewed;
+
+  /// No description provided for @fuNoMonitoring.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huu si ufuatiliaji wa kila wakati. Mtaalamu hukagua majibu yako.'**
+  String get fuNoMonitoring;
+
+  /// No description provided for @previewTeleCheckTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kabla ya kikao'**
+  String get previewTeleCheckTitle;
+
+  /// No description provided for @tcCamera.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kamera'**
+  String get tcCamera;
+
+  /// No description provided for @tcMic.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maikrofoni'**
+  String get tcMic;
+
+  /// No description provided for @tcNetwork.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtandao'**
+  String get tcNetwork;
+
+  /// No description provided for @tcPrivacy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta mahali tulivu na penye faragha.'**
+  String get tcPrivacy;
+
+  /// No description provided for @tcWaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chumba cha kusubiri'**
+  String get tcWaiting;
+
+  /// No description provided for @tcWaitingBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtaalamu atakuingiza atakapokuwa tayari. Kikao hakina kiungo cha kudumu.'**
+  String get tcWaitingBody;
+
+  /// No description provided for @tcFallback.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muunganisho ukikatika, mtaalamu atakupigia simu.'**
+  String get tcFallback;
+
+  /// No description provided for @tcEnded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kikao kimeisha'**
+  String get tcEnded;
+
+  /// No description provided for @tcNextSteps.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatua zinazofuata'**
+  String get tcNextSteps;
+
+  /// No description provided for @availTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wangu wa kupokea wagonjwa'**
+  String get availTitle;
+
+  /// No description provided for @availHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka na uondoe muda ambao wagonjwa wanaweza kuweka miadi'**
+  String get availHint;
+
+  /// No description provided for @availIntro.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wagonjwa huona muda ulio wazi tu. Muda uliowekwa nafasi hauwezi kuondolewa; ghairi miadi kwanza.'**
+  String get availIntro;
+
+  /// No description provided for @availPublish.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka muda'**
+  String get availPublish;
+
+  /// No description provided for @availPublishTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka muda wa kupokea wagonjwa'**
+  String get availPublishTitle;
+
+  /// No description provided for @availEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hujaweka muda wowote ujao.'**
+  String get availEmpty;
+
+  /// No description provided for @availStateOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wazi'**
+  String get availStateOpen;
+
+  /// No description provided for @availStateBooked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imewekwa nafasi'**
+  String get availStateBooked;
+
+  /// No description provided for @availStateWithdrawn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeondolewa'**
+  String get availStateWithdrawn;
+
+  /// No description provided for @availWithdraw.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa'**
+  String get availWithdraw;
+
+  /// No description provided for @availWithdrawTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuondoa muda huu?'**
+  String get availWithdrawTitle;
+
+  /// No description provided for @availWithdrawBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wagonjwa hawataweza tena kuuweka nafasi.'**
+  String get availWithdrawBody;
+
+  /// No description provided for @availWithdrawDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda umeondolewa.'**
+  String get availWithdrawDone;
+
+  /// No description provided for @availWithdrawBooked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda uliowekwa nafasi hauwezi kuondolewa. Ghairi miadi kwanza.'**
+  String get availWithdrawBooked;
+
+  /// No description provided for @availFacility.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo'**
+  String get availFacility;
+
+  /// No description provided for @availFamily.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma'**
+  String get availFamily;
+
+  /// No description provided for @availMode.
+  ///
+  /// In sw, this message translates to:
+  /// **'Njia ya huduma'**
+  String get availMode;
+
+  /// No description provided for @availEquipment.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nani analeta vifaa?'**
+  String get availEquipment;
+
+  /// No description provided for @availEquipmentHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa ataona hili kabla ya kuweka nafasi na lazima akubali.'**
+  String get availEquipmentHint;
+
+  /// No description provided for @availDate.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarehe'**
+  String get availDate;
+
+  /// No description provided for @availFrom.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuanzia'**
+  String get availFrom;
+
+  /// No description provided for @availTo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hadi'**
+  String get availTo;
+
+  /// No description provided for @availSlotLength.
+  ///
+  /// In sw, this message translates to:
+  /// **'Urefu wa kila kipindi'**
+  String get availSlotLength;
+
+  /// No description provided for @availMinutes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dakika {n}'**
+  String availMinutes(String n);
+
+  /// No description provided for @availSlotCount.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipindi vitakavyotengenezwa: {n}'**
+  String availSlotCount(String n);
+
+  /// No description provided for @availPublished.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipindi {n} vimewekwa.'**
+  String availPublished(String n);
+
+  /// No description provided for @availNoFacility.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huna kituo kilichothibitishwa unachoweza kuweka muda kwake. Ombi la ushirika lazima likubaliwe kwanza.'**
+  String get availNoFacility;
+
+  /// No description provided for @availErrSoon.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda lazima uanze angalau dakika 30 kutoka sasa.'**
+  String get availErrSoon;
+
+  /// No description provided for @availErrFar.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda lazima uwe ndani ya siku 60.'**
+  String get availErrFar;
+
+  /// No description provided for @availErrOrder.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa kuisha lazima uwe baada ya wa kuanza.'**
+  String get availErrOrder;
+
+  /// No description provided for @availErrFit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dirisha lazima ligawanywe kwa vipindi vizima vya urefu uliochagua.'**
+  String get availErrFit;
+
+  /// No description provided for @availErrMax.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dirisha lisizidi vipindi 60.'**
+  String get availErrMax;
+
+  /// No description provided for @availErrRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Seva imekataa muda huu: kituo hakitoi huduma hii kwa njia hii, au huna ushirika uliokubaliwa, au umefikia kikomo cha vipindi.'**
+  String get availErrRule;
+
+  /// No description provided for @availErrOverlap.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda huu unaingiliana na muda mwingine ulio wazi ulio nao.'**
+  String get availErrOverlap;
+
+  /// No description provided for @labPast12.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miezi 12 iliyopita'**
+  String get labPast12;
+
+  /// No description provided for @trendTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwenendo wa matokeo'**
+  String get trendTitle;
+
+  /// No description provided for @trendRange.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiwango'**
+  String get trendRange;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Yote'**
+  String get periodAll;
+
+  /// No description provided for @medAntibiotics.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa za bakteria'**
+  String get medAntibiotics;
+
+  /// No description provided for @medAntacids.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa za asidi'**
+  String get medAntacids;
+
+  /// No description provided for @medInhalers.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipulizi'**
+  String get medInhalers;
+
+  /// No description provided for @rangeIn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ndani ya kiwango'**
+  String get rangeIn;
+
+  /// No description provided for @rangeBelow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chini ya kiwango'**
+  String get rangeBelow;
+
+  /// No description provided for @rangeAbove.
+  ///
+  /// In sw, this message translates to:
+  /// **'Juu ya kiwango'**
+  String get rangeAbove;
+
+  /// No description provided for @hsOverallCaps.
+  ///
+  /// In sw, this message translates to:
+  /// **'HALI YA JUMLA YA AFYA'**
+  String get hsOverallCaps;
+
+  /// No description provided for @hsBasedOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kulingana na ripoti'**
+  String get hsBasedOn;
+
+  /// No description provided for @hsLatest.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uchambuzi wa ripoti ya hivi karibuni'**
+  String get hsLatest;
+
+  /// No description provided for @hsLatestCard.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo cha hivi karibuni'**
+  String get hsLatestCard;
+
+  /// No description provided for @previewEPrescriptionTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'E-dawa'**
+  String get previewEPrescriptionTitle;
+
+  /// No description provided for @rxMedication.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa'**
+  String get rxMedication;
+
+  /// No description provided for @rxFrequency.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mara ngapi / Kipimo'**
+  String get rxFrequency;
+
+  /// No description provided for @rxComments.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo ya ziada'**
+  String get rxComments;
+
+  /// No description provided for @rxDetailsTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo ya e-dawa'**
+  String get rxDetailsTitle;
+
+  /// No description provided for @rxId.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya e-dawa'**
+  String get rxId;
+
+  /// No description provided for @rxIssued.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarehe ya kutolewa'**
+  String get rxIssued;
+
+  /// No description provided for @rxOverview.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muhtasari'**
+  String get rxOverview;
+
+  /// No description provided for @rxBrand.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la biashara'**
+  String get rxBrand;
+
+  /// No description provided for @rxPrice.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bei'**
+  String get rxPrice;
+
+  /// No description provided for @rxDeliveryMethod.
+  ///
+  /// In sw, this message translates to:
+  /// **'Njia ya kupata'**
+  String get rxDeliveryMethod;
+
+  /// No description provided for @rxPrescribedBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aliyeandika'**
+  String get rxPrescribedBy;
+
+  /// No description provided for @previewRefillTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka kikumbusho cha kujaza'**
+  String get previewRefillTitle;
+
+  /// No description provided for @refillIntro.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fuata dawa zako. Pata taarifa ukifika wakati wa kujaza.'**
+  String get refillIntro;
+
+  /// No description provided for @refillAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vikumbusho vyote'**
+  String get refillAll;
+
+  /// No description provided for @refillLeft.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kujaza kulichobaki'**
+  String get refillLeft;
+
+  /// No description provided for @refillLast.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mara ya mwisho kujaza'**
+  String get refillLast;
+
+  /// No description provided for @refillDue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inastahili'**
+  String get refillDue;
+
+  /// No description provided for @previewHelpTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msaada wa dawa'**
+  String get previewHelpTitle;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nahitaji msaada na dawa yangu'**
+  String get helpTitle;
+
+  /// No description provided for @helpBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Una tatizo na dawa yako? Tuwasiliane.'**
+  String get helpBody;
+
+  /// No description provided for @helpChat.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongea na msaada wa moja kwa moja'**
+  String get helpChat;
+
+  /// No description provided for @helpAssistant.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uliza msaidizi'**
+  String get helpAssistant;
+
+  /// No description provided for @qrExpires.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inakwisha karibuni'**
+  String get qrExpires;
+
+  /// No description provided for @qrCollected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka kama imechukuliwa'**
+  String get qrCollected;
+
+  /// No description provided for @qrOptions.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chaguo'**
+  String get qrOptions;
+
+  /// No description provided for @qrValidity.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inatumika hadi'**
+  String get qrValidity;
+
+  /// No description provided for @qrIssuedBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aliyetoa'**
+  String get qrIssuedBy;
+
+  /// No description provided for @ciHi.
+  ///
+  /// In sw, this message translates to:
+  /// **'Habari'**
+  String get ciHi;
+
+  /// No description provided for @ciProgram.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ratiba yako ya leo.'**
+  String get ciProgram;
+
+  /// No description provided for @ciNextUp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anayefuata leo'**
+  String get ciNextUp;
+
+  /// No description provided for @ciSeeDetails.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ona maelezo'**
+  String get ciSeeDetails;
+
+  /// No description provided for @ciArrived.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nimefika'**
+  String get ciArrived;
+
+  /// No description provided for @ciOther.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miadi mingine'**
+  String get ciOther;
+
+  /// No description provided for @ciSeeAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ona yote'**
+  String get ciSeeAll;
+
+  /// No description provided for @ciUpcoming.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inakuja'**
+  String get ciUpcoming;
+
+  /// No description provided for @ciCheckedIn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umeingizwa'**
+  String get ciCheckedIn;
+
+  /// No description provided for @ciNumber.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba'**
+  String get ciNumber;
+
+  /// No description provided for @ciLobby.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uko kwenye ukumbi sahihi'**
+  String get ciLobby;
+
+  /// No description provided for @ciWait.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafadhali kaa chini na usubiri kuitwa.'**
+  String get ciWait;
+
+  /// No description provided for @ciCalledIn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umeitwa'**
+  String get ciCalledIn;
+
+  /// No description provided for @ciArrivedLbl.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umefika'**
+  String get ciArrivedLbl;
+
+  /// No description provided for @ciInfo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa'**
+  String get ciInfo;
+
+  /// No description provided for @ciCalledBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umeitwa kwa miadi yako.'**
+  String get ciCalledBody;
+
+  /// No description provided for @ciVerify.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kwanza, tuthibitishe utambulisho wako'**
+  String get ciVerify;
+
+  /// No description provided for @ciStart.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anza utambulisho'**
+  String get ciStart;
+
+  /// No description provided for @surveyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo binafsi'**
+  String get surveyTitle;
+
+  /// No description provided for @surveyHeight.
+  ///
+  /// In sw, this message translates to:
+  /// **'Una urefu gani?'**
+  String get surveyHeight;
+
+  /// No description provided for @surveyBmi.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kukokotoa BMI yako'**
+  String get surveyBmi;
+
+  /// No description provided for @surveyBmiBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'BMI ni njia ya haraka kuona kama uzito wako unafaa kwa urefu wako.'**
+  String get surveyBmiBody;
+
+  /// No description provided for @surveyPain.
+  ///
+  /// In sw, this message translates to:
+  /// **'Una maumivu au usumbufu katika sehemu hizi?'**
+  String get surveyPain;
+
+  /// No description provided for @surveyPainHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua zote zinazofaa'**
+  String get surveyPainHint;
+
+  /// No description provided for @surveyNoIssues.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sina tatizo'**
+  String get surveyNoIssues;
+
+  /// No description provided for @bodyKnees.
+  ///
+  /// In sw, this message translates to:
+  /// **'Magoti'**
+  String get bodyKnees;
+
+  /// No description provided for @bodyElbows.
+  ///
+  /// In sw, this message translates to:
+  /// **'Viwiko'**
+  String get bodyElbows;
+
+  /// No description provided for @bodyNeck.
+  ///
+  /// In sw, this message translates to:
+  /// **'Shingo'**
+  String get bodyNeck;
+
+  /// No description provided for @myHealth.
+  ///
+  /// In sw, this message translates to:
+  /// **'Afya yangu'**
+  String get myHealth;
+
+  /// No description provided for @hubMedical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Matibabu'**
+  String get hubMedical;
+
+  /// No description provided for @hubPersonal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Binafsi'**
+  String get hubPersonal;
+
+  /// No description provided for @hubLifestyle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtindo wa maisha'**
+  String get hubLifestyle;
+
+  /// No description provided for @hubDiscover.
+  ///
+  /// In sw, this message translates to:
+  /// **'Gundua'**
+  String get hubDiscover;
+
+  /// No description provided for @hubYourAppointments.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miadi yako'**
+  String get hubYourAppointments;
+
+  /// No description provided for @hubNextAppointment.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miadi inayofuata'**
+  String get hubNextAppointment;
+
+  /// No description provided for @medDiagnosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Magonjwa yaliyogunduliwa'**
+  String get medDiagnosed;
+
+  /// No description provided for @medIllness.
+  ///
+  /// In sw, this message translates to:
+  /// **'Magonjwa'**
+  String get medIllness;
+
+  /// No description provided for @medSurgical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Historia ya upasuaji'**
+  String get medSurgical;
+
+  /// No description provided for @callEnd.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maliza simu'**
+  String get callEnd;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leo'**
+  String get chatToday;
+
+  /// No description provided for @chatVoice.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ujumbe wa sauti'**
+  String get chatVoice;
+
+  /// No description provided for @chatType.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika ujumbe ...'**
+  String get chatType;
+
+  /// No description provided for @rxRecent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa zako za hivi karibuni'**
+  String get rxRecent;
+
+  /// No description provided for @rxViewAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ona dawa zote'**
+  String get rxViewAll;
+
+  /// No description provided for @rxStepCollect.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuchukua'**
+  String get rxStepCollect;
+
+  /// No description provided for @rxStepDispensed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imetolewa'**
+  String get rxStepDispensed;
+
+  /// No description provided for @rxWaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tunasubiri ofa kutoka kwa maduka ya dawa'**
+  String get rxWaiting;
+
+  /// No description provided for @rxSendMore.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma kwa maduka zaidi'**
+  String get rxSendMore;
+
+  /// No description provided for @rxMedicines.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa'**
+  String get rxMedicines;
+
+  /// No description provided for @rxNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo muhimu'**
+  String get rxNote;
+
+  /// No description provided for @rxTypeHere.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika hapa'**
+  String get rxTypeHere;
+
+  /// No description provided for @rxToBeTaken.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wakati wa kutumia'**
+  String get rxToBeTaken;
+
+  /// No description provided for @rxMedicationTime.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa kutumia dawa'**
+  String get rxMedicationTime;
+
+  /// No description provided for @timeNight.
+  ///
+  /// In sw, this message translates to:
+  /// **'Usiku'**
+  String get timeNight;
+
+  /// No description provided for @unitWeek.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wiki 1'**
+  String get unitWeek;
 }
 
 class _AppLocalizationsDelegate

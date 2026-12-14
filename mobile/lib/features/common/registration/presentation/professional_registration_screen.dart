@@ -9,6 +9,7 @@ import '../../../../shared/models/registration_models.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/services/validators.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/form_widgets.dart';
 
@@ -122,9 +123,21 @@ class _ProfessionalRegistrationScreenState extends ConsumerState<ProfessionalReg
           child: ListView(
             padding: const EdgeInsets.all(AfyaSpacing.screen),
             children: [
+              StepIndicator(labels: [l.stepRegistration, l.stepDetails], current: step2 ? 1 : 0),
+              const SizedBox(height: AfyaSpacing.m),
               Text(step2 ? l.professionalStep2 : l.professionalStep1, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AfyaSpacing.s),
-              Text(step2 ? l.professionalLookupDone : l.professionalIntro),
+              SoftCard(
+                color: AfyaColors.tint,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleIcon(step2 ? Icons.hourglass_top_outlined : Icons.verified_user_outlined, size: 44, background: Colors.white),
+                    const SizedBox(width: AfyaSpacing.m),
+                    Expanded(child: Text(step2 ? l.professionalLookupDone : l.professionalIntro)),
+                  ],
+                ),
+              ),
               const SizedBox(height: AfyaSpacing.m),
               if (!step2) ...[
                 ChoiceField<Profession>(
