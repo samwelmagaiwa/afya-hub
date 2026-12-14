@@ -53,7 +53,9 @@ public class EncounterService {
 	private static final int MAX_RECORDS = 100;
 	private static final int MAX_BODY = 4000;
 	private static final int MAX_PAGE = 100;
-	private static final Set<String> STARTABLE = Set.of("CONFIRMED", "CHECKED_IN");
+	/** IN_PROGRESS is startable so that a start that was cut short between the two modules heals on retry. */
+	private static final Set<String> STARTABLE = Set.of("CONFIRMED", "CHECKED_IN", "IN_PROGRESS");
+	private static final Set<String> HOME_STARTABLE = Set.of("CHECKED_IN", "IN_PROGRESS");
 
 	private final EncounterRepository repository;
 	private final ClinicianAccess clinicians;
@@ -95,6 +97,9 @@ public class EncounterService {
 		if (!STARTABLE.contains(appointment.status())) {
 			throw new RuleViolation("Only a confirmed appointment can start a consultation.");
 		}
+		if ("HOME_VISIT".equals(appointment.mode()) && !HOME_STARTABLE.contains(appointment.status())) {
+			throw new RuleViolation("Record your arrival at the patient's home before starting the consultation.");
+		}
 		if (now.isBefore(appointment.startsAt().minus(OPENS_BEFORE_START))
 				|| now.isAfter(appointment.endsAt().plus(CLOSES_AFTER_END))) {
 			throw new RuleViolation("The consultation can be started from 15 minutes before the appointment until 4 hours after it ends.");
@@ -107,6 +112,11 @@ public class EncounterService {
 			// A parallel request started it first; both callers get the one encounter.
 			return new Started(EncounterView.of(repository.findByAppointment(appointmentId)
 					.orElseThrow(() -> new Conflict("Try again."))), false);
+		}
+		// The appointment moves in its own transaction and the step is idempotent: if this one then fails, the start can
+		// be repeated. If the appointment cannot move (cancelled meanwhile), this start is undone.
+		if (!outcomes.markInProgress(appointment.id(), appointment.professionalId(), actor.userId())) {
+			throw new Conflict("The appointment changed. Reload and try again.");
 		}
 		audit.record(AuditEntry.of("ENCOUNTER_STARTED", AuditOutcome.SUCCESS, actor.userId(), "encounter",
 				encounter.id().toString(), Map.of()));

@@ -23,7 +23,7 @@ class EncounterOutcomeIT extends NursingTestBase {
 	@Test
 	void completingTheConsultationCompletesTheAppointment() throws Exception {
 		Visit v = visit();
-		assertThat(statusOf(v.appointment())).isEqualTo("CONFIRMED");
+		assertThat(statusOf(v.appointment())).isEqualTo("IN_PROGRESS"); // starting the consultation set it
 		write(v.clinic().nurse(), v.encounter(), "NOTE", "Seen and treated.", key()).andExpect(status().isCreated());
 		complete(v.clinic().nurse(), v.encounter()).andExpect(status().isOk());
 		assertThat(statusOf(v.appointment())).isEqualTo("COMPLETED");
@@ -54,7 +54,7 @@ class EncounterOutcomeIT extends NursingTestBase {
 		Visit v = visit();
 		UUID anotherProfessional = UUID.randomUUID();
 		assertThat(outcomes.markCompleted(UUID.fromString(v.appointment()), anotherProfessional, UUID.randomUUID())).isFalse();
-		assertThat(statusOf(v.appointment())).isEqualTo("CONFIRMED");
+		assertThat(statusOf(v.appointment())).isEqualTo("IN_PROGRESS"); // starting the consultation set it
 		assertThat(outcomes.markCompleted(UUID.randomUUID(), anotherProfessional, UUID.randomUUID())).isFalse();
 		UUID professional = UUID.fromString(v.clinic().professional());
 		assertThat(outcomes.markCompleted(UUID.fromString(v.appointment()), professional, UUID.randomUUID())).isTrue();

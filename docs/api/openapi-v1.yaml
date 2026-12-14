@@ -2047,7 +2047,8 @@ paths:
       operationId: cancelAppointment
       summary: Cancel an appointment
       description: |
-        Either party, before it starts. The reason recorded is `PATIENT_REQUEST`, `PATIENT_LATE_CANCEL` (the patient
+        Either party, before it starts; not once the patient or provider has arrived or the consultation is in progress
+        (`422`). The reason recorded is `PATIENT_REQUEST`, `PATIENT_LATE_CANCEL` (the patient
         cancelled less than 120 minutes before the start) or `PROVIDER_REQUEST`. A late cancellation is recorded, never
         refused: no fee or penalty follows from it yet. The slot is offered again and the other party is notified.
         Cancelling an already cancelled appointment returns it unchanged. The visit address is erased.
@@ -2119,7 +2120,7 @@ paths:
       operationId: recordAppointmentOutcome
       summary: Record whether the appointment took place
       description: |
-        Only the assigned professional, and only once it has started. `COMPLETED` is allowed from `CONFIRMED` or `CHECKED_IN`; `NO_SHOW` only from `CONFIRMED` (a patient who was checked in arrived).
+        Only the assigned professional, and only once it has started. `COMPLETED` is allowed from `CONFIRMED` or `CHECKED_IN`; `NO_SHOW` from `CONFIRMED`, or from `CHECKED_IN` for a home visit only (the provider came and nobody was there; a patient who was checked in at the facility arrived). An appointment that is `IN_PROGRESS` is refused with `422`: completing the consultation finishes it.
       parameters:
         - $ref: "#/components/parameters/Id"
       requestBody:
@@ -2271,6 +2272,41 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/appointments/{id}/arrival:
+    post:
+      tags: [Appointments]
+      operationId: recordAppointmentArrival
+      summary: Record that the provider arrived at the patient's home
+      description: |
+        Only the assigned, current professional, for a `CONFIRMED` home visit (`HOME_VISIT`), from 60 minutes before the
+        start until 60 minutes after the end. The appointment becomes `CHECKED_IN` and the patient is notified once, with
+        no details. The arrival is the provider's own statement: no location is taken. A visit at the facility, another
+        state or another time gets `422`. Anyone who is not a professional gets `403`; another professional's
+        appointment is `404`. The consultation of a home visit can start only after this step.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The appointment, now `CHECKED_IN`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
   /api/v1/facilities/{facilityId}/appointments:
     get:
       tags: [Appointments]
@@ -2385,10 +2421,10 @@ paths:
       description: |
         Only the professional assigned to the appointment, verified and current, whose profession may document
         encounters. The appointment must be `CONFIRMED` or `CHECKED_IN`, from 15 minutes before its start until 4 hours
-        after its end. The patient, subject, provider and facility are copied from the appointment: the request has no
-        body. Asking again returns the same encounter (`200` instead of `201`). Other callers get `403` (not a
-        professional) or `404` (someone else's appointment). Completing the encounter does not change the appointment:
-        the outcome is still recorded with `recordAppointmentOutcome`.
+        after its end; a home visit must be `CHECKED_IN` (record the arrival first, `422` otherwise). Starting moves the
+        appointment to `IN_PROGRESS`. The patient, subject, provider and facility are copied from the appointment: the
+        request has no body. Asking again returns the same encounter (`200` instead of `201`). Other callers get `403`
+        (not a professional) or `404` (someone else's appointment). Completing the encounter completes the appointment.
       parameters:
         - $ref: "#/components/parameters/Id"
       responses:
@@ -2530,8 +2566,8 @@ paths:
       description: |
         Only the responsible professional, only while it is in progress, and only with at least one record. After this
         only amending records can be added.
-        The appointment is completed in the same step when it is still confirmed or checked in; an appointment that was
-        cancelled or expired meanwhile stays as it is (the audit entry says `UNCHANGED`).
+        The appointment is completed in the same step when it is `IN_PROGRESS` (or still confirmed or checked in); an
+        appointment that was cancelled or expired meanwhile stays as it is (the audit entry says `UNCHANGED`).
       parameters:
         - $ref: "#/components/parameters/Id"
       responses:
@@ -4288,7 +4324,10 @@ components:
           format: int64
     AppointmentStatus:
       type: string
-      enum: [PENDING_PROVIDER, CONFIRMED, CHECKED_IN, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+      enum: [PENDING_PROVIDER, CONFIRMED, CHECKED_IN, IN_PROGRESS, RESCHEDULE_REQUESTED, COMPLETED, NO_SHOW, CANCELLED, EXPIRED]
+      description: |
+        `CHECKED_IN` means the patient arrived (visit at the facility) or the provider arrived (home visit). `IN_PROGRESS` is set
+        by starting the consultation and left only by completing it.
     EquipmentModel:
       type: string
       enum: [PROVIDER_SUPPLIED, PATIENT_SUPPLIED, FACILITY_SUPPLIED]
@@ -4531,7 +4570,7 @@ components:
           format: uuid
         kind:
           type: string
-          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_REMINDER]
+          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_REMINDER]
         subjectType:
           type: string
           enum: [APPOINTMENT]

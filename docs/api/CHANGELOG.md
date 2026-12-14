@@ -31,6 +31,7 @@ mounted under `/api/v<N>`.
 | Appointments | `POST /api/v1/appointments/{id}/reschedule` | the patient who booked it (`Idempotency-Key` required) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule-request` | the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
+| Appointments | `POST /api/v1/appointments/{id}/arrival` | the assigned professional (home visits only) |
 | Appointments | `GET /api/v1/facilities/{facilityId}/appointments` | active staff of that facility; others get 404 |
 | Notifications | `GET /api/v1/notifications`, `POST …/{id}/read`, `POST …/read-all` | the signed-in person, their own entries only |
 | Encounters | `POST /api/v1/appointments/{id}/encounter`, `POST /api/v1/encounters/{id}/records`, `POST …/{id}/completion` | the responsible, current professional |
@@ -71,6 +72,20 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phase 4, slice D: home-visit steps
+
+- New endpoint: `POST /api/v1/appointments/{id}/arrival` (`recordAppointmentArrival`). The assigned professional records that they arrived
+  at the patient's home: a `CONFIRMED` home visit, from 60 minutes before the start until 60 minutes after the end. The appointment
+  becomes `CHECKED_IN` and the patient gets one notification, kind `APPOINTMENT_PROVIDER_ARRIVED` (new value, no text).
+- New appointment state `IN_PROGRESS`. Starting the consultation (`startEncounter`) sets it; completing the consultation completes the
+  appointment from it. Clients that list the statuses must accept the new value.
+- `startEncounter` for a home visit now needs the arrival first (`422` otherwise). A visit at the facility is unchanged.
+- While `IN_PROGRESS`, cancelling, asking for a new time, checking in and `recordAppointmentOutcome` answer `422`.
+- `recordAppointmentOutcome`: `NO_SHOW` is now also allowed from `CHECKED_IN` for a home visit (the provider came and nobody was there).
+  For a visit at the facility it is still refused.
+- Description fix: `startEncounter` said completing the encounter does not change the appointment; since slice B it completes it.
+- No location, travel or presence proof is recorded; the arrival is the provider's statement.
 
 ### Phase 4, slice C: prescriptions
 

@@ -315,8 +315,13 @@ public class AppointmentService {
 		Appointment a = repository.find(id).filter(x -> x.professionalId().equals(provider.professionalId()))
 				.orElseThrow(AppointmentService::notFound);
 		AppointmentStatus to = AppointmentStatus.valueOf(outcome);
-		if (!to.allowedFrom().contains(a.status())) {
-			throw new RuleViolation(to == AppointmentStatus.NO_SHOW && a.status() == AppointmentStatus.CHECKED_IN
+		if (a.status() == AppointmentStatus.IN_PROGRESS) {
+			throw new RuleViolation("The consultation is in progress. Complete it to finish the appointment.");
+		}
+		boolean patientArrived = to == AppointmentStatus.NO_SHOW && a.status() == AppointmentStatus.CHECKED_IN
+				&& a.mode() != ServiceMode.HOME_VISIT;
+		if (!to.allowedFrom().contains(a.status()) || patientArrived) {
+			throw new RuleViolation(patientArrived
 					? "A patient who arrived was checked in and cannot be marked as a no-show."
 					: "This appointment cannot be marked that way.");
 		}
@@ -359,6 +364,34 @@ public class AppointmentService {
 		if ("FACILITY".equals(by)) {
 			repository.enqueue(a.providerUserId(), NotificationKind.APPOINTMENT_CHECKED_IN, a.id(), now);
 		}
+		return done;
+	}
+
+	/**
+	 * The assigned professional records that they have arrived at the patient's home. Home visits only, from the
+	 * check-in window before the start until the same window after the end. The arrival is the provider's own statement:
+	 * no location is taken (docs/security/PHASE4D_THREAT_MODEL.md D1 to D3). The patient is told once, without details.
+	 */
+	@Transactional("appointmentsTx")
+	public AppointmentView recordArrival(UUID id) {
+		Actor actor = CurrentActor.require();
+		var provider = providers.require(actor, Permission.APPOINTMENT_MANAGE_ASSIGNED, true);
+		Appointment a = repository.find(id).filter(x -> x.professionalId().equals(provider.professionalId()))
+				.orElseThrow(AppointmentService::notFound);
+		Instant now = clock.instant();
+		if (a.mode() != ServiceMode.HOME_VISIT) {
+			throw new RuleViolation("Only a home visit records an arrival.");
+		}
+		if (a.status() != AppointmentStatus.CONFIRMED) {
+			throw new RuleViolation("Only a confirmed appointment can record an arrival.");
+		}
+		Duration window = Duration.ofMinutes(properties.checkInEarlyMinutes());
+		if (now.isBefore(a.startsAt().minus(window)) || !now.isBefore(a.endsAt().plus(window))) {
+			throw new RuleViolation("Arrival can be recorded from " + properties.checkInEarlyMinutes()
+					+ " minutes before the start until " + properties.checkInEarlyMinutes() + " minutes after the end.");
+		}
+		AppointmentView done = move(a, AppointmentStatus.CHECKED_IN, null, "PROVIDER", actor, "APPOINTMENT_PROVIDER_ARRIVED");
+		repository.enqueue(a.patientUserId(), NotificationKind.APPOINTMENT_PROVIDER_ARRIVED, a.id(), now);
 		return done;
 	}
 
