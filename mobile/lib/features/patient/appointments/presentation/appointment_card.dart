@@ -6,10 +6,19 @@ import '../../../../shared/models/appointment_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 
-/// One appointment in a list (designs 17 and 22): who, when, where, and the status as a chip.
+/// One appointment in a list (design one, screen 8): date and time with the status chip, then who and what, and
+/// optionally the two tinted actions (Reschedule, Cancel) of the design.
 class AppointmentCard extends StatelessWidget {
-  const AppointmentCard({super.key, required this.appointment, required this.onTap, this.forProvider = false});
+  const AppointmentCard({
+    super.key,
+    required this.appointment,
+    required this.onTap,
+    this.forProvider = false,
+    this.onReschedule,
+    this.onCancel,
+  });
 
   final Appointment appointment;
   final VoidCallback onTap;
@@ -17,57 +26,105 @@ class AppointmentCard extends StatelessWidget {
   /// The professional's list shows the patient's public reference instead of the professional's name.
   final bool forProvider;
 
+  /// Shown as tinted buttons under the card when given.
+  final VoidCallback? onReschedule;
+  final VoidCallback? onCancel;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final a = appointment;
     final theme = Theme.of(context);
     final title = forProvider ? l.patientReference(a.subject.publicId) : a.providerName;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AfyaSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SoftCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  InitialsAvatar(name: forProvider ? a.subject.publicId : a.providerName),
-                  const SizedBox(width: AfyaSpacing.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: theme.textTheme.titleSmall),
-                        Text('${a.family.label(l)} · ${a.mode.label(l)}', style: theme.textTheme.bodySmall),
-                      ],
+              Expanded(child: Text(Fmt.dayAndTime(context, a.startsAt), style: theme.textTheme.titleSmall)),
+              const SizedBox(width: AfyaSpacing.s),
+              StatusChip(label: a.status.label(l), tone: a.status.tone),
+            ],
+          ),
+          const SizedBox(height: AfyaSpacing.m - 4),
+          Row(
+            children: [
+              InitialsAvatar(name: forProvider ? a.subject.publicId : a.providerName, radius: 22),
+              const SizedBox(width: AfyaSpacing.m - 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    Text(
+                      '${a.family.label(l)} · ${a.mode.label(l)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
                     ),
-                  ),
-                  StatusChip(label: a.status.label(l), tone: a.status.tone),
-                ],
-              ),
-              const SizedBox(height: AfyaSpacing.s),
-              Row(
-                children: [
-                  const Icon(Icons.schedule, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(Fmt.dayAndTime(context, a.startsAt))),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.place_outlined, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(a.facilityName, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                ],
+                    Text(
+                      a.facilityName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(color: AfyaColors.inkHint),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
+          if (onReschedule != null || onCancel != null) ...[
+            const SizedBox(height: AfyaSpacing.m - 4),
+            Row(
+              children: [
+                if (onReschedule != null)
+                  Expanded(
+                    child: _TintButton(
+                      label: l.reschedule,
+                      onPressed: onReschedule!,
+                      background: AfyaColors.tintStrong,
+                      foreground: AfyaColors.primary,
+                    ),
+                  ),
+                if (onReschedule != null && onCancel != null) const SizedBox(width: AfyaSpacing.m - 4),
+                if (onCancel != null)
+                  Expanded(
+                    child: _TintButton(
+                      label: l.cancelShort,
+                      onPressed: onCancel!,
+                      background: AfyaColors.dangerTint,
+                      foreground: AfyaColors.danger,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
+    );
+  }
+}
+
+class _TintButton extends StatelessWidget {
+  const _TintButton({required this.label, required this.onPressed, required this.background, required this.foreground});
+
+  final String label;
+  final VoidCallback onPressed;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        minimumSize: const Size.fromHeight(44),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      child: Text(label),
     );
   }
 }

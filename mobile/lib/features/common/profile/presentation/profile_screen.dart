@@ -7,7 +7,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
+import '../../notifications/presentation/notifications_screen.dart';
+import '../../../patient/appointments/presentation/my_appointments_screen.dart';
+import '../../../patient/consultations/presentation/medical_records_screen.dart';
 import '../../emergency/presentation/emergency_screen.dart';
 import '../../registration/presentation/my_facilities_screen.dart';
 import '../../registration/presentation/professional_registration_screen.dart';
@@ -15,7 +19,7 @@ import '../../registration/presentation/professional_status_screen.dart';
 import 'consents_screen.dart';
 import 'dependants_screen.dart';
 
-/// The account menu (design 21). One screen for both areas: the patient sees their Patient ID, dependants and
+/// The account menu (design one, screen 12). One screen for both areas: the patient sees their Patient ID, dependants and
 /// privacy choices; a professional sees the status of their application and their facilities.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, required this.account, this.asProvider = false, this.onSwitchArea, this.switchLabel});
@@ -88,43 +92,54 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
-          if (patient != null && !asProvider)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AfyaSpacing.m),
-                child: Row(
-                  children: [
-                    const CircleAvatar(radius: 28, child: Icon(Icons.person_outline, size: 30)),
-                    const SizedBox(width: AfyaSpacing.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l.patientIdLabel, style: Theme.of(context).textTheme.labelMedium),
-                          SelectableText(patient.patientId, style: Theme.of(context).textTheme.titleMedium),
-                        ],
-                      ),
+          if (patient != null && !asProvider) ...[
+            const SizedBox(height: AfyaSpacing.s),
+            const Center(child: CircleIcon(Icons.person_outline, size: 88)),
+            const SizedBox(height: AfyaSpacing.m - 4),
+            Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: SelectableText(
+                      '${l.patientIdLabel}: ${patient.patientId}',
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                    IconButton(
-                      tooltip: l.copy,
-                      icon: const Icon(Icons.copy),
-                      onPressed: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        await Clipboard.setData(ClipboardData(text: patient.patientId));
-                        messenger.showSnackBar(SnackBar(content: Text(l.copied)));
-                      },
-                    ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    tooltip: l.copy,
+                    icon: const Icon(Icons.copy, size: 18, color: AfyaColors.primary),
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      await Clipboard.setData(ClipboardData(text: patient.patientId));
+                      messenger.showSnackBar(SnackBar(content: Text(l.copied)));
+                    },
+                  ),
+                ],
               ),
             ),
-          if (patient != null && !asProvider) ...[
             const SizedBox(height: AfyaSpacing.s),
             CardTile(
               leading: const Icon(Icons.badge_outlined),
               title: l.identityTitle,
               subtitle: l.identityHint,
               onTap: () => _showIdentity(context, ref),
+            ),
+            CardTile(
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: l.myAppointmentsTitle,
+              onTap: () => _push(context, const MyAppointmentsScreen()),
+            ),
+            CardTile(
+              leading: const Icon(Icons.folder_shared_outlined),
+              title: l.recordsTitle,
+              onTap: () => _push(context, const MedicalRecordsScreen()),
+            ),
+            CardTile(
+              leading: const NavIcon(icon: Icons.notifications_none),
+              title: l.notificationsTitle,
+              trailing: _UnreadBadge(count: ref.watch(inboxProvider).asData?.value.unread ?? 0),
+              onTap: () => _push(context, const NotificationsScreen()),
             ),
             CardTile(
               leading: const Icon(Icons.family_restroom),
@@ -184,14 +199,36 @@ class ProfileScreen extends ConsumerWidget {
           if (onSwitchArea != null && switchLabel != null)
             CardTile(leading: const Icon(Icons.swap_horiz), title: switchLabel!, onTap: onSwitchArea),
           const SizedBox(height: AfyaSpacing.m),
-          OutlinedButton.icon(
+          FilledButton.icon(
             onPressed: () => _signOut(context, ref),
+            style: FilledButton.styleFrom(backgroundColor: AfyaColors.dangerTint, foregroundColor: AfyaColors.danger),
             icon: const Icon(Icons.logout),
             label: Text(l.signOut),
           ),
           const SizedBox(height: AfyaSpacing.m),
           Center(child: Text(l.appName, style: Theme.of(context).textTheme.bodySmall)),
         ],
+      ),
+    );
+  }
+}
+
+/// Red count shown on the Notifications row; nothing when there is nothing unread.
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) return const Icon(Icons.chevron_right, color: AfyaColors.inkHint);
+    // Sized by its text (no alignment/min width): a ListTile trailing widget must not fill the tile.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: AfyaColors.badge, borderRadius: BorderRadius.circular(12)),
+      child: Text(
+        '$count',
+        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
       ),
     );
   }

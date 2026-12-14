@@ -9,6 +9,7 @@ import '../../../../shared/models/discovery_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../data/discovery_repository.dart';
 import '../data/location_service.dart';
@@ -44,6 +45,15 @@ class _FindScreenState extends ConsumerState<FindScreen> with SingleTickerProvid
   Future<SearchResult<FacilityResult>>? _facilities;
 
   @override
+  void initState() {
+    super.initState();
+    // Keeps the pill tabs in step when the lists are swiped.
+    _tabs.addListener(() {
+      if (!_tabs.indexIsChanging && mounted) setState(() {});
+    });
+  }
+
+  @override
   void dispose() {
     _tabs.dispose();
     _text.dispose();
@@ -51,14 +61,14 @@ class _FindScreenState extends ConsumerState<FindScreen> with SingleTickerProvid
   }
 
   DiscoveryQuery _query() => DiscoveryQuery(
-        place: _place!,
-        service: _service,
-        mode: _mode,
-        profession: _profession,
-        openNow: _openNow,
-        radiusKm: _radius,
-        text: _text.text,
-      );
+    place: _place!,
+    service: _service,
+    mode: _mode,
+    profession: _profession,
+    openNow: _openNow,
+    radiusKm: _radius,
+    text: _text.text,
+  );
 
   void _search() {
     if (_place == null) return;
@@ -88,11 +98,13 @@ class _FindScreenState extends ConsumerState<FindScreen> with SingleTickerProvid
       });
       _search();
     } else {
-      setState(() => _locationNote = switch (result.outcome) {
-            LocationOutcome.denied || LocationOutcome.deniedForever => l.locationDenied,
-            LocationOutcome.serviceOff => l.locationOff,
-            _ => l.locationUnavailable,
-          });
+      setState(
+        () => _locationNote = switch (result.outcome) {
+          LocationOutcome.denied || LocationOutcome.deniedForever => l.locationDenied,
+          LocationOutcome.serviceOff => l.locationOff,
+          _ => l.locationUnavailable,
+        },
+      );
     }
   }
 
@@ -107,13 +119,13 @@ class _FindScreenState extends ConsumerState<FindScreen> with SingleTickerProvid
   }
 
   static String _cityName(AppLocalizations l, String key) => switch (key) {
-        'dar' => l.cityDar,
-        'dodoma' => l.cityDodoma,
-        'arusha' => l.cityArusha,
-        'mwanza' => l.cityMwanza,
-        'mbeya' => l.cityMbeya,
-        _ => l.cityZanzibar,
-      };
+    'dar' => l.cityDar,
+    'dodoma' => l.cityDodoma,
+    'arusha' => l.cityArusha,
+    'mwanza' => l.cityMwanza,
+    'mbeya' => l.cityMbeya,
+    _ => l.cityZanzibar,
+  };
 
   Future<void> _filters() async {
     final l = AppLocalizations.of(context);
@@ -272,34 +284,104 @@ class _FindScreenState extends ConsumerState<FindScreen> with SingleTickerProvid
     return Scaffold(
       appBar: AppBar(
         title: Text(l.findTitle),
-        bottom: TabBar(controller: _tabs, tabs: [Tab(text: l.tabProviders), Tab(text: l.tabFacilities)]),
         actions: [
           IconButton(
             tooltip: l.filtersTitle,
             onPressed: _place == null ? null : _filters,
-            icon: Badge(isLabelVisible: hasFilters, child: const Icon(Icons.tune)),
+            icon: Badge(isLabelVisible: hasFilters, backgroundColor: AfyaColors.badge, child: const Icon(Icons.tune)),
           ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.m, AfyaSpacing.screen, AfyaSpacing.s),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ActionChip(
-                    avatar: const Icon(Icons.my_location, size: 18),
-                    label: Text(_placeLabel ?? l.choosePlace, overflow: TextOverflow.ellipsis),
-                    onPressed: _placeSheet,
+            padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.s, AfyaSpacing.screen, AfyaSpacing.s),
+            child: Semantics(
+              button: true,
+              label: _placeLabel ?? l.choosePlace,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: _placeSheet,
+                child: Container(
+                  height: 52,
+                  padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AfyaColors.hairline),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.search, color: AfyaColors.inkHint),
+                      const SizedBox(width: AfyaSpacing.s + 2),
+                      Expanded(
+                        child: Text(
+                          _placeLabel ?? l.choosePlace,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _placeLabel == null ? AfyaColors.inkHint : AfyaColors.ink),
+                        ),
+                      ),
+                      const Icon(Icons.my_location, size: 18, color: AfyaColors.primary),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
+          if (_place != null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.screen),
+              child: PillTabs(
+                labels: [l.tabProviders, l.tabFacilities],
+                selected: _tabs.index,
+                onSelected: (i) => _tabs.animateTo(i),
+              ),
+            ),
+            if (_tabs.index == 0)
+              SizedBox(
+                height: 56,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.screen, vertical: AfyaSpacing.s + 2),
+                  children: [
+                    for (final c in <Profession?>[
+                      null,
+                      Profession.medicalPractitioner,
+                      Profession.nurse,
+                      Profession.dentist,
+                      Profession.midwife,
+                      Profession.pharmacist,
+                      Profession.physiotherapist,
+                    ]) ...[
+                      ChoiceChip(
+                        showCheckmark: false,
+                        label: Text(c == null ? l.filterAll : c.label(l)),
+                        selected: _profession == c,
+                        labelStyle: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: _profession == c ? Colors.white : AfyaColors.ink,
+                        ),
+                        onSelected: (_) {
+                          setState(() => _profession = c);
+                          _search();
+                        },
+                      ),
+                      const SizedBox(width: AfyaSpacing.s),
+                    ],
+                  ],
+                ),
+              )
+            else
+              const SizedBox(height: AfyaSpacing.s),
+          ],
           Expanded(
             child: _place == null
-                ? _ChoosePlace(note: _locationNote, onDevice: _useDeviceLocation, onCity: _pickCity, cityName: _cityName)
+                ? _ChoosePlace(
+                    note: _locationNote,
+                    onDevice: _useDeviceLocation,
+                    onCity: _pickCity,
+                    cityName: _cityName,
+                  )
                 : TabBarView(
                     controller: _tabs,
                     children: [
@@ -402,7 +484,9 @@ class _ChoosePlace extends StatelessWidget {
         Wrap(
           spacing: AfyaSpacing.s,
           runSpacing: AfyaSpacing.s,
-          children: [for (final c in namedPlaces) ActionChip(label: Text(cityName(l, c.key)), onPressed: () => onCity(c))],
+          children: [
+            for (final c in namedPlaces) ActionChip(label: Text(cityName(l, c.key)), onPressed: () => onCity(c)),
+          ],
         ),
       ],
     );
@@ -469,32 +553,42 @@ class _ProviderTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final p = result;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProviderProfileScreen(provider: p))),
-        child: Padding(
-          padding: const EdgeInsets.all(AfyaSpacing.m),
-          child: Row(
-            children: [
-              InitialsAvatar(name: p.displayName, radius: 28),
-              const SizedBox(width: AfyaSpacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.displayName, style: Theme.of(context).textTheme.titleSmall),
-                    Text(p.profession.label(l)),
-                    Text('${p.facility.name} · ${Fmt.distance(context, p.facility.distanceKm)}',
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ],
+    void open() =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProviderProfileScreen(provider: p)));
+    return SoftCard(
+      onTap: open,
+      child: Row(
+        children: [
+          InitialsAvatar(name: p.displayName, radius: 28),
+          const SizedBox(width: AfyaSpacing.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.displayName, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(p.profession.label(l), style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft)),
+                Text(
+                  '${p.facility.name} · ${Fmt.distance(context, p.facility.distanceKm)}',
+                  style: theme.textTheme.labelSmall?.copyWith(color: AfyaColors.inkHint),
                 ),
-              ),
-              _OpenChip(p.facility.openNow),
-            ],
+                if (p.facility.openNow != null) ...[const SizedBox(height: 6), _OpenChip(p.facility.openNow)],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: AfyaSpacing.s),
+          FilledButton(
+            onPressed: open,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(64, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: const StadiumBorder(),
+            ),
+            child: Text(l.bookShort),
+          ),
+        ],
       ),
     );
   }
@@ -509,30 +603,33 @@ class _FacilityTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final f = result;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FacilityDetailScreen(facility: f))),
-        child: Padding(
-          padding: const EdgeInsets.all(AfyaSpacing.m),
-          child: Row(
-            children: [
-              const CircleAvatar(radius: 28, child: Icon(Icons.local_hospital_outlined)),
-              const SizedBox(width: AfyaSpacing.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(f.name, style: Theme.of(context).textTheme.titleSmall),
-                    Text('${f.type.label(l)} · ${Fmt.distance(context, f.distanceKm)}'),
-                    Text(f.addressText, style: Theme.of(context).textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  ],
+    return SoftCard(
+      onTap: () =>
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FacilityDetailScreen(facility: f))),
+      child: Row(
+        children: [
+          const CircleIcon(Icons.local_hospital_outlined, size: 56),
+          const SizedBox(width: AfyaSpacing.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(f.name, style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  '${f.type.label(l)} · ${Fmt.distance(context, f.distanceKm)}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
                 ),
-              ),
-              _OpenChip(f.openNow),
-            ],
+                Text(
+                  f.addressText,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AfyaColors.inkHint),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
-        ),
+          _OpenChip(f.openNow),
+        ],
       ),
     );
   }

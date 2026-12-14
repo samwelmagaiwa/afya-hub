@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
+import '../../../../shared/widgets/illustrations.dart';
+import '../../../../shared/widgets/language_switch.dart';
 
 /// Three intro slides (design 6). Static content, no network.
 class OnboardingScreen extends StatefulWidget {
@@ -26,13 +28,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final slides = [
-      (Icons.travel_explore, l.onboardTitle1, l.onboardBody1),
-      (Icons.event_available_outlined, l.onboardTitle2, l.onboardBody2),
-      (Icons.lock_outline, l.onboardTitle3, l.onboardBody3),
+      (IllustrationKind.search, l.onboardTitle1, l.onboardBody1),
+      (IllustrationKind.calendar, l.onboardTitle2, l.onboardBody2),
+      (IllustrationKind.shield, l.onboardTitle3, l.onboardBody3),
     ];
     final last = _page == slides.length - 1;
     return Scaffold(
       appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsets.only(left: AfyaSpacing.s),
+          child: Center(child: LanguageSwitch()),
+        ),
+        leadingWidth: 120,
         actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.skip))],
       ),
       body: SafeArea(
@@ -49,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          ExcludeSemantics(child: Icon(s.$1, size: 120, color: theme.colorScheme.primary)),
+                          Illustration(s.$1, height: 220),
                           const SizedBox(height: AfyaSpacing.l),
                           Text(s.$2, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
                           const SizedBox(height: AfyaSpacing.s),

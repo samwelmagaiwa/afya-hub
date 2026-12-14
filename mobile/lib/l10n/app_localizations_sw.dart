@@ -1619,4 +1619,82 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get previewCreateAction => 'Unda agizo';
+
+  @override
+  String get homeWelcomeBack => 'Karibu tena';
+
+  @override
+  String get homeHeroTitle => 'Safari yako ya afya inaanzia hapa';
+
+  @override
+  String get homeHeroAction => 'Weka miadi leo';
+
+  @override
+  String get actionBook => 'Weka miadi';
+
+  @override
+  String get actionLabResults => 'Matokeo ya maabara';
+
+  @override
+  String get actionRecords => 'Rekodi za matibabu';
+
+  @override
+  String get actionVirtual => 'Ushauri (mtandaoni)';
+
+  @override
+  String get homeFeatured => 'Huduma zilizoangaziwa';
+
+  @override
+  String get homeSupportTitle => 'Msaada wa afya saa 24';
+
+  @override
+  String get homeSupportText => 'Tupo kukusaidia kila wakati';
+
+  @override
+  String get recordsTitle => 'Rekodi za matibabu';
+
+  @override
+  String get recordsVisitsHint => 'Tazama ziara zilizopita';
+
+  @override
+  String get recordsPrescriptionsHint => 'Maagizo yako ya dawa';
+
+  @override
+  String get recordsLabHint => 'Vipimo na ripoti';
+
+  @override
+  String get recordsRadiology => 'Mionzi';
+
+  @override
+  String get recordsRadiologyHint => 'Ripoti za picha';
+
+  @override
+  String get labResultsSummary => 'Muhtasari wa matokeo';
+
+  @override
+  String get queueLiveUpdate => 'Hali ya foleni, moja kwa moja';
+
+  @override
+  String get filterAll => 'Wote';
+
+  @override
+  String get bookShort => 'Weka';
+
+  @override
+  String get stepTime => 'Chagua wakati';
+
+  @override
+  String get stepDetails => 'Maelezo yako';
+
+  @override
+  String get stepConfirm => 'Thibitisha';
+
+  @override
+  String get bookingNext => 'Hatua inayofuata';
+
+  @override
+  String get cancelShort => 'Ghairi';
+
+  @override
+  String get brandTagline => 'Huduma bora, afya bora';
 }

@@ -1630,4 +1630,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewCreateAction => 'Create prescription';
+
+  @override
+  String get homeWelcomeBack => 'Welcome back';
+
+  @override
+  String get homeHeroTitle => 'Your health journey starts here';
+
+  @override
+  String get homeHeroAction => 'Book an appointment today';
+
+  @override
+  String get actionBook => 'Book appointment';
+
+  @override
+  String get actionLabResults => 'Lab results';
+
+  @override
+  String get actionRecords => 'Medical records';
+
+  @override
+  String get actionVirtual => 'Consultation (virtual)';
+
+  @override
+  String get homeFeatured => 'Featured services';
+
+  @override
+  String get homeSupportTitle => '24/7 health support';
+
+  @override
+  String get homeSupportText => 'We are always here for you';
+
+  @override
+  String get recordsTitle => 'Medical records';
+
+  @override
+  String get recordsVisitsHint => 'View past visits';
+
+  @override
+  String get recordsPrescriptionsHint => 'Your prescriptions';
+
+  @override
+  String get recordsLabHint => 'Test results and reports';
+
+  @override
+  String get recordsRadiology => 'Radiology';
+
+  @override
+  String get recordsRadiologyHint => 'Imaging reports';
+
+  @override
+  String get labResultsSummary => 'Results summary';
+
+  @override
+  String get queueLiveUpdate => 'Live queue update';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get bookShort => 'Book';
+
+  @override
+  String get stepTime => 'Select time';
+
+  @override
+  String get stepDetails => 'Your details';
+
+  @override
+  String get stepConfirm => 'Confirm';
+
+  @override
+  String get bookingNext => 'Next step';
+
+  @override
+  String get cancelShort => 'Cancel';
+
+  @override
+  String get brandTagline => 'Better care, healthier you';
 }

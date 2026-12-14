@@ -17,7 +17,8 @@ class Fmt {
   static String time(BuildContext context, DateTime instant) => DateFormat.Hm(_locale(context)).format(toEat(instant));
 
   /// "Tue, 9 Dec 2026, 09:00"
-  static String dayAndTime(BuildContext context, DateTime instant) => '${day(context, instant)}, ${time(context, instant)}';
+  static String dayAndTime(BuildContext context, DateTime instant) =>
+      '${day(context, instant)}, ${time(context, instant)}';
 
   /// "09:00 - 09:30"
   static String range(BuildContext context, DateTime start, DateTime end) =>
@@ -31,12 +32,15 @@ class Fmt {
   static String weekday(BuildContext context, DateTime instant) =>
       DateFormat.E(_locale(context)).format(toEat(instant));
 
+  /// Short month ("Dec")
+  static String shortMonth(BuildContext context, DateTime instant) =>
+      DateFormat.MMM(_locale(context)).format(toEat(instant));
+
   /// Day of month ("9")
   static String dayOfMonth(DateTime instant) => toEat(instant).day.toString();
 
   /// "12.4 km" (the API already rounds to 0.1 km)
-  static String distance(BuildContext context, double km) =>
-      '${NumberFormat('0.0', _locale(context)).format(km)} km';
+  static String distance(BuildContext context, double km) => '${NumberFormat('0.0', _locale(context)).format(km)} km';
 
   /// `yyyy-MM-dd` for the API.
   static String apiDate(DateTime date) =>

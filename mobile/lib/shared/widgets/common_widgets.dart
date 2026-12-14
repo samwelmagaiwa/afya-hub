@@ -45,7 +45,10 @@ class InitialsAvatar extends StatelessWidget {
       child: CircleAvatar(
         radius: radius,
         backgroundColor: scheme.primaryContainer,
-        child: Text(_initials, style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
+        child: Text(
+          _initials,
+          style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }
@@ -109,15 +112,19 @@ class CardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        minVerticalPadding: AfyaSpacing.s,
-        leading: leading,
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right)),
-        onTap: onTap,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          minVerticalPadding: AfyaSpacing.s + 2,
+          iconColor: AfyaColors.ink,
+          leading: leading,
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: subtitle == null ? null : Text(subtitle!),
+          trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right, color: AfyaColors.inkHint)),
+          onTap: onTap,
+        ),
       ),
     );
   }
@@ -125,7 +132,13 @@ class CardTile extends StatelessWidget {
 
 /// Full-width primary button that shows a spinner while [busy] and cannot be pressed twice.
 class BusyButton extends StatelessWidget {
-  const BusyButton({super.key, required this.label, required this.onPressed, this.busy = false, this.destructive = false});
+  const BusyButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+    this.destructive = false,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -136,7 +149,9 @@ class BusyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return FilledButton(
-      style: destructive ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError) : null,
+      style: destructive
+          ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
+          : null,
       onPressed: busy ? null : onPressed,
       child: busy
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))

@@ -3115,6 +3115,162 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Unda agizo'**
   String get previewCreateAction;
+
+  /// No description provided for @homeWelcomeBack.
+  ///
+  /// In sw, this message translates to:
+  /// **'Karibu tena'**
+  String get homeWelcomeBack;
+
+  /// No description provided for @homeHeroTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Safari yako ya afya inaanzia hapa'**
+  String get homeHeroTitle;
+
+  /// No description provided for @homeHeroAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka miadi leo'**
+  String get homeHeroAction;
+
+  /// No description provided for @actionBook.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka miadi'**
+  String get actionBook;
+
+  /// No description provided for @actionLabResults.
+  ///
+  /// In sw, this message translates to:
+  /// **'Matokeo ya maabara'**
+  String get actionLabResults;
+
+  /// No description provided for @actionRecords.
+  ///
+  /// In sw, this message translates to:
+  /// **'Rekodi za matibabu'**
+  String get actionRecords;
+
+  /// No description provided for @actionVirtual.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ushauri (mtandaoni)'**
+  String get actionVirtual;
+
+  /// No description provided for @homeFeatured.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma zilizoangaziwa'**
+  String get homeFeatured;
+
+  /// No description provided for @homeSupportTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msaada wa afya saa 24'**
+  String get homeSupportTitle;
+
+  /// No description provided for @homeSupportText.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tupo kukusaidia kila wakati'**
+  String get homeSupportText;
+
+  /// No description provided for @recordsTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Rekodi za matibabu'**
+  String get recordsTitle;
+
+  /// No description provided for @recordsVisitsHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tazama ziara zilizopita'**
+  String get recordsVisitsHint;
+
+  /// No description provided for @recordsPrescriptionsHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo yako ya dawa'**
+  String get recordsPrescriptionsHint;
+
+  /// No description provided for @recordsLabHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipimo na ripoti'**
+  String get recordsLabHint;
+
+  /// No description provided for @recordsRadiology.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mionzi'**
+  String get recordsRadiology;
+
+  /// No description provided for @recordsRadiologyHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti za picha'**
+  String get recordsRadiologyHint;
+
+  /// No description provided for @labResultsSummary.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muhtasari wa matokeo'**
+  String get labResultsSummary;
+
+  /// No description provided for @queueLiveUpdate.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali ya foleni, moja kwa moja'**
+  String get queueLiveUpdate;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wote'**
+  String get filterAll;
+
+  /// No description provided for @bookShort.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka'**
+  String get bookShort;
+
+  /// No description provided for @stepTime.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua wakati'**
+  String get stepTime;
+
+  /// No description provided for @stepDetails.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo yako'**
+  String get stepDetails;
+
+  /// No description provided for @stepConfirm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha'**
+  String get stepConfirm;
+
+  /// No description provided for @bookingNext.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatua inayofuata'**
+  String get bookingNext;
+
+  /// No description provided for @cancelShort.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ghairi'**
+  String get cancelShort;
+
+  /// No description provided for @brandTagline.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma bora, afya bora'**
+  String get brandTagline;
 }
 
 class _AppLocalizationsDelegate

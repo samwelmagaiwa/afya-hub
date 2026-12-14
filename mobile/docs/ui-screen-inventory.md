@@ -3,10 +3,27 @@
 Source: the 26 design images in the user's untracked folder `mobile/designes of ui` (`design one.png`, `design 2.jpg` to
 `design 26.jpg`). That folder is not part of the repository and must never be committed.
 
-Every image is a different third-party UI kit (MNH Care, HealthPocket, Axel Health and others). They do not share one
-palette, so the app follows the project's own theme (`lib/shared/design_system/afya_theme.dart`, seed `#163A5C`) and
-mirrors the **layout, hierarchy, states and spacing** of each design, not its brand colours or logos. Photos, ratings,
-prices and other facts that the API does not return are **not drawn and not invented**.
+Every image is a different third-party UI kit (MNH Care, HealthPocket, Axel Health and others) with its own palette.
+The app follows **`design one.png` (MNH Care, blue)** for colours, shapes and the main patient flow, because it is the
+kit that matches the real flow (welcome, sign-in, home, find, doctor profile, three-step booking, booked, my appointments,
+profile). Its palette was measured from the image and lives in `lib/shared/design_system/afya_theme.dart` (`AfyaColors`:
+primary `#0450D6`, background `#F7FAFF`, ink `#0B1033`, success `#06AF64`, and so on); the shared pieces (logo, soft
+cards, hero banner, pill tabs, step indicator, flat 4-tab navigation) are in `lib/shared/widgets/design_widgets.dart`.
+Screens that exist only as layout from the *other* kits use design one's palette too, not their own.
+
+Pictures: the kits' photos and artwork are redrawn as flat vector illustrations in code
+(`lib/shared/widgets/illustrations.dart`: hospital scene on Welcome, a doctor on the Home banner, three onboarding
+pictures). No image files are shipped, so nothing is downloaded or licensed.
+
+Language: a Kiswahili / English switch (`lib/shared/widgets/language_switch.dart`) is on Welcome, Onboarding and Sign-in,
+before any account exists, and in Profile. The choice applies at once and is remembered between launches
+(`lib/core/storage/language_store.dart`, platform secure storage, one key holding `sw` or `en`). With no saved choice the
+app follows the device language (English or Swahili) and otherwise starts in Swahili. The choice is not yet sent to the
+server's `preferredLanguage`.
+
+Deliberate differences from the images: photos, ratings, prices and other facts the API does not return are **not drawn
+and not invented** (a drawn banner and initials stand in for photos); the design's in-app password, OTP and social-login
+fields are **not built** (Keycloak hosts credentials); the font is the platform's Roboto, not the kits' typeface.
 
 How to read the status column:
 
@@ -267,8 +284,11 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
   appointments, find (place chooser, provider results), provider profile, booking with a chosen time, notifications,
   profile, More and a layout-only screen were opened and compared with designs 15 and 21. Structure matches (date strip,
   time chips, who-is-it-for, confirm summary, quick-action grid, upcoming card). Deliberate differences: no photos,
-  ratings, prices, coupons or video/audio types, and the colours follow the project theme. The check found one real
-  defect, day chips overflowing with long Swahili weekday names; fixed and covered by a test.
-- Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
+  ratings, prices, coupons or video/audio types, and the font is Roboto. After the restyle to design one, the emulator showed home,
+  find, provider profile, the three booking steps and my appointments matching design one's layout and colours. The checks
+  found two real defects, both fixed and covered by tests: day chips overflowing with long Swahili weekday names, and the
+  profile screen rendering blank because of an unbounded unread badge in a list tile.
+- Not checked on the emulator after the restyle: welcome, sign-in (widget tests only, at 360x640 and 1.6x text), notifications,
+  appointment details, visit history and the provider area. Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
   physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
   detail screens that need a deeper tap path (appointment details, visit history, nursing, registration).

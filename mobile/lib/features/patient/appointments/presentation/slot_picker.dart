@@ -17,13 +17,7 @@ const slotWindowDays = 14;
 /// Shows the open slots of one provider as a day strip and time chips (designs 14 and 15). Used for booking and
 /// for rescheduling. The chosen slot goes up through [onSelected]; nothing is sent from here.
 class SlotPicker extends ConsumerStatefulWidget {
-  const SlotPicker({
-    super.key,
-    required this.providerId,
-    required this.onSelected,
-    this.facilityId,
-    this.mode,
-  });
+  const SlotPicker({super.key, required this.providerId, required this.onSelected, this.facilityId, this.mode});
 
   final String providerId;
   final String? facilityId;
@@ -47,7 +41,9 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
 
   Future<List<OpenSlot>> _load() {
     final now = DateTime.now().toUtc();
-    return ref.read(discoveryRepositoryProvider).slots(
+    return ref
+        .read(discoveryRepositoryProvider)
+        .slots(
           widget.providerId,
           from: now,
           to: now.add(const Duration(days: slotWindowDays)),
@@ -57,11 +53,11 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
   }
 
   void _retry() => setState(() {
-        _future = _load();
-        _day = null;
-        _slot = null;
-        widget.onSelected(null);
-      });
+    _future = _load();
+    _day = null;
+    _slot = null;
+    widget.onSelected(null);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +89,7 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
             Text(Fmt.month(context, selectedDay), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AfyaSpacing.s),
             SizedBox(
-              height: 84,
+              height: 96,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: days.length,
@@ -101,7 +97,6 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
                 itemBuilder: (context, i) {
                   final d = days[i];
                   final selected = d == selectedDay;
-                  final scheme = Theme.of(context).colorScheme;
                   return Semantics(
                     button: true,
                     selected: selected,
@@ -117,8 +112,9 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
                         width: 76,
                         padding: const EdgeInsets.symmetric(vertical: AfyaSpacing.s, horizontal: 4),
                         decoration: BoxDecoration(
-                          color: selected ? scheme.primary : scheme.surfaceContainerHighest,
+                          color: selected ? AfyaColors.primary : Colors.white,
                           borderRadius: BorderRadius.circular(AfyaSpacing.radius),
+                          border: Border.all(color: selected ? AfyaColors.primary : AfyaColors.hairline),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -130,15 +126,20 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
                               child: Text(
                                 Fmt.weekday(context, d),
                                 maxLines: 1,
-                                style: TextStyle(color: selected ? scheme.onPrimary : scheme.onSurfaceVariant),
+                                style: TextStyle(color: selected ? Colors.white : AfyaColors.inkSoft),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               Fmt.dayOfMonth(d),
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: selected ? scheme.onPrimary : scheme.onSurface,
-                                  ),
+                                color: selected ? Colors.white : AfyaColors.ink,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              Fmt.shortMonth(context, d),
+                              style: TextStyle(fontSize: 11, color: selected ? Colors.white70 : AfyaColors.inkHint),
                             ),
                           ],
                         ),
@@ -157,6 +158,18 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
               children: [
                 for (final s in daySlots)
                   ChoiceChip(
+                    showCheckmark: false,
+                    backgroundColor: Colors.white,
+                    selectedColor: AfyaColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: _slot?.id == s.id ? AfyaColors.primary : AfyaColors.hairline),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    labelStyle: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: _slot?.id == s.id ? Colors.white : AfyaColors.ink,
+                    ),
                     label: Text(
                       several
                           ? '${Fmt.time(context, s.startsAt)} · ${s.mode.label(l)} · ${s.facilityName}'

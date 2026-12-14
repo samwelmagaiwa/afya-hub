@@ -6,6 +6,7 @@ import '../core/config/app_config.dart';
 import '../core/network/api_client.dart';
 import '../core/security/app_auth_gateway.dart';
 import '../core/security/session.dart';
+import '../core/storage/language_store.dart';
 import '../core/storage/token_store.dart';
 import '../features/common/notifications/data/notification_repository.dart';
 import '../features/common/profile/data/account_repository.dart';
@@ -69,12 +70,33 @@ class SessionStatusNotifier extends Notifier<SessionStatus> {
 
 final sessionStatusProvider = NotifierProvider<SessionStatusNotifier, SessionStatus>(SessionStatusNotifier.new);
 
-/// The language the person chose; null follows the device and falls back to Swahili.
+/// Where the chosen language is kept between launches.
+final languageStoreProvider = Provider<LanguageStore>((ref) => SecureLanguageStore());
+
+/// The language the person chose; null follows the device and falls back to Swahili. A saved choice is loaded when
+/// the app starts, and every new choice is saved. A storage failure never stops the language from changing now.
 class LocaleNotifier extends Notifier<Locale?> {
   @override
-  Locale? build() => null;
+  Locale? build() {
+    _restore();
+    return null;
+  }
 
-  void choose(Locale? locale) => state = locale;
+  Future<void> _restore() async {
+    try {
+      final saved = await ref.read(languageStoreProvider).read();
+      // A choice made while this was loading wins over the saved one.
+      if ((saved == 'sw' || saved == 'en') && state == null) state = Locale(saved!);
+    } on Object {
+      // Unreadable storage: keep following the device.
+    }
+  }
+
+  void choose(Locale? locale) {
+    state = locale;
+    if (locale == null) return;
+    ref.read(languageStoreProvider).write(locale.languageCode).catchError((Object _) {});
+  }
 }
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(LocaleNotifier.new);
@@ -89,10 +111,10 @@ class AccountContext {
   final Professional? professional;
 
   UserArea get area => areaForAccount(
-        hasPatientRecord: patient != null,
-        professionalStatusKnown: professional != null,
-        professionalVerified: professional?.bookable ?? false,
-      );
+    hasPatientRecord: patient != null,
+    professionalStatusKnown: professional != null,
+    professionalVerified: professional?.bookable ?? false,
+  );
 }
 
 final accountContextProvider = FutureProvider<AccountContext>((ref) async {

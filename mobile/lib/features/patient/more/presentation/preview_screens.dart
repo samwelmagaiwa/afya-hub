@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/preview_widgets.dart';
 
 // Layout-only screens. Each one draws a design that has no backend yet. They make no network calls, hold no
@@ -24,7 +25,10 @@ class HealthSurveyPreview extends StatelessWidget {
         Text(l.previewSurveyHeight, style: theme.textTheme.titleLarge),
         const SizedBox(height: AfyaSpacing.m),
         SegmentedButton<int>(
-          segments: const [ButtonSegment(value: 0, label: Text('cm')), ButtonSegment(value: 1, label: Text('ft'))],
+          segments: const [
+            ButtonSegment(value: 0, label: Text('cm')),
+            ButtonSegment(value: 1, label: Text('ft')),
+          ],
           selected: const {0},
           onSelectionChanged: null,
         ),
@@ -82,39 +86,95 @@ class HealthSummaryPreview extends StatelessWidget {
           ],
         ),
         SectionHeader(l.catMedical),
-        for (final c in [l.medConditions, l.medAllergies, l.medMedications, l.medVaccinations, l.medFamily, l.medSurgery])
-          Card(child: ListTile(title: Text(c), trailing: const Skeleton(width: 28, height: 14))),
+        for (final c in [
+          l.medConditions,
+          l.medAllergies,
+          l.medMedications,
+          l.medVaccinations,
+          l.medFamily,
+          l.medSurgery,
+        ])
+          Card(
+            child: ListTile(title: Text(c), trailing: const Skeleton(width: 28, height: 14)),
+          ),
       ],
     );
   }
 }
 
-/// Lab results list and one result with its range (designs 8 and 20).
+/// Lab results (design one, screen 10): one result card with its status, the results table and the download button.
+/// Values are bars, never numbers: nothing here is data.
 class LabResultsPreview extends StatelessWidget {
   const LabResultsPreview({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return PreviewScaffold(
       title: l.previewLabTitle,
+      bottom: FilledButton.icon(
+        onPressed: null,
+        icon: const Icon(Icons.download_outlined),
+        label: Text(l.previewDownloadReport),
+      ),
       children: [
-        Wrap(
-          spacing: AfyaSpacing.s,
-          children: [
-            for (final p in [l.period1d, l.period1w, l.period1m, l.period1y])
-              ChoiceChip(label: Text(p), selected: p == l.period1w, onSelected: null),
-          ],
-        ),
-        const SizedBox(height: AfyaSpacing.m),
-        for (var i = 0; i < 3; i++)
-          SkeletonCard(
-            title: l.previewLabResult,
-            leading: const Icon(Icons.science_outlined),
-            trailing: StatusChip(label: l.previewStatus),
+        SoftCard(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.previewLabResult, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 6),
+                    const Skeleton(width: 130),
+                  ],
+                ),
+              ),
+              StatusChip(label: l.previewStatus, tone: Tone.success),
+            ],
           ),
-        const SizedBox(height: AfyaSpacing.s),
-        OutlinedButton(onPressed: null, child: Text(l.previewDownloadReport)),
+        ),
+        SectionHeader(l.labResultsSummary),
+        SoftCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const Divider(height: AfyaSpacing.l),
+                Row(
+                  children: [
+                    const Skeleton(width: 110),
+                    const Spacer(),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: const [Skeleton(width: 64), SizedBox(height: 6), Skeleton(width: 84, height: 10)],
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Imaging reports (design one, records tile "Radiology").
+class RadiologyPreview extends StatelessWidget {
+  const RadiologyPreview({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return PreviewScaffold(
+      title: l.recordsRadiology,
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          SkeletonCard(title: l.recordsRadiology, leading: const CircleIcon(Icons.hub_outlined, size: 44)),
+          const SizedBox(height: AfyaSpacing.s),
+        ],
       ],
     );
   }
@@ -214,16 +274,28 @@ class TelehealthPreview extends StatelessWidget {
       children: [
         Container(
           height: 260,
-          decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(AfyaSpacing.radius)),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AfyaSpacing.radius),
+          ),
           child: const Center(child: Icon(Icons.videocam_outlined, size: 64)),
         ),
         const SizedBox(height: AfyaSpacing.m),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            for (final i in [Icons.mic_none, Icons.videocam_outlined, Icons.cameraswitch_outlined, Icons.chat_bubble_outline])
+            for (final i in [
+              Icons.mic_none,
+              Icons.videocam_outlined,
+              Icons.cameraswitch_outlined,
+              Icons.chat_bubble_outline,
+            ])
               CircleAvatar(radius: 26, child: Icon(i)),
-            CircleAvatar(radius: 26, backgroundColor: scheme.error, child: Icon(Icons.call_end, color: scheme.onError)),
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: scheme.error,
+              child: Icon(Icons.call_end, color: scheme.onError),
+            ),
           ],
         ),
         SectionHeader(l.previewChatTitle),
@@ -237,7 +309,8 @@ class TelehealthPreview extends StatelessWidget {
   }
 }
 
-/// Queue status and "now it's your turn" (design 26, patient side).
+/// Queue status (design one, screen 9; design 26): a blue live-update header, the big number, who is being served and
+/// the progress dots. Numbers are placeholders ("- - -"): there is no queue in the API.
 class QueuePreview extends StatelessWidget {
   const QueuePreview({super.key});
 
@@ -248,26 +321,78 @@ class QueuePreview extends StatelessWidget {
     return PreviewScaffold(
       title: l.previewQueueTitle,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AfyaSpacing.l),
-            child: Column(
-              children: [
-                Text(l.previewQueueNumber, style: theme.textTheme.labelLarge),
-                Text('— — —', style: theme.textTheme.displaySmall),
-                const SizedBox(height: AfyaSpacing.s),
-                Text(l.previewQueueNowServing),
-                const SizedBox(height: AfyaSpacing.m),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [for (var i = 0; i < 5; i++) const Padding(padding: EdgeInsets.all(3), child: Icon(Icons.circle_outlined, size: 14))],
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                color: AfyaColors.primaryDeep,
+                padding: const EdgeInsets.all(AfyaSpacing.m),
+                child: Row(
+                  children: [
+                    const CircleIcon(
+                      Icons.monitor_heart_outlined,
+                      size: 40,
+                      background: Color(0x33FFFFFF),
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: AfyaSpacing.m - 4),
+                    Text(l.queueLiveUpdate, style: theme.textTheme.titleSmall?.copyWith(color: Colors.white)),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Container(
+                width: double.infinity,
+                color: AfyaColors.tint,
+                padding: const EdgeInsets.symmetric(vertical: AfyaSpacing.l),
+                child: Column(
+                  children: [
+                    Text(
+                      '— — —',
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: AfyaColors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(l.previewQueueNumber, style: theme.textTheme.titleMedium?.copyWith(color: AfyaColors.primary)),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: AfyaSpacing.s),
-        SkeletonCard(title: l.previewYourTurn, leading: const Icon(Icons.meeting_room_outlined)),
+        const SizedBox(height: AfyaSpacing.l),
+        Center(child: Text(l.previewQueueNowServing, style: theme.textTheme.titleMedium)),
+        const SizedBox(height: AfyaSpacing.m),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < 2 ? AfyaColors.primary : Colors.white,
+                  border: Border.all(color: i < 3 ? AfyaColors.primary : AfyaColors.hairline, width: 2),
+                ),
+                child: i < 2 ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+              ),
+              if (i < 3) Container(width: 28, height: 2, color: i < 2 ? AfyaColors.primary : AfyaColors.hairline),
+            ],
+          ],
+        ),
+        const SizedBox(height: AfyaSpacing.l),
+        Container(
+          padding: const EdgeInsets.all(AfyaSpacing.m),
+          decoration: BoxDecoration(color: AfyaColors.field, borderRadius: BorderRadius.circular(14)),
+          child: Text(
+            l.previewYourTurn,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.primary),
+          ),
+        ),
       ],
     );
   }
@@ -297,12 +422,20 @@ class CreatePrescriptionPreview extends StatelessWidget {
         ),
         const SizedBox(height: AfyaSpacing.m),
         SegmentedButton<int>(
-          segments: [ButtonSegment(value: 0, label: Text(l.foodBefore)), ButtonSegment(value: 1, label: Text(l.foodAfter))],
+          segments: [
+            ButtonSegment(value: 0, label: Text(l.foodBefore)),
+            ButtonSegment(value: 1, label: Text(l.foodAfter)),
+          ],
           selected: const {0},
           onSelectionChanged: null,
         ),
         const SizedBox(height: AfyaSpacing.m),
-        TextField(enabled: false, minLines: 2, maxLines: 3, decoration: InputDecoration(labelText: l.fieldNoteOptional)),
+        TextField(
+          enabled: false,
+          minLines: 2,
+          maxLines: 3,
+          decoration: InputDecoration(labelText: l.fieldNoteOptional),
+        ),
         const SizedBox(height: AfyaSpacing.s),
         TextButton.icon(onPressed: null, icon: const Icon(Icons.add), label: Text(l.previewAnotherMedicine)),
       ],

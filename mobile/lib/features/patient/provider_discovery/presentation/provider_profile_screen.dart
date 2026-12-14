@@ -6,10 +6,11 @@ import '../../../../shared/models/discovery_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/design_widgets.dart';
 import '../../appointments/presentation/booking_screen.dart';
 
-/// A provider found through search (design 12). The API gives a name, a profession, a role and the facility, so
-/// that is all that is shown: there are no photos, ratings, reviews, experience or prices to display.
+/// A provider found through search (design one, screen 5). The API gives a name, a profession, a role and the
+/// facility, so that is all that is shown: there are no photos, ratings, reviews, experience or prices to display.
 class ProviderProfileScreen extends StatelessWidget {
   const ProviderProfileScreen({super.key, required this.provider});
 
@@ -20,33 +21,89 @@ class ProviderProfileScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final p = provider;
     final theme = Theme.of(context);
+    final open = p.facility.openNow;
     return Scaffold(
-      appBar: AppBar(title: Text(l.providerProfileTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        title: Text(
+          l.providerProfileTitle,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(AfyaSpacing.screen),
+        padding: EdgeInsets.zero,
         children: [
-          Center(child: InitialsAvatar(name: p.displayName, radius: 44)),
-          const SizedBox(height: AfyaSpacing.m),
-          Text(p.displayName, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
-          Text(p.profession.label(l), textAlign: TextAlign.center),
-          if (p.roleAtFacility != null) Text(p.roleAtFacility!, textAlign: TextAlign.center),
-          const SizedBox(height: AfyaSpacing.s),
-          Center(child: StatusChip(label: l.verifiedProfessional, tone: Tone.success)),
-          SectionHeader(l.providerWorksAt),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AfyaSpacing.m),
+          Container(
+            height: 250,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+              ),
+            ),
+            alignment: Alignment.bottomCenter,
+            padding: const EdgeInsets.only(bottom: 44),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: InitialsAvatar(name: p.displayName, radius: 48),
+            ),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -28),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.l, AfyaSpacing.screen, AfyaSpacing.l),
+              decoration: const BoxDecoration(
+                color: AfyaColors.background,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LabeledValue(label: l.labelFacility, value: p.facility.name),
-                  LabeledValue(label: l.labelAddress, value: p.facility.addressText),
-                  LabeledValue(label: l.labelDistance, value: Fmt.distance(context, p.facility.distanceKm)),
-                  if (p.facility.openNow != null)
-                    StatusChip(
-                      label: p.facility.openNow! ? l.openNow : l.closedNow,
-                      tone: p.facility.openNow! ? Tone.success : Tone.neutral,
+                  Text(p.displayName, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+                  const SizedBox(height: 2),
+                  Text(
+                    p.profession.label(l),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
+                  ),
+                  if (p.roleAtFacility != null)
+                    Text(
+                      p.roleAtFacility!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
                     ),
+                  const SizedBox(height: AfyaSpacing.m - 4),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AfyaSpacing.s,
+                    runSpacing: AfyaSpacing.s,
+                    children: [
+                      StatusChip(label: l.verifiedProfessional, tone: Tone.success),
+                      if (open != null)
+                        StatusChip(label: open ? l.openNow : l.closedNow, tone: open ? Tone.success : Tone.neutral),
+                    ],
+                  ),
+                  const SizedBox(height: AfyaSpacing.l),
+                  StatRow(
+                    items: [
+                      (Fmt.distance(context, p.facility.distanceKm), l.labelDistance),
+                      (p.profession.label(l), l.filterProfession),
+                    ],
+                  ),
+                  SectionHeader(l.providerWorksAt),
+                  SoftCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LabeledValue(label: l.labelFacility, value: p.facility.name),
+                        LabeledValue(label: l.labelAddress, value: p.facility.addressText),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

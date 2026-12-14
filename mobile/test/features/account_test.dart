@@ -4,6 +4,8 @@ import 'package:afya_hub/app/afya_root.dart';
 import 'package:afya_hub/app/providers.dart';
 import 'package:afya_hub/core/security/session.dart';
 import 'package:afya_hub/core/storage/token_store.dart';
+import 'package:afya_hub/features/common/authentication/presentation/sign_in_screen.dart';
+import 'package:afya_hub/features/common/authentication/presentation/welcome_screen.dart';
 import 'package:afya_hub/features/common/notifications/presentation/notifications_screen.dart';
 import 'package:afya_hub/features/common/profile/presentation/consents_screen.dart';
 import 'package:afya_hub/features/common/profile/presentation/dependants_screen.dart';
@@ -205,6 +207,27 @@ void main() {
     });
   });
 
+  group('Signed-out screens fit a small phone and large text', () {
+    for (final scale in [1.0, 1.6]) {
+      testWidgets('welcome and sign-in do not overflow at 360x640, text x$scale', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpScreen(tester, const WelcomeScreen(), FakeBackend());
+        tester.view.physicalSize = const Size(360, 640);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Get started'), findsOneWidget);
+        await pumpScreen(tester, const SignInScreen(), FakeBackend());
+        tester.view.physicalSize = const Size(360, 640);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(find.text('Sign in'), 100, scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Sign in'), findsWidgets);
+      });
+    }
+  });
+
   group('Gate after sign-in', () {
     Future<void> pumpRoot(WidgetTester tester, FakeBackend backend, {AuthTokens? stored}) async {
       await initializeDateFormatting();
@@ -260,6 +283,21 @@ void main() {
       expect(find.text('Appointments'), findsWidgets);
       expect(find.text('2'), findsWidgets);
       expect(find.text('Patient ID: PTZ-ABCDE-FGHJK'), findsOneWidget);
+    });
+
+    testWidgets('the Profile tab lists the account menu with the unread count', (tester) async {
+      final backend = account(patient: true);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+      await tester.pumpAndSettle();
+      expect(find.text('Patient ID: PTZ-ABCDE-FGHJK'), findsOneWidget);
+      expect(find.text('My appointments'), findsOneWidget);
+      expect(find.text('Medical records'), findsOneWidget);
+      expect(find.text('Dependants'), findsOneWidget);
+      // The unread count from the inbox is shown on the Notifications row.
+      expect(find.text('2'), findsWidgets);
+      await tester.ensureVisible(find.text('Sign out'));
+      expect(find.text('Sign out'), findsOneWidget);
     });
 
     testWidgets('someone with neither record is asked how they want to register', (tester) async {

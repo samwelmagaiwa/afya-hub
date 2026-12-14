@@ -40,7 +40,9 @@ class _Tokens implements AccessTokenSource {
 
 class _Store implements TokenStore {
   @override
-  Future<AuthTokens?> read() async => const AuthTokens(accessToken: 'preview');
+  // flutter build ... --dart-define=PREVIEW_SIGNED_OUT=true shows the welcome screen instead of the signed-in area.
+  Future<AuthTokens?> read() async =>
+      const bool.fromEnvironment('PREVIEW_SIGNED_OUT') ? null : const AuthTokens(accessToken: 'preview');
 
   @override
   Future<void> write(AuthTokens tokens) async {}

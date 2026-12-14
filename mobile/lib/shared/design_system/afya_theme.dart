@@ -1,56 +1,194 @@
 import 'package:flutter/material.dart';
 
-/// App-wide visual design. Colors come from a single seed so patient and provider areas look the same.
+/// Colours measured from the MNH Care design (`design one.png`): royal blue primary, soft blue tints, white cards.
+class AfyaColors {
+  const AfyaColors._();
+
+  /// Buttons, selected chips, active navigation, links.
+  static const Color primary = Color(0xFF0450D6);
+
+  /// Darker end of the hero gradient and the queue header.
+  static const Color primaryDeep = Color(0xFF024AD2);
+
+  /// Lighter end of the hero gradient.
+  static const Color primaryBright = Color(0xFF0266D6);
+
+  /// Icon circles on the quick-action grid and record tiles.
+  static const Color iconCircle = Color(0xFFD6E4FE);
+
+  /// Soft blue panels (booked summary, queue number, featured banner).
+  static const Color tint = Color(0xFFEAF2FE);
+  static const Color tintStrong = Color(0xFFDEEAFE);
+
+  /// Screen background and card/field fill.
+  static const Color background = Color(0xFFF7FAFF);
+  static const Color field = Color(0xFFF2F6FE);
+  static const Color hairline = Color(0xFFE2E9F8);
+
+  /// Text.
+  static const Color ink = Color(0xFF0B1033);
+  static const Color inkSoft = Color(0xFF4A5780);
+  static const Color inkHint = Color(0xFF8F98B8);
+
+  /// Status and accents.
+  static const Color success = Color(0xFF06AF64);
+  static const Color successTint = Color(0xFFD3F0DE);
+  static const Color successInk = Color(0xFF14804A);
+  static const Color warningTint = Color(0xFFFFF0DB);
+  static const Color warningInk = Color(0xFFC77700);
+  static const Color star = Color(0xFFF99E11);
+  static const Color danger = Color(0xFFD80609);
+  static const Color dangerTint = Color(0xFFFCE9EE);
+  static const Color badge = Color(0xFFFC3F3D);
+}
+
+/// App-wide visual design. Patient and provider areas share it.
 ThemeData buildAfyaTheme() {
-  const seed = Color(0xFF163A5C);
-  final scheme = ColorScheme.fromSeed(seedColor: seed);
+  final base = ColorScheme.fromSeed(seedColor: AfyaColors.primary, surface: Colors.white);
+  final scheme = base.copyWith(
+    primary: AfyaColors.primary,
+    onPrimary: Colors.white,
+    primaryContainer: AfyaColors.iconCircle,
+    onPrimaryContainer: AfyaColors.primary,
+    secondaryContainer: AfyaColors.tintStrong,
+    onSecondaryContainer: AfyaColors.primary,
+    surface: Colors.white,
+    onSurface: AfyaColors.ink,
+    onSurfaceVariant: AfyaColors.inkSoft,
+    surfaceContainerLowest: AfyaColors.field,
+    surfaceContainerLow: AfyaColors.tint,
+    surfaceContainer: AfyaColors.tint,
+    surfaceContainerHigh: AfyaColors.tintStrong,
+    surfaceContainerHighest: AfyaColors.field,
+    outline: AfyaColors.inkHint,
+    outlineVariant: AfyaColors.hairline,
+    error: AfyaColors.danger,
+    onError: Colors.white,
+  );
+  const radius = AfyaSpacing.radius;
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  final textTheme = ThemeData(
+    brightness: Brightness.light,
+    useMaterial3: true,
+  ).textTheme.apply(bodyColor: AfyaColors.ink, displayColor: AfyaColors.ink);
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    scaffoldBackgroundColor: AfyaColors.background,
+    textTheme: textTheme.copyWith(
+      headlineMedium: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+      headlineSmall: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+      titleLarge: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      titleMedium: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      titleSmall: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    ),
     appBarTheme: AppBarTheme(
       centerTitle: true,
-      backgroundColor: scheme.surface,
+      backgroundColor: AfyaColors.background,
+      surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
+      titleTextStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AfyaColors.ink),
     ),
     // Every tappable control is at least 48 logical pixels high.
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: shape,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        disabledBackgroundColor: AfyaColors.hairline,
+        disabledForegroundColor: AfyaColors.inkHint,
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: shape,
+        foregroundColor: AfyaColors.primary,
+        side: const BorderSide(color: AfyaColors.hairline),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ),
     ),
-    // Shapes shared by the designs: soft cards, rounded fields, pill chips.
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: AfyaColors.primary,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    // Shapes shared by the designs: white cards with a hairline and a very soft shadow, rounded fields, pill chips.
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: scheme.surface,
+      color: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AfyaSpacing.radius),
-        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(radius),
+        side: const BorderSide(color: AfyaColors.hairline),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surfaceContainerLowest,
+      fillColor: AfyaColors.field,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AfyaSpacing.radius),
-        borderSide: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AfyaColors.hairline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AfyaSpacing.radius),
-        borderSide: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AfyaColors.hairline),
       ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AfyaColors.primary, width: 1.5),
+      ),
+      hintStyle: const TextStyle(color: AfyaColors.inkHint),
       contentPadding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m, vertical: AfyaSpacing.m),
     ),
+    // The design's bottom bar is flat: icon over label, the active destination in blue, no indicator pill.
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: scheme.surface,
-      indicatorColor: scheme.primaryContainer,
-      height: 68,
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: Colors.transparent,
+      height: 64,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? AfyaColors.primary : AfyaColors.inkHint,
+          size: 24,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 11,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? AfyaColors.primary : AfyaColors.inkHint,
+        ),
+      ),
     ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
-      side: BorderSide(color: scheme.outlineVariant),
+      side: const BorderSide(color: AfyaColors.hairline),
+      backgroundColor: AfyaColors.field,
+      selectedColor: AfyaColors.primary,
+      labelStyle: const TextStyle(color: AfyaColors.ink, fontWeight: FontWeight.w500),
+      secondaryLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+      checkmarkColor: Colors.white,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: AfyaColors.field,
+        foregroundColor: AfyaColors.inkSoft,
+        selectedBackgroundColor: AfyaColors.primary,
+        selectedForegroundColor: Colors.white,
+        side: const BorderSide(color: AfyaColors.hairline),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: AfyaColors.hairline, space: 1),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: AfyaColors.primary,
+      unselectedLabelColor: AfyaColors.inkHint,
+      indicatorColor: AfyaColors.primary,
+      dividerColor: AfyaColors.hairline,
+      labelStyle: TextStyle(fontWeight: FontWeight.w700),
     ),
   );
 }
@@ -75,19 +213,18 @@ class AfyaSpacing {
 /// Meaning of a colour, never the only signal: chips also carry text.
 enum Tone { neutral, success, warning, danger, info }
 
-/// Container and text colours for a [Tone], derived from the theme so dark mode and contrast stay consistent.
+/// Container and text colours for a [Tone].
 ({Color background, Color foreground}) toneColors(BuildContext context, Tone tone) {
-  final scheme = Theme.of(context).colorScheme;
   switch (tone) {
     case Tone.success:
-      return (background: const Color(0xFFDDF3E4), foreground: const Color(0xFF14532D));
+      return (background: AfyaColors.successTint, foreground: AfyaColors.successInk);
     case Tone.warning:
-      return (background: const Color(0xFFFDF0CF), foreground: const Color(0xFF7A4B00));
+      return (background: AfyaColors.warningTint, foreground: AfyaColors.warningInk);
     case Tone.danger:
-      return (background: const Color(0xFFFCE0DE), foreground: const Color(0xFF8A1C13));
+      return (background: AfyaColors.dangerTint, foreground: AfyaColors.danger);
     case Tone.info:
-      return (background: scheme.primaryContainer, foreground: scheme.onPrimaryContainer);
+      return (background: AfyaColors.tintStrong, foreground: AfyaColors.primary);
     case Tone.neutral:
-      return (background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant);
+      return (background: AfyaColors.field, foreground: AfyaColors.inkSoft);
   }
 }
