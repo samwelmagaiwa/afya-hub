@@ -38,6 +38,20 @@ OpenAPI 3.1 validator).
 | Alerts on repeated book-and-cancel or a high decline or expiry rate (threat model section 7) | Not implemented | needs the monitoring stack |
 | Rate limit sharing across several server instances | Implemented (Redis); tested on one instance | same as the earlier phases |
 
+## Review against HCP-ARCH-003 section 31 (done before merge)
+
+| Section 31 rule | Result |
+|---|---|
+| 31.2 threat model written before the code; STRIDE; tests run, not only written | Done: threat model first, 20 scenarios each tied to a named test that was run |
+| 31.2 before commit: full diff reviewed, secrets searched, debug code removed, no sensitive file added | Done: no secret or debug output in the diff; only a placeholder `change-me` in `.env.example`; no dependency added |
+| 31.4 five items per endpoint (authentication, authorization, validation, rate limit, audit) | Authentication: all 11 operations. Authorization: service-level object checks (see tests above). Validation: DTO constraints plus server rules. Rate limit: strict write bucket on `/api/v1/appointments` and `/api/v1/professionals`, strict read bucket on slot search, per-user default elsewhere. Audit: every state change; reads are not audited (see risk 10) |
+| 31.4 DTOs only, extra fields refused, parameterised SQL, one error contract, idempotent booking, OpenAPI | Done and tested (no entities returned; `fail-on-unknown-properties`; bound parameters only; type-mismatch leak fixed; `Idempotency-Key` required; spec validated) |
+| 31.6 one database role per module, no schema change rights, audited sensitive operations | `afya_m_appointments` is created by the init script, wired in the compose file and `.env.example`; `DatabaseRoleIsolationTest` runs the real V12 migration against it and passes |
+| 31.7 outbox and queues | Not used by this slice: no event is published, so nothing to lose or duplicate |
+| 31.10 logs carry no tokens, secrets or unnecessary identifiers | The only new log line is a failed expiry sweep (exception, no request data) |
+| 31.11 dependency and container scans, Gitleaks | No dependency or image changed; Gitleaks runs in CI on the pull request; Trivy, Semgrep, ZAP not run (separate task) |
+| 31.12 this report, with one status per item | This file |
+
 ## A defect found while testing, and fixed
 
 A query or path value of the wrong type (for example `?from=<text>`) returned a 400 whose message repeated the submitted
@@ -64,6 +78,10 @@ No other endpoint has its own test for this yet.
 8. **Provider and facility names and the facility address are copied into the appointment** when it is booked, so they
    stay readable if the facility is later renamed. They are public facts and are not encrypted.
 9. **Time zone.** Instants are stored and returned in UTC; showing them in Africa/Dar_es_Salaam is left to the clients.
+10. **Reads are not audited and a guessed id leaves no trace.** Viewing or listing an appointment writes no audit entry,
+   and a 404 for an id that is not yours is not recorded, so section 31.10 enumeration detection has nothing to alert
+   on. Strict read and write limits slow guessing and ids are random UUIDs. Decide whether appointment reads count as
+   sensitive reads (they reveal that a person sought care from a named provider) before launch.
 
 ## Not in this phase
 
