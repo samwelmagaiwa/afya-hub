@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Generated from .env by scripts/write-environments.mjs
+/projects/*/src/environments/environment.ts
+.env

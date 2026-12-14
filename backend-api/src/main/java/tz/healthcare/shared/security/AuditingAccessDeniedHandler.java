@@ -1,6 +1,7 @@
 package tz.healthcare.shared.security;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,15 +23,27 @@ public final class AuditingAccessDeniedHandler implements AccessDeniedHandler {
 	private static final Logger log = LoggerFactory.getLogger(AuditingAccessDeniedHandler.class);
 
 	private final AuditRecorder audit;
+	private final Consumer<HttpServletRequest> routeResolver;
 
 	public AuditingAccessDeniedHandler(AuditRecorder audit) {
+		this(audit, request -> {
+		});
+	}
+
+	/**
+	 * @param routeResolver finds the route pattern of a request refused before it reached a controller (a URL-level
+	 *     rule in the filter chain), so the audit entry still names the route and never the raw URL
+	 */
+	public AuditingAccessDeniedHandler(AuditRecorder audit, Consumer<HttpServletRequest> routeResolver) {
 		this.audit = audit;
+		this.routeResolver = routeResolver;
 	}
 
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException ex)
 			throws IOException {
 		try {
+			routeResolver.accept(request);
 			audit.record(DeniedRequestAudit.entry(request));
 		}
 		catch (RuntimeException auditFailure) {

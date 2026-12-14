@@ -27,9 +27,18 @@ import tz.healthcare.shared.security.Role;
 class DiscoveryIT extends IntegrationTestBase {
 
 	/** A point of our own: a random cell in Tanzania, far from the cells other tests use. */
+	private static final java.util.concurrent.atomic.AtomicInteger PLACES = new java.util.concurrent.atomic.AtomicInteger();
+
+	/**
+	 * A point of its own: each call takes the next cell of a grid (2.4 degrees of latitude, about 267 km, by 1.2 of
+	 * longitude, about 133 km), so a search ring (50 km at most) never reaches a facility another test created, even
+	 * one placed 80 km north of its own point. The grid stays inside Tanzania and clear of Dar es Salaam, where the
+	 * other facility tests put their facilities.
+	 */
 	private static double[] place() {
-		double lat = -10.5 + Math.random() * 9;
-		double lon = 30.5 + Math.random() * 9;
+		int i = PLACES.getAndIncrement() % 32;
+		double lat = -10.5 + ((i / 8) % 4) * 2.4 + (Math.random() - 0.5) * 0.1;
+		double lon = 30.5 + (i % 8) * 1.2 + (Math.random() - 0.5) * 0.1;
 		return new double[] { Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5 };
 	}
 

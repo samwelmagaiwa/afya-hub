@@ -4,6 +4,9 @@
 spring:
   application:
     name: healthcare-api
+  config:
+    # Optional backend-api/.env (KEY=value lines, Git-ignored). Real environment variables still win over it.
+    import: "optional:file:./.env[.properties]"
   main:
     banner-mode: "off"
     log-startup-info: false       # no start-up banner or environment summary in the log
@@ -31,14 +34,14 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
       ssl:
         enabled: ${REDIS_TLS:false}
 
   rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
+    host: ${RABBITMQ_HOST}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASSWORD}
@@ -68,6 +71,7 @@ spring:
       fail-on-unknown-properties: true   # a request with fields we do not define is rejected (mass assignment)
 
 server:
+  port: ${SERVER_PORT:8080}
   shutdown: graceful
   max-http-request-header-size: 16KB
   tomcat:
@@ -88,6 +92,8 @@ management:
     web:
       exposure:
         include: health           # everything else stays off the network
+      discovery:
+        enabled: false            # no /actuator index page listing what exists
   endpoint:
     health:
       probes:

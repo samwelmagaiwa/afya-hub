@@ -123,6 +123,13 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_HTTP_ENABLED: "true"
       KC_HOSTNAME_STRICT: "false"
+      # Exact origins the sign-in may return to; the realm file refers to these, it holds no host of its own.
+      PORTAL_ADMIN_ORIGIN: ${PORTAL_ADMIN_ORIGIN:?set PORTAL_ADMIN_ORIGIN in .env}
+      PORTAL_FACILITY_ORIGIN: ${PORTAL_FACILITY_ORIGIN:?set PORTAL_FACILITY_ORIGIN in .env}
+      PORTAL_PROVIDER_ORIGIN: ${PORTAL_PROVIDER_ORIGIN:?set PORTAL_PROVIDER_ORIGIN in .env}
+      PORTAL_SUPPORT_ORIGIN: ${PORTAL_SUPPORT_ORIGIN:?set PORTAL_SUPPORT_ORIGIN in .env}
+      PORTAL_COMPLIANCE_ORIGIN: ${PORTAL_COMPLIANCE_ORIGIN:?set PORTAL_COMPLIANCE_ORIGIN in .env}
+      MOBILE_REDIRECT_URI: ${MOBILE_REDIRECT_URI:?set MOBILE_REDIRECT_URI in .env}
     volumes:
       # Realm configuration kept as code (HCP-ARCH-003 section 23.1).
       - ../keycloak/realm-config:/opt/keycloak/data/import:ro
