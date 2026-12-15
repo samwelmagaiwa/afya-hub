@@ -2,3 +2,9 @@
 # EndpointHardeningIT, in the first commit of the pull request. It protects nothing and is built at run time in
 # the current source, so the scanner no longer sees it there; this line covers the commit that still holds it.
 300069e7c7582328b511cbdb6dda5fa926b48a9d:backend-api/src/test/java/tz/healthcare/security/EndpointHardeningIT.java:jwt:115
+
+# Two reviewed false positives (generic-api-key) in one mobile unit test: the literal 'key-12345678' is a made-up
+# Idempotency-Key used to check that a retried request reuses the same header value. It protects nothing and is not a
+# credential. The scanner walks history, so these two fingerprints (the commit that added the test) are listed here.
+c5adddaa91628f4b9b7176f7b70c5132fb18655b:mobile/test/core/api_client_test.dart:generic-api-key:147
+c5adddaa91628f4b9b7176f7b70c5132fb18655b:mobile/test/core/api_client_test.dart:generic-api-key:148
