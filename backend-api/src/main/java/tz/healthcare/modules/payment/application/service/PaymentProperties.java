@@ -10,10 +10,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties(prefix = "afya.payments")
 public record PaymentProperties(@DefaultValue Sandbox sandbox, @DefaultValue("30") int intentMinutes,
-		@DefaultValue("60") int sweepSeconds) {
+		@DefaultValue("60") int sweepSeconds, @DefaultValue("true") boolean autoRefundEnabled,
+		@DefaultValue("3") int autoRefundMaxFailures, @DefaultValue("3600") int statementCheckSeconds,
+		@DefaultValue("7") int statementCatchUpDays) {
 
 	public PaymentProperties {
-		if (intentMinutes < 5 || intentMinutes > 240 || sweepSeconds < 5) {
+		if (intentMinutes < 5 || intentMinutes > 240 || sweepSeconds < 5 || autoRefundMaxFailures < 1
+				|| autoRefundMaxFailures > 10 || statementCheckSeconds < 60 || statementCatchUpDays < 1
+				|| statementCatchUpDays > 31) {
 			throw new IllegalArgumentException("afya.payments settings are out of range");
 		}
 	}

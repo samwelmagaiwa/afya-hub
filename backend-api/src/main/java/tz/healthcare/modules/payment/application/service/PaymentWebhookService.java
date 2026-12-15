@@ -38,14 +38,18 @@ public class PaymentWebhookService {
 	private final PaymentProviders providers;
 	private final AppointmentPayments appointments;
 	private final AuditRecorder audit;
+	private final RefundService refunds;
+	private final DisputeService disputes;
 	private final Clock clock = Clock.systemUTC();
 
 	PaymentWebhookService(PaymentRepository repository, PaymentProviders providers, AppointmentPayments appointments,
-			AuditRecorder audit) {
+			AuditRecorder audit, RefundService refunds, DisputeService disputes) {
 		this.repository = repository;
 		this.providers = providers;
 		this.appointments = appointments;
 		this.audit = audit;
+		this.refunds = refunds;
+		this.disputes = disputes;
 	}
 
 	@Transactional("paymentsTx")
@@ -74,7 +78,11 @@ public class PaymentWebhookService {
 		if (!fresh && repository.eventOutcome(provider.code(), event.eventId()).filter(o -> !"RECEIVED".equals(o)).isPresent()) {
 			return Result.DUPLICATE;
 		}
-		String outcome = process(provider, event, now);
+		String outcome = switch (event.type()) {
+			case "REFUND" -> refunds.onCallback(provider, event, now);
+			case "DISPUTE" -> disputes.onCallback(provider, event, now);
+			default -> process(provider, event, now);
+		};
 		repository.finishEvent(provider.code(), event.eventId(), outcome, now);
 		return "PROCESSED".equals(outcome) ? Result.PROCESSED : Result.IGNORED;
 	}

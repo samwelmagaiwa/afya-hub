@@ -17,6 +17,14 @@ public enum Permission {
 	USER_ACCOUNT_MANAGE(Scope.GLOBAL, false),
 	/** Handle support cases about accounts and bookings; no clinical content. */
 	SUPPORT_CASE_HANDLE(Scope.GLOBAL, false),
+	/** Read payments, refunds, disputes and reconciliation exceptions as ids, amounts and states; no payer identity. */
+	PAYMENT_OPS_VIEW(Scope.GLOBAL, false),
+	/** Ask for a refund. Another person must approve it. */
+	REFUND_REQUEST(Scope.GLOBAL, false),
+	/** Approve or reject a refund someone else asked for. */
+	REFUND_DECIDE(Scope.GLOBAL, false),
+	/** Close a reconciliation exception with a note. */
+	PAYMENT_EXCEPTION_RESOLVE(Scope.GLOBAL, false),
 
 	// ---- Verification and governance ---------------------------------------------------------------------------
 	PROFESSIONAL_VERIFY(Scope.GLOBAL, false),

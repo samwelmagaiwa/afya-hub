@@ -11,6 +11,10 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `ADMIN_TIER_MANAGE` | global |  | yes |  |  |  |  |  |  |
 | `USER_ACCOUNT_MANAGE` | global |  | yes | yes |  |  |  |  |  |
 | `SUPPORT_CASE_HANDLE` | global |  |  |  |  |  | yes |  |  |
+| `PAYMENT_OPS_VIEW` | global |  |  | yes |  |  | yes |  |  |
+| `REFUND_REQUEST` | global |  |  |  |  |  | yes |  |  |
+| `REFUND_DECIDE` | global |  |  | yes |  |  |  |  |  |
+| `PAYMENT_EXCEPTION_RESOLVE` | global |  |  | yes |  |  |  |  |  |
 | `PROFESSIONAL_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `FACILITY_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `CLINICAL_SAFETY_REVIEW` | purpose | yes |  |  |  | yes |  |  |  |

@@ -157,6 +157,14 @@ afya:
   payments:
     intent-minutes: 30
     sweep-seconds: 60
+    jobs-enabled: true
+    # Phase 5B (docs/security/PHASE5B_THREAT_MODEL.md): a paid appointment that is cancelled is refunded in full by the
+    # system; set to false to leave every refund to staff. After this many failed automatic refunds a payment waits for staff.
+    auto-refund-enabled: ${PAYMENTS_AUTO_REFUND_ENABLED:true}
+    auto-refund-max-failures: 3
+    # The provider statement is pulled for each missing day up to yesterday (UTC), checked this often.
+    statement-check-seconds: 3600
+    statement-catch-up-days: 7
     sandbox:
       enabled: ${PAYMENTS_SANDBOX_ENABLED:false}
       webhook-secret: ${PAYMENTS_SANDBOX_WEBHOOK_SECRET:}
@@ -182,6 +190,10 @@ afya:
       "[/api/v1/encounters]": 30
       "[/api/v1/prescriptions]": 30
       "[/api/v1/payments]": 10
+      # Staff writes: refund requests and decisions, resolving reconciliation exceptions.
+      "[/api/v1/admin/payments]": 30
+      "[/api/v1/admin/refunds]": 30
+      "[/api/v1/admin/reconciliation]": 30
       # The provider's callbacks come from a few addresses and are retried; each is checked by signature first.
       "[/api/v1/webhooks/payments]": 120
       "[/api/v1/admin]": 30
@@ -200,6 +212,10 @@ afya:
       "[/api/v1/prescriptions]": 60
       "[/api/v1/patients/me/prescriptions]": 60
       "[/api/v1/payments]": 60
+      "[/api/v1/admin/payments]": 60
+      "[/api/v1/admin/refunds]": 60
+      "[/api/v1/admin/disputes]": 60
+      "[/api/v1/admin/reconciliation]": 60
 
   discovery:
     # Search rings in kilometres. A search starts at the smallest ring that covers the radius asked for and widens

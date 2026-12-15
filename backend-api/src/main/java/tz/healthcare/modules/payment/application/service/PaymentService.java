@@ -14,6 +14,7 @@ import tz.healthcare.modules.payment.application.dto.PaymentDtos.PaymentView;
 import tz.healthcare.modules.payment.domain.enums.PaymentStatus;
 import tz.healthcare.modules.payment.domain.model.PaymentIntent;
 import tz.healthcare.modules.payment.domain.repository.PaymentRepository;
+import tz.healthcare.modules.payment.domain.repository.RefundRepository;
 import tz.healthcare.shared.audit.AuditEntry;
 import tz.healthcare.shared.audit.AuditOutcome;
 import tz.healthcare.shared.audit.AuditRecorder;
@@ -39,6 +40,7 @@ public class PaymentService {
 	private static final String CURRENCY = "TZS";
 
 	private final PaymentRepository repository;
+	private final RefundRepository refunds;
 	private final AppointmentPayments appointments;
 	private final PatientDirectory patients;
 	private final PaymentProviders providers;
@@ -47,9 +49,10 @@ public class PaymentService {
 	private final FieldCipher cipher;
 	private final Clock clock = Clock.systemUTC();
 
-	PaymentService(PaymentRepository repository, AppointmentPayments appointments, PatientDirectory patients,
+	PaymentService(PaymentRepository repository, RefundRepository refunds, AppointmentPayments appointments, PatientDirectory patients,
 			PaymentProviders providers, PaymentProperties properties, AuditRecorder audit, FieldCipher cipher) {
 		this.repository = repository;
+		this.refunds = refunds;
 		this.appointments = appointments;
 		this.patients = patients;
 		this.providers = providers;
@@ -78,7 +81,7 @@ public class PaymentService {
 		if (prior.isPresent()) {
 			IdempotencyKey.requireSameRequest(prior.get(), requestHash);
 			return repository.find(prior.get().resourceId()).filter(i -> i.payerUserId().equals(actor.userId()))
-					.map(PaymentView::of).orElseThrow(() -> new NotFound("Payment not found."));
+					.map(this::view).orElseThrow(() -> new NotFound("Payment not found."));
 		}
 		// Ownership first, so a stranger cannot make the server take locks on other people's appointments.
 		appointments.findPayable(appointmentId).filter(p -> p.patientId().equals(patient.patientId()))
@@ -90,7 +93,7 @@ public class PaymentService {
 		var live = repository.findLiveByAppointment(appointmentId);
 		if (live.isPresent()) {
 			repository.storeIdempotent(actor.userId(), key, requestHash, live.get().id(), now);
-			return PaymentView.of(live.get());
+			return view(live.get());
 		}
 		if (!"AWAITING_PAYMENT".equals(payable.status()) || payable.paymentDueAt() == null
 				|| !payable.paymentDueAt().isAfter(now) || payable.totalAmount() <= 0) {
@@ -114,14 +117,18 @@ public class PaymentService {
 		repository.storeIdempotent(actor.userId(), key, requestHash, id, now);
 		audit.record(AuditEntry.of("PAYMENT_INTENT_CREATED", AuditOutcome.SUCCESS, actor.userId(), "payment", id.toString(),
 				Map.of("total", String.valueOf(intent.totalAmount()), "provider", provider.code())));
-		return PaymentView.of(repository.find(id).orElseThrow(() -> new NotFound("Payment not found.")));
+		return view(repository.find(id).orElseThrow(() -> new NotFound("Payment not found.")));
+	}
+
+	private PaymentView view(PaymentIntent intent) {
+		return PaymentView.of(intent, refunds.summary(intent.id()), refunds.findByIntent(intent.id()));
 	}
 
 	/** Only the account that opened the payment may read it; anyone else is told it does not exist. */
 	@Transactional(value = "paymentsTx", readOnly = true)
 	public PaymentView get(UUID id) {
 		Actor actor = CurrentActor.require();
-		return repository.find(id).filter(i -> i.payerUserId().equals(actor.userId())).map(PaymentView::of)
+		return repository.find(id).filter(i -> i.payerUserId().equals(actor.userId())).map(this::view)
 				.orElseThrow(() -> new NotFound("Payment not found."));
 	}
 }

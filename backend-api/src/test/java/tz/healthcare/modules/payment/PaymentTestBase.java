@@ -107,8 +107,9 @@ public abstract class PaymentTestBase extends AppointmentTestBase {
 
 	/** What the provider holds for a charge: PENDING, SUCCEEDED or FAILED. Set to play the provider's part. */
 	protected void providerSays(String payment, String state) {
-		jdbc.update("update payments.sandbox_charges set state = ? where provider_reference = "
-				+ "(select provider_reference from payments.payment_intents where id = ?::uuid)", state, payment);
+		jdbc.update("update payments.sandbox_charges set state = ?, settled_at = case when ? = 'SUCCEEDED' then now() else settled_at end "
+				+ "where provider_reference = "
+				+ "(select provider_reference from payments.payment_intents where id = ?::uuid)", state, state, payment);
 	}
 
 	protected static String eventBody(String eventId, String merchantReference, String status, long amount, String currency) {

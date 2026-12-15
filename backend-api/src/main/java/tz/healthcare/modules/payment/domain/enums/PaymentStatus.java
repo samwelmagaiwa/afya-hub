@@ -25,4 +25,17 @@ public enum PaymentStatus {
 			case FAILED, EXPIRED -> Set.of(INITIATED, PENDING);
 		};
 	}
+
+	/** The value named, or null when there is none; never throws on hostile input. */
+	public static PaymentStatus parse(String name) {
+		if (name == null) {
+			return null;
+		}
+		for (PaymentStatus v : values()) {
+			if (v.name().equals(name)) {
+				return v;
+			}
+		}
+		return null;
+	}
 }

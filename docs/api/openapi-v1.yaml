@@ -56,6 +56,8 @@ tags:
     description: Signed prescriptions written in a consultation by a doctor or dentist. Only the prescriber and the patient it is about; every read is audited.
   - name: Payments
     description: Paying for a priced appointment (the amount is the price stored on the appointment, never taken from the request), and the payment provider's signed callbacks. Only the account that booked may pay and read.
+  - name: Payment operations
+    description: Staff routes for refunds, disputes and the provider statement. A support agent asks for a refund, a different person who is a platform administrator decides it. Staff see ids, amounts and states only, never who paid.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -3164,6 +3166,447 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/admin/payments:
+    get:
+      tags: [Payment operations]
+      operationId: listAdminPayments
+      summary: Payments, for staff
+      description: |
+        Payments as ids, amounts and states. No payer, patient or provider is named. Filter by `status` and by `followUp`.
+        Needs the `PAYMENT_OPS_VIEW` right. Every read is audited. At most 50 a page; 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [INITIATED, PENDING, SUCCEEDED, FAILED, EXPIRED]
+        - name: followUp
+          in: query
+          schema:
+            type: string
+            enum: [REFUND_REQUIRED]
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminPayment"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payments/{id}:
+    get:
+      tags: [Payment operations]
+      operationId: getAdminPayment
+      summary: One payment with its refunds and disputes
+      description: |
+        Needs the `PAYMENT_OPS_VIEW` right. Audited. `refundableAmount` is what can still be asked back: the amount paid less
+        refunds that are requested, approved, sent or done, and less disputes that were lost. 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The payment, its refunds and its disputes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPaymentDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payments/{id}/refunds:
+    post:
+      tags: [Payment operations]
+      operationId: requestRefund
+      summary: Ask for a refund
+      description: |
+        A support agent asks; nothing goes to the provider until a different person approves. Needs the `REFUND_REQUEST` right.
+        The payment must be `SUCCEEDED`, have no open dispute, and `amount` (whole shillings, at least 1) may not exceed
+        `refundableAmount` (`422`; a fraction, zero, or a negative number is `400` or `422`). Two requests racing for the
+        same money cannot both succeed. `reason` is one of `SERVICE_ISSUE`, `DUPLICATE_PAYMENT`, `GOODWILL`, `OTHER`
+        (the two appointment reasons belong to the system); `note` is required, plain text, at most 200 characters.
+        `Idempotency-Key` is required: the same key and request returns the first refund, the same key with another request is
+        `422`. 30 writes a minute per user.
+      x-required-roles: [SUPPORT_AGENT]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestRefundRequest"
+            example:
+              amount: 15000
+              reason: SERVICE_ISSUE
+              note: Visit was cut short
+      responses:
+        "201":
+          description: The refund, `REQUESTED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/refunds:
+    get:
+      tags: [Payment operations]
+      operationId: listRefunds
+      summary: Refunds
+      description: |
+        Refunds, newest first. `requestedByMe` is true for the caller's own requests, which they cannot decide.
+        Needs the `PAYMENT_OPS_VIEW` right. Every read is audited. At most 50 a page; 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [REQUESTED, APPROVED, SUBMITTED, SUCCEEDED, FAILED, REJECTED]
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Refund"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/refunds/{id}:
+    get:
+      tags: [Payment operations]
+      operationId: getRefund
+      summary: One refund
+      description: Needs the `PAYMENT_OPS_VIEW` right. Audited. 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The refund.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/refunds/{id}/decision:
+    post:
+      tags: [Payment operations]
+      operationId: decideRefund
+      summary: Approve or reject a refund
+      description: |
+        Needs the `REFUND_DECIDE` right, and the caller must not be the person who asked (`403`, even if they hold both
+        rights). Approving sends the refund to the provider and returns it `SUBMITTED`; it is `SUCCEEDED` only after the
+        provider's confirmed callback. Rejecting needs a `note`. The first decision stands: deciding a decided refund returns
+        it unchanged. Audited. 30 writes a minute per user.
+      x-required-roles: [PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundDecisionRequest"
+            example:
+              decision: APPROVE
+      responses:
+        "200":
+          description: The refund after the decision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/disputes:
+    get:
+      tags: [Payment operations]
+      operationId: listDisputes
+      summary: Disputes
+      description: |
+        Disputes (chargebacks) the provider reported. They are opened and closed only by the provider's confirmed callbacks. An open dispute blocks refunds on that payment.
+        Needs the `PAYMENT_OPS_VIEW` right. Every read is audited. At most 50 a page; 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, WON, LOST]
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Dispute"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/reconciliation/exceptions:
+    get:
+      tags: [Payment operations]
+      operationId: listReconciliationExceptions
+      summary: Differences found in the provider statement
+      description: |
+        Where the provider's daily statement and the platform's books disagree: `UNKNOWN_AT_PLATFORM`, `AMOUNT_MISMATCH`, `STATE_MISMATCH` or `MISSING_AT_PROVIDER`. Nothing here moves money.
+        Needs the `PAYMENT_OPS_VIEW` right. Every read is audited. At most 50 a page; 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, RESOLVED]
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReconciliationException"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/reconciliation/exceptions/{id}/resolution:
+    post:
+      tags: [Payment operations]
+      operationId: resolveReconciliationException
+      summary: Close an exception with a note
+      description: |
+        Needs the `PAYMENT_EXCEPTION_RESOLVE` right. Resolving records who and why; it does not change any payment. The first
+        resolution stands: resolving a resolved exception returns it unchanged. Audited. 30 writes a minute per user.
+      x-required-roles: [PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveExceptionRequest"
+            example:
+              note: Checked with the provider
+      responses:
+        "200":
+          description: The exception, `RESOLVED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationException"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/reconciliation/statements:
+    get:
+      tags: [Payment operations]
+      operationId: listProviderStatements
+      summary: The provider statements pulled so far
+      description: |
+        Needs the `PAYMENT_OPS_VIEW` right. Audited. The platform pulls each missing day (UTC) up to yesterday, at most
+        seven days back, and matches every line with its payment, refund or dispute. 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+      responses:
+        "200":
+          description: The latest statements, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProviderStatement"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
   /api/v1/webhooks/payments/{provider}:
     post:
       tags: [Payments]
@@ -3180,6 +3623,12 @@ paths:
         reference, amount and currency must match the stored payment (a mismatch is recorded as rejected and changes nothing);
         and a claimed success or failure takes effect only after the provider itself confirms it. A success that arrives after the payment expired or the
         appointment was cancelled is recorded and flagged `REFUND_REQUIRED`. Answers carry no body. 120 requests a minute per source.
+
+        The body's `type` says what the callback is about: `PAYMENT` (the default, as before), `REFUND` (`merchantReference` is
+        the refund's reference, `status` is `SUCCEEDED` or `FAILED`) or `DISPUTE` (`merchantReference` is the payment's,
+        `referenceId` is the provider's dispute id, `status` is `OPENED`, `WON` or `LOST`). A refund or dispute counts only after
+        the provider confirms it when asked; the amount and currency must match; a success is booked once however many times
+        and in whatever order callbacks arrive.
       security: []
       parameters:
         - name: provider
@@ -3204,6 +3653,7 @@ paths:
               $ref: "#/components/schemas/PaymentCallback"
             example:
               eventId: evt_0f5a3c1b9d2e4a7f
+              type: PAYMENT
               merchantReference: AFY0F5A3C1B9D2E4A7F8B6C1D2E3F4A5B
               status: SUCCEEDED
               amount: 25000
@@ -4532,7 +4982,7 @@ components:
           format: uuid
     Payment:
       type: object
-      required: [id, appointmentId, status, invoiceNumber, amounts, provider, createdAt]
+      required: [id, appointmentId, status, invoiceNumber, amounts, provider, createdAt, refundedAmount, refundState, disputed, refunds]
       description: A payment and its invoice record. No payer, patient or provider identifier is returned.
       properties:
         id:
@@ -4577,7 +5027,297 @@ components:
             - string
             - "null"
           enum: [REFUND_REQUIRED, null]
-          description: '`REFUND_REQUIRED` when money arrived that the appointment cannot use. Refunds are handled in a later release.'
+          description: '`REFUND_REQUIRED` when money arrived that the appointment cannot use and has not yet gone back. The platform refunds it by itself unless that is switched off.'
+        refundedAmount:
+          type: integer
+          format: int64
+          description: Whole shillings refunded so far (confirmed by the provider).
+        refundState:
+          type: string
+          enum: [NONE, PARTIAL, FULL]
+        disputed:
+          type: boolean
+          description: True while the provider has an open dispute on this payment.
+        refunds:
+          type: array
+          items:
+            $ref: "#/components/schemas/PatientRefund"
+    PatientRefund:
+      type: object
+      required: [id, amount, reason, status, createdAt]
+      description: A refund as the payer sees it.
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          format: int64
+        reason:
+          $ref: "#/components/schemas/RefundReason"
+        status:
+          $ref: "#/components/schemas/RefundStatus"
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    RefundReason:
+      type: string
+      enum: [APPOINTMENT_CANCELLED, APPOINTMENT_NOT_PAYABLE, SERVICE_ISSUE, DUPLICATE_PAYMENT, GOODWILL, OTHER]
+    RefundStatus:
+      type: string
+      enum: [REQUESTED, APPROVED, SUBMITTED, SUCCEEDED, FAILED, REJECTED]
+      description: |
+        `REQUESTED` waits for a decision; `APPROVED` and `SUBMITTED` are with the provider; `SUCCEEDED` is confirmed by the provider
+        and booked; `FAILED` and `REJECTED` free the amount again. The last three are final.
+    AdminPayment:
+      type: object
+      required: [id, appointmentId, status, invoiceNumber, provider, amounts, refundedAmount, refundableAmount, refundState, disputed, reconciled, createdAt]
+      description: A payment for staff. No payer, patient or provider identifier.
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointmentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [INITIATED, PENDING, SUCCEEDED, FAILED, EXPIRED]
+        followUp:
+          type:
+            - string
+            - "null"
+          enum: [REFUND_REQUIRED, null]
+        invoiceNumber:
+          type: string
+        provider:
+          type: string
+        amounts:
+          $ref: "#/components/schemas/Price"
+        refundedAmount:
+          type: integer
+          format: int64
+        refundableAmount:
+          type: integer
+          format: int64
+          description: What can still be asked back. Zero unless the payment is `SUCCEEDED`.
+        refundState:
+          type: string
+          enum: [NONE, PARTIAL, FULL]
+        disputed:
+          type: boolean
+        reconciled:
+          type: boolean
+          description: True once a provider statement line matched this payment.
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AdminPaymentDetail:
+      type: object
+      required: [payment, refunds, disputes]
+      properties:
+        payment:
+          $ref: "#/components/schemas/AdminPayment"
+        refunds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Refund"
+        disputes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dispute"
+    Refund:
+      type: object
+      required: [id, paymentId, amount, currency, reason, source, status, requestedByMe, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: TZS
+        reason:
+          $ref: "#/components/schemas/RefundReason"
+        source:
+          type: string
+          enum: [MANUAL, AUTOMATIC]
+          description: '`AUTOMATIC` refunds are started by the platform for a cancelled appointment and have no requester.'
+        status:
+          $ref: "#/components/schemas/RefundStatus"
+        note:
+          type:
+            - string
+            - "null"
+          description: The requester's note. Plain text, at most 200 characters.
+        decisionNote:
+          type:
+            - string
+            - "null"
+        requestedByMe:
+          type: boolean
+          description: True when the caller asked for it; the caller cannot decide their own request.
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    RequestRefundRequest:
+      type: object
+      additionalProperties: false
+      required: [amount, reason, note]
+      properties:
+        amount:
+          type: number
+          minimum: 1
+          maximum: 10000000
+          description: Whole shillings. A fraction is refused.
+        reason:
+          type: string
+          enum: [SERVICE_ISSUE, DUPLICATE_PAYMENT, GOODWILL, OTHER]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 200
+    RefundDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+        note:
+          type: string
+          maxLength: 200
+          description: Required to reject.
+    Dispute:
+      type: object
+      required: [id, paymentId, amount, currency, status, openedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: TZS
+        status:
+          type: string
+          enum: [OPEN, WON, LOST]
+          description: '`WON` and `LOST` are final. `LOST` books the loss once.'
+        openedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ReconciliationException:
+      type: object
+      required: [id, provider, statementDate, kind, itemKind, providerReference, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        statementDate:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum: [UNKNOWN_AT_PLATFORM, AMOUNT_MISMATCH, STATE_MISMATCH, MISSING_AT_PROVIDER]
+        itemKind:
+          type: string
+          enum: [CHARGE, REFUND, CHARGEBACK]
+        providerReference:
+          type: string
+        paymentId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        expectedAmount:
+          type:
+            - integer
+            - "null"
+          format: int64
+        actualAmount:
+          type:
+            - integer
+            - "null"
+          format: int64
+        status:
+          type: string
+          enum: [OPEN, RESOLVED]
+        resolutionNote:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ResolveExceptionRequest:
+      type: object
+      additionalProperties: false
+      required: [note]
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 200
+    ProviderStatement:
+      type: object
+      required: [statementDate, provider, lineCount, fetchedAt, openExceptions]
+      properties:
+        statementDate:
+          type: string
+          format: date
+        provider:
+          type: string
+        lineCount:
+          type: integer
+        fetchedAt:
+          type: string
+          format: date-time
+        openExceptions:
+          type: integer
+          format: int64
     PaymentCallback:
       type: object
       additionalProperties: false
@@ -4587,12 +5327,21 @@ components:
         eventId:
           type: string
           pattern: "^[A-Za-z0-9_-]{8,64}$"
+        type:
+          type: string
+          enum: [PAYMENT, REFUND, DISPUTE]
+          default: PAYMENT
+        referenceId:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{8,64}$"
+          description: The provider's dispute id. Required for `DISPUTE`, and refused for the other types.
         merchantReference:
           type: string
           pattern: "^[A-Za-z0-9_-]{8,40}$"
         status:
           type: string
-          enum: [SUCCEEDED, FAILED]
+          enum: [SUCCEEDED, FAILED, OPENED, WON, LOST]
+          description: '`SUCCEEDED` or `FAILED` for `PAYMENT` and `REFUND`; `OPENED`, `WON` or `LOST` for `DISPUTE`.'
         amount:
           type: integer
           format: int64

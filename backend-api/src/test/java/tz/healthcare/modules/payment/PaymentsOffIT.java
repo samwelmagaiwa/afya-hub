@@ -15,9 +15,25 @@ import tz.healthcare.modules.appointment.AppointmentTestBase;
 @TestPropertySource(properties = { "afya.rate-limit.enabled=false", "afya.payments.sandbox.enabled=false" })
 class PaymentsOffIT extends AppointmentTestBase {
 
+	@org.springframework.beans.factory.annotation.Autowired
+	tz.healthcare.modules.payment.application.service.StatementService statementService;
+
+	@org.springframework.beans.factory.annotation.Autowired
+	tz.healthcare.modules.payment.application.service.AutoRefundRunner autoRefunds;
+
 	@Test
 	void theWebhookIsOffWhenTheSandboxIsOff() throws Exception {
 		String body = "{\"eventId\":\"evt_12345678\",\"merchantReference\":\"AFY123456789\",\"status\":\"SUCCEEDED\",\"amount\":1,\"currency\":\"TZS\"}";
+		mvc.perform(post("/api/v1/webhooks/payments/sandbox").contentType("application/json").content(body)
+				.header("X-Afya-Signature", "t=" + Instant.now().getEpochSecond() + ",v1=" + "0".repeat(64))).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void noRefundOrStatementWorkHappensWithoutAProvider() throws Exception {
+		assertThat(statementService.catchUp()).isZero();
+		assertThat(autoRefunds.run()).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from payments.provider_statements", Long.class)).isZero();
+		String body = "{\"eventId\":\"evt_12345678\",\"type\":\"REFUND\",\"merchantReference\":\"AFR123456789\",\"status\":\"SUCCEEDED\",\"amount\":1,\"currency\":\"TZS\"}";
 		mvc.perform(post("/api/v1/webhooks/payments/sandbox").contentType("application/json").content(body)
 				.header("X-Afya-Signature", "t=" + Instant.now().getEpochSecond() + ",v1=" + "0".repeat(64))).andExpect(status().isNotFound());
 	}
