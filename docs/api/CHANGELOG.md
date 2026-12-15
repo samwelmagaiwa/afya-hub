@@ -75,6 +75,39 @@ What a client can see changed in each completed phase, in addition to the endpoi
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
 
+### Phase 5, slice B: refunds, disputes, provider statements
+
+New in v1, all additive. Nothing that worked before is refused.
+
+- **Staff routes** (new tag *Payment operations*, all under `/api/v1/admin`): `GET /payments`, `GET /payments/{id}`,
+  `POST /payments/{id}/refunds` (`requestRefund`, `Idempotency-Key` required), `GET /refunds`, `GET /refunds/{id}`,
+  `POST /refunds/{id}/decision` (`decideRefund`), `GET /disputes`, `GET /reconciliation/exceptions`,
+  `POST /reconciliation/exceptions/{id}/resolution` (`resolveReconciliationException`), `GET /reconciliation/statements`.
+  They show ids, amounts and states only, never who paid. Lists take `limit` (at most 50) and `offset`.
+- **Who may do what.** New rights on existing roles, no new role: `SUPPORT_AGENT` asks for a refund (`REFUND_REQUEST`),
+  `PLATFORM_ADMIN` decides it (`REFUND_DECIDE`) and resolves exceptions (`PAYMENT_EXCEPTION_RESOLVE`); both read
+  (`PAYMENT_OPS_VIEW`). Nobody decides their own request (`403`). Both roles need the second factor like every platform role.
+- **Refunds.** Whole shillings, at least 1, never more than what is left of the payment (refunded or on its way, and disputes
+  lost, are taken off); the payment must be `SUCCEEDED` with no open dispute. States: `REQUESTED`, `APPROVED`, `SUBMITTED`,
+  `SUCCEEDED`, `FAILED`, `REJECTED`. A refund is `SUCCEEDED` only after the provider confirms it.
+- **Automatic refunds.** When an appointment with a paid payment is cancelled (or can no longer use its payment) the platform
+  refunds what is left in full, without staff. The owner chose to refund every cancellation. It can be switched off with
+  `afya.payments.auto-refund-enabled=false`; staff can still refund by hand. After 3 failed automatic refunds the payment waits
+  for staff.
+- **Patient view.** `Payment` gains `refundedAmount`, `refundState` (`NONE`, `PARTIAL`, `FULL`), `disputed` and `refunds`
+  (id, amount, reason, status, dates). `followUp: REFUND_REQUIRED` now clears itself when everything is refunded.
+- **Provider callback.** The body gains optional `type` (`PAYMENT` by default, `REFUND`, `DISPUTE`) and `referenceId` (the
+  provider's dispute id, required for `DISPUTE` only); `status` also accepts `OPENED`, `WON`, `LOST` for disputes. Existing
+  payment callbacks are unchanged. Refunds and disputes count only after the provider confirms them when asked.
+- **Disputes** are opened and closed only by the provider's callbacks. An open one blocks refunds; a lost one books the loss once;
+  a closed one never changes.
+- **Provider statements.** The platform pulls the provider's statement for each missing day (UTC) up to yesterday, at most
+  7 days back, and matches every line with a payment, refund or dispute. A difference becomes one exception
+  (`UNKNOWN_AT_PLATFORM`, `AMOUNT_MISMATCH`, `STATE_MISMATCH`, `MISSING_AT_PROVIDER`) for staff to resolve with a note.
+- **Limits.** Staff writes 30 a minute, staff reads 60 a minute, per user.
+- **Not yet.** Payouts to professionals, tax invoices and fees, a real provider (only the sandbox exists), and a rule for late
+  cancellations.
+
 ### Phase 5, slice A: prices, payment, ledger
 
 New in v1, all additive. Nothing that worked before is refused, except where noted.
@@ -97,7 +130,7 @@ New in v1, all additive. Nothing that worked before is refused, except where not
   an HMAC signature with a five-minute window, accepts each event once, matches reference, amount and currency, and acts on a
   success only after asking the provider. Only a sandbox provider exists, switched on by `afya.payments.sandbox.enabled`
   (off by default; the route is `404` when off). No real provider is connected yet.
-- **Not yet.** Refunds, disputes, provider statements and payouts, tax invoices and platform fees (a payment that arrives
+- **Not yet.** Payouts, tax invoices and platform fees (a payment that arrives
   after its appointment was cancelled is recorded and flagged `followUp: REFUND_REQUIRED`).
 
 ### Phase 4, slice D: home-visit steps

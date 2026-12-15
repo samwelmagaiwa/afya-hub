@@ -27,6 +27,11 @@ public class PaymentProviders {
 		return providers.stream().filter(p -> p.code().equals(wanted)).findFirst();
 	}
 
+	/** Every provider that is switched on. */
+	public List<PaymentProvider> all() {
+		return providers;
+	}
+
 	/** The provider new charges go to. */
 	public Optional<PaymentProvider> primary() {
 		return providers.stream().findFirst();

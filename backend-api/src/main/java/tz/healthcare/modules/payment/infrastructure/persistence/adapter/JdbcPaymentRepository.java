@@ -25,7 +25,7 @@ import tz.healthcare.shared.idempotency.IdempotencyKey;
 @Repository
 class JdbcPaymentRepository implements PaymentRepository {
 
-	private static final String COLUMNS = """
+	static final String COLUMNS = """
 			id, appointment_id, payer_user_id, patient_id, professional_id, provider, merchant_reference, provider_reference,
 			invoice_number, service_amount, travel_amount, consumables_amount, platform_fee_amount, tax_amount, total_amount,
 			currency, status, follow_up, created_at, updated_at, expires_at, settled_at""";
@@ -154,11 +154,54 @@ class JdbcPaymentRepository implements PaymentRepository {
 	}
 
 	@Override
-	public void post(UUID postingId, UUID intentId, List<LedgerLine> lines, Instant at) {
+	public Optional<PaymentIntent> lock(UUID id) {
+		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents WHERE id = :id FOR UPDATE").param("id", id)
+				.query((rs, n) -> intent(rs)).optional();
+	}
+
+	@Override
+	public Optional<PaymentIntent> findByProviderReference(String provider, String providerReference) {
+		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents WHERE provider = :p AND provider_reference = :r")
+				.param("p", provider).param("r", providerReference).query((rs, n) -> intent(rs)).optional();
+	}
+
+	@Override
+	public boolean clearFollowUp(UUID id) {
+		return jdbc.sql("UPDATE payments.payment_intents SET follow_up = NULL WHERE id = :id AND follow_up IS NOT NULL")
+				.param("id", id).update() == 1;
+	}
+
+	@Override
+	public List<PaymentIntent> findFlagged(int limit, int maxAutomaticFailures) {
+		// Only payments the system can act on now: nothing already on its way, no open dispute, failure limit not reached.
+		// Otherwise a handful of stuck payments would sit at the head of the queue and starve the rest.
+		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents p WHERE p.status = 'SUCCEEDED' "
+				+ "AND p.follow_up = 'REFUND_REQUIRED' "
+				+ "AND NOT EXISTS (SELECT 1 FROM payments.refunds r WHERE r.intent_id = p.id "
+				+ "AND r.status IN ('REQUESTED','APPROVED','SUBMITTED')) "
+				+ "AND NOT EXISTS (SELECT 1 FROM payments.disputes d WHERE d.intent_id = p.id AND d.status = 'OPEN') "
+				+ "AND (SELECT count(*) FROM payments.refunds r WHERE r.intent_id = p.id AND r.source = 'AUTOMATIC' "
+				+ "AND r.status = 'FAILED') < :maxFailures "
+				+ "ORDER BY p.settled_at LIMIT :limit").param("limit", limit).param("maxFailures", maxAutomaticFailures)
+				.query((rs, n) -> intent(rs)).list();
+	}
+
+	@Override
+	public List<PaymentIntent> search(PaymentStatus status, String followUp, int limit, int offset) {
+		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents WHERE (:status::text IS NULL OR status = :status) "
+				+ "AND (:followUp::text IS NULL OR follow_up = :followUp) ORDER BY created_at DESC, id LIMIT :limit OFFSET :offset")
+				.param("status", status == null ? null : status.name()).param("followUp", followUp).param("limit", limit)
+				.param("offset", offset).query((rs, n) -> intent(rs)).list();
+	}
+
+	@Override
+	public void post(UUID postingId, UUID intentId, UUID refundId, UUID disputeId, List<LedgerLine> lines, Instant at) {
 		for (LedgerLine l : lines) {
-			jdbc.sql("INSERT INTO payments.ledger_entries (posting_id, intent_id, account_code, owner_ref, debit, credit, "
-					+ "currency, posted_at) VALUES (:posting, :intent, :account, :owner, :debit, :credit, 'TZS', :at)")
-					.param("posting", postingId).param("intent", intentId).param("account", l.accountCode())
+			jdbc.sql("INSERT INTO payments.ledger_entries (posting_id, intent_id, refund_id, dispute_id, account_code, owner_ref, "
+					+ "debit, credit, currency, posted_at) VALUES (:posting, :intent, :refund, :dispute, :account, :owner, "
+					+ ":debit, :credit, 'TZS', :at)")
+					.param("posting", postingId).param("intent", intentId).param("refund", refundId)
+					.param("dispute", disputeId).param("account", l.accountCode())
 					.param("owner", l.ownerRef()).param("debit", l.debit()).param("credit", l.credit())
 					.param("at", Timestamp.from(at)).update();
 		}
@@ -190,7 +233,7 @@ class JdbcPaymentRepository implements PaymentRepository {
 				.param("id", id).update();
 	}
 
-	private static PaymentIntent intent(ResultSet rs) throws SQLException {
+	static PaymentIntent intent(ResultSet rs) throws SQLException {
 		Timestamp settled = rs.getTimestamp("settled_at");
 		return new PaymentIntent(rs.getObject("id", UUID.class), rs.getObject("appointment_id", UUID.class),
 				rs.getObject("payer_user_id", UUID.class), rs.getObject("patient_id", UUID.class),

@@ -52,9 +52,28 @@ public interface PaymentRepository {
 
 	void finishEvent(String provider, String eventId, String outcome, Instant at);
 
+	/** Row-locks the intent by id: the first lock to take before touching its refunds or disputes. */
+	Optional<PaymentIntent> lock(UUID id);
+
+	Optional<PaymentIntent> findByProviderReference(String provider, String providerReference);
+
+	/** Removes the refund follow-up once the money has gone back. */
+	boolean clearFollowUp(UUID id);
+
+	/** Successful intents flagged {@code REFUND_REQUIRED}, oldest first. */
+	List<PaymentIntent> findFlagged(int limit, int maxAutomaticFailures);
+
+	/** For staff: newest first, filters already validated. */
+	List<PaymentIntent> search(PaymentStatus status, String followUp, int limit, int offset);
+
 	// ---- ledger ----
 
-	void post(UUID postingId, UUID intentId, List<LedgerLine> lines, Instant at);
+	default void post(UUID postingId, UUID intentId, List<LedgerLine> lines, Instant at) {
+		post(postingId, intentId, null, null, lines, at);
+	}
+
+	/** At most one of {@code refundId} and {@code disputeId} is set: the thing this posting records. */
+	void post(UUID postingId, UUID intentId, UUID refundId, UUID disputeId, List<LedgerLine> lines, Instant at);
 
 	record LedgerLine(String accountCode, UUID ownerRef, long debit, long credit) {
 	}

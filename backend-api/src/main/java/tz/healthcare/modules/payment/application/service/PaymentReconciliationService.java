@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tz.healthcare.modules.payment.domain.enums.PaymentStatus;
 import tz.healthcare.modules.payment.domain.model.PaymentIntent;
 import tz.healthcare.modules.payment.domain.repository.PaymentRepository;
+import tz.healthcare.modules.payment.domain.repository.RefundRepository;
 import tz.healthcare.shared.audit.AuditEntry;
 import tz.healthcare.shared.audit.AuditOutcome;
 import tz.healthcare.shared.audit.AuditRecorder;
@@ -32,12 +33,15 @@ public class PaymentReconciliationService {
 	}
 
 	private final PaymentRepository repository;
+	private final RefundRepository refunds;
 	private final AppointmentPayments appointments;
 	private final AuditRecorder audit;
 	private final Clock clock = Clock.systemUTC();
 
-	PaymentReconciliationService(PaymentRepository repository, AppointmentPayments appointments, AuditRecorder audit) {
+	PaymentReconciliationService(PaymentRepository repository, RefundRepository refunds, AppointmentPayments appointments,
+			AuditRecorder audit) {
 		this.repository = repository;
+		this.refunds = refunds;
 		this.appointments = appointments;
 		this.audit = audit;
 	}
@@ -58,7 +62,12 @@ public class PaymentReconciliationService {
 		int flagged = 0;
 		for (PaymentIntent i : repository.findSucceededToReconcile(BATCH)) {
 			String status = appointments.findPayable(i.appointmentId()).map(AppointmentPayments.Payable::status).orElse("MISSING");
-			if (CLOSED.contains(status)) {
+			boolean moneyLeft = refunds.summary(i.id()).refundable(i.totalAmount()) > 0;
+			if (CLOSED.contains(status) && !moneyLeft) {
+				// Already refunded, or lost in a dispute: nothing to send back.
+				repository.touchReconciled(i.id(), now);
+			}
+			else if (CLOSED.contains(status)) {
 				if (repository.setFollowUp(i.id(), "REFUND_REQUIRED")) {
 					flagged++;
 					audit.record(AuditEntry.of("PAYMENT_REFUND_REQUIRED", AuditOutcome.SUCCESS, null, "payment",

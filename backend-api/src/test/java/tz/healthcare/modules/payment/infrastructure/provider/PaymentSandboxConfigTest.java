@@ -14,7 +14,7 @@ import tz.healthcare.modules.payment.application.service.PaymentProperties.Sandb
 class PaymentSandboxConfigTest {
 
 	private static PaymentProperties with(String secret) {
-		return new PaymentProperties(new Sandbox(true, secret), 30, 60);
+		return new PaymentProperties(new Sandbox(true, secret), 30, 60, true, 3, 3600, 7);
 	}
 
 	@Test
