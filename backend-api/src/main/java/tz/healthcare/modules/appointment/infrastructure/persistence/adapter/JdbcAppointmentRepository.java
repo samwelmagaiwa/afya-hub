@@ -244,6 +244,14 @@ class JdbcAppointmentRepository implements AppointmentRepository {
 	}
 
 	@Override
+	public Optional<Instant> completedAt(UUID appointmentId) {
+		return jdbc.sql("SELECT max(h.at) FROM appointments.appointment_status_history h JOIN appointments.appointments a "
+				+ "ON a.id = h.appointment_id WHERE h.appointment_id = :a AND h.to_status = 'COMPLETED' AND a.status = 'COMPLETED'")
+				.param("a", appointmentId).query((rs, n) -> rs.getTimestamp(1) == null ? null : rs.getTimestamp(1).toInstant())
+				.optional().filter(i -> i != null);
+	}
+
+	@Override
 	public void appendHistory(UUID appointmentId, AppointmentStatus from, AppointmentStatus to, String actorKind,
 			UUID actorUserId, String reason, Instant at) {
 		jdbc.sql("INSERT INTO appointments.appointment_status_history (appointment_id, from_status, to_status, actor_kind, "

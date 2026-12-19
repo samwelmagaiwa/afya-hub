@@ -40,10 +40,12 @@ public class PaymentWebhookService {
 	private final AuditRecorder audit;
 	private final RefundService refunds;
 	private final DisputeService disputes;
+	private final PayoutService payoutService;
 	private final Clock clock = Clock.systemUTC();
 
 	PaymentWebhookService(PaymentRepository repository, PaymentProviders providers, AppointmentPayments appointments,
-			AuditRecorder audit, RefundService refunds, DisputeService disputes) {
+			AuditRecorder audit, RefundService refunds, DisputeService disputes, PayoutService payoutService) {
+		this.payoutService = payoutService;
 		this.repository = repository;
 		this.providers = providers;
 		this.appointments = appointments;
@@ -81,6 +83,7 @@ public class PaymentWebhookService {
 		String outcome = switch (event.type()) {
 			case "REFUND" -> refunds.onCallback(provider, event, now);
 			case "DISPUTE" -> disputes.onCallback(provider, event, now);
+			case "PAYOUT" -> payoutService.onCallback(provider, event, now);
 			default -> process(provider, event, now);
 		};
 		repository.finishEvent(provider.code(), event.eventId(), outcome, now);

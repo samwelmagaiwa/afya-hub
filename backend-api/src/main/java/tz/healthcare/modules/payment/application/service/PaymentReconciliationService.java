@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tz.healthcare.modules.payment.domain.enums.PaymentStatus;
 import tz.healthcare.modules.payment.domain.model.PaymentIntent;
 import tz.healthcare.modules.payment.domain.repository.PaymentRepository;
+import tz.healthcare.modules.payment.domain.repository.PayoutRepository;
 import tz.healthcare.modules.payment.domain.repository.RefundRepository;
 import tz.healthcare.shared.audit.AuditEntry;
 import tz.healthcare.shared.audit.AuditOutcome;
@@ -34,13 +35,15 @@ public class PaymentReconciliationService {
 
 	private final PaymentRepository repository;
 	private final RefundRepository refunds;
+	private final PayoutRepository payouts;
 	private final AppointmentPayments appointments;
 	private final AuditRecorder audit;
 	private final Clock clock = Clock.systemUTC();
 
-	PaymentReconciliationService(PaymentRepository repository, RefundRepository refunds, AppointmentPayments appointments,
-			AuditRecorder audit) {
+	PaymentReconciliationService(PaymentRepository repository, RefundRepository refunds, PayoutRepository payouts,
+			AppointmentPayments appointments, AuditRecorder audit) {
 		this.repository = repository;
+		this.payouts = payouts;
 		this.refunds = refunds;
 		this.appointments = appointments;
 		this.audit = audit;
@@ -61,7 +64,8 @@ public class PaymentReconciliationService {
 		}
 		int flagged = 0;
 		for (PaymentIntent i : repository.findSucceededToReconcile(BATCH)) {
-			String status = appointments.findPayable(i.appointmentId()).map(AppointmentPayments.Payable::status).orElse("MISSING");
+			var payable = appointments.findPayable(i.appointmentId());
+			String status = payable.map(AppointmentPayments.Payable::status).orElse("MISSING");
 			boolean moneyLeft = refunds.summary(i.id()).refundable(i.totalAmount()) > 0;
 			if (CLOSED.contains(status) && !moneyLeft) {
 				// Already refunded, or lost in a dispute: nothing to send back.
@@ -73,6 +77,10 @@ public class PaymentReconciliationService {
 					audit.record(AuditEntry.of("PAYMENT_REFUND_REQUIRED", AuditOutcome.SUCCESS, null, "payment",
 							i.id().toString(), Map.of("reason", "appointment-" + status.toLowerCase())));
 				}
+			}
+			else if ("COMPLETED".equals(status) && payable.get().completedAt() != null) {
+				// The visit happened: remember when, once. The hold before the professional can be paid counts from here.
+				payouts.setServiceCompleted(i.id(), payable.get().completedAt());
 			}
 			else {
 				repository.touchReconciled(i.id(), now);

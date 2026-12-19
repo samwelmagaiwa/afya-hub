@@ -208,6 +208,17 @@ class JdbcPaymentRepository implements PaymentRepository {
 	}
 
 	@Override
+	public void postPayout(UUID postingId, UUID payoutId, List<LedgerLine> lines, Instant at) {
+		for (LedgerLine l : lines) {
+			jdbc.sql("INSERT INTO payments.ledger_entries (posting_id, payout_id, account_code, owner_ref, debit, credit, currency, "
+					+ "posted_at) VALUES (:posting, :payout, :account, :owner, :debit, :credit, 'TZS', :at)")
+					.param("posting", postingId).param("payout", payoutId).param("account", l.accountCode())
+					.param("owner", l.ownerRef()).param("debit", l.debit()).param("credit", l.credit())
+					.param("at", Timestamp.from(at)).update();
+		}
+	}
+
+	@Override
 	public List<PaymentIntent> findLiveExpired(Instant now, int limit) {
 		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents WHERE status IN ('INITIATED', 'PENDING') "
 				+ "AND expires_at <= :now ORDER BY expires_at LIMIT :limit").param("now", Timestamp.from(now))
@@ -223,7 +234,7 @@ class JdbcPaymentRepository implements PaymentRepository {
 	@Override
 	public List<PaymentIntent> findSucceededToReconcile(int limit) {
 		return jdbc.sql("SELECT " + COLUMNS + " FROM payments.payment_intents WHERE status = 'SUCCEEDED' AND follow_up IS NULL "
-				+ "ORDER BY reconciled_at NULLS FIRST LIMIT :limit").param("limit", limit)
+				+ "AND service_completed_at IS NULL ORDER BY reconciled_at NULLS FIRST LIMIT :limit").param("limit", limit)
 				.query((rs, n) -> intent(rs)).list();
 	}
 

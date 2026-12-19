@@ -135,8 +135,13 @@ class RefundCallbackIT extends RefundTestBase {
 				+ "\",\"status\":\"SUCCEEDED\",\"amount\":15000,\"currency\":\"TZS\"}").andExpect(status().isOk());
 		assertThat(paymentStatus(p.payment())).isEqualTo("SUCCEEDED");
 		assertThat(ledgerRows(p.payment())).isEqualTo(2);
-		// and an unknown type is malformed
+		// a payout callback naming a payment's reference finds no payout and changes nothing
 		signedCallback("{\"eventId\":\"" + newEventId() + "\",\"type\":\"PAYOUT\",\"merchantReference\":\"" + merchantReference(p.payment())
+				+ "\",\"status\":\"SUCCEEDED\",\"amount\":15000,\"currency\":\"TZS\"}").andExpect(status().isOk());
+		assertThat(paymentStatus(p.payment())).isEqualTo("SUCCEEDED");
+		assertThat(ledgerRows(p.payment())).isEqualTo(2);
+		// and an unknown type is malformed
+		signedCallback("{\"eventId\":\"" + newEventId() + "\",\"type\":\"TRANSFER\",\"merchantReference\":\"" + merchantReference(p.payment())
 				+ "\",\"status\":\"SUCCEEDED\",\"amount\":15000,\"currency\":\"TZS\"}").andExpect(status().isBadRequest());
 	}
 }
