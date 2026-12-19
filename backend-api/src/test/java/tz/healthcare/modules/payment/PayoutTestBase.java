@@ -45,6 +45,11 @@ public abstract class PayoutTestBase extends RefundTestBase {
 		mvc.perform(json(as(post("/api/v1/appointments/" + appointment + "/outcome"), c.nurse()), "{\"outcome\":\"COMPLETED\"}"))
 				.andExpect(status().isOk());
 		reconciliation.sweep();
+		// Leave no appointment notifications behind: the relay delivers 100 at a time, and other tests deliver once and
+		// expect their own entries to be in that first batch.
+		while (relay.deliverPending() > 0) {
+			// keep going until the outbox is empty
+		}
 		jdbc.update("update payments.payment_intents set service_completed_at = now() - make_interval(days => ?) where id = ?::uuid",
 				completedDaysAgo, payment);
 		return payment;
