@@ -51,7 +51,12 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircleIcon(Icons.cloud_off_outlined, size: 84, background: AfyaColors.dangerTint, color: AfyaColors.danger),
+            const CircleIcon(
+              Icons.cloud_off_outlined,
+              size: 84,
+              background: AfyaColors.dangerTint,
+              color: AfyaColors.danger,
+            ),
             const SizedBox(height: AfyaSpacing.m),
             Text(
               message ?? failureMessage(l, error),

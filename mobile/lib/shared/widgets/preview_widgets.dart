@@ -15,10 +15,7 @@ class NotAvailableBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AfyaSpacing.m),
-      decoration: BoxDecoration(
-        color: colors.background,
-        borderRadius: BorderRadius.circular(AfyaSpacing.radius),
-      ),
+      decoration: BoxDecoration(color: colors.background, borderRadius: BorderRadius.circular(AfyaSpacing.radius)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -81,7 +78,9 @@ class PreviewScaffold extends StatelessWidget {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(AfyaSpacing.screen),
-                child: ExcludeSemantics(child: IgnorePointer(child: Opacity(opacity: 0.55, child: bottom))),
+                child: ExcludeSemantics(
+                  child: IgnorePointer(child: Opacity(opacity: 0.55, child: bottom)),
+                ),
               ),
             ),
     );
@@ -101,10 +100,7 @@ class Skeleton extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        color: AfyaColors.tintStrong,
-        borderRadius: BorderRadius.circular(radius),
-      ),
+      decoration: BoxDecoration(color: AfyaColors.tintStrong, borderRadius: BorderRadius.circular(radius)),
     );
   }
 }
@@ -132,10 +128,7 @@ class SkeletonCard extends StatelessWidget {
                 children: [
                   Text(title, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: AfyaSpacing.s),
-                  for (var i = 0; i < lines; i++) ...[
-                    Skeleton(width: i.isEven ? 180 : 120),
-                    const SizedBox(height: 6),
-                  ],
+                  for (var i = 0; i < lines; i++) ...[Skeleton(width: i.isEven ? 180 : 120), const SizedBox(height: 6)],
                 ],
               ),
             ),

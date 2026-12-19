@@ -729,7 +729,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get tabFind => 'Tafuta';
 
   @override
-  String get tabNotifications => 'Arifa';
+  String get tabNotifications => 'Taarifa';
 
   @override
   String get tabProfile => 'Wasifu';
@@ -1624,34 +1624,34 @@ class AppLocalizationsSw extends AppLocalizations {
   String get homeWelcomeBack => 'Karibu tena';
 
   @override
-  String get homeHeroTitle => 'Safari yako ya afya inaanzia hapa';
+  String get homeHeroTitle => 'Safari yako ya afya inaanza hapa';
 
   @override
-  String get homeHeroAction => 'Weka miadi leo';
+  String get homeHeroAction => 'Panga miadi leo';
 
   @override
-  String get actionBook => 'Weka miadi';
+  String get actionBook => 'Panga miadi';
 
   @override
-  String get actionLabResults => 'Matokeo ya maabara';
+  String get actionLabResults => 'Maabara';
 
   @override
-  String get actionRecords => 'Rekodi za matibabu';
+  String get actionRecords => 'Rekodi';
 
   @override
-  String get actionVirtual => 'Ushauri (mtandaoni)';
+  String get actionVirtual => 'Mtandaoni';
 
   @override
-  String get homeFeatured => 'Huduma zilizoangaziwa';
+  String get homeFeatured => 'Huduma maarufu';
 
   @override
-  String get homeSupportTitle => 'Msaada wa afya saa 24';
+  String get homeSupportTitle => 'Msaada wa afya 24/7';
 
   @override
-  String get homeSupportText => 'Tupo kukusaidia kila wakati';
+  String get homeSupportText => 'Tuko hapa kukusaidia muda wote';
 
   @override
-  String get recordsTitle => 'Rekodi za matibabu';
+  String get recordsTitle => 'Rekodi';
 
   @override
   String get recordsVisitsHint => 'Tazama ziara zilizopita';
@@ -2361,4 +2361,10 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get unitWeek => 'Wiki 1';
+
+  @override
+  String get homeFeaturedVirtual => 'Ushauri wa daktari mtandaoni';
+
+  @override
+  String get homeFeaturedVirtualText => 'Ongea na daktari kwa video au ujumbe';
 }

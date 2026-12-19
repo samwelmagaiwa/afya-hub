@@ -2374,4 +2374,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitWeek => '1 week';
+
+  @override
+  String get homeFeaturedVirtual => 'Online doctor consultation';
+
+  @override
+  String get homeFeaturedVirtualText => 'Talk to a doctor by video or message';
 }

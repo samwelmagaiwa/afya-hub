@@ -17,6 +17,7 @@ import '../../registration/presentation/my_facilities_screen.dart';
 import '../../registration/presentation/professional_registration_screen.dart';
 import '../../registration/presentation/professional_status_screen.dart';
 import 'consents_screen.dart';
+import 'patient_name_provider.dart';
 import 'dependants_screen.dart';
 
 /// The account menu (design one, screen 12). One screen for both areas: the patient sees their Patient ID, dependants and
@@ -93,29 +94,18 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
           if (patient != null && !asProvider) ...[
-            SoftCard(
-              color: AfyaColors.tint,
-              padding: const EdgeInsets.fromLTRB(AfyaSpacing.m - 4, AfyaSpacing.s, AfyaSpacing.xs, AfyaSpacing.s),
-              child: Row(
-                children: [
-                  const CircleIcon(Icons.person_outline, size: 48, background: Colors.white),
-                  const SizedBox(width: AfyaSpacing.m - 4),
-                  Expanded(
-                    child: SelectableText(
-                      '${l.patientIdLabel}: ${patient.patientId}',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l.copy,
-                    icon: const Icon(Icons.copy, size: 18, color: AfyaColors.primary),
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await Clipboard.setData(ClipboardData(text: patient.patientId));
-                      messenger.showSnackBar(SnackBar(content: Text(l.copied)));
-                    },
-                  ),
-                ],
+            PersonBanner(
+              initials: initialsOf(ref.watch(patientNameProvider).asData?.value ?? ''),
+              title: ref.watch(patientNameProvider).asData?.value ?? l.homeWelcomeBack,
+              lines: ['${l.patientIdLabel}: ${patient.patientId}'],
+              trailing: IconButton(
+                tooltip: l.copy,
+                icon: const Icon(Icons.copy, size: 20, color: Colors.white),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: patient.patientId));
+                  messenger.showSnackBar(SnackBar(content: Text(l.copied)));
+                },
               ),
             ),
             const SizedBox(height: AfyaSpacing.s),

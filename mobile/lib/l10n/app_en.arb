@@ -741,5 +741,7 @@
   "rxToBeTaken": "To be taken",
   "rxMedicationTime": "Medication time",
   "timeNight": "Night",
-  "unitWeek": "1 week"
+  "unitWeek": "1 week",
+  "homeFeaturedVirtual": "Online doctor consultation",
+  "homeFeaturedVirtualText": "Talk to a doctor by video or message"
 }

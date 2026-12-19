@@ -46,14 +46,14 @@ class CircleIcon extends StatelessWidget {
   }
 }
 
-/// A white card with the design's hairline and very soft blue shadow.
+/// A tinted card with the design's hairline (the same fill as the Home tiles).
 class SoftCard extends StatelessWidget {
   const SoftCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AfyaSpacing.m),
     this.onTap,
-    this.color = Colors.white,
+    this.color = AfyaColors.field,
     this.margin = EdgeInsets.zero,
   });
 
@@ -67,14 +67,13 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(18);
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: color,
         borderRadius: radius,
         border: Border.all(color: AfyaColors.hairline),
-        boxShadow: const [BoxShadow(color: Color(0x0F0450D6), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Material(
         color: Colors.transparent,
@@ -499,3 +498,85 @@ class DetailRow extends StatelessWidget {
   }
 }
 
+/// The blue person banner used at the top of profile screens: a white initials circle, a bold name, one or two lines
+/// under it, an optional trailing button and an optional row of chips below.
+class PersonBanner extends StatelessWidget {
+  const PersonBanner({
+    super.key,
+    required this.initials,
+    required this.title,
+    this.lines = const [],
+    this.trailing,
+    this.footer,
+  });
+
+  final String initials;
+  final String title;
+  final List<String> lines;
+  final Widget? trailing;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AfyaSpacing.l - 4),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: initials.isEmpty
+                        ? const Icon(Icons.person_outline, color: AfyaColors.primary, size: 28)
+                        : Text(
+                            initials,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: AfyaColors.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: AfyaSpacing.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                      ),
+                      for (final line in lines)
+                        Text(
+                          line,
+                          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                        ),
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            if (footer != null) ...[const SizedBox(height: AfyaSpacing.m - 2), footer!],
+          ],
+        ),
+      ),
+    );
+  }
+}

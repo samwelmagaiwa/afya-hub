@@ -1451,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabNotifications.
   ///
   /// In sw, this message translates to:
-  /// **'Arifa'**
+  /// **'Taarifa'**
   String get tabNotifications;
 
   /// No description provided for @tabProfile.
@@ -3125,61 +3125,61 @@ abstract class AppLocalizations {
   /// No description provided for @homeHeroTitle.
   ///
   /// In sw, this message translates to:
-  /// **'Safari yako ya afya inaanzia hapa'**
+  /// **'Safari yako ya afya inaanza hapa'**
   String get homeHeroTitle;
 
   /// No description provided for @homeHeroAction.
   ///
   /// In sw, this message translates to:
-  /// **'Weka miadi leo'**
+  /// **'Panga miadi leo'**
   String get homeHeroAction;
 
   /// No description provided for @actionBook.
   ///
   /// In sw, this message translates to:
-  /// **'Weka miadi'**
+  /// **'Panga miadi'**
   String get actionBook;
 
   /// No description provided for @actionLabResults.
   ///
   /// In sw, this message translates to:
-  /// **'Matokeo ya maabara'**
+  /// **'Maabara'**
   String get actionLabResults;
 
   /// No description provided for @actionRecords.
   ///
   /// In sw, this message translates to:
-  /// **'Rekodi za matibabu'**
+  /// **'Rekodi'**
   String get actionRecords;
 
   /// No description provided for @actionVirtual.
   ///
   /// In sw, this message translates to:
-  /// **'Ushauri (mtandaoni)'**
+  /// **'Mtandaoni'**
   String get actionVirtual;
 
   /// No description provided for @homeFeatured.
   ///
   /// In sw, this message translates to:
-  /// **'Huduma zilizoangaziwa'**
+  /// **'Huduma maarufu'**
   String get homeFeatured;
 
   /// No description provided for @homeSupportTitle.
   ///
   /// In sw, this message translates to:
-  /// **'Msaada wa afya saa 24'**
+  /// **'Msaada wa afya 24/7'**
   String get homeSupportTitle;
 
   /// No description provided for @homeSupportText.
   ///
   /// In sw, this message translates to:
-  /// **'Tupo kukusaidia kila wakati'**
+  /// **'Tuko hapa kukusaidia muda wote'**
   String get homeSupportText;
 
   /// No description provided for @recordsTitle.
   ///
   /// In sw, this message translates to:
-  /// **'Rekodi za matibabu'**
+  /// **'Rekodi'**
   String get recordsTitle;
 
   /// No description provided for @recordsVisitsHint.
@@ -4549,6 +4549,18 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Wiki 1'**
   String get unitWeek;
+
+  /// No description provided for @homeFeaturedVirtual.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ushauri wa daktari mtandaoni'**
+  String get homeFeaturedVirtual;
+
+  /// No description provided for @homeFeaturedVirtualText.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongea na daktari kwa video au ujumbe'**
+  String get homeFeaturedVirtualText;
 }
 
 class _AppLocalizationsDelegate

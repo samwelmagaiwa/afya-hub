@@ -48,11 +48,7 @@ class AccountRepository {
 
   Future<List<Consent>> consents() => _api.getList('/api/v1/patients/me/consents', Consent.fromJson);
 
-  Future<List<Consent>> setConsent({
-    required ConsentPurpose purpose,
-    required bool granted,
-    String? noticeVersion,
-  }) {
+  Future<List<Consent>> setConsent({required ConsentPurpose purpose, required bool granted, String? noticeVersion}) {
     return _api.postList(
       '/api/v1/patients/me/consents',
       Consent.fromJson,
@@ -85,8 +81,8 @@ class AccountRepository {
 
   /// Public: works without a token and while the rest of the platform is down.
   Future<EmergencyGuidance> emergencyGuidance(String language) => _api.getPublicObject(
-        '/api/v1/public/emergency-guidance',
-        EmergencyGuidance.fromJson,
-        query: {'lang': language == 'en' ? 'en' : 'sw'},
-      );
+    '/api/v1/public/emergency-guidance',
+    EmergencyGuidance.fromJson,
+    query: {'lang': language == 'en' ? 'en' : 'sw'},
+  );
 }

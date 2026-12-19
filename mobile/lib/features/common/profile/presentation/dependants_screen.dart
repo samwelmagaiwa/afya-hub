@@ -53,7 +53,9 @@ class DependantsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.dependantsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final added = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const AddDependantScreen()));
+          final added = await Navigator.of(
+            context,
+          ).push<bool>(MaterialPageRoute(builder: (_) => const AddDependantScreen()));
           if (added == true) ref.invalidate(dependantsProvider);
         },
         icon: const Icon(Icons.add),
@@ -64,7 +66,11 @@ class DependantsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(dependantsProvider),
         data: (items) {
           if (items.isEmpty) {
-            return EmptyView(icon: Icons.family_restroom, title: l.dependantsEmptyTitle, message: l.dependantsEmptyBody);
+            return EmptyView(
+              icon: Icons.family_restroom,
+              title: l.dependantsEmptyTitle,
+              message: l.dependantsEmptyBody,
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.screen, AfyaSpacing.screen, 96),
@@ -152,7 +158,9 @@ class _AddDependantScreenState extends ConsumerState<AddDependantScreen> {
     try {
       final dob = Fmt.apiDate(_birth!);
       final key = _keys.forRequest('${_name.text.trim()}|$dob|${_relationship.wire}');
-      await ref.read(accountRepositoryProvider).addDependant(
+      await ref
+          .read(accountRepositoryProvider)
+          .addDependant(
             legalName: _name.text.trim(),
             dateOfBirth: dob,
             relationship: _relationship,

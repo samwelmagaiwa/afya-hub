@@ -29,7 +29,9 @@ class _ConsentsScreenState extends ConsumerState<ConsentsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy.add(purpose));
     try {
-      await ref.read(accountRepositoryProvider).setConsent(
+      await ref
+          .read(accountRepositoryProvider)
+          .setConsent(
             purpose: purpose,
             granted: granted,
             noticeVersion: ref.read(appConfigProvider).privacyNoticeVersion,

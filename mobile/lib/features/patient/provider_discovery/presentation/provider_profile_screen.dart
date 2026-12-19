@@ -7,6 +7,7 @@ import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
+import '../../../common/profile/presentation/patient_name_provider.dart';
 import '../../appointments/presentation/booking_screen.dart';
 
 /// A provider found through search (design one, screen 5). The API gives a name, a profession, a role and the
@@ -20,47 +21,23 @@ class ProviderProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final p = provider;
-    final theme = Theme.of(context);
     final open = p.facility.openNow;
     return Scaffold(
       appBar: AppBar(title: Text(l.providerProfileTitle)),
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
-          // One compact band: the person, what they are, and two status chips. No tall banner.
-          SoftCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          PersonBanner(
+            initials: initialsOf(p.displayName),
+            title: p.displayName,
+            lines: [p.profession.label(l), if (p.roleAtFacility != null) p.roleAtFacility!],
+            footer: Wrap(
+              spacing: AfyaSpacing.s,
+              runSpacing: AfyaSpacing.xs,
               children: [
-                InitialsAvatar(name: p.displayName, radius: 32),
-                const SizedBox(width: AfyaSpacing.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.displayName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(
-                        p.profession.label(l),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
-                      ),
-                      if (p.roleAtFacility != null)
-                        Text(
-                          p.roleAtFacility!,
-                          style: theme.textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft),
-                        ),
-                      const SizedBox(height: AfyaSpacing.s),
-                      Wrap(
-                        spacing: AfyaSpacing.s,
-                        runSpacing: AfyaSpacing.xs,
-                        children: [
-                          StatusChip(label: l.verifiedProfessional, tone: Tone.success),
-                          if (open != null)
-                            StatusChip(label: open ? l.openNow : l.closedNow, tone: open ? Tone.success : Tone.neutral),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                StatusChip(label: l.verifiedProfessional, tone: Tone.success),
+                if (open != null)
+                  StatusChip(label: open ? l.openNow : l.closedNow, tone: open ? Tone.success : Tone.neutral),
               ],
             ),
           ),
