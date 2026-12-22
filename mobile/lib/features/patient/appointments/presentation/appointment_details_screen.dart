@@ -268,11 +268,13 @@ class _Header extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final a = appointment;
     return GradientHeaderCard(
-      leading: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: InitialsAvatar(name: a.providerName, radius: 20),
-      ),
+      leading: asProvider
+          ? const CircleIcon(Icons.person_outline, size: 44, background: Colors.white)
+          : Container(
+              padding: const EdgeInsets.all(3),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: InitialsAvatar(name: a.providerName, radius: 20),
+            ),
       title: asProvider ? l.patientReference(a.subject.publicId) : a.providerName,
       subtitle: Fmt.dayAndTime(context, a.startsAt),
       trailing: StatusChip(label: a.status.label(l), tone: a.status.tone),

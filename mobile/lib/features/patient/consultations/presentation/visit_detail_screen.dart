@@ -50,14 +50,13 @@ class VisitDetailScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(AfyaSpacing.screen),
           children: [
             GradientHeaderCard(
-              leading: Container(
-                padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: InitialsAvatar(
-                  name: asProvider ? b.encounter.subject.publicId : b.encounter.providerName,
-                  radius: 20,
-                ),
-              ),
+              leading: asProvider
+                  ? const CircleIcon(Icons.person_outline, size: 44, background: Colors.white)
+                  : Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: InitialsAvatar(name: b.encounter.providerName, radius: 20),
+                    ),
               title: asProvider ? l.patientReference(b.encounter.subject.publicId) : b.encounter.providerName,
               subtitle: Fmt.dayAndTime(context, b.encounter.startedAt),
               trailing: StatusChip(label: b.encounter.status.label(l), tone: b.encounter.status.tone),

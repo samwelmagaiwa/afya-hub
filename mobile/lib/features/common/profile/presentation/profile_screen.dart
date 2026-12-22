@@ -145,6 +145,7 @@ class ProfileScreen extends ConsumerWidget {
           ],
           SectionHeader(l.settingsSection),
           Card(
+            margin: const EdgeInsets.only(bottom: AfyaSpacing.s + 4),
             child: Padding(
               padding: const EdgeInsets.all(AfyaSpacing.m),
               child: Column(

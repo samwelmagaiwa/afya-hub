@@ -55,7 +55,7 @@ class VisitHistoryScreen extends ConsumerWidget {
                   )),
                   child: Row(
                     children: [
-                      InitialsAvatar(name: asProvider ? e.subject.publicId : e.providerName),
+                      asProvider ? const CircleIcon(Icons.person_outline, size: 44) : InitialsAvatar(name: e.providerName),
                       const SizedBox(width: AfyaSpacing.m),
                       Expanded(
                         child: Column(

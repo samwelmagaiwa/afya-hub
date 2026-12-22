@@ -140,6 +140,11 @@ class _FacilityServicesScreenState extends ConsumerState<FacilityServicesScreen>
                             for (final m in _modes)
                               FilterChip(
                                 label: Text(m.label(l)),
+                                labelStyle: TextStyle(
+                                  color: _chosen![f]!.contains(m) ? Colors.white : AfyaColors.ink,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                checkmarkColor: Colors.white,
                                 selected: _chosen![f]!.contains(m),
                                 onSelected: admin && !_busy
                                     ? (on) => setState(() => on ? _chosen![f]!.add(m) : _chosen![f]!.remove(m))

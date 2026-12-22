@@ -171,7 +171,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             leading: const CircleIcon(Icons.payments_outlined, size: 44, background: Colors.white),
             title: a.providerName,
             subtitle: Fmt.dayAndTime(context, a.startsAt),
-            trailing: StatusChip(label: a.status.label(l), tone: a.status.tone),
+            trailing: p?.status == PaymentStatus.succeeded
+                ? StatusChip(label: l.notifPaid, tone: Tone.success)
+                : StatusChip(label: a.status.label(l), tone: a.status.tone),
           ),
           const SizedBox(height: AfyaSpacing.m),
           if (price != null) PriceCard(price: price),

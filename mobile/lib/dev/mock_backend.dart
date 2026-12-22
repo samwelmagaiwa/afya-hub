@@ -37,6 +37,7 @@ class MockBackend {
 
   /// Set by registering inside the mock, so a new account becomes a patient or an applicant in the same session.
   var _registeredPatient = false;
+  var _patientLanguage = 'sw';
   var _applied = false;
 
   bool get _isPatient => role == MockRole.patient || role == MockRole.both || _registeredPatient;
@@ -326,14 +327,11 @@ class MockBackend {
           'roles': [if (_isPatient) 'PATIENT', if (_isProfessional) 'PROFESSIONAL'],
         };
       case 'GET /api/v1/patients/me':
-        return _isPatient ? {'patientId': _patientId, 'preferredLanguage': 'sw', 'status': 'ACTIVE'} : null;
+        return _isPatient ? {'patientId': _patientId, 'preferredLanguage': _patientLanguage, 'status': 'ACTIVE'} : null;
       case 'POST /api/v1/patients/me':
         _registeredPatient = true;
-        return _Created({
-          'patientId': _patientId,
-          'preferredLanguage': body['preferredLanguage'] ?? 'sw',
-          'status': 'ACTIVE',
-        });
+        _patientLanguage = body['preferredLanguage'] == 'en' ? 'en' : 'sw';
+        return _Created({'patientId': _patientId, 'preferredLanguage': _patientLanguage, 'status': 'ACTIVE'});
       case 'GET /api/v1/patients/me/identity':
         return {'legalName': 'Neema Joseph Kileo', 'dateOfBirth': '1991-03-14', 'phone': '+255712000111'};
       case 'GET /api/v1/professionals/me':
