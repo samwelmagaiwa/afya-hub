@@ -10,6 +10,7 @@ import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../prescriptions/presentation/prescriptions_screen.dart';
 
 class VisitBundle {
   const VisitBundle({required this.encounter, required this.records, required this.procedures});
@@ -84,6 +85,8 @@ class VisitDetailScreen extends ConsumerWidget {
               Text(l.proceduresEmpty)
             else
               for (final p in b.procedures) _ProcedureCard(record: p),
+            SectionHeader(l.prescriptionsTitle),
+            EncounterPrescriptions(encounterId: encounterId, asProvider: asProvider),
           ],
         ),
       ),

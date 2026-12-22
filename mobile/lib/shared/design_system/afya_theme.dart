@@ -25,21 +25,25 @@ class AfyaColors {
   static const Color field = Color(0xFFF2F6FE);
   static const Color hairline = Color(0xFFE2E9F8);
 
-  /// Text.
+  /// Text. Every text colour here is at least 4.5:1 on white and on the card fill (WCAG AA); inkHint is the quietest.
   static const Color ink = Color(0xFF0B1033);
   static const Color inkSoft = Color(0xFF4A5780);
-  static const Color inkHint = Color(0xFF8F98B8);
+  static const Color inkHint = Color(0xFF667090);
 
-  /// Status and accents.
-  static const Color success = Color(0xFF06AF64);
+  /// Status and accents. Each chip pairs a tint with an ink of at least 4.5:1 on it; white on [badge] is 4.8:1, white on
+  /// [success] 3.6:1 (large icons only).
+  static const Color success = Color(0xFF059A57);
+
+  /// Neutral chip fill: deeper than the card fill so a chip stays visible on a tinted card (inkSoft on it is 5.8:1).
+  static const Color neutralTint = Color(0xFFE3E9F6);
   static const Color successTint = Color(0xFFD3F0DE);
-  static const Color successInk = Color(0xFF14804A);
+  static const Color successInk = Color(0xFF0E6B3C);
   static const Color warningTint = Color(0xFFFFF0DB);
-  static const Color warningInk = Color(0xFFC77700);
+  static const Color warningInk = Color(0xFF8A5200);
   static const Color star = Color(0xFFF99E11);
   static const Color danger = Color(0xFFD80609);
   static const Color dangerTint = Color(0xFFFCE9EE);
-  static const Color badge = Color(0xFFFC3F3D);
+  static const Color badge = Color(0xFFD92B29);
 }
 
 /// App-wide visual design. Patient and provider areas share it.
@@ -117,9 +121,11 @@ ThemeData buildAfyaTheme() {
     ),
     // Shapes shared by the designs: white cards with a hairline and a very soft shadow, rounded fields, pill chips.
     cardTheme: CardThemeData(
-      elevation: 0,
+      // The designs' very soft blue shadow under every card.
+      elevation: 4,
+      shadowColor: const Color(0x800450D6),
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: AfyaColors.field,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
@@ -270,6 +276,6 @@ enum Tone { neutral, success, warning, danger, info }
     case Tone.info:
       return (background: AfyaColors.tintStrong, foreground: AfyaColors.primary);
     case Tone.neutral:
-      return (background: AfyaColors.field, foreground: AfyaColors.inkSoft);
+      return (background: AfyaColors.neutralTint, foreground: AfyaColors.inkSoft);
   }
 }

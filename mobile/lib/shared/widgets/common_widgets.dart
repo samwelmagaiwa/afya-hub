@@ -118,22 +118,25 @@ class CardTile extends StatelessWidget {
         ? CircleIcon((leading as Icon).icon!, size: 44, background: Colors.white)
         : leading;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AfyaSpacing.s + 2),
-      child: Material(
-        color: AfyaColors.field,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AfyaColors.hairline),
-        ),
-        child: ListTile(
-          minVerticalPadding: AfyaSpacing.s + 4,
-          iconColor: AfyaColors.ink,
-          leading: lead,
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-          subtitle: subtitle == null ? null : Text(subtitle!),
-          trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right, color: AfyaColors.inkHint)),
-          onTap: onTap,
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s + 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: afyaCardShadow),
+        child: Material(
+          color: AfyaColors.field,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AfyaColors.hairline),
+          ),
+          child: ListTile(
+            minVerticalPadding: AfyaSpacing.s + 4,
+            iconColor: AfyaColors.ink,
+            leading: lead,
+            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: subtitle == null ? null : Text(subtitle!),
+            trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right, color: AfyaColors.inkHint)),
+            onTap: onTap,
+          ),
         ),
       ),
     );

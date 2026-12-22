@@ -19,7 +19,11 @@ class PatientIdScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.patientIdTitle), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: Text(l.patientIdTitle),
+        // The registration form is already submitted, so the arrow continues into the app.
+        leading: BackButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AfyaSpacing.screen),

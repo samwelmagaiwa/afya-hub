@@ -1667,7 +1667,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsTitle.
   ///
   /// In sw, this message translates to:
-  /// **'Arifa'**
+  /// **'Taarifa'**
   String get notificationsTitle;
 
   /// No description provided for @notificationsEmptyTitle.
@@ -2117,7 +2117,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookAppointment.
   ///
   /// In sw, this message translates to:
-  /// **'Weka miadi'**
+  /// **'Panga miadi'**
   String get bookAppointment;
 
   /// No description provided for @bookingTitle.
@@ -4561,6 +4561,1380 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Ongea na daktari kwa video au ujumbe'**
   String get homeFeaturedVirtualText;
+
+  /// No description provided for @profileTabAbout.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuhusu'**
+  String get profileTabAbout;
+
+  /// No description provided for @profileTabAvailability.
+  ///
+  /// In sw, this message translates to:
+  /// **'Upatikanaji'**
+  String get profileTabAvailability;
+
+  /// No description provided for @providerOpenDaysHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Siku na saa zilizo wazi katika siku 14 zijazo. Chagua wakati unapoweka miadi.'**
+  String get providerOpenDaysHint;
+
+  /// No description provided for @apptAwaitingPayment.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inasubiri malipo'**
+  String get apptAwaitingPayment;
+
+  /// No description provided for @apptInProgress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inaendelea'**
+  String get apptInProgress;
+
+  /// No description provided for @reasonPaymentNotMade.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo hayakufanyika kwa wakati'**
+  String get reasonPaymentNotMade;
+
+  /// No description provided for @notifProviderArrived.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtoa huduma amefika'**
+  String get notifProviderArrived;
+
+  /// No description provided for @notifPaymentRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yanahitajika'**
+  String get notifPaymentRequired;
+
+  /// No description provided for @notifPaid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yamepokelewa'**
+  String get notifPaid;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo'**
+  String get payTitle;
+
+  /// No description provided for @payCta.
+  ///
+  /// In sw, this message translates to:
+  /// **'Lipa sasa'**
+  String get payCta;
+
+  /// No description provided for @payDueBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Lipa kabla ya {time}'**
+  String payDueBy(String time);
+
+  /// No description provided for @payNeededNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yanahitajika ili miadi hii ithibitishwe.'**
+  String get payNeededNote;
+
+  /// No description provided for @payPriceSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bei'**
+  String get payPriceSection;
+
+  /// No description provided for @payService.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma'**
+  String get payService;
+
+  /// No description provided for @payTravel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Usafiri'**
+  String get payTravel;
+
+  /// No description provided for @payConsumables.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vifaa'**
+  String get payConsumables;
+
+  /// No description provided for @payFee.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ada ya jukwaa'**
+  String get payFee;
+
+  /// No description provided for @payTax.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kodi'**
+  String get payTax;
+
+  /// No description provided for @payTotal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jumla'**
+  String get payTotal;
+
+  /// No description provided for @payInvoice.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya kumbukumbu'**
+  String get payInvoice;
+
+  /// No description provided for @payRecordNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hii ni kumbukumbu ya malipo, si risiti ya kodi.'**
+  String get payRecordNote;
+
+  /// No description provided for @payStatusInitiated.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yanaanzishwa.'**
+  String get payStatusInitiated;
+
+  /// No description provided for @payStatusPending.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tunasubiri mtoa huduma wa malipo athibitishe. Kamilisha malipo kama atakavyokuelekeza, kisha angalia hali hapa.'**
+  String get payStatusPending;
+
+  /// No description provided for @payStatusSucceeded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yamepokelewa. Asante.'**
+  String get payStatusSucceeded;
+
+  /// No description provided for @payStatusFailed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo hayakufanikiwa. Unaweza kujaribu tena.'**
+  String get payStatusFailed;
+
+  /// No description provided for @payStatusExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa malipo umeisha. Unaweza kuanza upya.'**
+  String get payStatusExpired;
+
+  /// No description provided for @payCheck.
+  ///
+  /// In sw, this message translates to:
+  /// **'Angalia hali'**
+  String get payCheck;
+
+  /// No description provided for @payNotAvailable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo ya mtandaoni hayajawashwa bado, au miadi hii haihitaji malipo sasa.'**
+  String get payNotAvailable;
+
+  /// No description provided for @payFreeNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna malipo kwa miadi hii.'**
+  String get payFreeNote;
+
+  /// No description provided for @payRefunds.
+  ///
+  /// In sw, this message translates to:
+  /// **'Marejesho ya pesa'**
+  String get payRefunds;
+
+  /// No description provided for @payRefundFull.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pesa zote zimerudishwa.'**
+  String get payRefundFull;
+
+  /// No description provided for @payRefundPartial.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sehemu ya pesa imerudishwa.'**
+  String get payRefundPartial;
+
+  /// No description provided for @payRefundRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pesa zilifika lakini miadi haiwezi kuzitumia. Zitarudishwa.'**
+  String get payRefundRequired;
+
+  /// No description provided for @payDisputed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtoa huduma wa malipo ana mgogoro wazi kuhusu malipo haya.'**
+  String get payDisputed;
+
+  /// No description provided for @refundRequested.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inasubiri uamuzi'**
+  String get refundRequested;
+
+  /// No description provided for @refundApproved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeidhinishwa'**
+  String get refundApproved;
+
+  /// No description provided for @refundSubmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imetumwa kwa mtoa huduma wa malipo'**
+  String get refundSubmitted;
+
+  /// No description provided for @refundSucceeded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imerudishwa'**
+  String get refundSucceeded;
+
+  /// No description provided for @refundFailed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haikufanikiwa'**
+  String get refundFailed;
+
+  /// No description provided for @refundRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imekataliwa'**
+  String get refundRejected;
+
+  /// No description provided for @refundReasonCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miadi ilighairiwa'**
+  String get refundReasonCancelled;
+
+  /// No description provided for @refundReasonNotPayable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Miadi haikuweza kulipiwa'**
+  String get refundReasonNotPayable;
+
+  /// No description provided for @refundReasonService.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tatizo la huduma'**
+  String get refundReasonService;
+
+  /// No description provided for @refundReasonDuplicate.
+  ///
+  /// In sw, this message translates to:
+  /// **'Malipo yaliyorudiwa'**
+  String get refundReasonDuplicate;
+
+  /// No description provided for @refundReasonGoodwill.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nia njema'**
+  String get refundReasonGoodwill;
+
+  /// No description provided for @refundReasonOther.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sababu nyingine'**
+  String get refundReasonOther;
+
+  /// No description provided for @prescriptionsTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo ya dawa'**
+  String get prescriptionsTitle;
+
+  /// No description provided for @prescriptionsEmptyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna maagizo ya dawa bado'**
+  String get prescriptionsEmptyTitle;
+
+  /// No description provided for @prescriptionsEmptyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari akikuandikia dawa baada ya ziara, agizo litaonekana hapa.'**
+  String get prescriptionsEmptyBody;
+
+  /// No description provided for @prescStatusActive.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linatumika'**
+  String get prescStatusActive;
+
+  /// No description provided for @prescStatusCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limefutwa'**
+  String get prescStatusCancelled;
+
+  /// No description provided for @prescStatusExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limeisha muda'**
+  String get prescStatusExpired;
+
+  /// No description provided for @prescDetailTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo la dawa'**
+  String get prescDetailTitle;
+
+  /// No description provided for @prescIssuedOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Liliandikwa {date}'**
+  String prescIssuedOn(String date);
+
+  /// No description provided for @prescValidUntil.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linatumika hadi {date}'**
+  String prescValidUntil(String date);
+
+  /// No description provided for @prescBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Na {name}'**
+  String prescBy(String name);
+
+  /// No description provided for @prescMedicineCount.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa: {count}'**
+  String prescMedicineCount(String count);
+
+  /// No description provided for @prescRoute.
+  ///
+  /// In sw, this message translates to:
+  /// **'Njia ya matumizi'**
+  String get prescRoute;
+
+  /// No description provided for @prescDose.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo'**
+  String get prescDose;
+
+  /// No description provided for @prescFrequency.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mara ngapi'**
+  String get prescFrequency;
+
+  /// No description provided for @prescDuration.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda'**
+  String get prescDuration;
+
+  /// No description provided for @prescDays.
+  ///
+  /// In sw, this message translates to:
+  /// **'Siku {days}'**
+  String prescDays(String days);
+
+  /// No description provided for @prescQuantity.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idadi'**
+  String get prescQuantity;
+
+  /// No description provided for @prescInstructions.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelekezo'**
+  String get prescInstructions;
+
+  /// No description provided for @prescPatientRef.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya mgonjwa'**
+  String get prescPatientRef;
+
+  /// No description provided for @prescSignedNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limesainiwa na mwandikaji wake na haliwezi kubadilishwa.'**
+  String get prescSignedNote;
+
+  /// No description provided for @prescCancelledOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Lilifutwa {date}'**
+  String prescCancelledOn(String date);
+
+  /// No description provided for @prescReasonEnteredInError.
+  ///
+  /// In sw, this message translates to:
+  /// **'Liliandikwa kwa makosa'**
+  String get prescReasonEnteredInError;
+
+  /// No description provided for @prescReasonClinicalChange.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mabadiliko ya kitabibu'**
+  String get prescReasonClinicalChange;
+
+  /// No description provided for @prescReasonPatientRequest.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi la mgonjwa'**
+  String get prescReasonPatientRequest;
+
+  /// No description provided for @prescReasonReplaced.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limebadilishwa na jipya'**
+  String get prescReasonReplaced;
+
+  /// No description provided for @routeOral.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kinywani'**
+  String get routeOral;
+
+  /// No description provided for @routeTopical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kupaka ngozini'**
+  String get routeTopical;
+
+  /// No description provided for @routeInhaled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuvuta puani au mdomoni'**
+  String get routeInhaled;
+
+  /// No description provided for @routeOphthalmic.
+  ///
+  /// In sw, this message translates to:
+  /// **'Machoni'**
+  String get routeOphthalmic;
+
+  /// No description provided for @routeOtic.
+  ///
+  /// In sw, this message translates to:
+  /// **'Masikioni'**
+  String get routeOtic;
+
+  /// No description provided for @routeNasal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Puani'**
+  String get routeNasal;
+
+  /// No description provided for @routeRectal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kupitia haja kubwa'**
+  String get routeRectal;
+
+  /// No description provided for @routeVaginal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kupitia uke'**
+  String get routeVaginal;
+
+  /// No description provided for @routeSublingual.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chini ya ulimi'**
+  String get routeSublingual;
+
+  /// No description provided for @routeInjection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sindano'**
+  String get routeInjection;
+
+  /// No description provided for @routeOther.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nyingine'**
+  String get routeOther;
+
+  /// No description provided for @prescribeAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika agizo la dawa'**
+  String get prescribeAction;
+
+  /// No description provided for @prescribeTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo jipya la dawa'**
+  String get prescribeTitle;
+
+  /// No description provided for @prescribeMedicineHeading.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa {n}'**
+  String prescribeMedicineHeading(String n);
+
+  /// No description provided for @prescribeAddMedicine.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongeza dawa'**
+  String get prescribeAddMedicine;
+
+  /// No description provided for @prescribeRemoveMedicine.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa dawa hii'**
+  String get prescribeRemoveMedicine;
+
+  /// No description provided for @prescribeMedicine.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la dawa'**
+  String get prescribeMedicine;
+
+  /// No description provided for @prescribeStrength.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nguvu (si lazima, mf. 500 mg)'**
+  String get prescribeStrength;
+
+  /// No description provided for @prescribeForm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aina (si lazima, mf. kidonge)'**
+  String get prescribeForm;
+
+  /// No description provided for @prescribeDose.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo (mf. kidonge 1)'**
+  String get prescribeDose;
+
+  /// No description provided for @prescribeFrequency.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mara ngapi (mf. mara tatu kwa siku)'**
+  String get prescribeFrequency;
+
+  /// No description provided for @prescribeDurationDays.
+  ///
+  /// In sw, this message translates to:
+  /// **'Siku za matumizi (1 hadi 90)'**
+  String get prescribeDurationDays;
+
+  /// No description provided for @prescribeQuantity.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idadi (1 hadi 1000)'**
+  String get prescribeQuantity;
+
+  /// No description provided for @prescribeQuantityUnit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo cha idadi (mf. vidonge)'**
+  String get prescribeQuantityUnit;
+
+  /// No description provided for @prescribeInstructions.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelekezo (si lazima)'**
+  String get prescribeInstructions;
+
+  /// No description provided for @prescribeValidFor.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linatumika kwa siku (1 hadi 90)'**
+  String get prescribeValidFor;
+
+  /// No description provided for @prescribeAttest.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nathibitisha kwamba hakuna dawa inayodhibitiwa katika agizo hili.'**
+  String get prescribeAttest;
+
+  /// No description provided for @prescribeSubmit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saini na utume agizo'**
+  String get prescribeSubmit;
+
+  /// No description provided for @prescribeRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sehemu hii inahitajika'**
+  String get prescribeRequired;
+
+  /// No description provided for @prescribeNumber.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka namba katika kiwango kinachoruhusiwa'**
+  String get prescribeNumber;
+
+  /// No description provided for @prescribeText.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maandishi tu, bila alama kama < au >'**
+  String get prescribeText;
+
+  /// No description provided for @prescribeDuplicate.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa moja inaweza kuonekana mara moja tu'**
+  String get prescribeDuplicate;
+
+  /// No description provided for @prescribeAttestRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha kabla ya kutuma'**
+  String get prescribeAttestRequired;
+
+  /// No description provided for @prescribeRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo halikukubaliwa. Ziara lazima iwe inaendelea, wewe ndiye mwenye jukumu, na kikomo cha maagizo kisiwe kimefikiwa.'**
+  String get prescribeRule;
+
+  /// No description provided for @prescribeDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo limesainiwa na kutumwa'**
+  String get prescribeDone;
+
+  /// No description provided for @prescribeRulesNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo likishatumwa haliwezi kubadilishwa, ila kufutwa na wewe.'**
+  String get prescribeRulesNote;
+
+  /// No description provided for @prescCancelAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Futa agizo'**
+  String get prescCancelAction;
+
+  /// No description provided for @prescCancelTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Futa agizo hili?'**
+  String get prescCancelTitle;
+
+  /// No description provided for @prescCancelBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa hataweza kulitumia. Hatua hii haiwezi kutenguliwa. Chagua sababu:'**
+  String get prescCancelBody;
+
+  /// No description provided for @prescCancelRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo hili haliwezi kufutwa sasa (si lako, au halitumiki tena).'**
+  String get prescCancelRule;
+
+  /// No description provided for @depIdentityAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Angalia jina na tarehe ya kuzaliwa'**
+  String get depIdentityAction;
+
+  /// No description provided for @depIdentityTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa za mtegemezi'**
+  String get depIdentityTitle;
+
+  /// No description provided for @arrivalAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nimefika kwa mgonjwa'**
+  String get arrivalAction;
+
+  /// No description provided for @arrivalNotNow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kufika kunaweza kurekodiwa kuanzia saa 1 kabla ya miadi hadi saa 1 baada ya kuisha, kwa ziara ya nyumbani iliyothibitishwa.'**
+  String get arrivalNotNow;
+
+  /// No description provided for @arrivalDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kufika kumerekodiwa. Mgonjwa amearifiwa.'**
+  String get arrivalDone;
+
+  /// No description provided for @payExpires.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inaisha'**
+  String get payExpires;
+
+  /// No description provided for @fmDetailsSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa za kituo'**
+  String get fmDetailsSection;
+
+  /// No description provided for @fmLegalName.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la kisheria'**
+  String get fmLegalName;
+
+  /// No description provided for @fmTradingName.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la biashara'**
+  String get fmTradingName;
+
+  /// No description provided for @fmHfr.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya HFR'**
+  String get fmHfr;
+
+  /// No description provided for @fmAddress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anwani'**
+  String get fmAddress;
+
+  /// No description provided for @fmJurisdiction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Eneo la mamlaka'**
+  String get fmJurisdiction;
+
+  /// No description provided for @fmYourRole.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nafasi yako'**
+  String get fmYourRole;
+
+  /// No description provided for @fmRoleOwner.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mmiliki'**
+  String get fmRoleOwner;
+
+  /// No description provided for @fmRoleAdmin.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msimamizi'**
+  String get fmRoleAdmin;
+
+  /// No description provided for @fmRoleStaff.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mfanyakazi'**
+  String get fmRoleStaff;
+
+  /// No description provided for @fmOperational.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo kinafanya kazi na kinaweza kupokea miadi.'**
+  String get fmOperational;
+
+  /// No description provided for @fmNotOperational.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo hakiwezi kupokea miadi bado: lazima kithibitishwe na kiwe na leseni iliyothibitishwa isiyokwisha muda.'**
+  String get fmNotOperational;
+
+  /// No description provided for @fmHoursSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saa za kazi'**
+  String get fmHoursSection;
+
+  /// No description provided for @fmHoursNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saa za kazi hazijawekwa.'**
+  String get fmHoursNone;
+
+  /// No description provided for @fmClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imefungwa'**
+  String get fmClosed;
+
+  /// No description provided for @fmEdit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hariri'**
+  String get fmEdit;
+
+  /// No description provided for @fmEditTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hariri kituo'**
+  String get fmEditTitle;
+
+  /// No description provided for @fmEditHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la biashara na saa za kazi. Kila badiliko linahifadhiwa kwenye historia.'**
+  String get fmEditHint;
+
+  /// No description provided for @fmOpens.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inafunguka'**
+  String get fmOpens;
+
+  /// No description provided for @fmCloses.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inafungwa'**
+  String get fmCloses;
+
+  /// No description provided for @fmHoursOrder.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saa ya kufunga lazima iwe baada ya ya kufungua.'**
+  String get fmHoursOrder;
+
+  /// No description provided for @fmSaved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mabadiliko yamehifadhiwa.'**
+  String get fmSaved;
+
+  /// No description provided for @fmRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo hakikubali mabadiliko haya sasa (kituo kilichokataliwa hakibadilishwi).'**
+  String get fmRule;
+
+  /// No description provided for @fmLicencesSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leseni'**
+  String get fmLicencesSection;
+
+  /// No description provided for @fmLicenceNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna leseni.'**
+  String get fmLicenceNone;
+
+  /// No description provided for @fmLicenceValidTo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inaisha {date}'**
+  String fmLicenceValidTo(String date);
+
+  /// No description provided for @fmLicenceSubmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inasubiri uhakiki'**
+  String get fmLicenceSubmitted;
+
+  /// No description provided for @fmLicenceVerified.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imethibitishwa'**
+  String get fmLicenceVerified;
+
+  /// No description provided for @fmLicenceRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imekataliwa'**
+  String get fmLicenceRejected;
+
+  /// No description provided for @fmLicenceExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeisha muda'**
+  String get fmLicenceExpired;
+
+  /// No description provided for @fmLicenceAdd.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongeza leseni'**
+  String get fmLicenceAdd;
+
+  /// No description provided for @fmLicenceIntro.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leseni itahakikiwa na afisa kabla ya kuhesabiwa. Kiwango cha juu ni leseni 10.'**
+  String get fmLicenceIntro;
+
+  /// No description provided for @fmLicenceAuthority.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mamlaka iliyotoa'**
+  String get fmLicenceAuthority;
+
+  /// No description provided for @fmLicenceType.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aina ya leseni'**
+  String get fmLicenceType;
+
+  /// No description provided for @fmLicenceNumber.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya leseni'**
+  String get fmLicenceNumber;
+
+  /// No description provided for @fmLicenceEnd.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inaisha tarehe'**
+  String get fmLicenceEnd;
+
+  /// No description provided for @fmLicenceDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leseni imetumwa kuhakikiwa.'**
+  String get fmLicenceDone;
+
+  /// No description provided for @fmLicenceConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leseni hii tayari ipo, au umefikia kikomo.'**
+  String get fmLicenceConflict;
+
+  /// No description provided for @fmManageSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Simamia'**
+  String get fmManageSection;
+
+  /// No description provided for @fmServicesTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma'**
+  String get fmServicesTitle;
+
+  /// No description provided for @fmServicesHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huduma kituo kinasema kinatoa'**
+  String get fmServicesHint;
+
+  /// No description provided for @fmServicesIntro.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hii ni orodha ambayo kituo chenyewe kinadai. Huduma lazima ilingane na aina ya kituo.'**
+  String get fmServicesIntro;
+
+  /// No description provided for @fmServicesSave.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi huduma'**
+  String get fmServicesSave;
+
+  /// No description provided for @fmServicesRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Seva imekataa: huduma haifai aina ya kituo, au njia ya utoaji hairuhusiwi.'**
+  String get fmServicesRule;
+
+  /// No description provided for @fmServicesNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna huduma zilizoorodheshwa.'**
+  String get fmServicesNone;
+
+  /// No description provided for @fmBranchesTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Matawi'**
+  String get fmBranchesTitle;
+
+  /// No description provided for @fmBranchesHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Matawi ya kituo'**
+  String get fmBranchesHint;
+
+  /// No description provided for @fmBranchesEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna matawi'**
+  String get fmBranchesEmpty;
+
+  /// No description provided for @fmBranchActive.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linafanya kazi'**
+  String get fmBranchActive;
+
+  /// No description provided for @fmBranchClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limefungwa'**
+  String get fmBranchClosed;
+
+  /// No description provided for @fmBranchAdd.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongeza tawi'**
+  String get fmBranchAdd;
+
+  /// No description provided for @fmBranchName.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la tawi'**
+  String get fmBranchName;
+
+  /// No description provided for @fmBranchAddress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anwani ya tawi'**
+  String get fmBranchAddress;
+
+  /// No description provided for @fmBranchLatitude.
+  ///
+  /// In sw, this message translates to:
+  /// **'Latitudo'**
+  String get fmBranchLatitude;
+
+  /// No description provided for @fmBranchLongitude.
+  ///
+  /// In sw, this message translates to:
+  /// **'Longitudo'**
+  String get fmBranchLongitude;
+
+  /// No description provided for @fmBranchPlace.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mahali lazima pawe ndani ya Tanzania.'**
+  String get fmBranchPlace;
+
+  /// No description provided for @fmBranchDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tawi limeongezwa.'**
+  String get fmBranchDone;
+
+  /// No description provided for @fmBranchConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina hili la tawi tayari lipo, au umefikia kikomo cha matawi 50.'**
+  String get fmBranchConflict;
+
+  /// No description provided for @fmBranchCloseTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Funga tawi hili?'**
+  String get fmBranchCloseTitle;
+
+  /// No description provided for @fmBranchCloseBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tawi halifutwi, linafungwa tu. Hatua hii haiwezi kutenguliwa.'**
+  String get fmBranchCloseBody;
+
+  /// No description provided for @fmBranchCloseYes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Funga tawi'**
+  String get fmBranchCloseYes;
+
+  /// No description provided for @fmStaffTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maombi ya kufanya kazi'**
+  String get fmStaffTitle;
+
+  /// No description provided for @fmStaffHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wataalamu wanaoomba kufanya kazi hapa'**
+  String get fmStaffHint;
+
+  /// No description provided for @fmStaffEmptyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna maombi yanayosubiri'**
+  String get fmStaffEmptyTitle;
+
+  /// No description provided for @fmStaffEmptyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtaalamu akiomba kufanya kazi hapa, ombi litaonekana hapa.'**
+  String get fmStaffEmptyBody;
+
+  /// No description provided for @fmStaffRequested.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aliomba {date}'**
+  String fmStaffRequested(String date);
+
+  /// No description provided for @fmStaffSince.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tangu {date}'**
+  String fmStaffSince(String date);
+
+  /// No description provided for @fmStaffSinceUntil.
+  ///
+  /// In sw, this message translates to:
+  /// **'{start} hadi {end}'**
+  String fmStaffSinceUntil(String start, String end);
+
+  /// No description provided for @fmStaffApprove.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kubali'**
+  String get fmStaffApprove;
+
+  /// No description provided for @fmStaffReject.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa'**
+  String get fmStaffReject;
+
+  /// No description provided for @fmStaffRejectTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa ombi hili?'**
+  String get fmStaffRejectTitle;
+
+  /// No description provided for @fmStaffRejectBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtaalamu hataweza kutoa huduma hapa.'**
+  String get fmStaffRejectBody;
+
+  /// No description provided for @fmStaffOwn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huwezi kukubali ombi lako mwenyewe.'**
+  String get fmStaffOwn;
+
+  /// No description provided for @fmStaffConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi hili tayari limeshughulikiwa, au kituo bado hakijathibitishwa.'**
+  String get fmStaffConflict;
+
+  /// No description provided for @fmArrPending.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri'**
+  String get fmArrPending;
+
+  /// No description provided for @fmArrApproved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekubaliwa'**
+  String get fmArrApproved;
+
+  /// No description provided for @fmArrRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekataliwa'**
+  String get fmArrRejected;
+
+  /// No description provided for @fmArrEnded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limeisha'**
+  String get fmArrEnded;
+
+  /// No description provided for @fmWorkEmployee.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwajiriwa'**
+  String get fmWorkEmployee;
+
+  /// No description provided for @fmWorkContractor.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mkandarasi'**
+  String get fmWorkContractor;
+
+  /// No description provided for @fmWorkVisiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgeni'**
+  String get fmWorkVisiting;
+
+  /// No description provided for @fmWorkLocum.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mbadala wa muda'**
+  String get fmWorkLocum;
+
+  /// No description provided for @fmHistoryTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Historia ya mabadiliko'**
+  String get fmHistoryTitle;
+
+  /// No description provided for @fmHistoryHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nani alibadilisha nini na lini'**
+  String get fmHistoryHint;
+
+  /// No description provided for @fmHistoryEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna mabadiliko bado'**
+  String get fmHistoryEmpty;
+
+  /// No description provided for @fmFieldAddress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anwani'**
+  String get fmFieldAddress;
+
+  /// No description provided for @fmFieldLocation.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mahali'**
+  String get fmFieldLocation;
+
+  /// No description provided for @fmFieldTradingName.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la biashara'**
+  String get fmFieldTradingName;
+
+  /// No description provided for @fmFieldHours.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saa za kazi'**
+  String get fmFieldHours;
+
+  /// No description provided for @fmFieldLicenceAdded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Leseni imeongezwa'**
+  String get fmFieldLicenceAdded;
+
+  /// No description provided for @fmFieldBranchAdded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tawi limeongezwa'**
+  String get fmFieldBranchAdded;
+
+  /// No description provided for @fmFieldBranchClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tawi limefungwa'**
+  String get fmFieldBranchClosed;
+
+  /// No description provided for @fmFacilityNotFound.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo hakipatikani.'**
+  String get fmFacilityNotFound;
+
+  /// No description provided for @fmJoinTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba kufanya kazi kituoni'**
+  String get fmJoinTitle;
+
+  /// No description provided for @fmJoinHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta kituo kilichothibitishwa na utume ombi'**
+  String get fmJoinHint;
+
+  /// No description provided for @fmJoinSearch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la kituo (herufi 3 au zaidi)'**
+  String get fmJoinSearch;
+
+  /// No description provided for @fmJoinSearchAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta'**
+  String get fmJoinSearchAction;
+
+  /// No description provided for @fmJoinShort.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika angalau herufi 3.'**
+  String get fmJoinShort;
+
+  /// No description provided for @fmJoinNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna kituo kilichothibitishwa kinachofanana.'**
+  String get fmJoinNone;
+
+  /// No description provided for @fmJoinFormTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi la kufanya kazi'**
+  String get fmJoinFormTitle;
+
+  /// No description provided for @fmJoinRole.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nafasi yako kituoni (mf. Nesi)'**
+  String get fmJoinRole;
+
+  /// No description provided for @fmJoinDepartment.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idara (si lazima)'**
+  String get fmJoinDepartment;
+
+  /// No description provided for @fmJoinStart.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarehe ya kuanza'**
+  String get fmJoinStart;
+
+  /// No description provided for @fmJoinArrangement.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aina ya ajira'**
+  String get fmJoinArrangement;
+
+  /// No description provided for @fmJoinCurrent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado ninafanya kazi hapa'**
+  String get fmJoinCurrent;
+
+  /// No description provided for @fmJoinEnd.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarehe ya kuacha'**
+  String get fmJoinEnd;
+
+  /// No description provided for @fmJoinSubmit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma ombi'**
+  String get fmJoinSubmit;
+
+  /// No description provided for @fmJoinDone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi limetumwa. Msimamizi wa kituo ataamua.'**
+  String get fmJoinDone;
+
+  /// No description provided for @fmJoinConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tayari una ombi lililo wazi au lililokubaliwa kwenye kituo hiki.'**
+  String get fmJoinConflict;
+
+  /// No description provided for @fmJoinRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi halikubaliwi: hakikisha tarehe ni sahihi na kwamba una maombi ya taaluma.'**
+  String get fmJoinRule;
+
+  /// No description provided for @fmJoinNotFound.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo hiki hakikubali maombi.'**
+  String get fmJoinNotFound;
 }
 
 class _AppLocalizationsDelegate

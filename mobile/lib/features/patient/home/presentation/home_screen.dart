@@ -43,31 +43,34 @@ class HomeScreen extends ConsumerWidget {
     Widget tile(IconData icon, String label, VoidCallback onTap) => Semantics(
       button: true,
       label: label,
-      child: Material(
-        color: AfyaColors.field,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AfyaColors.hairline),
-        ),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          onTap: onTap,
-          child: ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AfyaSpacing.m, horizontal: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleIcon(icon, size: 44, background: Colors.white),
-                  const SizedBox(height: AfyaSpacing.s),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(color: AfyaColors.ink, fontWeight: FontWeight.w800),
-                  ),
-                ],
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: afyaCardShadow),
+        child: Material(
+          color: AfyaColors.field,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AfyaColors.hairline),
+          ),
+          child: InkWell(
+            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AfyaSpacing.m, horizontal: 6),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircleIcon(icon, size: 44, background: Colors.white),
+                    const SizedBox(height: AfyaSpacing.s),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(color: AfyaColors.ink, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -142,6 +145,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AfyaSpacing.m),
               GridView.count(
+                clipBehavior: Clip.none,
                 crossAxisCount: 3,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -261,66 +265,69 @@ class _Banner extends StatelessWidget {
       button: true,
       label: '$title. $action',
       child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              child: Container(
-                padding: const EdgeInsets.all(AfyaSpacing.l - 4),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+        child: BannerShadow(
+          radius: 24,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  padding: const EdgeInsets.all(AfyaSpacing.l - 4),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                height: 1.25,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AfyaSpacing.s + 4),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  action,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
+                            const SizedBox(height: AfyaSpacing.s + 4),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    action,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
-                            ],
-                          ),
-                        ],
+                                const SizedBox(width: 6),
+                                const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AfyaSpacing.m),
-                    Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(20),
+                      const SizedBox(width: AfyaSpacing.m),
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Icon(Icons.medical_services_outlined, color: Colors.white, size: 38),
                       ),
-                      child: const Icon(Icons.medical_services_outlined, color: Colors.white, size: 38),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

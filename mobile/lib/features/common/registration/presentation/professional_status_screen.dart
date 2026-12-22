@@ -10,6 +10,7 @@ import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
+import '../../../../shared/widgets/language_switch.dart';
 import '../../../../shared/widgets/state_views.dart';
 import 'facility_registration_screen.dart';
 import 'professional_registration_screen.dart';
@@ -27,7 +28,19 @@ class ProfessionalStatusScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final value = ref.watch(myProfessionalProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l.proStatusTitle), automaticallyImplyLeading: !standalone),
+      appBar: AppBar(
+        title: Text(l.proStatusTitle),
+        automaticallyImplyLeading: !standalone,
+        // Opened as the home screen there is no previous screen, so the language can be changed here.
+        actions: standalone
+            ? const [
+                Padding(
+                  padding: EdgeInsets.only(right: AfyaSpacing.screen),
+                  child: LanguageSwitch(),
+                ),
+              ]
+            : null,
+      ),
       body: AsyncBody<Professional?>(
         value: value,
         onRetry: () => ref.invalidate(myProfessionalProvider),
@@ -37,8 +50,9 @@ class ProfessionalStatusScreen extends ConsumerWidget {
               icon: Icons.badge_outlined,
               title: l.proNoApplicationTitle,
               action: FilledButton(
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => const ProfessionalRegistrationScreen())),
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => const ProfessionalRegistrationScreen())),
                 child: Text(l.professionalTitle),
               ),
             );
@@ -130,7 +144,11 @@ class _BodyState extends ConsumerState<_Body> {
         SoftCard(
           child: Column(
             children: [
-              DetailRow(icon: Icons.badge_outlined, label: l.fieldRegistrationNumber, value: p.registrationNumberMasked),
+              DetailRow(
+                icon: Icons.badge_outlined,
+                label: l.fieldRegistrationNumber,
+                value: p.registrationNumberMasked,
+              ),
               DetailRow(icon: Icons.public, label: l.fieldJurisdiction, value: p.jurisdiction.label(l)),
             ],
           ),

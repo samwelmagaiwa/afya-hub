@@ -4,13 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
-import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/registration_models.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
-import '../../../provider/appointments/presentation/facility_checkin_screen.dart';
+import '../../facility/presentation/facility_detail_screen.dart';
 import 'facility_registration_screen.dart';
 
 final myFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((ref) {
@@ -53,17 +52,14 @@ class MyFacilitiesScreen extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(height: AfyaSpacing.s),
               itemBuilder: (context, i) {
                 final f = facilities[i];
-                final canOpen = f.status == FacilityStatus.verified && f.canCheckIn;
                 return CardTile(
                   leading: const CircleIcon(Icons.local_hospital_outlined, size: 46),
                   title: f.displayName,
                   subtitle: '${f.facilityType.label(l)} · ${f.addressText}',
                   trailing: StatusChip(label: f.status.label(l), tone: f.status.tone),
-                  onTap: canOpen
-                      ? () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => FacilityCheckInScreen(facility: f)),
-                          )
-                      : null,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => FacilityDetailScreen(facilityId: f.id)),
+                  ),
                 );
               },
             ),

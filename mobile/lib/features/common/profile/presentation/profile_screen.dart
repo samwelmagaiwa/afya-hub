@@ -13,6 +13,7 @@ import '../../notifications/presentation/notifications_screen.dart';
 import '../../../patient/appointments/presentation/my_appointments_screen.dart';
 import '../../../patient/consultations/presentation/medical_records_screen.dart';
 import '../../emergency/presentation/emergency_screen.dart';
+import '../../facility/presentation/join_facility_screen.dart';
 import '../../registration/presentation/my_facilities_screen.dart';
 import '../../registration/presentation/professional_registration_screen.dart';
 import '../../registration/presentation/professional_status_screen.dart';
@@ -108,7 +109,7 @@ class ProfileScreen extends ConsumerWidget {
                 },
               ),
             ),
-            const SizedBox(height: AfyaSpacing.s),
+            const SizedBox(height: AfyaSpacing.m + 2),
             CardTile(
               leading: const Icon(Icons.badge_outlined),
               title: l.identityTitle,
@@ -186,6 +187,13 @@ class ProfileScreen extends ConsumerWidget {
             title: l.myFacilitiesTitle,
             onTap: () => _push(context, const MyFacilitiesScreen()),
           ),
+          if (professional != null)
+            CardTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: l.fmJoinTitle,
+              subtitle: l.fmJoinHint,
+              onTap: () => _push(context, const JoinFacilityScreen()),
+            ),
           if (onSwitchArea != null && switchLabel != null)
             CardTile(leading: const Icon(Icons.swap_horiz), title: switchLabel!, onTap: onSwitchArea),
           const SizedBox(height: AfyaSpacing.m),

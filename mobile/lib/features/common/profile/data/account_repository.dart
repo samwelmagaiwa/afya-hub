@@ -46,6 +46,10 @@ class AccountRepository {
   /// Audited on the server. Call only when the person asks to see it.
   Future<PatientIdentity> identity() => _api.getObject('/api/v1/patients/me/identity', PatientIdentity.fromJson);
 
+  /// A dependant's name and date of birth. Audited on the server; call only when the person asks to see it.
+  Future<DependantIdentity> dependantIdentity(String dependantId) =>
+      _api.getObject('/api/v1/patients/me/dependants/$dependantId/identity', DependantIdentity.fromJson);
+
   Future<List<Consent>> consents() => _api.getList('/api/v1/patients/me/consents', Consent.fromJson);
 
   Future<List<Consent>> setConsent({required ConsentPurpose purpose, required bool granted, String? noticeVersion}) {

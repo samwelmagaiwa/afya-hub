@@ -36,9 +36,11 @@ class NotificationsScreen extends ConsumerWidget {
       }
     }
     if (!context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AppointmentDetailsScreen(appointmentId: entry.subjectId, asProvider: asProvider),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AppointmentDetailsScreen(appointmentId: entry.subjectId, asProvider: asProvider),
+      ),
+    );
   }
 
   Future<void> _markAll(BuildContext context, WidgetRef ref) async {
@@ -60,9 +62,7 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.notificationsTitle),
-        actions: [
-          if (unread > 0) TextButton(onPressed: () => _markAll(context, ref), child: Text(l.markAllRead)),
-        ],
+        actions: [if (unread > 0) TextButton(onPressed: () => _markAll(context, ref), child: Text(l.markAllRead))],
       ),
       body: AsyncBody<Inbox>(
         value: value,
@@ -103,9 +103,9 @@ class NotificationsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               e.kind.label(l),
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: e.read ? FontWeight.w500 : FontWeight.w800,
-                                  ),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleSmall?.copyWith(fontWeight: e.read ? FontWeight.w500 : FontWeight.w800),
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -132,27 +132,32 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   static Tone _tone(NotificationKind kind) => switch (kind) {
-        NotificationKind.appointmentConfirmed || NotificationKind.appointmentCheckedIn => Tone.success,
-        NotificationKind.appointmentDeclined ||
-        NotificationKind.appointmentCancelled ||
-        NotificationKind.appointmentExpired =>
-          Tone.danger,
-        NotificationKind.appointmentRequested ||
-        NotificationKind.appointmentRescheduleRequested ||
-        NotificationKind.appointmentRescheduled ||
-        NotificationKind.appointmentReminder =>
-          Tone.info,
-        NotificationKind.unknown => Tone.neutral,
-      };
+    NotificationKind.appointmentConfirmed ||
+    NotificationKind.appointmentCheckedIn ||
+    NotificationKind.appointmentProviderArrived ||
+    NotificationKind.appointmentPaid => Tone.success,
+    NotificationKind.appointmentPaymentRequired => Tone.warning,
+    NotificationKind.appointmentDeclined ||
+    NotificationKind.appointmentCancelled ||
+    NotificationKind.appointmentExpired => Tone.danger,
+    NotificationKind.appointmentRequested ||
+    NotificationKind.appointmentRescheduleRequested ||
+    NotificationKind.appointmentRescheduled ||
+    NotificationKind.appointmentReminder => Tone.info,
+    NotificationKind.unknown => Tone.neutral,
+  };
 
   static IconData _icon(NotificationKind kind) => switch (kind) {
-        NotificationKind.appointmentConfirmed => Icons.event_available,
-        NotificationKind.appointmentCheckedIn => Icons.how_to_reg_outlined,
-        NotificationKind.appointmentDeclined || NotificationKind.appointmentCancelled => Icons.event_busy,
-        NotificationKind.appointmentExpired => Icons.timer_off_outlined,
-        NotificationKind.appointmentReminder => Icons.alarm,
-        NotificationKind.appointmentRescheduleRequested || NotificationKind.appointmentRescheduled => Icons.update,
-        NotificationKind.appointmentRequested => Icons.event_note,
-        NotificationKind.unknown => Icons.notifications_none,
-      };
+    NotificationKind.appointmentConfirmed => Icons.event_available,
+    NotificationKind.appointmentCheckedIn => Icons.how_to_reg_outlined,
+    NotificationKind.appointmentProviderArrived => Icons.directions_walk,
+    NotificationKind.appointmentPaymentRequired => Icons.payments_outlined,
+    NotificationKind.appointmentPaid => Icons.verified_outlined,
+    NotificationKind.appointmentDeclined || NotificationKind.appointmentCancelled => Icons.event_busy,
+    NotificationKind.appointmentExpired => Icons.timer_off_outlined,
+    NotificationKind.appointmentReminder => Icons.alarm,
+    NotificationKind.appointmentRescheduleRequested || NotificationKind.appointmentRescheduled => Icons.update,
+    NotificationKind.appointmentRequested => Icons.event_note,
+    NotificationKind.unknown => Icons.notifications_none,
+  };
 }

@@ -22,7 +22,11 @@ class BookedScreen extends StatelessWidget {
     final a = appointment;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.bookedTitle), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: Text(l.bookedTitle),
+        // After a booking there is nothing to go back to in the flow, so the arrow returns to the app's home.
+        leading: BackButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
@@ -49,10 +53,7 @@ class BookedScreen extends StatelessWidget {
                   children: [
                     Text(l.bookedHeadline, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: AfyaSpacing.xs),
-                    Text(
-                      l.bookedExplain,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
-                    ),
+                    Text(l.bookedExplain, style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft)),
                   ],
                 ),
               ),

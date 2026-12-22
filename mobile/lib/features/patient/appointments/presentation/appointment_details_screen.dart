@@ -13,6 +13,7 @@ import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../provider/consultations/presentation/encounter_screen.dart';
+import '../../../common/payments/presentation/payment_screen.dart';
 import 'appointment_providers.dart';
 import 'reschedule_screen.dart';
 
@@ -148,6 +149,14 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
                 ],
               ),
             ),
+            if (a.price != null) ...[const SizedBox(height: AfyaSpacing.s), PriceCard(price: a.price!)],
+            if (a.status == AppointmentStatus.awaitingPayment && !widget.asProvider) ...[
+              const SizedBox(height: AfyaSpacing.s),
+              InlineMessage(
+                a.paymentDueAt == null ? l.payNeededNote : l.payDueBy(Fmt.dayAndTime(context, a.paymentDueAt!)),
+                tone: Tone.warning,
+              ),
+            ],
             if (a.rescheduledFrom != null) ...[
               const SizedBox(height: AfyaSpacing.s),
               InlineMessage(l.rescheduledNote, tone: Tone.info),
@@ -196,10 +205,29 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
           ));
         }
       }
+      if (a.status == AppointmentStatus.confirmed && a.isHomeVisit) {
+        buttons.add(OutlinedButton(
+          onPressed: _busy ? null : () => _run(() => ref.read(appointmentRepositoryProvider).recordArrival(a.id), ruleViolation: l.arrivalNotNow, conflict: l.arrivalNotNow),
+          child: Text(l.arrivalAction),
+        ));
+      }
       if (a.status.isOpen && a.status != AppointmentStatus.pendingProvider && isFuture) {
         buttons.add(TextButton(onPressed: _busy ? null : () => _cancel(a), child: Text(l.cancelAppointmentTitle)));
       }
     } else {
+      if (a.status == AppointmentStatus.awaitingPayment) {
+        buttons.add(
+          FilledButton(
+            onPressed: _busy
+                ? null
+                : () async {
+                    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => PaymentScreen(appointment: a)));
+                    if (context.mounted) ref.invalidate(appointmentProvider(a.id));
+                  },
+            child: Text(l.payCta),
+          ),
+        );
+      }
       if (a.status.canReschedule && isFuture) {
         buttons.add(OutlinedButton(
           onPressed: _busy

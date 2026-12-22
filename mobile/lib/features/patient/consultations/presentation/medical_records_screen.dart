@@ -4,7 +4,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../more/presentation/preview_screens.dart';
-import '../../more/presentation/kit_more_screens.dart';
+import '../../prescriptions/presentation/prescriptions_screen.dart';
 import 'visit_history_screen.dart';
 
 /// Medical records hub (design one, screen 11): four tiles. Visit history is wired to the encounters API; the other
@@ -70,8 +70,7 @@ class MedicalRecordsScreen extends StatelessWidget {
             Icons.receipt_long_outlined,
             l.previewPrescriptionsTitle,
             l.recordsPrescriptionsHint,
-            const PrescriptionsPreview(),
-            soon: true,
+            const PrescriptionsScreen(),
           ),
           tile(
             Icons.biotech_outlined,

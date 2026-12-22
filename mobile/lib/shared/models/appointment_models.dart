@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'api_enums.dart';
 import 'json_helpers.dart';
+import 'payment_models.dart';
 
 @immutable
 class AppointmentSubject {
@@ -34,30 +35,40 @@ class Appointment {
     required this.subject,
     this.visitAddress,
     this.rescheduledFrom,
+    this.price,
+    this.paymentDueAt,
   });
 
   factory Appointment.fromJson(Json j) => Appointment(
-        id: reqString(j, 'id'),
-        status: AppointmentStatus.parse(j['status']),
-        statusReason: j['statusReason'] == null ? null : StatusReason.parse(j['statusReason']),
-        startsAt: reqDateTime(j, 'startsAt'),
-        endsAt: reqDateTime(j, 'endsAt'),
-        family: ServiceFamily.parse(j['family']),
-        mode: ServiceMode.parse(j['mode']),
-        equipmentModel: j['equipmentModel'] == null ? null : EquipmentModel.parse(j['equipmentModel']),
-        providerId: reqString(j, 'providerId'),
-        providerName: reqString(j, 'providerName'),
-        facilityId: reqString(j, 'facilityId'),
-        facilityName: reqString(j, 'facilityName'),
-        facilityAddress: optString(j, 'facilityAddress'),
-        subject: AppointmentSubject.fromJson(reqObject(j, 'subject')),
-        visitAddress: optString(j, 'visitAddress'),
-        rescheduledFrom: optString(j, 'rescheduledFrom'),
-      );
+    id: reqString(j, 'id'),
+    status: AppointmentStatus.parse(j['status']),
+    statusReason: j['statusReason'] == null ? null : StatusReason.parse(j['statusReason']),
+    startsAt: reqDateTime(j, 'startsAt'),
+    endsAt: reqDateTime(j, 'endsAt'),
+    family: ServiceFamily.parse(j['family']),
+    mode: ServiceMode.parse(j['mode']),
+    equipmentModel: j['equipmentModel'] == null ? null : EquipmentModel.parse(j['equipmentModel']),
+    providerId: reqString(j, 'providerId'),
+    providerName: reqString(j, 'providerName'),
+    facilityId: reqString(j, 'facilityId'),
+    facilityName: reqString(j, 'facilityName'),
+    facilityAddress: optString(j, 'facilityAddress'),
+    subject: AppointmentSubject.fromJson(reqObject(j, 'subject')),
+    visitAddress: optString(j, 'visitAddress'),
+    rescheduledFrom: optString(j, 'rescheduledFrom'),
+    price: j['price'] == null ? null : Price.fromJson(reqObject(j, 'price')),
+    paymentDueAt: optDateTime(j, 'paymentDueAt'),
+  );
 
   final String id;
   final AppointmentStatus status;
   final StatusReason? statusReason;
+
+  /// The price stored when it was booked; null for appointments that carry none.
+  final Price? price;
+
+  /// While the appointment waits for payment: the time by which it must be paid.
+  final DateTime? paymentDueAt;
   final DateTime startsAt;
   final DateTime endsAt;
   final ServiceFamily family;
@@ -92,15 +103,15 @@ class FacilityAppointment {
   });
 
   factory FacilityAppointment.fromJson(Json j) => FacilityAppointment(
-        id: reqString(j, 'id'),
-        status: AppointmentStatus.parse(j['status']),
-        startsAt: reqDateTime(j, 'startsAt'),
-        endsAt: reqDateTime(j, 'endsAt'),
-        family: ServiceFamily.parse(j['family']),
-        mode: ServiceMode.parse(j['mode']),
-        providerName: reqString(j, 'providerName'),
-        subjectPublicId: reqString(j, 'subjectPublicId'),
-      );
+    id: reqString(j, 'id'),
+    status: AppointmentStatus.parse(j['status']),
+    startsAt: reqDateTime(j, 'startsAt'),
+    endsAt: reqDateTime(j, 'endsAt'),
+    family: ServiceFamily.parse(j['family']),
+    mode: ServiceMode.parse(j['mode']),
+    providerName: reqString(j, 'providerName'),
+    subjectPublicId: reqString(j, 'subjectPublicId'),
+  );
 
   final String id;
   final AppointmentStatus status;
@@ -123,12 +134,12 @@ class NotificationEntry {
   });
 
   factory NotificationEntry.fromJson(Json j) => NotificationEntry(
-        id: reqString(j, 'id'),
-        kind: NotificationKind.parse(j['kind']),
-        subjectId: reqString(j, 'subjectId'),
-        createdAt: reqDateTime(j, 'createdAt'),
-        read: reqBool(j, 'read'),
-      );
+    id: reqString(j, 'id'),
+    kind: NotificationKind.parse(j['kind']),
+    subjectId: reqString(j, 'subjectId'),
+    createdAt: reqDateTime(j, 'createdAt'),
+    read: reqBool(j, 'read'),
+  );
 
   final String id;
   final NotificationKind kind;
@@ -146,10 +157,8 @@ class NotificationEntry {
 class Inbox {
   const Inbox({required this.items, required this.unread});
 
-  factory Inbox.fromJson(Json j) => Inbox(
-        items: objectList(j, 'items', NotificationEntry.fromJson),
-        unread: reqInt(j, 'unread'),
-      );
+  factory Inbox.fromJson(Json j) =>
+      Inbox(items: objectList(j, 'items', NotificationEntry.fromJson), unread: reqInt(j, 'unread'));
 
   final List<NotificationEntry> items;
   final int unread;

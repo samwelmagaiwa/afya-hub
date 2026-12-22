@@ -17,6 +17,8 @@ import '../../../../shared/widgets/form_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../patient/consultations/presentation/visit_detail_screen.dart';
 import '../../../patient/consultations/presentation/visit_history_screen.dart';
+import '../../../patient/prescriptions/presentation/prescriptions_screen.dart';
+import '../../prescriptions/presentation/issue_prescription_screen.dart';
 import 'record_procedure_screen.dart';
 
 /// The professional's consultation screen (design 25 "Create a prescription" is layout-only; this is the part the
@@ -33,6 +35,12 @@ class EncounterScreen extends ConsumerStatefulWidget {
 
 class _EncounterScreenState extends ConsumerState<EncounterScreen> {
   bool _busy = false;
+
+  /// Only a doctor or a dentist can prescribe; the server decides again (`403` for anyone else).
+  bool get _canPrescribe {
+    final profession = ref.watch(accountContextProvider).asData?.value.professional?.profession;
+    return profession == Profession.medicalPractitioner || profession == Profession.dentist;
+  }
 
   void _reload() {
     ref.invalidate(visitBundleProvider(widget.encounterId));
@@ -145,6 +153,29 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                       ),
                     ),
                   ),
+              if (!nursing && _canPrescribe) ...[
+                SectionHeader(
+                  l.prescriptionsTitle,
+                  trailing: open
+                      ? TextButton.icon(
+                          onPressed: () async {
+                            final done = await Navigator.of(context).push<bool>(
+                              MaterialPageRoute(builder: (_) => IssuePrescriptionScreen(encounterId: widget.encounterId)),
+                            );
+                            if (done == true) {
+                              ref.invalidate(encounterPrescriptionsProvider(widget.encounterId));
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.prescribeDone)));
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.receipt_long_outlined),
+                          label: Text(l.prescribeAction),
+                        )
+                      : null,
+                ),
+                EncounterPrescriptions(encounterId: widget.encounterId, asProvider: true),
+              ],
               if (nursing) ...[
                 SectionHeader(
                   l.proceduresSection,

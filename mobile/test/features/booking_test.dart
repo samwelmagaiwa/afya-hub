@@ -59,6 +59,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the calendar only lets a day with an open slot be chosen, and a day without one does nothing', (
+    tester,
+  ) async {
+    await pumpScreen(tester, BookingScreen(provider: provider), backendWith([slotJson()]));
+    final tomorrow = DateTime.now().toUtc().add(const Duration(days: 1, hours: 3));
+    // The day after tomorrow has no slot: its number is in the grid but pressing it must not clear the time list.
+    final empty = DateTime.now().toUtc().add(const Duration(days: 2, hours: 3));
+    expect(find.text('09:00'), findsOneWidget, reason: 'the first day with slots is shown at once');
+    if (empty.month == tomorrow.month) {
+      await tester.tap(find.text('${empty.day}'));
+      await tester.pump();
+      expect(find.text('09:00'), findsOneWidget);
+    }
+    // Moving between months is only possible when more than one month has slots: here only one, so both arrows are off.
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left)).onPressed, isNull);
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_right)).onPressed, isNull);
+  });
+
   testWidgets('a failed slot search can be retried', (tester) async {
     var failing = true;
     final backend = FakeBackend()
@@ -79,7 +97,9 @@ void main() {
     expect(find.text('09:00'), findsOneWidget);
   });
 
-  testWidgets('"Next step" is off until a time is chosen, and the details step is skipped when nothing is asked', (tester) async {
+  testWidgets('"Next step" is off until a time is chosen, and the details step is skipped when nothing is asked', (
+    tester,
+  ) async {
     await pumpScreen(tester, BookingScreen(provider: provider), backendWith([slotJson()]));
     final next = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Next step'));
     expect(next.onPressed, isNull);

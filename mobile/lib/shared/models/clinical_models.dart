@@ -20,17 +20,17 @@ class Encounter {
   });
 
   factory Encounter.fromJson(Json j) => Encounter(
-        id: reqString(j, 'id'),
-        appointmentId: reqString(j, 'appointmentId'),
-        status: EncounterStatus.parse(j['status']),
-        startedAt: reqDateTime(j, 'startedAt'),
-        completedAt: optDateTime(j, 'completedAt'),
-        family: ServiceFamily.parse(j['family']),
-        mode: ServiceMode.parse(j['mode']),
-        providerName: reqString(j, 'providerName'),
-        facilityId: reqString(j, 'facilityId'),
-        subject: AppointmentSubject.fromJson(reqObject(j, 'subject')),
-      );
+    id: reqString(j, 'id'),
+    appointmentId: reqString(j, 'appointmentId'),
+    status: EncounterStatus.parse(j['status']),
+    startedAt: reqDateTime(j, 'startedAt'),
+    completedAt: optDateTime(j, 'completedAt'),
+    family: ServiceFamily.parse(j['family']),
+    mode: ServiceMode.parse(j['mode']),
+    providerName: reqString(j, 'providerName'),
+    facilityId: reqString(j, 'facilityId'),
+    subject: AppointmentSubject.fromJson(reqObject(j, 'subject')),
+  );
 
   final String id;
   final String appointmentId;
@@ -58,13 +58,13 @@ class ClinicalRecord {
   });
 
   factory ClinicalRecord.fromJson(Json j) => ClinicalRecord(
-        id: reqString(j, 'id'),
-        type: ClinicalRecordType.parse(j['type']),
-        body: reqString(j, 'body'),
-        authorName: reqString(j, 'authorName'),
-        amendsRecordId: optString(j, 'amendsRecordId'),
-        signedAt: reqDateTime(j, 'signedAt'),
-      );
+    id: reqString(j, 'id'),
+    type: ClinicalRecordType.parse(j['type']),
+    body: reqString(j, 'body'),
+    authorName: reqString(j, 'authorName'),
+    amendsRecordId: optString(j, 'amendsRecordId'),
+    signedAt: reqDateTime(j, 'signedAt'),
+  );
 
   final String id;
   final ClinicalRecordType type;
@@ -79,11 +79,11 @@ class ProcedureItem {
   const ProcedureItem({required this.name, required this.kind, required this.responsible, this.note});
 
   factory ProcedureItem.fromJson(Json j) => ProcedureItem(
-        name: reqString(j, 'name'),
-        kind: reqString(j, 'kind'),
-        responsible: reqString(j, 'responsible'),
-        note: optString(j, 'note'),
-      );
+    name: reqString(j, 'name'),
+    kind: reqString(j, 'kind'),
+    responsible: reqString(j, 'responsible'),
+    note: optString(j, 'note'),
+  );
 
   final String name;
   final String kind;
@@ -166,14 +166,14 @@ class ProcedureRecord {
   });
 
   factory ProcedureRecord.fromJson(Json j) => ProcedureRecord(
-        id: reqString(j, 'id'),
-        procedureCode: reqString(j, 'procedureCode'),
-        procedureVersion: reqInt(j, 'procedureVersion'),
-        outcome: NursingOutcome.parse(j['outcome']),
-        note: optString(j, 'note') ?? '',
-        authorName: reqString(j, 'authorName'),
-        signedAt: reqDateTime(j, 'signedAt'),
-      );
+    id: reqString(j, 'id'),
+    procedureCode: reqString(j, 'procedureCode'),
+    procedureVersion: reqInt(j, 'procedureVersion'),
+    outcome: NursingOutcome.parse(j['outcome']),
+    note: optString(j, 'note') ?? '',
+    authorName: reqString(j, 'authorName'),
+    signedAt: reqDateTime(j, 'signedAt'),
+  );
 
   final String id;
   final String procedureCode;

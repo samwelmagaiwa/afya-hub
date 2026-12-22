@@ -8,13 +8,16 @@ import '../core/security/app_auth_gateway.dart';
 import '../core/security/session.dart';
 import '../core/storage/language_store.dart';
 import '../core/storage/token_store.dart';
+import '../features/common/facility/data/facility_repository.dart';
 import '../features/common/notifications/data/notification_repository.dart';
+import '../features/common/payments/data/payment_repository.dart';
 import '../features/common/profile/data/account_repository.dart';
 import '../features/common/registration/data/registration_repository.dart';
 import '../features/provider/availability/data/availability_repository.dart';
 import '../features/patient/appointments/data/appointment_repository.dart';
 import '../features/patient/consultations/data/encounter_repository.dart';
 import '../features/patient/nursing_services/data/nursing_repository.dart';
+import '../features/patient/prescriptions/data/prescription_repository.dart';
 import '../features/patient/provider_discovery/data/discovery_repository.dart';
 import '../features/patient/provider_discovery/data/location_service.dart';
 import '../shared/models/account_models.dart';
@@ -55,6 +58,9 @@ final availabilityRepositoryProvider = Provider((ref) => AvailabilityRepository(
 final notificationRepositoryProvider = Provider((ref) => NotificationRepository(ref.watch(apiClientProvider)));
 final encounterRepositoryProvider = Provider((ref) => EncounterRepository(ref.watch(apiClientProvider)));
 final nursingRepositoryProvider = Provider((ref) => NursingRepository(ref.watch(apiClientProvider)));
+final facilityRepositoryProvider = Provider((ref) => FacilityRepository(ref.watch(apiClientProvider)));
+final paymentRepositoryProvider = Provider((ref) => PaymentRepository(ref.watch(apiClientProvider)));
+final prescriptionRepositoryProvider = Provider((ref) => PrescriptionRepository(ref.watch(apiClientProvider)));
 
 final locationServiceProvider = Provider<LocationService>((ref) => const GeolocatorLocationService());
 
