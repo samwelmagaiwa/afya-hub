@@ -8,7 +8,6 @@ import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../common/emergency/presentation/emergency_screen.dart';
 import '../../../common/notifications/presentation/notifications_screen.dart';
-import '../../../common/profile/presentation/patient_name_provider.dart';
 import '../../appointments/presentation/appointment_card.dart';
 import '../../appointments/presentation/appointment_details_screen.dart';
 import '../../appointments/presentation/appointment_providers.dart';
@@ -38,7 +37,8 @@ class HomeScreen extends ConsumerWidget {
     final appointments = ref.watch(myAppointmentsProvider);
     final unread = ref.watch(inboxProvider).asData?.value.unread ?? 0;
 
-    final name = ref.watch(patientNameProvider).asData?.value;
+    // No name is shown or read here: the legal name stays in the identity vault. The Patient ID is shown in the
+    // secure Profile, not on the front screen.
 
     Widget tile(IconData icon, String label, VoidCallback onTap) => Semantics(
       button: true,
@@ -84,7 +84,6 @@ class HomeScreen extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(inboxProvider);
             ref.invalidate(myAppointmentsProvider);
-            ref.invalidate(patientNameProvider);
             await ref.read(myAppointmentsProvider.future);
           },
           child: ListView(
@@ -92,21 +91,7 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  name == null
-                      ? const CircleIcon(Icons.person_outline, size: 48)
-                      : Container(
-                          width: 48,
-                          height: 48,
-                          decoration: const BoxDecoration(color: AfyaColors.tint, shape: BoxShape.circle),
-                          alignment: Alignment.center,
-                          child: Text(
-                            initialsOf(name),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: AfyaColors.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
+                  const CircleIcon(Icons.person_outline, size: 48),
                   const SizedBox(width: AfyaSpacing.m - 4),
                   Expanded(
                     child: Column(
@@ -117,7 +102,7 @@ class HomeScreen extends ConsumerWidget {
                           style: theme.textTheme.bodyMedium?.copyWith(color: AfyaColors.inkSoft),
                         ),
                         Text(
-                          name ?? l.homeWelcomeBack,
+                          l.homeWelcomeBack,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),

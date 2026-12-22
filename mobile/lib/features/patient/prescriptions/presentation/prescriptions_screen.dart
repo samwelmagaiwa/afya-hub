@@ -7,6 +7,7 @@ import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/prescription_models.dart';
 import '../../../../shared/services/formatters.dart';
+import '../../../../shared/services/initials.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
@@ -177,7 +178,7 @@ class _PrescriptionDetailScreenState extends ConsumerState<PrescriptionDetailScr
           padding: const EdgeInsets.all(AfyaSpacing.screen),
           children: [
             PersonBanner(
-              initials: initialsOfName(p.prescriberName),
+              initials: initialsOf(p.prescriberName),
               title: p.prescriberName,
               lines: [l.prescIssuedOn(Fmt.day(context, p.issuedAt)), l.prescValidUntil(Fmt.day(context, p.expiresAt))],
               footer: StatusChip(label: p.status.label(l), tone: p.status.tone),
@@ -209,15 +210,6 @@ class _PrescriptionDetailScreenState extends ConsumerState<PrescriptionDetailScr
       ),
     );
   }
-}
-
-/// The initials of a name for an avatar circle; empty when there is none.
-String initialsOfName(String name) {
-  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return '';
-  final first = String.fromCharCode(parts.first.runes.first);
-  final last = parts.length > 1 ? String.fromCharCode(parts.last.runes.first) : '';
-  return (first + last).toUpperCase();
 }
 
 class _ItemCard extends StatelessWidget {

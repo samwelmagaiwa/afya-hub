@@ -18,7 +18,6 @@ import '../../registration/presentation/my_facilities_screen.dart';
 import '../../registration/presentation/professional_registration_screen.dart';
 import '../../registration/presentation/professional_status_screen.dart';
 import 'consents_screen.dart';
-import 'patient_name_provider.dart';
 import 'dependants_screen.dart';
 
 /// The account menu (design one, screen 12). One screen for both areas: the patient sees their Patient ID, dependants and
@@ -96,9 +95,10 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           if (patient != null && !asProvider) ...[
             PersonBanner(
-              initials: initialsOf(ref.watch(patientNameProvider).asData?.value ?? ''),
-              title: ref.watch(patientNameProvider).asData?.value ?? l.homeWelcomeBack,
-              lines: ['${l.patientIdLabel}: ${patient.patientId}'],
+              // The patient is shown by Patient ID, never by name: the name stays in the identity vault.
+              initials: '',
+              title: patient.patientId,
+              lines: [l.patientIdLabel],
               trailing: IconButton(
                 tooltip: l.copy,
                 icon: const Icon(Icons.copy, size: 20, color: Colors.white),

@@ -11,7 +11,7 @@ import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
-import '../../../common/profile/presentation/patient_name_provider.dart';
+import '../../../../shared/services/initials.dart';
 import '../../appointments/presentation/booking_screen.dart';
 
 /// A provider found through search (design one, screen 5). The API gives a name, a profession, a role and the

@@ -321,7 +321,7 @@ void main() {
       await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
       await tester.pumpAndSettle();
-      expect(find.text('Patient ID: PTZ-ABCDE-FGHJK'), findsOneWidget);
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsWidgets);
       expect(find.text('My appointments'), findsOneWidget);
       expect(find.text('Medical records'), findsOneWidget);
       expect(find.text('Dependants'), findsOneWidget);
@@ -329,6 +329,21 @@ void main() {
       expect(find.text('2'), findsWidgets);
       await tester.ensureVisible(find.text('Sign out'));
       expect(find.text('Sign out'), findsOneWidget);
+    });
+
+    testWidgets('Home and Profile never read the patient name; Profile shows the Patient ID', (tester) async {
+      final backend = account(patient: true);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsNothing, reason: 'the Patient ID lives in the secure Profile');
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+      await tester.pumpAndSettle();
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsWidgets);
+      expect(
+        backend.sent('GET', '/api/v1/patients/me/identity'),
+        isEmpty,
+        reason: 'the legal name lives in the identity vault and each read is audited: only on request',
+      );
     });
 
     testWidgets('someone with neither record is asked how they want to register', (tester) async {
