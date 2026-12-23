@@ -9,6 +9,13 @@ class Validators {
   /// International format: `+`, then 8 to 15 digits once spaces and hyphens are removed.
   static bool phone(String v) => RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(v.replaceAll(RegExp(r'[ \-]'), ''));
 
+  /// A Tanzanian mobile-money number as the payout API takes it: `+255`, `255` or `0`, then 6 or 7 and eight digits,
+  /// once spaces and hyphens are removed. The server normalises and checks again.
+  static bool tzMobileNumber(String v) {
+    final t = v.replaceAll(RegExp(r'[ \-]'), '');
+    return RegExp(r'^(\+255|255|0)[67][0-9]{8}$').hasMatch(t);
+  }
+
   /// 3 to 30 letters, digits, `/`, `.`, `_` or `-`.
   static bool registrationNumber(String v) => RegExp(r'^[A-Za-z0-9/._\-]{3,30}$').hasMatch(v.trim());
 

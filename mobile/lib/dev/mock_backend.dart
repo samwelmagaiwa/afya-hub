@@ -61,6 +61,10 @@ class MockBackend {
   final _paymentReads = <String, int>{};
   final _slots = <String, Map<String, Object?>>{};
   final _published = <Map<String, Object?>>[];
+  final _payouts = <Map<String, Object?>>[];
+  final String _payoutNumber = '255*****678';
+  String? _pendingPayoutNumber;
+  DateTime? _pendingPayoutAt;
   var _next = 100;
 
   late final http.Client client = MockClient((request) async {
@@ -82,6 +86,16 @@ class MockBackend {
   static DateTime _in(Duration d) => DateTime.now().toUtc().add(d);
 
   String _id(String prefix) => '$prefix${_next++}';
+
+  static bool _payoutOpen(Map<String, Object?> p) =>
+      const {'REQUESTED', 'REVIEWED', 'APPROVED', 'SUBMITTED'}.contains(p['status']);
+
+  Map<String, Object?> _payoutAccountJson() => {
+    'activeNumber': _payoutNumber,
+    'activeSince': _iso(_ago(const Duration(days: 30))),
+    'pendingNumber': _pendingPayoutNumber,
+    'pendingEffectiveAt': _pendingPayoutAt == null ? null : _iso(_pendingPayoutAt!),
+  };
 
   static Map<String, Object?> _decode(String text) {
     final value = jsonDecode(text);
@@ -355,6 +369,55 @@ class MockBackend {
         return role == MockRole.professional || role == MockRole.both ? [_facility] : <Object>[];
       case 'POST /api/v1/facilities':
         return {..._facility, 'id': _id('fac-'), 'status': 'SUBMITTED', 'operational': false};
+      case 'GET /api/v1/payouts/balance':
+        if (!_isProfessional) return null;
+        final committed = _payouts.where(_payoutOpen).fold<int>(0, (sum, p) => sum + (p['amount']! as int));
+        return {
+          'availableAmount': 185000 - committed,
+          'inHoldAmount': 60000,
+          'notCompletedAmount': 25000,
+          'disputedAmount': 0,
+          'committedAmount': committed,
+          'shortfallAmount': 0,
+          'minimumAmount': 10000,
+          'maximumAmount': 5000000,
+          'holdDays': 7,
+          'destinationReady': true,
+          'payoutOpen': _payouts.any(_payoutOpen),
+          'currency': 'TZS',
+        };
+      case 'GET /api/v1/payouts/account':
+        return _isProfessional ? _payoutAccountJson() : null;
+      case 'PUT /api/v1/payouts/account':
+        if (!_isProfessional) return null;
+        final digits = '${body['phoneNumber'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '');
+        if (digits.length < 9) return const _RuleViolation();
+        _pendingPayoutNumber = '255*****${digits.substring(digits.length - 3)}';
+        _pendingPayoutAt = _in(const Duration(hours: 48));
+        return _payoutAccountJson();
+      case 'DELETE /api/v1/payouts/account/pending':
+        _pendingPayoutNumber = null;
+        _pendingPayoutAt = null;
+        return _payoutAccountJson();
+      case 'POST /api/v1/payouts':
+        if (!_isProfessional) return null;
+        final amount = body['amount'];
+        if (amount is! int || amount < 10000 || amount > 185000 || _payouts.any(_payoutOpen)) {
+          return const _RuleViolation();
+        }
+        final payout = {
+          'id': _id('po-'),
+          'amount': amount,
+          'currency': 'TZS',
+          'status': 'REQUESTED',
+          'destination': _payoutNumber,
+          'createdAt': _iso(DateTime.now()),
+          'settledAt': null,
+        };
+        _payouts.insert(0, payout);
+        return _Created(payout);
+      case 'GET /api/v1/payouts':
+        return _isProfessional ? {'items': _payouts} : null;
       case 'GET /api/v1/notifications':
         return {'unread': _notifications.where((n) => n['read'] == false).length, 'items': _notifications};
       case 'POST /api/v1/notifications/read-all':
@@ -431,6 +494,12 @@ class MockBackend {
     switch ('$method $area $action') {
       case 'GET appointments ':
         return _find(_appointments, id);
+      case 'POST payouts cancel':
+        final payout = _find(_payouts, id);
+        if (payout == null) return null;
+        if (payout['status'] != 'REQUESTED' && payout['status'] != 'REVIEWED') return const _RuleViolation();
+        payout['status'] = 'CANCELLED';
+        return payout;
       case 'POST appointments cancel':
         return _setStatus(
           id,

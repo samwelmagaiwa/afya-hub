@@ -309,8 +309,9 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
   shape. Widget tests cover the shared pieces (`test/shared/design_widgets_test.dart`).
 - Not checked on the emulator after the restyle: welcome, sign-in (widget tests only, at 360x640 and 1.6x text), reschedule,
   dependants, consents, the role chooser, registration forms, emergency, facility detail and the provider area.
-  Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
-  physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
+  Checked on an Android emulator against a local Keycloak and the real backend (2026-12-23): sign-in through the system
+  browser and back (AppAuth, secure storage), patient registration, Patient ID, Home, Profile, consents, dependants, records,
+  appointments and notifications. Not checked: an iOS build, a physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
   detail screens that need a deeper tap path (appointment details, visit history, nursing, registration).
 
 ## Wired after the API gained payments and prescriptions
@@ -336,4 +337,14 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
 | Staff requests (administrators) | `GET /facilities/{id}/affiliations`, `POST …/decision` | The server names no person in a request, so only role, department, arrangement and dates are shown |
 | Change history (administrators) | `GET /facilities/{id}/changes` | Who changed it is an id and is not shown |
 | Work at a facility (professional) | `GET /facilities/search`, `POST /facilities/{id}/affiliations` | Public summary only; slots can be published only where the request was approved |
+
+## Earnings and payouts (provider area, Tools tab)
+
+Built against backend Phase 5 slice C (PR #25, not merged when written). Threat model: [PAYOUTS_MOBILE_THREAT_MODEL.md](PAYOUTS_MOBILE_THREAT_MODEL.md).
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Earnings (balance, payout number, history) | `GET /payouts/balance`, `GET /payouts/account`, `GET /payouts` | Figures drawn exactly as sent; only the masked number is ever shown; nothing is stored on the phone |
+| Set payout number | `PUT /payouts/account`, `DELETE /payouts/account/pending` | Shape checked on the phone, shown back for confirmation, sent once, cleared; active only after the server's waiting time; a waiting change is shown with a Cancel button |
+| Ask for a payout | `POST /payouts` (`Idempotency-Key`, body is only `amount`), `POST /payouts/{id}/cancel` | Whole shillings; limits come from the server; confirmation before sending; one key per amount; form hidden while a payout is open |
 

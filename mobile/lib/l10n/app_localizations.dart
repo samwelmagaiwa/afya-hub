@@ -5935,6 +5935,324 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Kituo hiki hakikubali maombi.'**
   String get fmJoinNotFound;
+
+  /// No description provided for @poTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mapato na malipo'**
+  String get poTitle;
+
+  /// No description provided for @poHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Salio, namba ya malipo na kutoa pesa'**
+  String get poHint;
+
+  /// No description provided for @poAvailable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kinachoweza kutolewa'**
+  String get poAvailable;
+
+  /// No description provided for @poAvailableNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kutoka kwa ziara zilizokamilika zaidi ya siku {days} zilizopita, bila mgogoro wazi.'**
+  String poAvailableNote(String days);
+
+  /// No description provided for @poInHold.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipindi cha kusubiri cha siku {days} baada ya ziara'**
+  String poInHold(String days);
+
+  /// No description provided for @poNotCompleted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imelipwa, ziara bado haijafanyika'**
+  String get poNotCompleted;
+
+  /// No description provided for @poDisputed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imezuiwa na mgogoro'**
+  String get poDisputed;
+
+  /// No description provided for @poCommitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ipo kwenye ombi la malipo'**
+  String get poCommitted;
+
+  /// No description provided for @poShortfall.
+  ///
+  /// In sw, this message translates to:
+  /// **'Marejesho baada ya malipo ya awali yameacha {amount} zaidi ya ulichopata. Itapunguzwa kwenye mapato yajayo.'**
+  String poShortfall(String amount);
+
+  /// No description provided for @poNumberTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya malipo'**
+  String get poNumberTitle;
+
+  /// No description provided for @poNumberNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna namba ya malipo.'**
+  String get poNumberNone;
+
+  /// No description provided for @poNumberActive.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inatumika: {number}'**
+  String poNumberActive(String number);
+
+  /// No description provided for @poNumberPending.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inasubiri: {number}, itatumika kuanzia {time}'**
+  String poNumberPending(String number, String time);
+
+  /// No description provided for @poNumberSet.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka namba ya malipo'**
+  String get poNumberSet;
+
+  /// No description provided for @poNumberChange.
+  ///
+  /// In sw, this message translates to:
+  /// **'Badilisha namba'**
+  String get poNumberChange;
+
+  /// No description provided for @poNumberCancelChange.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ghairi mabadiliko haya'**
+  String get poNumberCancelChange;
+
+  /// No description provided for @poNumberCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mabadiliko yaliyokuwa yanasubiri yameghairiwa.'**
+  String get poNumberCancelled;
+
+  /// No description provided for @poNumberFieldLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya pesa mtandaoni'**
+  String get poNumberFieldLabel;
+
+  /// No description provided for @poNumberFieldHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'0712 345 678'**
+  String get poNumberFieldHint;
+
+  /// No description provided for @poNumberInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka namba ya simu ya Tanzania, mfano 0712 345 678.'**
+  String get poNumberInvalid;
+
+  /// No description provided for @poNumberWarn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba itaanza kutumika baada ya kusubiri takriban saa 48, na unaweza kuighairi hadi wakati huo. Utaarifiwa inapobadilika. Tumia namba yako mwenyewe.'**
+  String get poNumberWarn;
+
+  /// No description provided for @poNumberConfirmTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tumia namba hii?'**
+  String get poNumberConfirmTitle;
+
+  /// No description provided for @poNumberConfirmBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'{number}\n\nAngalia kila tarakimu. Pesa zitatumwa kwenye namba hii itakapoanza kutumika.'**
+  String poNumberConfirmBody(String number);
+
+  /// No description provided for @poNumberConfirmYes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ndiyo, ihifadhi'**
+  String get poNumberConfirmYes;
+
+  /// No description provided for @poNumberSaved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imehifadhiwa. Namba itatumika kuanzia {time}.'**
+  String poNumberSaved(String time);
+
+  /// No description provided for @poNumberRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba hii haiwezi kutumika. Jaribu namba nyingine ambayo ni yako.'**
+  String get poNumberRefused;
+
+  /// No description provided for @poAsk.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba malipo'**
+  String get poAsk;
+
+  /// No description provided for @poAskOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tayari kuna ombi la malipo lililo wazi. Unaweza kuomba tena likiisha.'**
+  String get poAskOpen;
+
+  /// No description provided for @poAskNeedNumber.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka namba ya malipo kwanza. Itaanza kutumika baada ya kipindi cha kusubiri.'**
+  String get poAskNeedNumber;
+
+  /// No description provided for @poAskTooLow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unaweza kuomba malipo pindi angalau {min} zitakapopatikana.'**
+  String poAskTooLow(String min);
+
+  /// No description provided for @poAmountLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi (TSh)'**
+  String get poAmountLabel;
+
+  /// No description provided for @poAmountHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kati ya {min} na {max}. Shilingi kamili tu.'**
+  String poAmountHelp(String min, String max);
+
+  /// No description provided for @poAmountInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka kiasi kamili kati ya {min} na {max}.'**
+  String poAmountInvalid(String min, String max);
+
+  /// No description provided for @poAmountTooMuch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unaweza kuomba hadi {max} kwa sasa.'**
+  String poAmountTooMuch(String max);
+
+  /// No description provided for @poAskConfirmTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma ombi hili?'**
+  String get poAskConfirmTitle;
+
+  /// No description provided for @poAskConfirmBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi: {amount}\nKwenda: {number}\n\nWafanyakazi wawili lazima waliidhinishe kabla pesa yoyote kutumwa. Unaweza kuliondoa ombi hadi liidhinishwe.'**
+  String poAskConfirmBody(String amount, String number);
+
+  /// No description provided for @poAskSend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma ombi'**
+  String get poAskSend;
+
+  /// No description provided for @poAskSent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi limetumwa. Wafanyakazi wataliangalia.'**
+  String get poAskSent;
+
+  /// No description provided for @poRuleNow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hili haliwezekani sasa. Angalia salio lako, namba yako ya malipo na ombi lolote lililo wazi.'**
+  String get poRuleNow;
+
+  /// No description provided for @poHistory.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maombi yako ya malipo'**
+  String get poHistory;
+
+  /// No description provided for @poHistoryEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna maombi ya malipo.'**
+  String get poHistoryEmpty;
+
+  /// No description provided for @poWithdraw.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa ombi'**
+  String get poWithdraw;
+
+  /// No description provided for @poWithdrawn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ombi limeondolewa.'**
+  String get poWithdrawn;
+
+  /// No description provided for @poPaidOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imelipwa {time}'**
+  String poPaidOn(String time);
+
+  /// No description provided for @poStatusRequested.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri ukaguzi'**
+  String get poStatusRequested;
+
+  /// No description provided for @poStatusReviewed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekaguliwa, linasubiri idhini'**
+  String get poStatusReviewed;
+
+  /// No description provided for @poStatusApproved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limeidhinishwa, linatumwa'**
+  String get poStatusApproved;
+
+  /// No description provided for @poStatusSubmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limetumwa kwa mtoa huduma wa malipo'**
+  String get poStatusSubmitted;
+
+  /// No description provided for @poStatusSucceeded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imelipwa'**
+  String get poStatusSucceeded;
+
+  /// No description provided for @poStatusFailed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeshindikana, pesa inabaki kwako'**
+  String get poStatusFailed;
+
+  /// No description provided for @poStatusRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekataliwa'**
+  String get poStatusRejected;
+
+  /// No description provided for @poStatusCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limeondolewa'**
+  String get poStatusCancelled;
+
+  /// No description provided for @poStatusUnknown.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linaendelea'**
+  String get poStatusUnknown;
 }
 
 class _AppLocalizationsDelegate

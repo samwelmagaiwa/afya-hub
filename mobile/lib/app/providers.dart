@@ -18,6 +18,7 @@ import '../features/patient/appointments/data/appointment_repository.dart';
 import '../features/patient/consultations/data/encounter_repository.dart';
 import '../features/patient/nursing_services/data/nursing_repository.dart';
 import '../features/patient/prescriptions/data/prescription_repository.dart';
+import '../features/provider/earnings/data/payout_repository.dart';
 import '../features/patient/provider_discovery/data/discovery_repository.dart';
 import '../features/patient/provider_discovery/data/location_service.dart';
 import '../shared/models/account_models.dart';
@@ -61,6 +62,7 @@ final nursingRepositoryProvider = Provider((ref) => NursingRepository(ref.watch(
 final facilityRepositoryProvider = Provider((ref) => FacilityRepository(ref.watch(apiClientProvider)));
 final paymentRepositoryProvider = Provider((ref) => PaymentRepository(ref.watch(apiClientProvider)));
 final prescriptionRepositoryProvider = Provider((ref) => PrescriptionRepository(ref.watch(apiClientProvider)));
+final payoutRepositoryProvider = Provider((ref) => PayoutRepository(ref.watch(apiClientProvider)));
 
 final locationServiceProvider = Provider<LocationService>((ref) => const GeolocatorLocationService());
 

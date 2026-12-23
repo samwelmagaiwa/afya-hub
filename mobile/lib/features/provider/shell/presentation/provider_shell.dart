@@ -14,6 +14,7 @@ import '../../../patient/more/presentation/kit_more_screens.dart';
 import '../../../patient/nursing_services/presentation/nursing_catalogue_screen.dart';
 import '../../../patient/shell/presentation/patient_shell.dart';
 import '../../availability/presentation/availability_screen.dart';
+import '../../earnings/presentation/earnings_screen.dart';
 
 /// The provider area, for a professional whose registration is verified and current: assigned appointments,
 /// consultations, procedures and the account menu. What each button does is checked again by the server.
@@ -116,6 +117,12 @@ class _ToolsScreen extends StatelessWidget {
             title: l.availTitle,
             subtitle: l.availHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvailabilityScreen())),
+          ),
+          CardTile(
+            leading: const CircleIcon(Icons.account_balance_wallet_outlined, size: 44),
+            title: l.poTitle,
+            subtitle: l.poHint,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen())),
           ),
           CardTile(
             leading: const CircleIcon(Icons.healing_outlined, size: 44),

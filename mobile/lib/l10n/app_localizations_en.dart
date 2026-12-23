@@ -3122,4 +3122,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fmJoinNotFound => 'This facility does not take requests.';
+
+  @override
+  String get poTitle => 'Earnings and payouts';
+
+  @override
+  String get poHint => 'Balance, payout number and withdrawals';
+
+  @override
+  String get poAvailable => 'Available to withdraw';
+
+  @override
+  String poAvailableNote(String days) {
+    return 'From visits completed more than $days days ago, with no open dispute.';
+  }
+
+  @override
+  String poInHold(String days) {
+    return 'Waiting period of $days days after the visit';
+  }
+
+  @override
+  String get poNotCompleted => 'Paid, visit not done yet';
+
+  @override
+  String get poDisputed => 'Held by a dispute';
+
+  @override
+  String get poCommitted => 'In a payout request';
+
+  @override
+  String poShortfall(String amount) {
+    return 'Refunds after earlier payouts left $amount paid out above what you earned. It comes off your next earnings.';
+  }
+
+  @override
+  String get poNumberTitle => 'Payout number';
+
+  @override
+  String get poNumberNone => 'No payout number yet.';
+
+  @override
+  String poNumberActive(String number) {
+    return 'Active: $number';
+  }
+
+  @override
+  String poNumberPending(String number, String time) {
+    return 'Waiting: $number, active from $time';
+  }
+
+  @override
+  String get poNumberSet => 'Set payout number';
+
+  @override
+  String get poNumberChange => 'Change number';
+
+  @override
+  String get poNumberCancelChange => 'Cancel this change';
+
+  @override
+  String get poNumberCancelled => 'The waiting change was cancelled.';
+
+  @override
+  String get poNumberFieldLabel => 'Mobile-money number';
+
+  @override
+  String get poNumberFieldHint => '0712 345 678';
+
+  @override
+  String get poNumberInvalid =>
+      'Enter a Tanzanian mobile number, for example 0712 345 678.';
+
+  @override
+  String get poNumberWarn =>
+      'The number becomes active after a waiting period of about 48 hours, and you can cancel it until then. You will be told when it changes. Use your own number.';
+
+  @override
+  String get poNumberConfirmTitle => 'Use this number?';
+
+  @override
+  String poNumberConfirmBody(String number) {
+    return '$number\n\nCheck every digit. Money is sent to this number once it is active.';
+  }
+
+  @override
+  String get poNumberConfirmYes => 'Yes, save it';
+
+  @override
+  String poNumberSaved(String time) {
+    return 'Saved. The number will be active from $time.';
+  }
+
+  @override
+  String get poNumberRefused =>
+      'This number cannot be used. Try another number that is yours.';
+
+  @override
+  String get poAsk => 'Ask for a payout';
+
+  @override
+  String get poAskOpen =>
+      'A payout request is already open. You can ask again when it is finished.';
+
+  @override
+  String get poAskNeedNumber =>
+      'Set a payout number first. It becomes active after the waiting period.';
+
+  @override
+  String poAskTooLow(String min) {
+    return 'You can ask for a payout once at least $min is available.';
+  }
+
+  @override
+  String get poAmountLabel => 'Amount (TSh)';
+
+  @override
+  String poAmountHelp(String min, String max) {
+    return 'Between $min and $max. Whole shillings only.';
+  }
+
+  @override
+  String poAmountInvalid(String min, String max) {
+    return 'Enter a whole amount between $min and $max.';
+  }
+
+  @override
+  String poAmountTooMuch(String max) {
+    return 'You can ask for up to $max now.';
+  }
+
+  @override
+  String get poAskConfirmTitle => 'Send this request?';
+
+  @override
+  String poAskConfirmBody(String amount, String number) {
+    return 'Amount: $amount\nTo: $number\n\nTwo members of staff must approve it before any money is sent. You can withdraw the request until it is approved.';
+  }
+
+  @override
+  String get poAskSend => 'Send request';
+
+  @override
+  String get poAskSent => 'Request sent. Staff will review it.';
+
+  @override
+  String get poRuleNow =>
+      'This cannot be done now. Check your balance, your payout number and any open request.';
+
+  @override
+  String get poHistory => 'Your payout requests';
+
+  @override
+  String get poHistoryEmpty => 'No payout requests yet.';
+
+  @override
+  String get poWithdraw => 'Withdraw request';
+
+  @override
+  String get poWithdrawn => 'Request withdrawn.';
+
+  @override
+  String poPaidOn(String time) {
+    return 'Paid $time';
+  }
+
+  @override
+  String get poStatusRequested => 'Waiting for review';
+
+  @override
+  String get poStatusReviewed => 'Reviewed, waiting for approval';
+
+  @override
+  String get poStatusApproved => 'Approved, being sent';
+
+  @override
+  String get poStatusSubmitted => 'Sent to the payment provider';
+
+  @override
+  String get poStatusSucceeded => 'Paid';
+
+  @override
+  String get poStatusFailed => 'Failed, the money stays with you';
+
+  @override
+  String get poStatusRejected => 'Rejected';
+
+  @override
+  String get poStatusCancelled => 'Withdrawn';
+
+  @override
+  String get poStatusUnknown => 'In progress';
 }

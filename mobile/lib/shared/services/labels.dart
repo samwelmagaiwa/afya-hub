@@ -257,6 +257,28 @@ extension RefundReasonLabel on RefundReason {
   };
 }
 
+extension PayoutStatusLabel on PayoutStatus {
+  String label(AppLocalizations l) => switch (this) {
+    PayoutStatus.requested => l.poStatusRequested,
+    PayoutStatus.reviewed => l.poStatusReviewed,
+    PayoutStatus.approved => l.poStatusApproved,
+    PayoutStatus.submitted => l.poStatusSubmitted,
+    PayoutStatus.succeeded => l.poStatusSucceeded,
+    PayoutStatus.failed => l.poStatusFailed,
+    PayoutStatus.rejected => l.poStatusRejected,
+    PayoutStatus.cancelled => l.poStatusCancelled,
+    PayoutStatus.unknown => l.poStatusUnknown,
+  };
+
+  /// Only a confirmed payout is green; a status the app does not know is never drawn as paid.
+  Tone get tone => switch (this) {
+    PayoutStatus.succeeded => Tone.success,
+    PayoutStatus.failed || PayoutStatus.rejected => Tone.danger,
+    PayoutStatus.cancelled => Tone.neutral,
+    _ => Tone.warning,
+  };
+}
+
 extension PrescriptionStatusLabel on PrescriptionStatus {
   String label(AppLocalizations l) => switch (this) {
     PrescriptionStatus.active || PrescriptionStatus.unknown => l.prescStatusActive,

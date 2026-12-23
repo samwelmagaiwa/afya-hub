@@ -75,6 +75,12 @@ class ApiClient {
     });
   }
 
+  /// Replaces one object (`PUT`), answered with the object now in force.
+  Future<T> putObject<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
+    final json = await _send('PUT', path, body: body);
+    return _decode(() => parse(_asObject(json)));
+  }
+
   /// Changes only the fields sent (`PATCH`).
   Future<T> patchObject<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
     final json = await _send('PATCH', path, body: body);

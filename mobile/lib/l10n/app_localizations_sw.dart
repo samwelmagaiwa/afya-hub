@@ -3103,4 +3103,196 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get fmJoinNotFound => 'Kituo hiki hakikubali maombi.';
+
+  @override
+  String get poTitle => 'Mapato na malipo';
+
+  @override
+  String get poHint => 'Salio, namba ya malipo na kutoa pesa';
+
+  @override
+  String get poAvailable => 'Kinachoweza kutolewa';
+
+  @override
+  String poAvailableNote(String days) {
+    return 'Kutoka kwa ziara zilizokamilika zaidi ya siku $days zilizopita, bila mgogoro wazi.';
+  }
+
+  @override
+  String poInHold(String days) {
+    return 'Kipindi cha kusubiri cha siku $days baada ya ziara';
+  }
+
+  @override
+  String get poNotCompleted => 'Imelipwa, ziara bado haijafanyika';
+
+  @override
+  String get poDisputed => 'Imezuiwa na mgogoro';
+
+  @override
+  String get poCommitted => 'Ipo kwenye ombi la malipo';
+
+  @override
+  String poShortfall(String amount) {
+    return 'Marejesho baada ya malipo ya awali yameacha $amount zaidi ya ulichopata. Itapunguzwa kwenye mapato yajayo.';
+  }
+
+  @override
+  String get poNumberTitle => 'Namba ya malipo';
+
+  @override
+  String get poNumberNone => 'Bado hakuna namba ya malipo.';
+
+  @override
+  String poNumberActive(String number) {
+    return 'Inatumika: $number';
+  }
+
+  @override
+  String poNumberPending(String number, String time) {
+    return 'Inasubiri: $number, itatumika kuanzia $time';
+  }
+
+  @override
+  String get poNumberSet => 'Weka namba ya malipo';
+
+  @override
+  String get poNumberChange => 'Badilisha namba';
+
+  @override
+  String get poNumberCancelChange => 'Ghairi mabadiliko haya';
+
+  @override
+  String get poNumberCancelled =>
+      'Mabadiliko yaliyokuwa yanasubiri yameghairiwa.';
+
+  @override
+  String get poNumberFieldLabel => 'Namba ya pesa mtandaoni';
+
+  @override
+  String get poNumberFieldHint => '0712 345 678';
+
+  @override
+  String get poNumberInvalid =>
+      'Weka namba ya simu ya Tanzania, mfano 0712 345 678.';
+
+  @override
+  String get poNumberWarn =>
+      'Namba itaanza kutumika baada ya kusubiri takriban saa 48, na unaweza kuighairi hadi wakati huo. Utaarifiwa inapobadilika. Tumia namba yako mwenyewe.';
+
+  @override
+  String get poNumberConfirmTitle => 'Tumia namba hii?';
+
+  @override
+  String poNumberConfirmBody(String number) {
+    return '$number\n\nAngalia kila tarakimu. Pesa zitatumwa kwenye namba hii itakapoanza kutumika.';
+  }
+
+  @override
+  String get poNumberConfirmYes => 'Ndiyo, ihifadhi';
+
+  @override
+  String poNumberSaved(String time) {
+    return 'Imehifadhiwa. Namba itatumika kuanzia $time.';
+  }
+
+  @override
+  String get poNumberRefused =>
+      'Namba hii haiwezi kutumika. Jaribu namba nyingine ambayo ni yako.';
+
+  @override
+  String get poAsk => 'Omba malipo';
+
+  @override
+  String get poAskOpen =>
+      'Tayari kuna ombi la malipo lililo wazi. Unaweza kuomba tena likiisha.';
+
+  @override
+  String get poAskNeedNumber =>
+      'Weka namba ya malipo kwanza. Itaanza kutumika baada ya kipindi cha kusubiri.';
+
+  @override
+  String poAskTooLow(String min) {
+    return 'Unaweza kuomba malipo pindi angalau $min zitakapopatikana.';
+  }
+
+  @override
+  String get poAmountLabel => 'Kiasi (TSh)';
+
+  @override
+  String poAmountHelp(String min, String max) {
+    return 'Kati ya $min na $max. Shilingi kamili tu.';
+  }
+
+  @override
+  String poAmountInvalid(String min, String max) {
+    return 'Weka kiasi kamili kati ya $min na $max.';
+  }
+
+  @override
+  String poAmountTooMuch(String max) {
+    return 'Unaweza kuomba hadi $max kwa sasa.';
+  }
+
+  @override
+  String get poAskConfirmTitle => 'Tuma ombi hili?';
+
+  @override
+  String poAskConfirmBody(String amount, String number) {
+    return 'Kiasi: $amount\nKwenda: $number\n\nWafanyakazi wawili lazima waliidhinishe kabla pesa yoyote kutumwa. Unaweza kuliondoa ombi hadi liidhinishwe.';
+  }
+
+  @override
+  String get poAskSend => 'Tuma ombi';
+
+  @override
+  String get poAskSent => 'Ombi limetumwa. Wafanyakazi wataliangalia.';
+
+  @override
+  String get poRuleNow =>
+      'Hili haliwezekani sasa. Angalia salio lako, namba yako ya malipo na ombi lolote lililo wazi.';
+
+  @override
+  String get poHistory => 'Maombi yako ya malipo';
+
+  @override
+  String get poHistoryEmpty => 'Bado hakuna maombi ya malipo.';
+
+  @override
+  String get poWithdraw => 'Ondoa ombi';
+
+  @override
+  String get poWithdrawn => 'Ombi limeondolewa.';
+
+  @override
+  String poPaidOn(String time) {
+    return 'Imelipwa $time';
+  }
+
+  @override
+  String get poStatusRequested => 'Linasubiri ukaguzi';
+
+  @override
+  String get poStatusReviewed => 'Limekaguliwa, linasubiri idhini';
+
+  @override
+  String get poStatusApproved => 'Limeidhinishwa, linatumwa';
+
+  @override
+  String get poStatusSubmitted => 'Limetumwa kwa mtoa huduma wa malipo';
+
+  @override
+  String get poStatusSucceeded => 'Imelipwa';
+
+  @override
+  String get poStatusFailed => 'Imeshindikana, pesa inabaki kwako';
+
+  @override
+  String get poStatusRejected => 'Limekataliwa';
+
+  @override
+  String get poStatusCancelled => 'Limeondolewa';
+
+  @override
+  String get poStatusUnknown => 'Linaendelea';
 }

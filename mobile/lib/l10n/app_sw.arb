@@ -1167,5 +1167,161 @@
   "fmJoinDone": "Ombi limetumwa. Msimamizi wa kituo ataamua.",
   "fmJoinConflict": "Tayari una ombi lililo wazi au lililokubaliwa kwenye kituo hiki.",
   "fmJoinRule": "Ombi halikubaliwi: hakikisha tarehe ni sahihi na kwamba una maombi ya taaluma.",
-  "fmJoinNotFound": "Kituo hiki hakikubali maombi."
+  "fmJoinNotFound": "Kituo hiki hakikubali maombi.",
+  "poTitle": "Mapato na malipo",
+  "poHint": "Salio, namba ya malipo na kutoa pesa",
+  "poAvailable": "Kinachoweza kutolewa",
+  "poAvailableNote": "Kutoka kwa ziara zilizokamilika zaidi ya siku {days} zilizopita, bila mgogoro wazi.",
+  "@poAvailableNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "poInHold": "Kipindi cha kusubiri cha siku {days} baada ya ziara",
+  "@poInHold": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "poNotCompleted": "Imelipwa, ziara bado haijafanyika",
+  "poDisputed": "Imezuiwa na mgogoro",
+  "poCommitted": "Ipo kwenye ombi la malipo",
+  "poShortfall": "Marejesho baada ya malipo ya awali yameacha {amount} zaidi ya ulichopata. Itapunguzwa kwenye mapato yajayo.",
+  "@poShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberTitle": "Namba ya malipo",
+  "poNumberNone": "Bado hakuna namba ya malipo.",
+  "poNumberActive": "Inatumika: {number}",
+  "@poNumberActive": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberPending": "Inasubiri: {number}, itatumika kuanzia {time}",
+  "@poNumberPending": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberSet": "Weka namba ya malipo",
+  "poNumberChange": "Badilisha namba",
+  "poNumberCancelChange": "Ghairi mabadiliko haya",
+  "poNumberCancelled": "Mabadiliko yaliyokuwa yanasubiri yameghairiwa.",
+  "poNumberFieldLabel": "Namba ya pesa mtandaoni",
+  "poNumberFieldHint": "0712 345 678",
+  "poNumberInvalid": "Weka namba ya simu ya Tanzania, mfano 0712 345 678.",
+  "poNumberWarn": "Namba itaanza kutumika baada ya kusubiri takriban saa 48, na unaweza kuighairi hadi wakati huo. Utaarifiwa inapobadilika. Tumia namba yako mwenyewe.",
+  "poNumberConfirmTitle": "Tumia namba hii?",
+  "poNumberConfirmBody": "{number}\n\nAngalia kila tarakimu. Pesa zitatumwa kwenye namba hii itakapoanza kutumika.",
+  "@poNumberConfirmBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberConfirmYes": "Ndiyo, ihifadhi",
+  "poNumberSaved": "Imehifadhiwa. Namba itatumika kuanzia {time}.",
+  "@poNumberSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberRefused": "Namba hii haiwezi kutumika. Jaribu namba nyingine ambayo ni yako.",
+  "poAsk": "Omba malipo",
+  "poAskOpen": "Tayari kuna ombi la malipo lililo wazi. Unaweza kuomba tena likiisha.",
+  "poAskNeedNumber": "Weka namba ya malipo kwanza. Itaanza kutumika baada ya kipindi cha kusubiri.",
+  "poAskTooLow": "Unaweza kuomba malipo pindi angalau {min} zitakapopatikana.",
+  "@poAskTooLow": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountLabel": "Kiasi (TSh)",
+  "poAmountHelp": "Kati ya {min} na {max}. Shilingi kamili tu.",
+  "@poAmountHelp": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountInvalid": "Weka kiasi kamili kati ya {min} na {max}.",
+  "@poAmountInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountTooMuch": "Unaweza kuomba hadi {max} kwa sasa.",
+  "@poAmountTooMuch": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAskConfirmTitle": "Tuma ombi hili?",
+  "poAskConfirmBody": "Kiasi: {amount}\nKwenda: {number}\n\nWafanyakazi wawili lazima waliidhinishe kabla pesa yoyote kutumwa. Unaweza kuliondoa ombi hadi liidhinishwe.",
+  "@poAskConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poAskSend": "Tuma ombi",
+  "poAskSent": "Ombi limetumwa. Wafanyakazi wataliangalia.",
+  "poRuleNow": "Hili haliwezekani sasa. Angalia salio lako, namba yako ya malipo na ombi lolote lililo wazi.",
+  "poHistory": "Maombi yako ya malipo",
+  "poHistoryEmpty": "Bado hakuna maombi ya malipo.",
+  "poWithdraw": "Ondoa ombi",
+  "poWithdrawn": "Ombi limeondolewa.",
+  "poPaidOn": "Imelipwa {time}",
+  "@poPaidOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poStatusRequested": "Linasubiri ukaguzi",
+  "poStatusReviewed": "Limekaguliwa, linasubiri idhini",
+  "poStatusApproved": "Limeidhinishwa, linatumwa",
+  "poStatusSubmitted": "Limetumwa kwa mtoa huduma wa malipo",
+  "poStatusSucceeded": "Imelipwa",
+  "poStatusFailed": "Imeshindikana, pesa inabaki kwako",
+  "poStatusRejected": "Limekataliwa",
+  "poStatusCancelled": "Limeondolewa",
+  "poStatusUnknown": "Linaendelea"
 }

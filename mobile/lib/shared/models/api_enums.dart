@@ -295,6 +295,31 @@ enum RefundStatus with WireEnum {
   static RefundStatus parse(Object? raw) => parseWire(values, raw, unknown);
 }
 
+/// A payout to a professional. Only [succeeded] means the money was sent; anything the app does not know is shown as
+/// still in progress, never as paid.
+enum PayoutStatus with WireEnum {
+  requested('REQUESTED'),
+  reviewed('REVIEWED'),
+  approved('APPROVED'),
+  submitted('SUBMITTED'),
+  succeeded('SUCCEEDED'),
+  failed('FAILED'),
+  rejected('REJECTED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const PayoutStatus(this.wire);
+  @override
+  final String wire;
+  static PayoutStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// The person may still withdraw the request.
+  bool get canCancel => this == requested || this == reviewed;
+
+  /// Not final: waiting for staff or with the provider.
+  bool get isOpen => this == requested || this == reviewed || this == approved || this == submitted || this == unknown;
+}
+
 enum RefundReason with WireEnum {
   appointmentCancelled('APPOINTMENT_CANCELLED'),
   appointmentNotPayable('APPOINTMENT_NOT_PAYABLE'),
