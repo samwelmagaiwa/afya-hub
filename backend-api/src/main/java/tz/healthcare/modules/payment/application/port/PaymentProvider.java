@@ -35,13 +35,23 @@ public interface PaymentProvider {
 	 */
 	String createRefund(String merchantRefundReference, String providerReference, long amount, String currency);
 
+	/**
+	 * Sends money to a professional's mobile-money number and returns the provider's reference for the payout. The merchant
+	 * reference is the idempotency key: asking again with the same one must not pay twice. {@code destination} is the full
+	 * number, used for this call only; it must never be logged or stored by the caller.
+	 */
+	String createPayout(String merchantPayoutReference, String destination, long amount, String currency);
+
+	/** Asks the provider what happened to a payout; the answer to rely on. */
+	ProviderStatus queryPayout(String providerPayoutReference);
+
 	/** Asks the provider what happened to a refund; the answer to rely on. */
 	ProviderStatus queryRefund(String providerRefundReference);
 
 	/** Asks the provider for the state of a dispute; the answer to rely on. */
 	DisputeState queryDispute(String providerDisputeId);
 
-	/** The provider's statement for one UTC day: charges, refunds and chargebacks that it booked that day. */
+	/** The provider's statement for one UTC day: charges, refunds, chargebacks and payouts that it booked that day. */
 	List<StatementLine> fetchStatement(LocalDate day);
 
 	enum ProviderStatus {
@@ -53,8 +63,8 @@ public interface PaymentProvider {
 	}
 
 	/**
-	 * {@code type} is {@code PAYMENT}, {@code REFUND} or {@code DISPUTE}. {@code merchantReference} is the platform's
-	 * reference for the payment (or, for a refund, for the refund). {@code referenceId} is the provider's dispute id for a
+	 * {@code type} is {@code PAYMENT}, {@code REFUND}, {@code DISPUTE} or {@code PAYOUT}. {@code merchantReference} is the platform's
+	 * reference for the payment (or, for a refund or a payout, for that refund or payout). {@code referenceId} is the provider's dispute id for a
 	 * dispute and absent otherwise. {@code claimedStatus} is what the callback says (SUCCEEDED, FAILED, OPENED, WON, LOST or
 	 * OTHER): a claim, not a fact.
 	 */

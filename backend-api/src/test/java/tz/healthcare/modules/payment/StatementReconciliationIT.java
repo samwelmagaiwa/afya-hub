@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * The provider's daily statement against the platform's books (threat model R8). Each test uses its own far-future day so
  * it never meets another test's statement, and marks the payments of other tests as already matched so they raise nothing.
  */
-class StatementReconciliationIT extends RefundTestBase {
+class StatementReconciliationIT extends PayoutTestBase {
 
 	private static final String PROVIDER = "SANDBOX";
 
@@ -34,6 +34,7 @@ class StatementReconciliationIT extends RefundTestBase {
 				+ "and id::text <> all (?)", (Object) mine);
 		jdbc.update("update payments.refunds set statement_matched_at = now() where status = 'SUCCEEDED' and statement_matched_at is null");
 		jdbc.update("update payments.disputes set statement_matched_at = now() where status = 'LOST' and statement_matched_at is null");
+		jdbc.update("update payments.payouts set statement_matched_at = now() where status = 'SUCCEEDED' and statement_matched_at is null");
 	}
 
 	private String providerReference(String payment) {
@@ -185,5 +186,53 @@ class StatementReconciliationIT extends RefundTestBase {
 		assertThat(statementService.catchUp()).isEqualTo(7);
 		assertThat(jdbc.queryForObject("select min(statement_date)::text from payments.provider_statements where line_count >= 0 and statement_date > ?::date",
 				String.class, yesterday.minusDays(30).toString())).isEqualTo(yesterday.minusDays(6).toString());
+	}
+
+	@Test
+	void payoutsAreMatchedAndMissingOnesFlagged() throws Exception {
+		LocalDate day = day();
+		String support = support();
+		String admin = admin();
+		Clinic c = clinic();
+		earn(c, 90_000, 10);
+		activeDestination(c.nurse(), newNumber());
+		String good = submittedPayout(c.nurse(), support, admin, 20_000);
+		payoutDone(good, 20_000);
+		Clinic other = clinic();
+		earn(other, 90_000, 10);
+		activeDestination(other.nurse(), newNumber());
+		String lost = submittedPayout(other.nurse(), support, admin, 15_000);
+		payoutDone(lost, 15_000);
+		Clinic third = clinic();
+		earn(third, 90_000, 10);
+		activeDestination(third.nurse(), newNumber());
+		String wrong = submittedPayout(third.nurse(), support, admin, 12_000);
+		payoutDone(wrong, 12_000);
+		String ref = jdbc.queryForObject("select provider_payout_reference from payments.payouts where id = ?::uuid", String.class, good);
+		String refLost = jdbc.queryForObject("select provider_payout_reference from payments.payouts where id = ?::uuid", String.class, lost);
+		String refWrong = jdbc.queryForObject("select provider_payout_reference from payments.payouts where id = ?::uuid", String.class, wrong);
+		jdbc.update("update payments.sandbox_payouts set settled_at = ?::timestamptz where provider_payout_reference = ?", day + "T12:00:00Z", ref);
+		jdbc.update("update payments.sandbox_payouts set settled_at = ?::timestamptz, amount = amount + 500 where provider_payout_reference = ?",
+				day + "T12:30:00Z", refWrong);
+		// the provider settled this one on another day, so it is not on this day's statement
+		jdbc.update("update payments.sandbox_payouts set settled_at = ?::timestamptz where provider_payout_reference = ?",
+				day.minusDays(1) + "T12:00:00Z", refLost);
+		// a payout the platform never made
+		String unknown = "sbp_unknown_" + UUID.randomUUID().toString().replace("-", "");
+		jdbc.update("insert into payments.sandbox_payouts (provider_payout_reference, merchant_payout_reference, destination_mask, amount, currency, state, created_at, settled_at) "
+				+ "values (?, 'UNKNOWNPAYOUTREF', '255*****000', 7000, 'TZS', 'SUCCEEDED', now(), ?::timestamptz)", unknown, day + "T10:00:00Z");
+		jdbc.update("update payments.payment_intents set statement_matched_at = now() where status = 'SUCCEEDED' and statement_matched_at is null");
+		jdbc.update("update payments.refunds set statement_matched_at = now() where status = 'SUCCEEDED' and statement_matched_at is null");
+		jdbc.update("update payments.payouts set statement_matched_at = now() where status = 'SUCCEEDED' and statement_matched_at is null and id not in (?::uuid, ?::uuid, ?::uuid)",
+				good, lost, wrong);
+
+		assertThat(statementService.processDay(PROVIDER, day)).isTrue();
+		assertThat(matched("payouts", good)).isTrue();
+		assertThat(exceptionsFor(ref)).isEmpty();
+		assertThat(exceptionsFor(refWrong)).containsExactly("AMOUNT_MISMATCH/PAYOUT");
+		assertThat(matched("payouts", wrong)).isFalse();
+		assertThat(exceptionsFor(unknown)).containsExactly("UNKNOWN_AT_PLATFORM/PAYOUT");
+		assertThat(exceptionsFor(refLost)).containsExactly("MISSING_AT_PROVIDER/PAYOUT");
+		assertThat(matched("payouts", lost)).isFalse();
 	}
 }

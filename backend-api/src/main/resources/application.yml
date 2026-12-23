@@ -165,6 +165,14 @@ afya:
     # The provider statement is pulled for each missing day up to yesterday (UTC), checked this often.
     statement-check-seconds: 3600
     statement-catch-up-days: 7
+    # Phase 5C (docs/security/PHASE5C_THREAT_MODEL.md): payouts to professionals. The hold counts from the day the visit was
+    # completed; a new payout destination waits change-hours before it is used. Amounts are whole Tanzanian shillings.
+    payouts:
+      enabled: ${PAYMENTS_PAYOUTS_ENABLED:true}
+      hold-days: 7
+      minimum: 10000
+      maximum: 5000000
+      change-hours: 48
     sandbox:
       enabled: ${PAYMENTS_SANDBOX_ENABLED:false}
       webhook-secret: ${PAYMENTS_SANDBOX_WEBHOOK_SECRET:}
@@ -194,6 +202,9 @@ afya:
       "[/api/v1/admin/payments]": 30
       "[/api/v1/admin/refunds]": 30
       "[/api/v1/admin/reconciliation]": 30
+      # Payouts: a professional's writes are few; staff review and decisions are slower still.
+      "[/api/v1/payouts]": 10
+      "[/api/v1/admin/payouts]": 30
       # The provider's callbacks come from a few addresses and are retried; each is checked by signature first.
       "[/api/v1/webhooks/payments]": 120
       "[/api/v1/admin]": 30
@@ -210,6 +221,9 @@ afya:
       "[/api/v1/admin/nursing-procedures]": 60
       # Prescriptions are health information: same lower limit as clinical history.
       "[/api/v1/prescriptions]": 60
+      # Payout balances and destinations are money information.
+      "[/api/v1/payouts]": 60
+      "[/api/v1/admin/payouts]": 60
       "[/api/v1/patients/me/prescriptions]": 60
       "[/api/v1/payments]": 60
       "[/api/v1/admin/payments]": 60

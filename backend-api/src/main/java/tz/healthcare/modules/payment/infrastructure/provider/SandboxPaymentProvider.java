@@ -100,6 +100,32 @@ public class SandboxPaymentProvider implements PaymentProvider {
 	}
 
 	@Override
+	public String createPayout(String merchantPayoutReference, String destination, long amount, String currency) {
+		// The merchant reference is the idempotency key: a repeat returns the payout already made. Only a masked form of the
+		// number is kept, even here.
+		var existing = jdbc.sql("SELECT provider_payout_reference FROM payments.sandbox_payouts WHERE merchant_payout_reference = :m")
+				.param("m", merchantPayoutReference).query(String.class).optional();
+		if (existing.isPresent()) {
+			return existing.get();
+		}
+		String mask = destination.length() > 6 ? destination.substring(0, 3) + "*****" + destination.substring(destination.length() - 3)
+				: "***";
+		String reference = "sbp_" + UUID.randomUUID().toString().replace("-", "");
+		jdbc.sql("INSERT INTO payments.sandbox_payouts (provider_payout_reference, merchant_payout_reference, destination_mask, "
+				+ "amount, currency, created_at) VALUES (:r, :m, :d, :a, :c, :at)").param("r", reference)
+				.param("m", merchantPayoutReference).param("d", mask).param("a", amount).param("c", currency)
+				.param("at", Timestamp.from(Instant.now())).update();
+		return reference;
+	}
+
+	@Override
+	public ProviderStatus queryPayout(String providerPayoutReference) {
+		return jdbc.sql("SELECT state FROM payments.sandbox_payouts WHERE provider_payout_reference = :r")
+				.param("r", providerPayoutReference).query(String.class).optional().map(SandboxPaymentProvider::status)
+				.orElse(ProviderStatus.UNKNOWN);
+	}
+
+	@Override
 	public ProviderStatus queryRefund(String providerRefundReference) {
 		return jdbc.sql("SELECT state FROM payments.sandbox_refunds WHERE provider_refund_reference = :r")
 				.param("r", providerRefundReference).query(String.class).optional().map(SandboxPaymentProvider::status)
@@ -132,6 +158,12 @@ public class SandboxPaymentProvider implements PaymentProvider {
 				+ "FROM payments.sandbox_refunds WHERE state = 'SUCCEEDED' AND COALESCE(settled_at, created_at) >= :f "
 				+ "AND COALESCE(settled_at, created_at) < :t ORDER BY 4, 1").param("f", from).param("t", to)
 				.query((rs, n) -> new StatementLine("REFUND", rs.getString(1), rs.getLong(2), rs.getString(3).strip(),
+						rs.getTimestamp(4).toInstant()))
+				.list());
+		lines.addAll(jdbc.sql("SELECT provider_payout_reference, amount, currency, COALESCE(settled_at, created_at) AS at "
+				+ "FROM payments.sandbox_payouts WHERE state = 'SUCCEEDED' AND COALESCE(settled_at, created_at) >= :f "
+				+ "AND COALESCE(settled_at, created_at) < :t ORDER BY 4, 1").param("f", from).param("t", to)
+				.query((rs, n) -> new StatementLine("PAYOUT", rs.getString(1), rs.getLong(2), rs.getString(3).strip(),
 						rs.getTimestamp(4).toInstant()))
 				.list());
 		lines.addAll(jdbc.sql("SELECT provider_dispute_id, amount, currency, closed_at FROM payments.sandbox_disputes "
@@ -180,7 +212,7 @@ public class SandboxPaymentProvider implements PaymentProvider {
 				return Optional.empty();
 			}
 			boolean dispute = "DISPUTE".equals(type);
-			if (!List.of("PAYMENT", "REFUND", "DISPUTE").contains(type)
+			if (!List.of("PAYMENT", "REFUND", "DISPUTE", "PAYOUT").contains(type)
 					|| (dispute != (w.referenceId() != null))
 					|| (dispute && !DISPUTE_ID.matcher(w.referenceId()).matches())) {
 				return Optional.empty();

@@ -25,10 +25,11 @@ public interface AppointmentPayments {
 
 	/**
 	 * What payments needs to know. {@code patientId} is the account's patient profile that booked it: the only one who
-	 * may pay. {@code status} is the appointment's own status name. No name, contact or address.
+	 * may pay. {@code status} is the appointment's own status name. {@code completedAt} is when the visit was completed, or
+	 * null if it is not completed. No name, contact or address.
 	 */
 	record Payable(UUID appointmentId, UUID patientId, UUID professionalId, String status, long serviceAmount,
-			long travelAmount, long consumablesAmount, Instant paymentDueAt, Instant startsAt) {
+			long travelAmount, long consumablesAmount, Instant paymentDueAt, Instant startsAt, Instant completedAt) {
 
 		public long totalAmount() {
 			return serviceAmount + travelAmount + consumablesAmount;

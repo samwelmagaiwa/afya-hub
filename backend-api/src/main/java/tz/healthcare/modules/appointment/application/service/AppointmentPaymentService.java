@@ -42,7 +42,7 @@ public class AppointmentPaymentService implements AppointmentPayments {
 	public Optional<Payable> findPayable(UUID appointmentId) {
 		return repository.find(appointmentId).map(a -> new Payable(a.id(), a.patientId(), a.professionalId(),
 				a.status().name(), a.price().service(), a.price().travel(), a.price().consumables(), a.paymentDueAt(),
-				a.startsAt()));
+				a.startsAt(), repository.completedAt(a.id()).orElse(null)));
 	}
 
 	@Override
