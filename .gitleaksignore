@@ -8,3 +8,8 @@
 # credential. The scanner walks history, so these two fingerprints (the commit that added the test) are listed here.
 c5adddaa91628f4b9b7176f7b70c5132fb18655b:mobile/test/core/api_client_test.dart:generic-api-key:147
 c5adddaa91628f4b9b7176f7b70c5132fb18655b:mobile/test/core/api_client_test.dart:generic-api-key:148
+
+# One reviewed false positive (generic-api-key): the literal 'abcdefgh-1234' in the mobile API contract test is a made-up
+# Idempotency-Key header value used to check the request against the OpenAPI document. It protects nothing and is not a
+# credential. The scanner walks history, so the fingerprint of the commit that added the test is listed here.
+3d99e0d59bb52f7de60a5ac9b215601c30c7c34e:mobile/test/shared/api_contract_test.dart:generic-api-key:17
