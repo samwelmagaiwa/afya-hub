@@ -129,14 +129,9 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => _open(context, const FindScreen()),
               ),
               const SizedBox(height: AfyaSpacing.m),
-              GridView.count(
-                clipBehavior: Clip.none,
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: AfyaSpacing.s + 2,
-                crossAxisSpacing: AfyaSpacing.s + 2,
-                childAspectRatio: 1.02,
+              TileGrid(
+                columns: 3,
+                spacing: AfyaSpacing.s + 2,
                 children: [
                   tile(Icons.health_and_safety_outlined, l.actionBook, () => _open(context, const FindScreen())),
                   tile(Icons.calendar_month_outlined, l.actionAppointments, () => onGoTo(1)),

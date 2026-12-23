@@ -53,38 +53,40 @@ class MedicalRecordsScreen extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text(l.recordsTitle)),
-      body: GridView.count(
+      body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
-        crossAxisCount: 2,
-        mainAxisSpacing: AfyaSpacing.m,
-        crossAxisSpacing: AfyaSpacing.m,
-        childAspectRatio: 0.98,
         children: [
-          tile(
-            Icons.event_note_outlined,
-            l.visitHistoryTitle,
-            l.recordsVisitsHint,
-            const VisitHistoryScreen(),
-          ),
-          tile(
-            Icons.receipt_long_outlined,
-            l.previewPrescriptionsTitle,
-            l.recordsPrescriptionsHint,
-            const PrescriptionsScreen(),
-          ),
-          tile(
-            Icons.biotech_outlined,
-            l.previewLabTitle,
-            l.recordsLabHint,
-            const LabResultsPreview(),
-            soon: true,
-          ),
-          tile(
-            Icons.hub_outlined,
-            l.recordsRadiology,
-            l.recordsRadiologyHint,
-            const RadiologyPreview(),
-            soon: true,
+          TileGrid(
+            columns: 2,
+            spacing: AfyaSpacing.m,
+            children: [
+              tile(
+                Icons.event_note_outlined,
+                l.visitHistoryTitle,
+                l.recordsVisitsHint,
+                const VisitHistoryScreen(),
+              ),
+              tile(
+                Icons.receipt_long_outlined,
+                l.previewPrescriptionsTitle,
+                l.recordsPrescriptionsHint,
+                const PrescriptionsScreen(),
+              ),
+              tile(
+                Icons.biotech_outlined,
+                l.previewLabTitle,
+                l.recordsLabHint,
+                const LabResultsPreview(),
+                soon: true,
+              ),
+              tile(
+                Icons.hub_outlined,
+                l.recordsRadiology,
+                l.recordsRadiologyHint,
+                const RadiologyPreview(),
+                soon: true,
+              ),
+            ],
           ),
         ],
       ),

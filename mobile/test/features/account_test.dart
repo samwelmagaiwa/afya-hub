@@ -13,6 +13,7 @@ import 'package:afya_hub/features/common/registration/presentation/patient_id_sc
 import 'package:afya_hub/features/common/registration/presentation/patient_registration_screen.dart';
 import 'package:afya_hub/features/provider/appointments/presentation/facility_checkin_screen.dart';
 import 'package:afya_hub/shared/models/registration_models.dart';
+import 'package:afya_hub/shared/widgets/design_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -321,6 +322,26 @@ void main() {
       expect(find.text('Get started'), findsOneWidget);
       expect(backend.requests, isEmpty);
     });
+
+    for (final scale in [1.0, 1.3, 1.6]) {
+      testWidgets('patient Home and Medical records fit a 360 dp phone, text x$scale', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final backend = account(patient: true);
+        await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'Home overflowed');
+        expect(find.byType(TileGrid), findsOneWidget);
+        await tester.dragUntilVisible(find.text('Medical records').first, find.byType(ListView).first, const Offset(0, -80));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Medical records').first);
+        await tester.pumpAndSettle();
+        expect(find.byType(AppBar), findsOneWidget, reason: 'the Medical records screen did not open');
+        expect(tester.takeException(), isNull, reason: 'Medical records overflowed');
+        expect(find.byType(TileGrid), findsOneWidget);
+      });
+    }
 
     testWidgets('a patient lands in the patient area with an unread badge', (tester) async {
       final backend = account(patient: true);

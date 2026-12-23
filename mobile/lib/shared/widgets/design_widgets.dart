@@ -621,3 +621,30 @@ class PersonBanner extends StatelessWidget {
     );
   }
 }
+
+/// Tiles in equal-width columns whose row height follows the tallest tile. A fixed aspect ratio overflows on narrow
+/// phones (360 dp is common) and when the person has a larger text size; this grows instead. The last row is padded
+/// with empty cells so every tile keeps the same width.
+class TileGrid extends StatelessWidget {
+  const TileGrid({super.key, required this.columns, required this.children, this.spacing = 10});
+
+  final int columns;
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var start = 0; start < children.length; start += columns) {
+      final cells = <Widget>[];
+      for (var i = 0; i < columns; i++) {
+        if (i > 0) cells.add(SizedBox(width: spacing));
+        final index = start + i;
+        cells.add(Expanded(child: index < children.length ? children[index] : const SizedBox.shrink()));
+      }
+      if (rows.isNotEmpty) rows.add(SizedBox(height: spacing));
+      rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+    }
+    return Column(children: rows);
+  }
+}
