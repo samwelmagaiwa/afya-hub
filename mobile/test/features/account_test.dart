@@ -148,6 +148,21 @@ void main() {
       expect(find.text('You must accept the privacy notice to continue.'), findsOneWidget);
       expect(backend.requests, isEmpty);
     });
+
+    for (final phone in ['1', '12', '123', '+1', '+12', '+123', '0712345678', '255712345678', '+255 abc', '+0712345678']) {
+      testWidgets('the phone "$phone" is refused and nothing is sent', (tester) async {
+        final backend = FakeBackend();
+        await pumpScreen(tester, const PatientRegistrationScreen(), backend);
+        await tester.enterText(find.widgetWithText(TextFormField, 'Full legal name'), 'Neema Joseph');
+        await tester.enterText(find.widgetWithText(TextFormField, 'Phone number'), phone);
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+        await tester.tap(find.byType(Checkbox));
+        await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+        await tester.pump();
+        expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
+        expect(backend.requests, isEmpty);
+      });
+    }
   });
 
   group('Patient ID screen', () {

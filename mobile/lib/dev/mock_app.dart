@@ -26,7 +26,7 @@ const _config = AppConfig(
   apiBaseUrl: 'https://api.mock.invalid',
   issuer: 'https://id.mock.invalid/realms/afya',
   clientId: 'afya-mobile',
-  redirectUrl: 'tz.healthcare.afya_hub:/oauthredirect',
+  redirectUrl: 'tz.healthcare.afyahub:/oauth2redirect',
   privacyNoticeVersion: '2026-1',
 );
 

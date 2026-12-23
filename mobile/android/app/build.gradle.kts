@@ -24,9 +24,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // The scheme AppAuth listens on for the sign-in redirect. It must match the scheme of OAUTH_REDIRECT_URL
-        // (default `tz.healthcare.afya_hub:/oauthredirect`) and a redirect URI registered on the Keycloak client.
+        // (default `tz.healthcare.afyahub:/oauth2redirect`) and a redirect URI registered on the Keycloak client.
         manifestPlaceholders["appAuthRedirectScheme"] =
-            (project.findProperty("oauthRedirectScheme") as String?) ?: "tz.healthcare.afya_hub"
+            (project.findProperty("oauthRedirectScheme") as String?) ?: "tz.healthcare.afyahub"
     }
 
     buildTypes {

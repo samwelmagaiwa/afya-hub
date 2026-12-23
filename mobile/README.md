@@ -50,7 +50,7 @@ The app reads its configuration at build time. Nothing about an environment is i
 | `API_BASE_URL` | Origin of the API (no path). The bearer token is only ever sent to this origin. |
 | `KEYCLOAK_ISSUER` | Realm URL, for example `https://<host>/realms/afya`. |
 | `KEYCLOAK_CLIENT_ID` | Public client, default `afya-mobile` (Authorization Code + PKCE). |
-| `OAUTH_REDIRECT_URL` | Default `tz.healthcare.afya_hub:/oauthredirect`. It must be a valid redirect URI of the Keycloak client, and its scheme must match `appAuthRedirectScheme` (Android `build.gradle.kts`, override with `-PoauthRedirectScheme=...`) and `CFBundleURLTypes` (iOS `Info.plist`). |
+| `OAUTH_REDIRECT_URL` | Default `tz.healthcare.afyahub:/oauth2redirect`. It must be a valid redirect URI of the Keycloak client, and its scheme must match `appAuthRedirectScheme` (Android `build.gradle.kts`, override with `-PoauthRedirectScheme=...`) and `CFBundleURLTypes` (iOS `Info.plist`). |
 | `PRIVACY_NOTICE_VERSION` | Must equal the backend's `PRIVACY_NOTICE_VERSION` (the API does not expose it). |
 | `ALLOW_INSECURE_HTTP` | `true` only for a local backend; ignored in release builds. |
 

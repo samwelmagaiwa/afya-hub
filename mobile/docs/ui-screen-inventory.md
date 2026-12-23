@@ -253,7 +253,7 @@ Availability publishing, facility licences, branches, hours and affiliations, an
 ## Needs a decision
 
 - The identity provider's `afya-mobile` client exists in the realm file with the redirect URI left as a placeholder
-  (`${MOBILE_REDIRECT_URI}`). The app uses the redirect `tz.healthcare.afya_hub:/oauthredirect` by default; the realm
+  (`${MOBILE_REDIRECT_URI}`). The app uses the redirect `tz.healthcare.afyahub:/oauth2redirect` by default; the realm
   must allow exactly that value.
 - The privacy notice version in force is not exposed by the API. It is configuration (`PRIVACY_NOTICE_VERSION`) and must
   equal the server's value or registration is rejected (`422`).
