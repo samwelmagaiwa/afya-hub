@@ -103,4 +103,41 @@ void main() {
     const tokens = AuthTokens(accessToken: 'secret-access', refreshToken: 'secret-refresh');
     expect(tokens.toString(), isNot(contains('secret')));
   });
+
+  group('phone sign-in', () {
+    test('keeps the tokens exactly as the browser sign-in does', () async {
+      gateway.codeResult = AuthTokens(accessToken: 'c1', refreshToken: 'cr1', idToken: 'ci1', expiresAt: clock.add(const Duration(minutes: 5)));
+      final session = make();
+      await session.signInWithCode(challengeId: 'chal-0001', code: '123456');
+      expect(session.status.value, SessionStatus.signedIn);
+      expect(store.stored?.accessToken, 'c1');
+      expect(store.stored?.refreshToken, 'cr1');
+      expect(store.stored?.idToken, 'ci1');
+      expect(await session.accessToken(), 'c1');
+      expect(gateway.codes.single.challengeId, 'chal-0001');
+    });
+
+    test('a refused code leaves the session signed out and stores nothing', () async {
+      gateway.codeError = const ApiFailure(FailureKind.unauthorized, status: 401);
+      final session = make();
+      await session.restore();
+      await expectLater(
+        session.signInWithCode(challengeId: 'chal-0001', code: '000000'),
+        throwsA(isA<ApiFailure>().having((e) => e.kind, 'kind', FailureKind.unauthorized)),
+      );
+      expect(session.status.value, SessionStatus.signedOut);
+      expect(store.stored, isNull);
+    });
+
+    test('a session started by code is refreshed and ended like any other', () async {
+      gateway.codeResult = AuthTokens(accessToken: 'c1', refreshToken: 'cr1', idToken: 'ci1', expiresAt: clock.add(const Duration(seconds: 20)));
+      final session = make();
+      await session.signInWithCode(challengeId: 'chal-0001', code: '123456');
+      expect(await session.accessToken(), 'a2');
+      expect(gateway.refreshCalls, 1);
+      await session.signOut();
+      expect(session.status.value, SessionStatus.signedOut);
+      expect(store.stored, isNull);
+    });
+  });
 }
