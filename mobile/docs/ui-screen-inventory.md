@@ -53,7 +53,7 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 | 1.8 | My appointments | tabs Upcoming / Past / Cancelled, cards with date, status chip, doctor, Reschedule and Cancel buttons | `GET /appointments`, `POST /appointments/{id}/cancel`, `POST /appointments/{id}/reschedule` | **Wired** |
 | 1.9 | Queue status | live "A042" number, "now serving", progress dots | none (no queue in the API) | **Layout only** |
 | 1.10 | Lab results | test name, status chip, results table with reference ranges, Download report | none | **Layout only** |
-| 1.11 | Medical records hub | 2x2 tiles: Visit history, Prescriptions, Lab results, Radiology | `GET /patients/me/encounters` | **Wired** for Visit history; the other three tiles lead to layout-only screens |
+| 1.11 | Medical records hub | 2x2 tiles: Visit history, Prescriptions, Lab results, Radiology | `GET /patients/me/encounters` | **Wired** for Visit history and Prescriptions (`GET /patients/me/prescriptions`, `GET /prescriptions/{id}`); Lab results and Radiology lead to layout-only screens |
 | 1.12 | Profile menu | avatar, name, patient ID, My profile, My appointments, Medical records, Notifications (badge), Settings, Help and support, About, Logout | `GET /patients/me`, `GET /patients/me/identity`, dependants, consents | **Wired** (Patient ID, identity, dependants, consents, language, help = emergency guidance, sign out). "About" shows the app version only |
 
 ### design 2.jpg: Login, Register, OTP verification (3 screens, light blue)
@@ -253,7 +253,7 @@ Availability publishing, facility licences, branches, hours and affiliations, an
 ## Needs a decision
 
 - The identity provider's `afya-mobile` client exists in the realm file with the redirect URI left as a placeholder
-  (`${MOBILE_REDIRECT_URI}`). The app uses the redirect `tz.healthcare.afya_hub:/oauthredirect` by default; the realm
+  (`${MOBILE_REDIRECT_URI}`). The app uses the redirect `tz.healthcare.afyahub:/oauth2redirect` by default; the realm
   must allow exactly that value.
 - The privacy notice version in force is not exposed by the API. It is configuration (`PRIVACY_NOTICE_VERSION`) and must
   equal the server's value or registration is rejected (`422`).
@@ -309,6 +309,42 @@ All paths are under `lib/features/`. "Wired" screens call the API through a repo
   shape. Widget tests cover the shared pieces (`test/shared/design_widgets_test.dart`).
 - Not checked on the emulator after the restyle: welcome, sign-in (widget tests only, at 360x640 and 1.6x text), reschedule,
   dependants, consents, the role chooser, registration forms, emergency, facility detail and the provider area.
-  Not checked: a real sign-in against Keycloak (AppAuth and secure storage), real calls to the backend, an iOS build, a
-  physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
+  Checked on an Android emulator against a local Keycloak and the real backend (2026-12-23): sign-in through the system
+  browser and back (AppAuth, secure storage), patient registration, Patient ID, Home, Profile, consents, dependants, records,
+  appointments and notifications. Not checked: an iOS build, a physical device, English on the emulator, the provider area on the emulator (covered by widget tests only), and
   detail screens that need a deeper tap path (appointment details, visit history, nursing, registration).
+
+## Wired after the API gained payments and prescriptions
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Prescriptions list and detail (patient; designs 19, 22 colours) | `GET /patients/me/prescriptions`, `GET /prescriptions/{id}`, `GET /encounters/{id}/prescriptions` | Plain text only, never cached on disk; unknown route/status values show a safe fallback |
+| Prescribe (doctor, dentist; design 21 layout) | `POST /encounters/{id}/prescriptions` (`Idempotency-Key`) | No patient or prescriber ids sent; controlled-medicine attestation required; limits checked in the app and again by the server |
+| Cancel prescription (prescriber) | `POST /prescriptions/{id}/cancellation` | Only `ENTERED_IN_ERROR`, `CLINICAL_CHANGE`, `PATIENT_REQUEST`; `REPLACED` is the server's alone |
+| Price breakdown and Pay now (patient) | `POST /payments/intents` (`Idempotency-Key`, body is only `appointmentId`), `GET /payments/{id}` | Shown for `AWAITING_PAYMENT`; status is polled because it changes only on the provider's verified callback; the API returns no checkout link, so none is invented |
+| Record arrival (professional, confirmed home visit) | `POST /appointments/{id}/arrival` | No location is taken |
+| Dependant name and date of birth (profile) | `GET /patients/me/dependants/{id}/identity` | Read only on request (the server audits it), held in the dialog only |
+
+## Facility management (Profile > My facilities, and Profile > Work at a facility)
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Facility detail (details, hours, licences) | `GET /facilities/{id}` | Owners and administrators also see Edit and Add a licence; the server answers 404 to anyone else |
+| Edit facility (trading name, opening hours) | `PATCH /facilities/{id}/profile` | Only what changed is sent |
+| Add a licence | `POST /facilities/{id}/licences` | Counts only after an officer verifies it |
+| Services offered | `GET`/`PUT /facilities/{id}/services` | Shown as the facility's own claim; the whole list is replaced |
+| Branches | `GET`/`POST /facilities/{id}/branches`, `POST …/branches/{id}/closure` | Closed, never deleted |
+| Staff requests (administrators) | `GET /facilities/{id}/affiliations`, `POST …/decision` | The server names no person in a request, so only role, department, arrangement and dates are shown |
+| Change history (administrators) | `GET /facilities/{id}/changes` | Who changed it is an id and is not shown |
+| Work at a facility (professional) | `GET /facilities/search`, `POST /facilities/{id}/affiliations` | Public summary only; slots can be published only where the request was approved |
+
+## Earnings and payouts (provider area, Tools tab)
+
+Built against backend Phase 5 slice C (PR #25, not merged when written). Threat model: [PAYOUTS_MOBILE_THREAT_MODEL.md](PAYOUTS_MOBILE_THREAT_MODEL.md).
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Earnings (balance, payout number, history) | `GET /payouts/balance`, `GET /payouts/account`, `GET /payouts` | Figures drawn exactly as sent; only the masked number is ever shown; nothing is stored on the phone |
+| Set payout number | `PUT /payouts/account`, `DELETE /payouts/account/pending` | Shape checked on the phone, shown back for confirmation, sent once, cleared; active only after the server's waiting time; a waiting change is shown with a Cancel button |
+| Ask for a payout | `POST /payouts` (`Idempotency-Key`, body is only `amount`), `POST /payouts/{id}/cancel` | Whole shillings; limits come from the server; confirmation before sending; one key per amount; form hidden while a payout is open |
+

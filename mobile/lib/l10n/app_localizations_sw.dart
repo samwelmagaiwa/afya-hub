@@ -729,7 +729,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get tabFind => 'Tafuta';
 
   @override
-  String get tabNotifications => 'Arifa';
+  String get tabNotifications => 'Taarifa';
 
   @override
   String get tabProfile => 'Wasifu';
@@ -837,7 +837,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get labelDistance => 'Umbali';
 
   @override
-  String get notificationsTitle => 'Arifa';
+  String get notificationsTitle => 'Taarifa';
 
   @override
   String get notificationsEmptyTitle => 'Hakuna arifa';
@@ -1084,7 +1084,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerWorksAt => 'Anafanya kazi';
 
   @override
-  String get bookAppointment => 'Weka miadi';
+  String get bookAppointment => 'Panga miadi';
 
   @override
   String get bookingTitle => 'Weka miadi';
@@ -1624,34 +1624,34 @@ class AppLocalizationsSw extends AppLocalizations {
   String get homeWelcomeBack => 'Karibu tena';
 
   @override
-  String get homeHeroTitle => 'Safari yako ya afya inaanzia hapa';
+  String get homeHeroTitle => 'Safari yako ya afya inaanza hapa';
 
   @override
-  String get homeHeroAction => 'Weka miadi leo';
+  String get homeHeroAction => 'Panga miadi leo';
 
   @override
-  String get actionBook => 'Weka miadi';
+  String get actionBook => 'Panga miadi';
 
   @override
-  String get actionLabResults => 'Matokeo ya maabara';
+  String get actionLabResults => 'Maabara';
 
   @override
-  String get actionRecords => 'Rekodi za matibabu';
+  String get actionRecords => 'Rekodi';
 
   @override
-  String get actionVirtual => 'Ushauri (mtandaoni)';
+  String get actionVirtual => 'Mtandaoni';
 
   @override
-  String get homeFeatured => 'Huduma zilizoangaziwa';
+  String get homeFeatured => 'Huduma maarufu';
 
   @override
-  String get homeSupportTitle => 'Msaada wa afya saa 24';
+  String get homeSupportTitle => 'Msaada wa afya 24/7';
 
   @override
-  String get homeSupportText => 'Tupo kukusaidia kila wakati';
+  String get homeSupportText => 'Tuko hapa kukusaidia muda wote';
 
   @override
-  String get recordsTitle => 'Rekodi za matibabu';
+  String get recordsTitle => 'Rekodi';
 
   @override
   String get recordsVisitsHint => 'Tazama ziara zilizopita';
@@ -2361,4 +2361,938 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get unitWeek => 'Wiki 1';
+
+  @override
+  String get homeFeaturedVirtual => 'Ushauri wa daktari mtandaoni';
+
+  @override
+  String get homeFeaturedVirtualText => 'Ongea na daktari kwa video au ujumbe';
+
+  @override
+  String get profileTabAbout => 'Kuhusu';
+
+  @override
+  String get profileTabAvailability => 'Upatikanaji';
+
+  @override
+  String get providerOpenDaysHint =>
+      'Siku na saa zilizo wazi katika siku 14 zijazo. Chagua wakati unapoweka miadi.';
+
+  @override
+  String get apptAwaitingPayment => 'Inasubiri malipo';
+
+  @override
+  String get apptInProgress => 'Inaendelea';
+
+  @override
+  String get reasonPaymentNotMade => 'Malipo hayakufanyika kwa wakati';
+
+  @override
+  String get notifProviderArrived => 'Mtoa huduma amefika';
+
+  @override
+  String get notifPaymentRequired => 'Malipo yanahitajika';
+
+  @override
+  String get notifPaid => 'Malipo yamepokelewa';
+
+  @override
+  String get payTitle => 'Malipo';
+
+  @override
+  String get payCta => 'Lipa sasa';
+
+  @override
+  String payDueBy(String time) {
+    return 'Lipa kabla ya $time';
+  }
+
+  @override
+  String get payNeededNote => 'Malipo yanahitajika ili miadi hii ithibitishwe.';
+
+  @override
+  String get payPriceSection => 'Bei';
+
+  @override
+  String get payService => 'Huduma';
+
+  @override
+  String get payTravel => 'Usafiri';
+
+  @override
+  String get payConsumables => 'Vifaa';
+
+  @override
+  String get payFee => 'Ada ya jukwaa';
+
+  @override
+  String get payTax => 'Kodi';
+
+  @override
+  String get payTotal => 'Jumla';
+
+  @override
+  String get payInvoice => 'Namba ya kumbukumbu';
+
+  @override
+  String get payRecordNote => 'Hii ni kumbukumbu ya malipo, si risiti ya kodi.';
+
+  @override
+  String get payStatusInitiated => 'Malipo yanaanzishwa.';
+
+  @override
+  String get payStatusPending =>
+      'Tunasubiri mtoa huduma wa malipo athibitishe. Kamilisha malipo kama atakavyokuelekeza, kisha angalia hali hapa.';
+
+  @override
+  String get payStatusSucceeded => 'Malipo yamepokelewa. Asante.';
+
+  @override
+  String get payStatusFailed => 'Malipo hayakufanikiwa. Unaweza kujaribu tena.';
+
+  @override
+  String get payStatusExpired => 'Muda wa malipo umeisha. Unaweza kuanza upya.';
+
+  @override
+  String get payCheck => 'Angalia hali';
+
+  @override
+  String get payNotAvailable =>
+      'Malipo ya mtandaoni hayajawashwa bado, au miadi hii haihitaji malipo sasa.';
+
+  @override
+  String get payFreeNote => 'Hakuna malipo kwa miadi hii.';
+
+  @override
+  String get payRefunds => 'Marejesho ya pesa';
+
+  @override
+  String get payRefundFull => 'Pesa zote zimerudishwa.';
+
+  @override
+  String get payRefundPartial => 'Sehemu ya pesa imerudishwa.';
+
+  @override
+  String get payRefundRequired =>
+      'Pesa zilifika lakini miadi haiwezi kuzitumia. Zitarudishwa.';
+
+  @override
+  String get payDisputed =>
+      'Mtoa huduma wa malipo ana mgogoro wazi kuhusu malipo haya.';
+
+  @override
+  String get refundRequested => 'Inasubiri uamuzi';
+
+  @override
+  String get refundApproved => 'Imeidhinishwa';
+
+  @override
+  String get refundSubmitted => 'Imetumwa kwa mtoa huduma wa malipo';
+
+  @override
+  String get refundSucceeded => 'Imerudishwa';
+
+  @override
+  String get refundFailed => 'Haikufanikiwa';
+
+  @override
+  String get refundRejected => 'Imekataliwa';
+
+  @override
+  String get refundReasonCancelled => 'Miadi ilighairiwa';
+
+  @override
+  String get refundReasonNotPayable => 'Miadi haikuweza kulipiwa';
+
+  @override
+  String get refundReasonService => 'Tatizo la huduma';
+
+  @override
+  String get refundReasonDuplicate => 'Malipo yaliyorudiwa';
+
+  @override
+  String get refundReasonGoodwill => 'Nia njema';
+
+  @override
+  String get refundReasonOther => 'Sababu nyingine';
+
+  @override
+  String get prescriptionsTitle => 'Maagizo ya dawa';
+
+  @override
+  String get prescriptionsEmptyTitle => 'Hakuna maagizo ya dawa bado';
+
+  @override
+  String get prescriptionsEmptyBody =>
+      'Daktari akikuandikia dawa baada ya ziara, agizo litaonekana hapa.';
+
+  @override
+  String get prescStatusActive => 'Linatumika';
+
+  @override
+  String get prescStatusCancelled => 'Limefutwa';
+
+  @override
+  String get prescStatusExpired => 'Limeisha muda';
+
+  @override
+  String get prescDetailTitle => 'Agizo la dawa';
+
+  @override
+  String prescIssuedOn(String date) {
+    return 'Liliandikwa $date';
+  }
+
+  @override
+  String prescValidUntil(String date) {
+    return 'Linatumika hadi $date';
+  }
+
+  @override
+  String prescBy(String name) {
+    return 'Na $name';
+  }
+
+  @override
+  String prescMedicineCount(String count) {
+    return 'Dawa: $count';
+  }
+
+  @override
+  String get prescRoute => 'Njia ya matumizi';
+
+  @override
+  String get prescDose => 'Kipimo';
+
+  @override
+  String get prescFrequency => 'Mara ngapi';
+
+  @override
+  String get prescDuration => 'Muda';
+
+  @override
+  String prescDays(String days) {
+    return 'Siku $days';
+  }
+
+  @override
+  String get prescQuantity => 'Idadi';
+
+  @override
+  String get prescInstructions => 'Maelekezo';
+
+  @override
+  String get prescPatientRef => 'Namba ya mgonjwa';
+
+  @override
+  String get prescSignedNote =>
+      'Limesainiwa na mwandikaji wake na haliwezi kubadilishwa.';
+
+  @override
+  String prescCancelledOn(String date) {
+    return 'Lilifutwa $date';
+  }
+
+  @override
+  String get prescReasonEnteredInError => 'Liliandikwa kwa makosa';
+
+  @override
+  String get prescReasonClinicalChange => 'Mabadiliko ya kitabibu';
+
+  @override
+  String get prescReasonPatientRequest => 'Ombi la mgonjwa';
+
+  @override
+  String get prescReasonReplaced => 'Limebadilishwa na jipya';
+
+  @override
+  String get routeOral => 'Kinywani';
+
+  @override
+  String get routeTopical => 'Kupaka ngozini';
+
+  @override
+  String get routeInhaled => 'Kuvuta puani au mdomoni';
+
+  @override
+  String get routeOphthalmic => 'Machoni';
+
+  @override
+  String get routeOtic => 'Masikioni';
+
+  @override
+  String get routeNasal => 'Puani';
+
+  @override
+  String get routeRectal => 'Kupitia haja kubwa';
+
+  @override
+  String get routeVaginal => 'Kupitia uke';
+
+  @override
+  String get routeSublingual => 'Chini ya ulimi';
+
+  @override
+  String get routeInjection => 'Sindano';
+
+  @override
+  String get routeOther => 'Nyingine';
+
+  @override
+  String get prescribeAction => 'Andika agizo la dawa';
+
+  @override
+  String get prescribeTitle => 'Agizo jipya la dawa';
+
+  @override
+  String prescribeMedicineHeading(String n) {
+    return 'Dawa $n';
+  }
+
+  @override
+  String get prescribeAddMedicine => 'Ongeza dawa';
+
+  @override
+  String get prescribeRemoveMedicine => 'Ondoa dawa hii';
+
+  @override
+  String get prescribeMedicine => 'Jina la dawa';
+
+  @override
+  String get prescribeStrength => 'Nguvu (si lazima, mf. 500 mg)';
+
+  @override
+  String get prescribeForm => 'Aina (si lazima, mf. kidonge)';
+
+  @override
+  String get prescribeDose => 'Kipimo (mf. kidonge 1)';
+
+  @override
+  String get prescribeFrequency => 'Mara ngapi (mf. mara tatu kwa siku)';
+
+  @override
+  String get prescribeDurationDays => 'Siku za matumizi (1 hadi 90)';
+
+  @override
+  String get prescribeQuantity => 'Idadi (1 hadi 1000)';
+
+  @override
+  String get prescribeQuantityUnit => 'Kipimo cha idadi (mf. vidonge)';
+
+  @override
+  String get prescribeInstructions => 'Maelekezo (si lazima)';
+
+  @override
+  String get prescribeValidFor => 'Linatumika kwa siku (1 hadi 90)';
+
+  @override
+  String get prescribeAttest =>
+      'Nathibitisha kwamba hakuna dawa inayodhibitiwa katika agizo hili.';
+
+  @override
+  String get prescribeSubmit => 'Saini na utume agizo';
+
+  @override
+  String get prescribeRequired => 'Sehemu hii inahitajika';
+
+  @override
+  String get prescribeNumber => 'Weka namba katika kiwango kinachoruhusiwa';
+
+  @override
+  String get prescribeText => 'Maandishi tu, bila alama kama < au >';
+
+  @override
+  String get prescribeDuplicate => 'Dawa moja inaweza kuonekana mara moja tu';
+
+  @override
+  String get prescribeAttestRequired => 'Thibitisha kabla ya kutuma';
+
+  @override
+  String get prescribeRule =>
+      'Agizo halikukubaliwa. Ziara lazima iwe inaendelea, wewe ndiye mwenye jukumu, na kikomo cha maagizo kisiwe kimefikiwa.';
+
+  @override
+  String get prescribeDone => 'Agizo limesainiwa na kutumwa';
+
+  @override
+  String get prescribeRulesNote =>
+      'Agizo likishatumwa haliwezi kubadilishwa, ila kufutwa na wewe.';
+
+  @override
+  String get prescCancelAction => 'Futa agizo';
+
+  @override
+  String get prescCancelTitle => 'Futa agizo hili?';
+
+  @override
+  String get prescCancelBody =>
+      'Mgonjwa hataweza kulitumia. Hatua hii haiwezi kutenguliwa. Chagua sababu:';
+
+  @override
+  String get prescCancelRule =>
+      'Agizo hili haliwezi kufutwa sasa (si lako, au halitumiki tena).';
+
+  @override
+  String get depIdentityAction => 'Angalia jina na tarehe ya kuzaliwa';
+
+  @override
+  String get depIdentityTitle => 'Taarifa za mtegemezi';
+
+  @override
+  String get arrivalAction => 'Nimefika kwa mgonjwa';
+
+  @override
+  String get arrivalNotNow =>
+      'Kufika kunaweza kurekodiwa kuanzia saa 1 kabla ya miadi hadi saa 1 baada ya kuisha, kwa ziara ya nyumbani iliyothibitishwa.';
+
+  @override
+  String get arrivalDone => 'Kufika kumerekodiwa. Mgonjwa amearifiwa.';
+
+  @override
+  String get payExpires => 'Inaisha';
+
+  @override
+  String get fmDetailsSection => 'Taarifa za kituo';
+
+  @override
+  String get fmLegalName => 'Jina la kisheria';
+
+  @override
+  String get fmTradingName => 'Jina la biashara';
+
+  @override
+  String get fmHfr => 'Namba ya HFR';
+
+  @override
+  String get fmAddress => 'Anwani';
+
+  @override
+  String get fmJurisdiction => 'Eneo la mamlaka';
+
+  @override
+  String get fmYourRole => 'Nafasi yako';
+
+  @override
+  String get fmRoleOwner => 'Mmiliki';
+
+  @override
+  String get fmRoleAdmin => 'Msimamizi';
+
+  @override
+  String get fmRoleStaff => 'Mfanyakazi';
+
+  @override
+  String get fmOperational => 'Kituo kinafanya kazi na kinaweza kupokea miadi.';
+
+  @override
+  String get fmNotOperational =>
+      'Kituo hakiwezi kupokea miadi bado: lazima kithibitishwe na kiwe na leseni iliyothibitishwa isiyokwisha muda.';
+
+  @override
+  String get fmHoursSection => 'Saa za kazi';
+
+  @override
+  String get fmHoursNone => 'Saa za kazi hazijawekwa.';
+
+  @override
+  String get fmClosed => 'Imefungwa';
+
+  @override
+  String get fmEdit => 'Hariri';
+
+  @override
+  String get fmEditTitle => 'Hariri kituo';
+
+  @override
+  String get fmEditHint =>
+      'Jina la biashara na saa za kazi. Kila badiliko linahifadhiwa kwenye historia.';
+
+  @override
+  String get fmOpens => 'Inafunguka';
+
+  @override
+  String get fmCloses => 'Inafungwa';
+
+  @override
+  String get fmHoursOrder => 'Saa ya kufunga lazima iwe baada ya ya kufungua.';
+
+  @override
+  String get fmSaved => 'Mabadiliko yamehifadhiwa.';
+
+  @override
+  String get fmRule =>
+      'Kituo hakikubali mabadiliko haya sasa (kituo kilichokataliwa hakibadilishwi).';
+
+  @override
+  String get fmLicencesSection => 'Leseni';
+
+  @override
+  String get fmLicenceNone => 'Hakuna leseni.';
+
+  @override
+  String fmLicenceValidTo(String date) {
+    return 'Inaisha $date';
+  }
+
+  @override
+  String get fmLicenceSubmitted => 'Inasubiri uhakiki';
+
+  @override
+  String get fmLicenceVerified => 'Imethibitishwa';
+
+  @override
+  String get fmLicenceRejected => 'Imekataliwa';
+
+  @override
+  String get fmLicenceExpired => 'Imeisha muda';
+
+  @override
+  String get fmLicenceAdd => 'Ongeza leseni';
+
+  @override
+  String get fmLicenceIntro =>
+      'Leseni itahakikiwa na afisa kabla ya kuhesabiwa. Kiwango cha juu ni leseni 10.';
+
+  @override
+  String get fmLicenceAuthority => 'Mamlaka iliyotoa';
+
+  @override
+  String get fmLicenceType => 'Aina ya leseni';
+
+  @override
+  String get fmLicenceNumber => 'Namba ya leseni';
+
+  @override
+  String get fmLicenceEnd => 'Inaisha tarehe';
+
+  @override
+  String get fmLicenceDone => 'Leseni imetumwa kuhakikiwa.';
+
+  @override
+  String get fmLicenceConflict => 'Leseni hii tayari ipo, au umefikia kikomo.';
+
+  @override
+  String get fmManageSection => 'Simamia';
+
+  @override
+  String get fmServicesTitle => 'Huduma';
+
+  @override
+  String get fmServicesHint => 'Huduma kituo kinasema kinatoa';
+
+  @override
+  String get fmServicesIntro =>
+      'Hii ni orodha ambayo kituo chenyewe kinadai. Huduma lazima ilingane na aina ya kituo.';
+
+  @override
+  String get fmServicesSave => 'Hifadhi huduma';
+
+  @override
+  String get fmServicesRule =>
+      'Seva imekataa: huduma haifai aina ya kituo, au njia ya utoaji hairuhusiwi.';
+
+  @override
+  String get fmServicesNone => 'Hakuna huduma zilizoorodheshwa.';
+
+  @override
+  String get fmBranchesTitle => 'Matawi';
+
+  @override
+  String get fmBranchesHint => 'Matawi ya kituo';
+
+  @override
+  String get fmBranchesEmpty => 'Hakuna matawi';
+
+  @override
+  String get fmBranchActive => 'Linafanya kazi';
+
+  @override
+  String get fmBranchClosed => 'Limefungwa';
+
+  @override
+  String get fmBranchAdd => 'Ongeza tawi';
+
+  @override
+  String get fmBranchName => 'Jina la tawi';
+
+  @override
+  String get fmBranchAddress => 'Anwani ya tawi';
+
+  @override
+  String get fmBranchLatitude => 'Latitudo';
+
+  @override
+  String get fmBranchLongitude => 'Longitudo';
+
+  @override
+  String get fmBranchPlace => 'Mahali lazima pawe ndani ya Tanzania.';
+
+  @override
+  String get fmBranchDone => 'Tawi limeongezwa.';
+
+  @override
+  String get fmBranchConflict =>
+      'Jina hili la tawi tayari lipo, au umefikia kikomo cha matawi 50.';
+
+  @override
+  String get fmBranchCloseTitle => 'Funga tawi hili?';
+
+  @override
+  String get fmBranchCloseBody =>
+      'Tawi halifutwi, linafungwa tu. Hatua hii haiwezi kutenguliwa.';
+
+  @override
+  String get fmBranchCloseYes => 'Funga tawi';
+
+  @override
+  String get fmStaffTitle => 'Maombi ya kufanya kazi';
+
+  @override
+  String get fmStaffHint => 'Wataalamu wanaoomba kufanya kazi hapa';
+
+  @override
+  String get fmStaffEmptyTitle => 'Hakuna maombi yanayosubiri';
+
+  @override
+  String get fmStaffEmptyBody =>
+      'Mtaalamu akiomba kufanya kazi hapa, ombi litaonekana hapa.';
+
+  @override
+  String fmStaffRequested(String date) {
+    return 'Aliomba $date';
+  }
+
+  @override
+  String fmStaffSince(String date) {
+    return 'Tangu $date';
+  }
+
+  @override
+  String fmStaffSinceUntil(String start, String end) {
+    return '$start hadi $end';
+  }
+
+  @override
+  String get fmStaffApprove => 'Kubali';
+
+  @override
+  String get fmStaffReject => 'Kataa';
+
+  @override
+  String get fmStaffRejectTitle => 'Kataa ombi hili?';
+
+  @override
+  String get fmStaffRejectBody => 'Mtaalamu hataweza kutoa huduma hapa.';
+
+  @override
+  String get fmStaffOwn => 'Huwezi kukubali ombi lako mwenyewe.';
+
+  @override
+  String get fmStaffConflict =>
+      'Ombi hili tayari limeshughulikiwa, au kituo bado hakijathibitishwa.';
+
+  @override
+  String get fmArrPending => 'Linasubiri';
+
+  @override
+  String get fmArrApproved => 'Limekubaliwa';
+
+  @override
+  String get fmArrRejected => 'Limekataliwa';
+
+  @override
+  String get fmArrEnded => 'Limeisha';
+
+  @override
+  String get fmWorkEmployee => 'Mwajiriwa';
+
+  @override
+  String get fmWorkContractor => 'Mkandarasi';
+
+  @override
+  String get fmWorkVisiting => 'Mgeni';
+
+  @override
+  String get fmWorkLocum => 'Mbadala wa muda';
+
+  @override
+  String get fmHistoryTitle => 'Historia ya mabadiliko';
+
+  @override
+  String get fmHistoryHint => 'Nani alibadilisha nini na lini';
+
+  @override
+  String get fmHistoryEmpty => 'Hakuna mabadiliko bado';
+
+  @override
+  String get fmFieldAddress => 'Anwani';
+
+  @override
+  String get fmFieldLocation => 'Mahali';
+
+  @override
+  String get fmFieldTradingName => 'Jina la biashara';
+
+  @override
+  String get fmFieldHours => 'Saa za kazi';
+
+  @override
+  String get fmFieldLicenceAdded => 'Leseni imeongezwa';
+
+  @override
+  String get fmFieldBranchAdded => 'Tawi limeongezwa';
+
+  @override
+  String get fmFieldBranchClosed => 'Tawi limefungwa';
+
+  @override
+  String get fmFacilityNotFound => 'Kituo hakipatikani.';
+
+  @override
+  String get fmJoinTitle => 'Omba kufanya kazi kituoni';
+
+  @override
+  String get fmJoinHint => 'Tafuta kituo kilichothibitishwa na utume ombi';
+
+  @override
+  String get fmJoinSearch => 'Jina la kituo (herufi 3 au zaidi)';
+
+  @override
+  String get fmJoinSearchAction => 'Tafuta';
+
+  @override
+  String get fmJoinShort => 'Andika angalau herufi 3.';
+
+  @override
+  String get fmJoinNone => 'Hakuna kituo kilichothibitishwa kinachofanana.';
+
+  @override
+  String get fmJoinFormTitle => 'Ombi la kufanya kazi';
+
+  @override
+  String get fmJoinRole => 'Nafasi yako kituoni (mf. Nesi)';
+
+  @override
+  String get fmJoinDepartment => 'Idara (si lazima)';
+
+  @override
+  String get fmJoinStart => 'Tarehe ya kuanza';
+
+  @override
+  String get fmJoinArrangement => 'Aina ya ajira';
+
+  @override
+  String get fmJoinCurrent => 'Bado ninafanya kazi hapa';
+
+  @override
+  String get fmJoinEnd => 'Tarehe ya kuacha';
+
+  @override
+  String get fmJoinSubmit => 'Tuma ombi';
+
+  @override
+  String get fmJoinDone => 'Ombi limetumwa. Msimamizi wa kituo ataamua.';
+
+  @override
+  String get fmJoinConflict =>
+      'Tayari una ombi lililo wazi au lililokubaliwa kwenye kituo hiki.';
+
+  @override
+  String get fmJoinRule =>
+      'Ombi halikubaliwi: hakikisha tarehe ni sahihi na kwamba una maombi ya taaluma.';
+
+  @override
+  String get fmJoinNotFound => 'Kituo hiki hakikubali maombi.';
+
+  @override
+  String get poTitle => 'Mapato na malipo';
+
+  @override
+  String get poHint => 'Salio, namba ya malipo na kutoa pesa';
+
+  @override
+  String get poAvailable => 'Kinachoweza kutolewa';
+
+  @override
+  String poAvailableNote(String days) {
+    return 'Kutoka kwa ziara zilizokamilika zaidi ya siku $days zilizopita, bila mgogoro wazi.';
+  }
+
+  @override
+  String poInHold(String days) {
+    return 'Kipindi cha kusubiri cha siku $days baada ya ziara';
+  }
+
+  @override
+  String get poNotCompleted => 'Imelipwa, ziara bado haijafanyika';
+
+  @override
+  String get poDisputed => 'Imezuiwa na mgogoro';
+
+  @override
+  String get poCommitted => 'Ipo kwenye ombi la malipo';
+
+  @override
+  String poShortfall(String amount) {
+    return 'Marejesho baada ya malipo ya awali yameacha $amount zaidi ya ulichopata. Itapunguzwa kwenye mapato yajayo.';
+  }
+
+  @override
+  String get poNumberTitle => 'Namba ya malipo';
+
+  @override
+  String get poNumberNone => 'Bado hakuna namba ya malipo.';
+
+  @override
+  String poNumberActive(String number) {
+    return 'Inatumika: $number';
+  }
+
+  @override
+  String poNumberPending(String number, String time) {
+    return 'Inasubiri: $number, itatumika kuanzia $time';
+  }
+
+  @override
+  String get poNumberSet => 'Weka namba ya malipo';
+
+  @override
+  String get poNumberChange => 'Badilisha namba';
+
+  @override
+  String get poNumberCancelChange => 'Ghairi mabadiliko haya';
+
+  @override
+  String get poNumberCancelled =>
+      'Mabadiliko yaliyokuwa yanasubiri yameghairiwa.';
+
+  @override
+  String get poNumberFieldLabel => 'Namba ya pesa mtandaoni';
+
+  @override
+  String get poNumberFieldHint => '0712 345 678';
+
+  @override
+  String get poNumberInvalid =>
+      'Weka namba ya simu ya Tanzania, mfano 0712 345 678.';
+
+  @override
+  String get poNumberWarn =>
+      'Namba itaanza kutumika baada ya kusubiri takriban saa 48, na unaweza kuighairi hadi wakati huo. Utaarifiwa inapobadilika. Tumia namba yako mwenyewe.';
+
+  @override
+  String get poNumberConfirmTitle => 'Tumia namba hii?';
+
+  @override
+  String poNumberConfirmBody(String number) {
+    return '$number\n\nAngalia kila tarakimu. Pesa zitatumwa kwenye namba hii itakapoanza kutumika.';
+  }
+
+  @override
+  String get poNumberConfirmYes => 'Ndiyo, ihifadhi';
+
+  @override
+  String poNumberSaved(String time) {
+    return 'Imehifadhiwa. Namba itatumika kuanzia $time.';
+  }
+
+  @override
+  String get poNumberRefused =>
+      'Namba hii haiwezi kutumika. Jaribu namba nyingine ambayo ni yako.';
+
+  @override
+  String get poAsk => 'Omba malipo';
+
+  @override
+  String get poAskOpen =>
+      'Tayari kuna ombi la malipo lililo wazi. Unaweza kuomba tena likiisha.';
+
+  @override
+  String get poAskNeedNumber =>
+      'Weka namba ya malipo kwanza. Itaanza kutumika baada ya kipindi cha kusubiri.';
+
+  @override
+  String poAskTooLow(String min) {
+    return 'Unaweza kuomba malipo pindi angalau $min zitakapopatikana.';
+  }
+
+  @override
+  String get poAmountLabel => 'Kiasi (TSh)';
+
+  @override
+  String poAmountHelp(String min, String max) {
+    return 'Kati ya $min na $max. Shilingi kamili tu.';
+  }
+
+  @override
+  String poAmountInvalid(String min, String max) {
+    return 'Weka kiasi kamili kati ya $min na $max.';
+  }
+
+  @override
+  String poAmountTooMuch(String max) {
+    return 'Unaweza kuomba hadi $max kwa sasa.';
+  }
+
+  @override
+  String get poAskConfirmTitle => 'Tuma ombi hili?';
+
+  @override
+  String poAskConfirmBody(String amount, String number) {
+    return 'Kiasi: $amount\nKwenda: $number\n\nWafanyakazi wawili lazima waliidhinishe kabla pesa yoyote kutumwa. Unaweza kuliondoa ombi hadi liidhinishwe.';
+  }
+
+  @override
+  String get poAskSend => 'Tuma ombi';
+
+  @override
+  String get poAskSent => 'Ombi limetumwa. Wafanyakazi wataliangalia.';
+
+  @override
+  String get poRuleNow =>
+      'Hili haliwezekani sasa. Angalia salio lako, namba yako ya malipo na ombi lolote lililo wazi.';
+
+  @override
+  String get poHistory => 'Maombi yako ya malipo';
+
+  @override
+  String get poHistoryEmpty => 'Bado hakuna maombi ya malipo.';
+
+  @override
+  String get poWithdraw => 'Ondoa ombi';
+
+  @override
+  String get poWithdrawn => 'Ombi limeondolewa.';
+
+  @override
+  String poPaidOn(String time) {
+    return 'Imelipwa $time';
+  }
+
+  @override
+  String get poStatusRequested => 'Linasubiri ukaguzi';
+
+  @override
+  String get poStatusReviewed => 'Limekaguliwa, linasubiri idhini';
+
+  @override
+  String get poStatusApproved => 'Limeidhinishwa, linatumwa';
+
+  @override
+  String get poStatusSubmitted => 'Limetumwa kwa mtoa huduma wa malipo';
+
+  @override
+  String get poStatusSucceeded => 'Imelipwa';
+
+  @override
+  String get poStatusFailed => 'Imeshindikana, pesa inabaki kwako';
+
+  @override
+  String get poStatusRejected => 'Limekataliwa';
+
+  @override
+  String get poStatusCancelled => 'Limeondolewa';
+
+  @override
+  String get poStatusUnknown => 'Linaendelea';
 }

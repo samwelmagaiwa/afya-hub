@@ -51,7 +51,8 @@ class AppointmentCard extends StatelessWidget {
           const SizedBox(height: AfyaSpacing.m - 4),
           Row(
             children: [
-              InitialsAvatar(name: forProvider ? a.subject.publicId : a.providerName, radius: 22),
+              // A patient is shown by Patient ID, so a provider sees a person icon, not letters taken from the ID.
+              forProvider ? const CircleIcon(Icons.person_outline, size: 44) : InitialsAvatar(name: a.providerName, radius: 22),
               const SizedBox(width: AfyaSpacing.m - 4),
               Expanded(
                 child: Column(

@@ -114,8 +114,10 @@ enum ProfessionalStatus with WireEnum {
 
 enum AppointmentStatus with WireEnum {
   pendingProvider('PENDING_PROVIDER'),
+  awaitingPayment('AWAITING_PAYMENT'),
   confirmed('CONFIRMED'),
   checkedIn('CHECKED_IN'),
+  inProgress('IN_PROGRESS'),
   rescheduleRequested('RESCHEDULE_REQUESTED'),
   completed('COMPLETED'),
   noShow('NO_SHOW'),
@@ -130,7 +132,11 @@ enum AppointmentStatus with WireEnum {
 
   /// The patient can still move or cancel it.
   bool get isOpen =>
-      this == pendingProvider || this == confirmed || this == checkedIn || this == rescheduleRequested;
+      this == pendingProvider ||
+      this == awaitingPayment ||
+      this == confirmed ||
+      this == checkedIn ||
+      this == rescheduleRequested;
 
   /// Moving to another slot is allowed (the API also checks that it has not started).
   bool get canReschedule => this == pendingProvider || this == confirmed || this == rescheduleRequested;
@@ -143,6 +149,7 @@ enum StatusReason with WireEnum {
   providerRequest('PROVIDER_REQUEST'),
   providerDeclined('PROVIDER_DECLINED'),
   noResponse('NO_RESPONSE'),
+  paymentNotMade('PAYMENT_NOT_MADE'),
   unknown('UNKNOWN');
 
   const StatusReason(this.wire);
@@ -197,6 +204,9 @@ enum NotificationKind with WireEnum {
   appointmentRescheduleRequested('APPOINTMENT_RESCHEDULE_REQUESTED'),
   appointmentRescheduled('APPOINTMENT_RESCHEDULED'),
   appointmentCheckedIn('APPOINTMENT_CHECKED_IN'),
+  appointmentProviderArrived('APPOINTMENT_PROVIDER_ARRIVED'),
+  appointmentPaymentRequired('APPOINTMENT_PAYMENT_REQUIRED'),
+  appointmentPaid('APPOINTMENT_PAID'),
   appointmentReminder('APPOINTMENT_REMINDER'),
   unknown('UNKNOWN');
 
@@ -238,4 +248,191 @@ enum Relationship with WireEnum {
   @override
   final String wire;
   static Relationship parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+/// A payment's state at the payment provider. `succeeded` follows only a callback the server has verified.
+enum PaymentStatus with WireEnum {
+  initiated('INITIATED'),
+  pending('PENDING'),
+  succeeded('SUCCEEDED'),
+  failed('FAILED'),
+  expired('EXPIRED'),
+  unknown('UNKNOWN');
+
+  const PaymentStatus(this.wire);
+  @override
+  final String wire;
+  static PaymentStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Nothing more will happen to this payment.
+  bool get isFinal => this == succeeded || this == failed || this == expired;
+}
+
+enum RefundState with WireEnum {
+  none('NONE'),
+  partial('PARTIAL'),
+  full('FULL'),
+  unknown('UNKNOWN');
+
+  const RefundState(this.wire);
+  @override
+  final String wire;
+  static RefundState parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum RefundStatus with WireEnum {
+  requested('REQUESTED'),
+  approved('APPROVED'),
+  submitted('SUBMITTED'),
+  succeeded('SUCCEEDED'),
+  failed('FAILED'),
+  rejected('REJECTED'),
+  unknown('UNKNOWN');
+
+  const RefundStatus(this.wire);
+  @override
+  final String wire;
+  static RefundStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+/// A payout to a professional. Only [succeeded] means the money was sent; anything the app does not know is shown as
+/// still in progress, never as paid.
+enum PayoutStatus with WireEnum {
+  requested('REQUESTED'),
+  reviewed('REVIEWED'),
+  approved('APPROVED'),
+  submitted('SUBMITTED'),
+  succeeded('SUCCEEDED'),
+  failed('FAILED'),
+  rejected('REJECTED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const PayoutStatus(this.wire);
+  @override
+  final String wire;
+  static PayoutStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// The person may still withdraw the request.
+  bool get canCancel => this == requested || this == reviewed;
+
+  /// Not final: waiting for staff or with the provider.
+  bool get isOpen => this == requested || this == reviewed || this == approved || this == submitted || this == unknown;
+}
+
+enum RefundReason with WireEnum {
+  appointmentCancelled('APPOINTMENT_CANCELLED'),
+  appointmentNotPayable('APPOINTMENT_NOT_PAYABLE'),
+  serviceIssue('SERVICE_ISSUE'),
+  duplicatePayment('DUPLICATE_PAYMENT'),
+  goodwill('GOODWILL'),
+  other('OTHER'),
+  unknown('UNKNOWN');
+
+  const RefundReason(this.wire);
+  @override
+  final String wire;
+  static RefundReason parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+/// Derived by the server from the expiry and any cancellation.
+enum PrescriptionStatus with WireEnum {
+  active('ACTIVE'),
+  cancelled('CANCELLED'),
+  expired('EXPIRED'),
+  unknown('UNKNOWN');
+
+  const PrescriptionStatus(this.wire);
+  @override
+  final String wire;
+  static PrescriptionStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum PrescriptionRoute with WireEnum {
+  oral('ORAL'),
+  topical('TOPICAL'),
+  inhaled('INHALED'),
+  ophthalmic('OPHTHALMIC'),
+  otic('OTIC'),
+  nasal('NASAL'),
+  rectal('RECTAL'),
+  vaginal('VAGINAL'),
+  sublingual('SUBLINGUAL'),
+  injection('INJECTION'),
+  other('OTHER'),
+  unknown('UNKNOWN');
+
+  const PrescriptionRoute(this.wire);
+  @override
+  final String wire;
+  static PrescriptionRoute parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+/// Why a prescriber cancelled a prescription. `replaced` is set by the server and can never be sent.
+enum PrescriptionCancellationReason with WireEnum {
+  enteredInError('ENTERED_IN_ERROR'),
+  clinicalChange('CLINICAL_CHANGE'),
+  patientRequest('PATIENT_REQUEST'),
+  replaced('REPLACED'),
+  unknown('UNKNOWN');
+
+  const PrescriptionCancellationReason(this.wire);
+  @override
+  final String wire;
+  static PrescriptionCancellationReason parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// The reasons a prescriber may send.
+  static const sendable = [enteredInError, clinicalChange, patientRequest];
+}
+
+enum WorkArrangement with WireEnum {
+  employee('EMPLOYEE'),
+  contractor('CONTRACTOR'),
+  visiting('VISITING'),
+  locum('LOCUM'),
+  unknown('UNKNOWN');
+
+  const WorkArrangement(this.wire);
+  @override
+  final String wire;
+  static WorkArrangement parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// The values a person may send; `unknown` is only what the app shows for a value it does not know.
+  static const sendable = [employee, contractor, visiting, locum];
+}
+
+enum AffiliationStatus with WireEnum {
+  pending('PENDING'),
+  approved('APPROVED'),
+  rejected('REJECTED'),
+  ended('ENDED'),
+  unknown('UNKNOWN');
+
+  const AffiliationStatus(this.wire);
+  @override
+  final String wire;
+  static AffiliationStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum LicenceStatus with WireEnum {
+  submitted('SUBMITTED'),
+  verified('VERIFIED'),
+  rejected('REJECTED'),
+  unknown('UNKNOWN');
+
+  const LicenceStatus(this.wire);
+  @override
+  final String wire;
+  static LicenceStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum BranchStatus with WireEnum {
+  active('ACTIVE'),
+  closed('CLOSED'),
+  unknown('UNKNOWN');
+
+  const BranchStatus(this.wire);
+  @override
+  final String wire;
+  static BranchStatus parse(Object? raw) => parseWire(values, raw, unknown);
 }

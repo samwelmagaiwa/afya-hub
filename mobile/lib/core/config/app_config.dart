@@ -22,7 +22,7 @@ class AppConfig {
       clientId: String.fromEnvironment('KEYCLOAK_CLIENT_ID', defaultValue: 'afya-mobile'),
       redirectUrl: String.fromEnvironment(
         'OAUTH_REDIRECT_URL',
-        defaultValue: 'tz.healthcare.afya_hub:/oauthredirect',
+        defaultValue: 'tz.healthcare.afyahub:/oauth2redirect',
       ),
       privacyNoticeVersion: String.fromEnvironment('PRIVACY_NOTICE_VERSION'),
       allowInsecureHttp: bool.fromEnvironment('ALLOW_INSECURE_HTTP'),

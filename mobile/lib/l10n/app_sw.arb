@@ -260,7 +260,7 @@
   "tabHome": "Nyumbani",
   "tabAppointments": "Miadi",
   "tabFind": "Tafuta",
-  "tabNotifications": "Arifa",
+  "tabNotifications": "Taarifa",
   "tabProfile": "Wasifu",
   "tabConsultations": "Mashauriano",
   "tabProcedures": "Huduma za uuguzi",
@@ -296,7 +296,7 @@
   "labelPatientRef": "Namba ya mgonjwa",
   "labelReason": "Sababu",
   "labelDistance": "Umbali",
-  "notificationsTitle": "Arifa",
+  "notificationsTitle": "Taarifa",
   "notificationsEmptyTitle": "Hakuna arifa",
   "notificationsEmptyBody": "Taarifa kuhusu miadi yako zitaonekana hapa.",
   "markAllRead": "Weka zote zimesomwa",
@@ -409,7 +409,7 @@
   "providerProfileTitle": "Mtoa huduma",
   "verifiedProfessional": "Usajili umehakikiwa",
   "providerWorksAt": "Anafanya kazi",
-  "bookAppointment": "Weka miadi",
+  "bookAppointment": "Panga miadi",
   "bookingTitle": "Weka miadi",
   "availableTimes": "Saa zilizo wazi",
   "noSlotsTitle": "Hakuna nafasi wazi",
@@ -591,16 +591,16 @@
   "previewAnotherMedicine": "Dawa nyingine",
   "previewCreateAction": "Unda agizo",
   "homeWelcomeBack": "Karibu tena",
-  "homeHeroTitle": "Safari yako ya afya inaanzia hapa",
-  "homeHeroAction": "Weka miadi leo",
-  "actionBook": "Weka miadi",
-  "actionLabResults": "Matokeo ya maabara",
-  "actionRecords": "Rekodi za matibabu",
-  "actionVirtual": "Ushauri (mtandaoni)",
-  "homeFeatured": "Huduma zilizoangaziwa",
-  "homeSupportTitle": "Msaada wa afya saa 24",
-  "homeSupportText": "Tupo kukusaidia kila wakati",
-  "recordsTitle": "Rekodi za matibabu",
+  "homeHeroTitle": "Safari yako ya afya inaanza hapa",
+  "homeHeroAction": "Panga miadi leo",
+  "actionBook": "Panga miadi",
+  "actionLabResults": "Maabara",
+  "actionRecords": "Rekodi",
+  "actionVirtual": "Mtandaoni",
+  "homeFeatured": "Huduma maarufu",
+  "homeSupportTitle": "Msaada wa afya 24/7",
+  "homeSupportText": "Tuko hapa kukusaidia muda wote",
+  "recordsTitle": "Rekodi",
   "recordsVisitsHint": "Tazama ziara zilizopita",
   "recordsPrescriptionsHint": "Maagizo yako ya dawa",
   "recordsLabHint": "Vipimo na ripoti",
@@ -849,5 +849,479 @@
   "rxToBeTaken": "Wakati wa kutumia",
   "rxMedicationTime": "Muda wa kutumia dawa",
   "timeNight": "Usiku",
-  "unitWeek": "Wiki 1"
+  "unitWeek": "Wiki 1",
+  "homeFeaturedVirtual": "Ushauri wa daktari mtandaoni",
+  "homeFeaturedVirtualText": "Ongea na daktari kwa video au ujumbe",
+  "profileTabAbout": "Kuhusu",
+  "profileTabAvailability": "Upatikanaji",
+  "providerOpenDaysHint": "Siku na saa zilizo wazi katika siku 14 zijazo. Chagua wakati unapoweka miadi.",
+  "apptAwaitingPayment": "Inasubiri malipo",
+  "apptInProgress": "Inaendelea",
+  "reasonPaymentNotMade": "Malipo hayakufanyika kwa wakati",
+  "notifProviderArrived": "Mtoa huduma amefika",
+  "notifPaymentRequired": "Malipo yanahitajika",
+  "notifPaid": "Malipo yamepokelewa",
+  "payTitle": "Malipo",
+  "payCta": "Lipa sasa",
+  "payDueBy": "Lipa kabla ya {time}",
+  "@payDueBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payNeededNote": "Malipo yanahitajika ili miadi hii ithibitishwe.",
+  "payPriceSection": "Bei",
+  "payService": "Huduma",
+  "payTravel": "Usafiri",
+  "payConsumables": "Vifaa",
+  "payFee": "Ada ya jukwaa",
+  "payTax": "Kodi",
+  "payTotal": "Jumla",
+  "payInvoice": "Namba ya kumbukumbu",
+  "payRecordNote": "Hii ni kumbukumbu ya malipo, si risiti ya kodi.",
+  "payStatusInitiated": "Malipo yanaanzishwa.",
+  "payStatusPending": "Tunasubiri mtoa huduma wa malipo athibitishe. Kamilisha malipo kama atakavyokuelekeza, kisha angalia hali hapa.",
+  "payStatusSucceeded": "Malipo yamepokelewa. Asante.",
+  "payStatusFailed": "Malipo hayakufanikiwa. Unaweza kujaribu tena.",
+  "payStatusExpired": "Muda wa malipo umeisha. Unaweza kuanza upya.",
+  "payCheck": "Angalia hali",
+  "payNotAvailable": "Malipo ya mtandaoni hayajawashwa bado, au miadi hii haihitaji malipo sasa.",
+  "payFreeNote": "Hakuna malipo kwa miadi hii.",
+  "payRefunds": "Marejesho ya pesa",
+  "payRefundFull": "Pesa zote zimerudishwa.",
+  "payRefundPartial": "Sehemu ya pesa imerudishwa.",
+  "payRefundRequired": "Pesa zilifika lakini miadi haiwezi kuzitumia. Zitarudishwa.",
+  "payDisputed": "Mtoa huduma wa malipo ana mgogoro wazi kuhusu malipo haya.",
+  "refundRequested": "Inasubiri uamuzi",
+  "refundApproved": "Imeidhinishwa",
+  "refundSubmitted": "Imetumwa kwa mtoa huduma wa malipo",
+  "refundSucceeded": "Imerudishwa",
+  "refundFailed": "Haikufanikiwa",
+  "refundRejected": "Imekataliwa",
+  "refundReasonCancelled": "Miadi ilighairiwa",
+  "refundReasonNotPayable": "Miadi haikuweza kulipiwa",
+  "refundReasonService": "Tatizo la huduma",
+  "refundReasonDuplicate": "Malipo yaliyorudiwa",
+  "refundReasonGoodwill": "Nia njema",
+  "refundReasonOther": "Sababu nyingine",
+  "prescriptionsTitle": "Maagizo ya dawa",
+  "prescriptionsEmptyTitle": "Hakuna maagizo ya dawa bado",
+  "prescriptionsEmptyBody": "Daktari akikuandikia dawa baada ya ziara, agizo litaonekana hapa.",
+  "prescStatusActive": "Linatumika",
+  "prescStatusCancelled": "Limefutwa",
+  "prescStatusExpired": "Limeisha muda",
+  "prescDetailTitle": "Agizo la dawa",
+  "prescIssuedOn": "Liliandikwa {date}",
+  "@prescIssuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescValidUntil": "Linatumika hadi {date}",
+  "@prescValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescBy": "Na {name}",
+  "@prescBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prescMedicineCount": "Dawa: {count}",
+  "@prescMedicineCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prescRoute": "Njia ya matumizi",
+  "prescDose": "Kipimo",
+  "prescFrequency": "Mara ngapi",
+  "prescDuration": "Muda",
+  "prescDays": "Siku {days}",
+  "@prescDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prescQuantity": "Idadi",
+  "prescInstructions": "Maelekezo",
+  "prescPatientRef": "Namba ya mgonjwa",
+  "prescSignedNote": "Limesainiwa na mwandikaji wake na haliwezi kubadilishwa.",
+  "prescCancelledOn": "Lilifutwa {date}",
+  "@prescCancelledOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescReasonEnteredInError": "Liliandikwa kwa makosa",
+  "prescReasonClinicalChange": "Mabadiliko ya kitabibu",
+  "prescReasonPatientRequest": "Ombi la mgonjwa",
+  "prescReasonReplaced": "Limebadilishwa na jipya",
+  "routeOral": "Kinywani",
+  "routeTopical": "Kupaka ngozini",
+  "routeInhaled": "Kuvuta puani au mdomoni",
+  "routeOphthalmic": "Machoni",
+  "routeOtic": "Masikioni",
+  "routeNasal": "Puani",
+  "routeRectal": "Kupitia haja kubwa",
+  "routeVaginal": "Kupitia uke",
+  "routeSublingual": "Chini ya ulimi",
+  "routeInjection": "Sindano",
+  "routeOther": "Nyingine",
+  "prescribeAction": "Andika agizo la dawa",
+  "prescribeTitle": "Agizo jipya la dawa",
+  "prescribeMedicineHeading": "Dawa {n}",
+  "@prescribeMedicineHeading": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "prescribeAddMedicine": "Ongeza dawa",
+  "prescribeRemoveMedicine": "Ondoa dawa hii",
+  "prescribeMedicine": "Jina la dawa",
+  "prescribeStrength": "Nguvu (si lazima, mf. 500 mg)",
+  "prescribeForm": "Aina (si lazima, mf. kidonge)",
+  "prescribeDose": "Kipimo (mf. kidonge 1)",
+  "prescribeFrequency": "Mara ngapi (mf. mara tatu kwa siku)",
+  "prescribeDurationDays": "Siku za matumizi (1 hadi 90)",
+  "prescribeQuantity": "Idadi (1 hadi 1000)",
+  "prescribeQuantityUnit": "Kipimo cha idadi (mf. vidonge)",
+  "prescribeInstructions": "Maelekezo (si lazima)",
+  "prescribeValidFor": "Linatumika kwa siku (1 hadi 90)",
+  "prescribeAttest": "Nathibitisha kwamba hakuna dawa inayodhibitiwa katika agizo hili.",
+  "prescribeSubmit": "Saini na utume agizo",
+  "prescribeRequired": "Sehemu hii inahitajika",
+  "prescribeNumber": "Weka namba katika kiwango kinachoruhusiwa",
+  "prescribeText": "Maandishi tu, bila alama kama < au >",
+  "prescribeDuplicate": "Dawa moja inaweza kuonekana mara moja tu",
+  "prescribeAttestRequired": "Thibitisha kabla ya kutuma",
+  "prescribeRule": "Agizo halikukubaliwa. Ziara lazima iwe inaendelea, wewe ndiye mwenye jukumu, na kikomo cha maagizo kisiwe kimefikiwa.",
+  "prescribeDone": "Agizo limesainiwa na kutumwa",
+  "prescribeRulesNote": "Agizo likishatumwa haliwezi kubadilishwa, ila kufutwa na wewe.",
+  "prescCancelAction": "Futa agizo",
+  "prescCancelTitle": "Futa agizo hili?",
+  "prescCancelBody": "Mgonjwa hataweza kulitumia. Hatua hii haiwezi kutenguliwa. Chagua sababu:",
+  "prescCancelRule": "Agizo hili haliwezi kufutwa sasa (si lako, au halitumiki tena).",
+  "depIdentityAction": "Angalia jina na tarehe ya kuzaliwa",
+  "depIdentityTitle": "Taarifa za mtegemezi",
+  "arrivalAction": "Nimefika kwa mgonjwa",
+  "arrivalNotNow": "Kufika kunaweza kurekodiwa kuanzia saa 1 kabla ya miadi hadi saa 1 baada ya kuisha, kwa ziara ya nyumbani iliyothibitishwa.",
+  "arrivalDone": "Kufika kumerekodiwa. Mgonjwa amearifiwa.",
+  "payExpires": "Inaisha",
+  "fmDetailsSection": "Taarifa za kituo",
+  "fmLegalName": "Jina la kisheria",
+  "fmTradingName": "Jina la biashara",
+  "fmHfr": "Namba ya HFR",
+  "fmAddress": "Anwani",
+  "fmJurisdiction": "Eneo la mamlaka",
+  "fmYourRole": "Nafasi yako",
+  "fmRoleOwner": "Mmiliki",
+  "fmRoleAdmin": "Msimamizi",
+  "fmRoleStaff": "Mfanyakazi",
+  "fmOperational": "Kituo kinafanya kazi na kinaweza kupokea miadi.",
+  "fmNotOperational": "Kituo hakiwezi kupokea miadi bado: lazima kithibitishwe na kiwe na leseni iliyothibitishwa isiyokwisha muda.",
+  "fmHoursSection": "Saa za kazi",
+  "fmHoursNone": "Saa za kazi hazijawekwa.",
+  "fmClosed": "Imefungwa",
+  "fmEdit": "Hariri",
+  "fmEditTitle": "Hariri kituo",
+  "fmEditHint": "Jina la biashara na saa za kazi. Kila badiliko linahifadhiwa kwenye historia.",
+  "fmOpens": "Inafunguka",
+  "fmCloses": "Inafungwa",
+  "fmHoursOrder": "Saa ya kufunga lazima iwe baada ya ya kufungua.",
+  "fmSaved": "Mabadiliko yamehifadhiwa.",
+  "fmRule": "Kituo hakikubali mabadiliko haya sasa (kituo kilichokataliwa hakibadilishwi).",
+  "fmLicencesSection": "Leseni",
+  "fmLicenceNone": "Hakuna leseni.",
+  "fmLicenceValidTo": "Inaisha {date}",
+  "@fmLicenceValidTo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fmLicenceSubmitted": "Inasubiri uhakiki",
+  "fmLicenceVerified": "Imethibitishwa",
+  "fmLicenceRejected": "Imekataliwa",
+  "fmLicenceExpired": "Imeisha muda",
+  "fmLicenceAdd": "Ongeza leseni",
+  "fmLicenceIntro": "Leseni itahakikiwa na afisa kabla ya kuhesabiwa. Kiwango cha juu ni leseni 10.",
+  "fmLicenceAuthority": "Mamlaka iliyotoa",
+  "fmLicenceType": "Aina ya leseni",
+  "fmLicenceNumber": "Namba ya leseni",
+  "fmLicenceEnd": "Inaisha tarehe",
+  "fmLicenceDone": "Leseni imetumwa kuhakikiwa.",
+  "fmLicenceConflict": "Leseni hii tayari ipo, au umefikia kikomo.",
+  "fmManageSection": "Simamia",
+  "fmServicesTitle": "Huduma",
+  "fmServicesHint": "Huduma kituo kinasema kinatoa",
+  "fmServicesIntro": "Hii ni orodha ambayo kituo chenyewe kinadai. Huduma lazima ilingane na aina ya kituo.",
+  "fmServicesSave": "Hifadhi huduma",
+  "fmServicesRule": "Seva imekataa: huduma haifai aina ya kituo, au njia ya utoaji hairuhusiwi.",
+  "fmServicesNone": "Hakuna huduma zilizoorodheshwa.",
+  "fmBranchesTitle": "Matawi",
+  "fmBranchesHint": "Matawi ya kituo",
+  "fmBranchesEmpty": "Hakuna matawi",
+  "fmBranchActive": "Linafanya kazi",
+  "fmBranchClosed": "Limefungwa",
+  "fmBranchAdd": "Ongeza tawi",
+  "fmBranchName": "Jina la tawi",
+  "fmBranchAddress": "Anwani ya tawi",
+  "fmBranchLatitude": "Latitudo",
+  "fmBranchLongitude": "Longitudo",
+  "fmBranchPlace": "Mahali lazima pawe ndani ya Tanzania.",
+  "fmBranchDone": "Tawi limeongezwa.",
+  "fmBranchConflict": "Jina hili la tawi tayari lipo, au umefikia kikomo cha matawi 50.",
+  "fmBranchCloseTitle": "Funga tawi hili?",
+  "fmBranchCloseBody": "Tawi halifutwi, linafungwa tu. Hatua hii haiwezi kutenguliwa.",
+  "fmBranchCloseYes": "Funga tawi",
+  "fmStaffTitle": "Maombi ya kufanya kazi",
+  "fmStaffHint": "Wataalamu wanaoomba kufanya kazi hapa",
+  "fmStaffEmptyTitle": "Hakuna maombi yanayosubiri",
+  "fmStaffEmptyBody": "Mtaalamu akiomba kufanya kazi hapa, ombi litaonekana hapa.",
+  "fmStaffRequested": "Aliomba {date}",
+  "@fmStaffRequested": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fmStaffSince": "Tangu {date}",
+  "@fmStaffSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fmStaffSinceUntil": "{start} hadi {end}",
+  "@fmStaffSinceUntil": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "fmStaffApprove": "Kubali",
+  "fmStaffReject": "Kataa",
+  "fmStaffRejectTitle": "Kataa ombi hili?",
+  "fmStaffRejectBody": "Mtaalamu hataweza kutoa huduma hapa.",
+  "fmStaffOwn": "Huwezi kukubali ombi lako mwenyewe.",
+  "fmStaffConflict": "Ombi hili tayari limeshughulikiwa, au kituo bado hakijathibitishwa.",
+  "fmArrPending": "Linasubiri",
+  "fmArrApproved": "Limekubaliwa",
+  "fmArrRejected": "Limekataliwa",
+  "fmArrEnded": "Limeisha",
+  "fmWorkEmployee": "Mwajiriwa",
+  "fmWorkContractor": "Mkandarasi",
+  "fmWorkVisiting": "Mgeni",
+  "fmWorkLocum": "Mbadala wa muda",
+  "fmHistoryTitle": "Historia ya mabadiliko",
+  "fmHistoryHint": "Nani alibadilisha nini na lini",
+  "fmHistoryEmpty": "Hakuna mabadiliko bado",
+  "fmFieldAddress": "Anwani",
+  "fmFieldLocation": "Mahali",
+  "fmFieldTradingName": "Jina la biashara",
+  "fmFieldHours": "Saa za kazi",
+  "fmFieldLicenceAdded": "Leseni imeongezwa",
+  "fmFieldBranchAdded": "Tawi limeongezwa",
+  "fmFieldBranchClosed": "Tawi limefungwa",
+  "fmFacilityNotFound": "Kituo hakipatikani.",
+  "fmJoinTitle": "Omba kufanya kazi kituoni",
+  "fmJoinHint": "Tafuta kituo kilichothibitishwa na utume ombi",
+  "fmJoinSearch": "Jina la kituo (herufi 3 au zaidi)",
+  "fmJoinSearchAction": "Tafuta",
+  "fmJoinShort": "Andika angalau herufi 3.",
+  "fmJoinNone": "Hakuna kituo kilichothibitishwa kinachofanana.",
+  "fmJoinFormTitle": "Ombi la kufanya kazi",
+  "fmJoinRole": "Nafasi yako kituoni (mf. Nesi)",
+  "fmJoinDepartment": "Idara (si lazima)",
+  "fmJoinStart": "Tarehe ya kuanza",
+  "fmJoinArrangement": "Aina ya ajira",
+  "fmJoinCurrent": "Bado ninafanya kazi hapa",
+  "fmJoinEnd": "Tarehe ya kuacha",
+  "fmJoinSubmit": "Tuma ombi",
+  "fmJoinDone": "Ombi limetumwa. Msimamizi wa kituo ataamua.",
+  "fmJoinConflict": "Tayari una ombi lililo wazi au lililokubaliwa kwenye kituo hiki.",
+  "fmJoinRule": "Ombi halikubaliwi: hakikisha tarehe ni sahihi na kwamba una maombi ya taaluma.",
+  "fmJoinNotFound": "Kituo hiki hakikubali maombi.",
+  "poTitle": "Mapato na malipo",
+  "poHint": "Salio, namba ya malipo na kutoa pesa",
+  "poAvailable": "Kinachoweza kutolewa",
+  "poAvailableNote": "Kutoka kwa ziara zilizokamilika zaidi ya siku {days} zilizopita, bila mgogoro wazi.",
+  "@poAvailableNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "poInHold": "Kipindi cha kusubiri cha siku {days} baada ya ziara",
+  "@poInHold": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "poNotCompleted": "Imelipwa, ziara bado haijafanyika",
+  "poDisputed": "Imezuiwa na mgogoro",
+  "poCommitted": "Ipo kwenye ombi la malipo",
+  "poShortfall": "Marejesho baada ya malipo ya awali yameacha {amount} zaidi ya ulichopata. Itapunguzwa kwenye mapato yajayo.",
+  "@poShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberTitle": "Namba ya malipo",
+  "poNumberNone": "Bado hakuna namba ya malipo.",
+  "poNumberActive": "Inatumika: {number}",
+  "@poNumberActive": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberPending": "Inasubiri: {number}, itatumika kuanzia {time}",
+  "@poNumberPending": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberSet": "Weka namba ya malipo",
+  "poNumberChange": "Badilisha namba",
+  "poNumberCancelChange": "Ghairi mabadiliko haya",
+  "poNumberCancelled": "Mabadiliko yaliyokuwa yanasubiri yameghairiwa.",
+  "poNumberFieldLabel": "Namba ya pesa mtandaoni",
+  "poNumberFieldHint": "0712 345 678",
+  "poNumberInvalid": "Weka namba ya simu ya Tanzania, mfano 0712 345 678.",
+  "poNumberWarn": "Namba itaanza kutumika baada ya kusubiri takriban saa 48, na unaweza kuighairi hadi wakati huo. Utaarifiwa inapobadilika. Tumia namba yako mwenyewe.",
+  "poNumberConfirmTitle": "Tumia namba hii?",
+  "poNumberConfirmBody": "{number}\n\nAngalia kila tarakimu. Pesa zitatumwa kwenye namba hii itakapoanza kutumika.",
+  "@poNumberConfirmBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberConfirmYes": "Ndiyo, ihifadhi",
+  "poNumberSaved": "Imehifadhiwa. Namba itatumika kuanzia {time}.",
+  "@poNumberSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poNumberRefused": "Namba hii haiwezi kutumika. Jaribu namba nyingine ambayo ni yako.",
+  "poAsk": "Omba malipo",
+  "poAskOpen": "Tayari kuna ombi la malipo lililo wazi. Unaweza kuomba tena likiisha.",
+  "poAskNeedNumber": "Weka namba ya malipo kwanza. Itaanza kutumika baada ya kipindi cha kusubiri.",
+  "poAskTooLow": "Unaweza kuomba malipo pindi angalau {min} zitakapopatikana.",
+  "@poAskTooLow": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountLabel": "Kiasi (TSh)",
+  "poAmountHelp": "Kati ya {min} na {max}. Shilingi kamili tu.",
+  "@poAmountHelp": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountInvalid": "Weka kiasi kamili kati ya {min} na {max}.",
+  "@poAmountInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAmountTooMuch": "Unaweza kuomba hadi {max} kwa sasa.",
+  "@poAmountTooMuch": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "poAskConfirmTitle": "Tuma ombi hili?",
+  "poAskConfirmBody": "Kiasi: {amount}\nKwenda: {number}\n\nWafanyakazi wawili lazima waliidhinishe kabla pesa yoyote kutumwa. Unaweza kuliondoa ombi hadi liidhinishwe.",
+  "@poAskConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "poAskSend": "Tuma ombi",
+  "poAskSent": "Ombi limetumwa. Wafanyakazi wataliangalia.",
+  "poRuleNow": "Hili haliwezekani sasa. Angalia salio lako, namba yako ya malipo na ombi lolote lililo wazi.",
+  "poHistory": "Maombi yako ya malipo",
+  "poHistoryEmpty": "Bado hakuna maombi ya malipo.",
+  "poWithdraw": "Ondoa ombi",
+  "poWithdrawn": "Ombi limeondolewa.",
+  "poPaidOn": "Imelipwa {time}",
+  "@poPaidOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "poStatusRequested": "Linasubiri ukaguzi",
+  "poStatusReviewed": "Limekaguliwa, linasubiri idhini",
+  "poStatusApproved": "Limeidhinishwa, linatumwa",
+  "poStatusSubmitted": "Limetumwa kwa mtoa huduma wa malipo",
+  "poStatusSucceeded": "Imelipwa",
+  "poStatusFailed": "Imeshindikana, pesa inabaki kwako",
+  "poStatusRejected": "Limekataliwa",
+  "poStatusCancelled": "Limeondolewa",
+  "poStatusUnknown": "Linaendelea"
 }

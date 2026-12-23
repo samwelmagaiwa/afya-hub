@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design_system/afya_theme.dart';
+import 'design_widgets.dart';
 
 /// A pill with text; the colour repeats the meaning of the words and is never the only signal.
 class StatusChip extends StatelessWidget {
@@ -112,18 +113,30 @@ class CardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A plain icon is shown the way the design shows it: white circle on a tinted card.
+    final lead = leading is Icon && (leading as Icon).icon != null
+        ? CircleIcon((leading as Icon).icon!, size: 44, background: Colors.white)
+        : leading;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AfyaSpacing.s),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          minVerticalPadding: AfyaSpacing.s + 2,
-          iconColor: AfyaColors.ink,
-          leading: leading,
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: subtitle == null ? null : Text(subtitle!),
-          trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right, color: AfyaColors.inkHint)),
-          onTap: onTap,
+      padding: const EdgeInsets.only(bottom: AfyaSpacing.s + 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: afyaCardShadow),
+        child: Material(
+          color: AfyaColors.field,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AfyaColors.hairline),
+          ),
+          child: ListTile(
+            minVerticalPadding: AfyaSpacing.s + 4,
+            iconColor: AfyaColors.ink,
+            leading: lead,
+            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: subtitle == null ? null : Text(subtitle!),
+            trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right, color: AfyaColors.inkHint)),
+            onTap: onTap,
+          ),
         ),
       ),
     );
@@ -195,9 +208,9 @@ class InlineMessage extends StatelessWidget {
   }
 
   static IconData _icon(Tone tone) => switch (tone) {
-        Tone.danger => Icons.error_outline,
-        Tone.success => Icons.check_circle_outline,
-        Tone.warning => Icons.warning_amber_rounded,
-        Tone.info || Tone.neutral => Icons.info_outline,
-      };
+    Tone.danger => Icons.error_outline,
+    Tone.success => Icons.check_circle_outline,
+    Tone.warning => Icons.warning_amber_rounded,
+    Tone.info || Tone.neutral => Icons.info_outline,
+  };
 }

@@ -46,14 +46,37 @@ class CircleIcon extends StatelessWidget {
   }
 }
 
-/// A white card with the design's hairline and very soft blue shadow.
+/// The very soft blue shadow under every card, as in the designs.
+const afyaCardShadow = [
+  BoxShadow(color: Color(0x380450D6), blurRadius: 24, spreadRadius: -2, offset: Offset(0, 8)),
+  BoxShadow(color: Color(0x1A0450D6), blurRadius: 4, offset: Offset(0, 1)),
+];
+
+/// A stronger blue shadow for the gradient banners, so they lift off the page.
+const afyaBannerShadow = [BoxShadow(color: Color(0x520450D6), blurRadius: 26, offset: Offset(0, 10))];
+
+/// Gives a rounded banner its lifted shadow. The banner itself clips its gradient, so the shadow has to sit outside it.
+class BannerShadow extends StatelessWidget {
+  const BannerShadow({super.key, required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: afyaBannerShadow),
+    child: child,
+  );
+}
+
+/// A tinted card with the design's hairline (the same fill as the Home tiles).
 class SoftCard extends StatelessWidget {
   const SoftCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AfyaSpacing.m),
     this.onTap,
-    this.color = Colors.white,
+    this.color = AfyaColors.field,
     this.margin = EdgeInsets.zero,
   });
 
@@ -67,14 +90,14 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(18);
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: color,
         borderRadius: radius,
         border: Border.all(color: AfyaColors.hairline),
-        boxShadow: const [BoxShadow(color: Color(0x0F0450D6), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: afyaCardShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -104,57 +127,60 @@ class HeroBanner extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$title. $action',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              // Grows with the text (large accessibility font sizes) instead of clipping it.
-              constraints: const BoxConstraints(minHeight: 152),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+      child: BannerShadow(
+        radius: 20,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                // Grows with the text (large accessibility font sizes) instead of clipping it.
+                constraints: const BoxConstraints(minHeight: 152),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+                  ),
                 ),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(right: -30, top: -34, child: _disc(150, 0.10)),
-                  Positioned(right: 36, bottom: -48, child: _disc(120, 0.08)),
-                  const Positioned(right: 6, bottom: 0, child: Illustration(IllustrationKind.doctor, height: 128)),
-                  Padding(
-                    padding: const EdgeInsets.all(AfyaSpacing.m + 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 172,
-                          child: Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              height: 1.2,
+                child: Stack(
+                  children: [
+                    Positioned(right: -30, top: -34, child: _disc(150, 0.10)),
+                    Positioned(right: 36, bottom: -48, child: _disc(120, 0.08)),
+                    const Positioned(right: 6, bottom: 0, child: Illustration(IllustrationKind.doctor, height: 128)),
+                    Padding(
+                      padding: const EdgeInsets.all(AfyaSpacing.m + 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 172,
+                            child: Text(
+                              title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: AfyaSpacing.s),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(action, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
-                            const SizedBox(width: 6),
-                            const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
-                          ],
-                        ),
-                      ],
+                          const SizedBox(height: AfyaSpacing.s),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(action, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -304,7 +330,12 @@ class StatRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AfyaSpacing.m, horizontal: AfyaSpacing.s),
-      decoration: BoxDecoration(color: AfyaColors.field, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+        color: AfyaColors.field,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AfyaColors.hairline),
+        boxShadow: afyaCardShadow,
+      ),
       child: IntrinsicHeight(
         child: Row(
           children: [
@@ -411,54 +442,60 @@ class GradientHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m - 2, vertical: AfyaSpacing.m - 4),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+    return BannerShadow(
+      radius: 18,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: AfyaSpacing.m - 2, vertical: AfyaSpacing.m - 4),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+            ),
           ),
-        ),
-        child: Stack(
-          // The circle bleeds past the padding; the rounded ClipRRect around the card trims it.
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              right: -30,
-              top: -44,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
-              ),
-            ),
-            Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: AfyaSpacing.m - 4)],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                      ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
-                        ),
-                    ],
-                  ),
+          child: Stack(
+            // The circle bleeds past the padding; the rounded ClipRRect around the card trims it.
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                right: -30,
+                top: -44,
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
                 ),
-                if (trailing != null) ...[const SizedBox(width: AfyaSpacing.s), trailing!],
-              ],
-            ),
-          ],
+              ),
+              Row(
+                children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: AfyaSpacing.m - 4)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle!,
+                            style: theme.textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (trailing != null) ...[const SizedBox(width: AfyaSpacing.s), trailing!],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -499,3 +536,115 @@ class DetailRow extends StatelessWidget {
   }
 }
 
+/// The blue person banner used at the top of profile screens: a white initials circle, a bold name, one or two lines
+/// under it, an optional trailing button and an optional row of chips below.
+class PersonBanner extends StatelessWidget {
+  const PersonBanner({
+    super.key,
+    required this.initials,
+    required this.title,
+    this.lines = const [],
+    this.trailing,
+    this.footer,
+  });
+
+  final String initials;
+  final String title;
+  final List<String> lines;
+  final Widget? trailing;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BannerShadow(
+      radius: 24,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AfyaSpacing.l - 4),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [AfyaColors.primaryDeep, AfyaColors.primaryBright],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 60,
+                      height: 60,
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: initials.isEmpty
+                          ? const Icon(Icons.person_outline, color: AfyaColors.primary, size: 28)
+                          : Text(
+                              initials,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: AfyaColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: AfyaSpacing.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                        ),
+                        for (final line in lines)
+                          Text(
+                            line,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+              if (footer != null) ...[const SizedBox(height: AfyaSpacing.m - 2), footer!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tiles in equal-width columns whose row height follows the tallest tile. A fixed aspect ratio overflows on narrow
+/// phones (360 dp is common) and when the person has a larger text size; this grows instead. The last row is padded
+/// with empty cells so every tile keeps the same width.
+class TileGrid extends StatelessWidget {
+  const TileGrid({super.key, required this.columns, required this.children, this.spacing = 10});
+
+  final int columns;
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var start = 0; start < children.length; start += columns) {
+      final cells = <Widget>[];
+      for (var i = 0; i < columns; i++) {
+        if (i > 0) cells.add(SizedBox(width: spacing));
+        final index = start + i;
+        cells.add(Expanded(child: index < children.length ? children[index] : const SizedBox.shrink()));
+      }
+      if (rows.isNotEmpty) rows.add(SizedBox(height: spacing));
+      rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+    }
+    return Column(children: rows);
+  }
+}

@@ -75,6 +75,9 @@ public interface PaymentRepository {
 	/** At most one of {@code refundId} and {@code disputeId} is set: the thing this posting records. */
 	void post(UUID postingId, UUID intentId, UUID refundId, UUID disputeId, List<LedgerLine> lines, Instant at);
 
+	/** A payout's posting: money leaves what is owed to a professional. It belongs to the payout, not to a payment. */
+	void postPayout(UUID postingId, UUID payoutId, List<LedgerLine> lines, Instant at);
+
 	record LedgerLine(String accountCode, UUID ownerRef, long debit, long credit) {
 	}
 

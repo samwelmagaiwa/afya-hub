@@ -25,6 +25,12 @@ public enum Permission {
 	REFUND_DECIDE(Scope.GLOBAL, false),
 	/** Close a reconciliation exception with a note. */
 	PAYMENT_EXCEPTION_RESOLVE(Scope.GLOBAL, false),
+	/** A professional sets their own payout number, asks for a payout and cancels it. */
+	PAYOUT_MANAGE_OWN(Scope.OWN, false),
+	/** Review a payout request and recommend or reject it. Not the same person as the one who approves. */
+	PAYOUT_REVIEW(Scope.GLOBAL, false),
+	/** Approve or reject a reviewed payout request. Not the reviewer. */
+	PAYOUT_DECIDE(Scope.GLOBAL, false),
 
 	// ---- Verification and governance ---------------------------------------------------------------------------
 	PROFESSIONAL_VERIFY(Scope.GLOBAL, false),

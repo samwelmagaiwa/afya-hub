@@ -20,8 +20,13 @@ class PaymentSweepJob {
 	private final PaymentReconciliationService reconciliation;
 	private final AutoRefundRunner autoRefunds;
 	private final StatementService statements;
+	private final PayoutAccountService payoutAccounts;
+	private final PayoutNotificationRelay payoutNotifications;
 
-	PaymentSweepJob(PaymentReconciliationService reconciliation, AutoRefundRunner autoRefunds, StatementService statements) {
+	PaymentSweepJob(PaymentReconciliationService reconciliation, AutoRefundRunner autoRefunds, StatementService statements,
+			PayoutAccountService payoutAccounts, PayoutNotificationRelay payoutNotifications) {
+		this.payoutAccounts = payoutAccounts;
+		this.payoutNotifications = payoutNotifications;
 		this.reconciliation = reconciliation;
 		this.autoRefunds = autoRefunds;
 		this.statements = statements;
@@ -32,6 +37,8 @@ class PaymentSweepJob {
 		try {
 			reconciliation.sweep();
 			autoRefunds.run();
+			payoutAccounts.promoteDue();
+			payoutNotifications.deliverPending();
 		}
 		catch (RuntimeException ex) {
 			log.error("Payment sweep failed", ex);

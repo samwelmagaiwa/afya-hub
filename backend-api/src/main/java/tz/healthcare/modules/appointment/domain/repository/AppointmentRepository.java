@@ -72,6 +72,9 @@ public interface AppointmentRepository {
 	boolean transition(UUID id, java.util.Set<AppointmentStatus> from, AppointmentStatus to, String reason, Instant at,
 			Instant paymentDueAt);
 
+	/** When the appointment was completed, if it is completed now (the latest move to {@code COMPLETED}). */
+	Optional<Instant> completedAt(UUID appointmentId);
+
 	void appendHistory(UUID appointmentId, AppointmentStatus from, AppointmentStatus to, String actorKind,
 			UUID actorUserId, String reason, Instant at);
 

@@ -18,10 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 import tz.healthcare.modules.payment.application.port.PaymentProvider;
 import tz.healthcare.modules.payment.domain.enums.DisputeStatus;
 import tz.healthcare.modules.payment.domain.enums.PaymentStatus;
+import tz.healthcare.modules.payment.domain.enums.PayoutStatus;
 import tz.healthcare.modules.payment.domain.enums.RefundStatus;
 import tz.healthcare.modules.payment.domain.model.ReconciliationException;
 import tz.healthcare.modules.payment.domain.model.StatementLine;
 import tz.healthcare.modules.payment.domain.repository.PaymentRepository;
+import tz.healthcare.modules.payment.domain.repository.PayoutRepository;
 import tz.healthcare.modules.payment.domain.repository.RefundRepository;
 import tz.healthcare.modules.payment.domain.repository.StatementRepository;
 import tz.healthcare.shared.audit.AuditEntry;
@@ -43,18 +45,20 @@ public class StatementService {
 	private final PaymentRepository payments;
 	private final RefundRepository refunds;
 	private final StatementRepository statements;
+	private final PayoutRepository payoutRepository;
 	private final PaymentProperties properties;
 	private final AuditRecorder audit;
 	private final StatementService self;
 	private final Clock clock = Clock.systemUTC();
 
 	StatementService(PaymentProviders providers, PaymentRepository payments, RefundRepository refunds,
-			StatementRepository statements, PaymentProperties properties, AuditRecorder audit,
+			StatementRepository statements, PayoutRepository payoutRepository, PaymentProperties properties, AuditRecorder audit,
 			@org.springframework.context.annotation.Lazy StatementService self) {
 		this.providers = providers;
 		this.payments = payments;
 		this.refunds = refunds;
 		this.statements = statements;
+		this.payoutRepository = payoutRepository;
 		this.properties = properties;
 		this.audit = audit;
 		this.self = self;
@@ -120,6 +124,12 @@ public class StatementService {
 			}
 			raised += raise(provider, day, "MISSING_AT_PROVIDER", "CHARGEBACK", d.providerDisputeId(), d.intentId(), d.amount(), null, now) ? 1 : 0;
 		}
+		for (var o : payoutRepository.unmatchedPayouts(provider.code(), startOfDay, BATCH)) {
+			if (onStatement.contains(o.providerPayoutReference())) {
+				continue;
+			}
+			raised += raise(provider, day, "MISSING_AT_PROVIDER", "PAYOUT", o.providerPayoutReference(), null, o.amount(), null, now) ? 1 : 0;
+		}
 		audit.record(AuditEntry.of("PAYMENT_STATEMENT_PROCESSED", AuditOutcome.SUCCESS, null, "statement", provider.code() + ":" + day,
 				Map.of("lines", String.valueOf(lines.size()), "exceptions", String.valueOf(raised))));
 		return true;
@@ -155,6 +165,20 @@ public class StatementService {
 					yield raise(provider, day, "AMOUNT_MISMATCH", "REFUND", line.providerReference(), refund.intentId(), refund.amount(), line.amount(), now);
 				}
 				statements.markRefundMatched(refund.id(), now);
+				yield false;
+			}
+			case "PAYOUT" -> {
+				var payout = payoutRepository.findByProviderReference(code, line.providerReference()).orElse(null);
+				if (payout == null) {
+					yield raise(provider, day, "UNKNOWN_AT_PLATFORM", "PAYOUT", line.providerReference(), null, null, line.amount(), now);
+				}
+				if (payout.status() != PayoutStatus.SUCCEEDED) {
+					yield raise(provider, day, "STATE_MISMATCH", "PAYOUT", line.providerReference(), null, payout.amount(), line.amount(), now);
+				}
+				if (payout.amount() != line.amount() || !payout.currency().equals(line.currency())) {
+					yield raise(provider, day, "AMOUNT_MISMATCH", "PAYOUT", line.providerReference(), null, payout.amount(), line.amount(), now);
+				}
+				payoutRepository.markPayoutMatched(payout.id(), now);
 				yield false;
 			}
 			case "CHARGEBACK" -> {

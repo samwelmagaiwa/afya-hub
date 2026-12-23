@@ -15,6 +15,8 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `REFUND_REQUEST` | global |  |  |  |  |  | yes |  |  |
 | `REFUND_DECIDE` | global |  |  | yes |  |  |  |  |  |
 | `PAYMENT_EXCEPTION_RESOLVE` | global |  |  | yes |  |  |  |  |  |
+| `PAYOUT_REVIEW` | global |  |  |  |  |  | yes |  |  |
+| `PAYOUT_DECIDE` | global |  |  | yes |  |  |  |  |  |
 | `PROFESSIONAL_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `FACILITY_VERIFY` | global |  |  |  | yes |  |  |  |  |
 | `CLINICAL_SAFETY_REVIEW` | purpose | yes |  |  |  | yes |  |  |  |
@@ -29,6 +31,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 
 | Permission | Scope | Clinical | medical practitioner | dentist | nurse | midwife | pharmacist | physiotherapist | laboratory practitioner | laboratory technician | radiographer |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| `PAYOUT_MANAGE_OWN` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `DISCOVERY_SEARCH` | global |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `PROFESSIONAL_PROFILE_MANAGE` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `AFFILIATION_REQUEST` | own |  | yes | yes | yes | yes | yes | yes | yes | yes | yes |

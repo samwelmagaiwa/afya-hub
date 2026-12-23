@@ -30,6 +30,9 @@ mounted under `/api/v<N>`.
 | Appointments | `POST /api/v1/appointments/{id}/decision`, `POST …/{id}/outcome` | the assigned professional |
 | Payments | `POST /api/v1/payments/intents`, `GET /api/v1/payments/{id}` | the patient who booked the appointment (10 opens and 60 reads a minute) |
 | Payments | `POST /api/v1/webhooks/payments/{provider}` | the payment provider's servers, no sign-in, authenticated by signature (120 a minute per source) |
+| Payouts | `GET /api/v1/payouts/balance`, `GET`/`PUT /api/v1/payouts/account`, `DELETE …/account/pending`, `POST`/`GET /api/v1/payouts`, `POST …/{id}/cancel` | the signed-in professional, their own only (10 writes and 60 reads a minute); `PUT` and `POST` need a verified, current professional |
+| Payout operations | `GET /api/v1/admin/payouts`, `GET …/{id}` | support agent, platform administrator |
+| Payout operations | `POST /api/v1/admin/payouts/{id}/review` (support agent), `POST …/{id}/decision` (platform administrator, never the reviewer) | staff, second factor required |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule` | the patient who booked it (`Idempotency-Key` required) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule-request` | the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
@@ -75,6 +78,42 @@ What a client can see changed in each completed phase, in addition to the endpoi
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
 
+### Phase 5, slice C: payouts to professionals
+
+New in v1, all additive. Nothing that worked before is refused.
+
+- **Professional routes** (new tag *Payouts*, under `/api/v1/payouts`): `GET /balance` (`getPayoutBalance`),
+  `GET`/`PUT /account` (`getPayoutAccount`, `setPayoutAccount`), `DELETE /account/pending` (`cancelPayoutAccountChange`),
+  `POST /` (`requestPayout`, `Idempotency-Key` required), `GET /` (`listMyPayouts`), `POST /{id}/cancel` (`cancelPayout`).
+  Only the caller's own rows are reachable; someone else's payout is `404`. Setting a number and asking for a payout need a
+  verified, current professional (`403` otherwise); reading and cancelling stay possible after a suspension.
+- **Staff routes** (new tag *Payout operations*, under `/api/v1/admin/payouts`): `GET /`, `GET /{id}`, `POST /{id}/review`
+  (`reviewPayout`), `POST /{id}/decision` (`decidePayout`). Staff see ids, amounts, states, notes and a masked number, never a
+  name or a full number.
+- **Who may do what.** New rights on existing roles, no new role: every profession holds `PAYOUT_MANAGE_OWN`, `SUPPORT_AGENT`
+  holds `PAYOUT_REVIEW`, `PLATFORM_ADMIN` holds `PAYOUT_DECIDE`. Two people are needed: the reviewer and the approver must differ,
+  and neither can be the professional themself (`403`, also enforced by the database).
+- **What can be withdrawn.** Earnings from visits completed more than 7 days ago, less refunds and what is already paid or
+  asked for; never below zero. `GET /balance` also shows what is still in hold, not yet completed, disputed, and a `shortfallAmount`
+  when a refund after a payout left more paid out than earned. Whole shillings, at least 10,000 and at most 5,000,000 a payout, one
+  open payout at a time.
+- **Payout number.** A Tanzanian mobile-money number, `+255…`, `255…` or `0…`. The first number and every change wait 48 hours
+  before use, can be cancelled meanwhile, and are not applied while a payout is open. It is stored encrypted and only ever
+  shown masked (`255*****678`). One number belongs to one professional.
+- **States.** `REQUESTED`, `REVIEWED`, `APPROVED`, `SUBMITTED`, `SUCCEEDED`, `FAILED`, `REJECTED`, `CANCELLED`. A payout is `SUCCEEDED`
+  only after the provider's confirmed callback; a professional can cancel until it is approved.
+- **Provider callback.** `type` also accepts `PAYOUT` (`merchantReference` is the payout's reference, `status` `SUCCEEDED` or
+  `FAILED`). Existing callbacks are unchanged. The provider's statement now also carries payout lines, which are matched like the
+  others (`PAYOUT` is a new `itemKind` value on reconciliation exceptions).
+- **Notifications.** New kinds `PAYOUT_ACCOUNT_CHANGE_PENDING`, `PAYOUT_ACCOUNT_CHANGED`, `PAYOUT_ACCOUNT_CHANGE_CANCELLED`,
+  `PAYOUT_SUCCEEDED`, `PAYOUT_FAILED`, `PAYOUT_REJECTED`; `subjectType` also has `PAYOUT` and `PAYOUT_ACCOUNT`. Clients that switch on
+  `kind` or `subjectType` must handle the new values. No entry carries an amount or a number.
+- **Switch.** `afya.payments.payouts.enabled=false` (env `PAYMENTS_PAYOUTS_ENABLED`) stops new numbers and new requests (`422`);
+  balances stay readable.
+- **Limits.** Professional writes 10 a minute, reads 60 a minute; staff writes 30, reads 60; per user.
+- **Not yet.** A real provider and real mobile-money payout (only the sandbox exists), a name check on the receiving number, tax
+  and withholding statements, batch payouts, and a process for recovering a shortfall.
+
 ### Phase 5, slice B: refunds, disputes, provider statements
 
 New in v1, all additive. Nothing that worked before is refused.
@@ -105,8 +144,8 @@ New in v1, all additive. Nothing that worked before is refused.
   7 days back, and matches every line with a payment, refund or dispute. A difference becomes one exception
   (`UNKNOWN_AT_PLATFORM`, `AMOUNT_MISMATCH`, `STATE_MISMATCH`, `MISSING_AT_PROVIDER`) for staff to resolve with a note.
 - **Limits.** Staff writes 30 a minute, staff reads 60 a minute, per user.
-- **Not yet.** Payouts to professionals, tax invoices and fees, a real provider (only the sandbox exists), and a rule for late
-  cancellations.
+- **Not yet.** Tax invoices and fees, a real provider (only the sandbox exists), and a rule for late cancellations. (Payouts
+  to professionals came in slice C.)
 
 ### Phase 5, slice A: prices, payment, ledger
 
@@ -130,7 +169,7 @@ New in v1, all additive. Nothing that worked before is refused, except where not
   an HMAC signature with a five-minute window, accepts each event once, matches reference, amount and currency, and acts on a
   success only after asking the provider. Only a sandbox provider exists, switched on by `afya.payments.sandbox.enabled`
   (off by default; the route is `404` when off). No real provider is connected yet.
-- **Not yet.** Payouts, tax invoices and platform fees (a payment that arrives
+- **Not yet.** Payouts (came in slice C), tax invoices and platform fees (a payment that arrives
   after its appointment was cancelled is recorded and flagged `followUp: REFUND_REQUIRED`).
 
 ### Phase 4, slice D: home-visit steps

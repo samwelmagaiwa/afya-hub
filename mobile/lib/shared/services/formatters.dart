@@ -46,6 +46,10 @@ class Fmt {
   static String apiDate(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
+  /// Whole Tanzanian shillings with thousands separators, e.g. `TSh 25,000`. The amount comes from the server.
+  static String tzs(BuildContext context, int amount) =>
+      'TSh ${NumberFormat.decimalPattern(_locale(context)).format(amount)}';
+
   /// A `yyyy-MM-dd` string from the API, shown as a date.
   static String dateString(BuildContext context, String apiDate) {
     final d = DateTime.tryParse(apiDate);

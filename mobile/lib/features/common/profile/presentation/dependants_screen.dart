@@ -22,6 +22,33 @@ import 'profile_providers.dart';
 class DependantsScreen extends ConsumerWidget {
   const DependantsScreen({super.key});
 
+  /// Read only when asked: the server records each read. The name and date are held in the dialog and nowhere else.
+  Future<void> _showIdentity(BuildContext context, WidgetRef ref, Dependant d) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final identity = await ref.read(accountRepositoryProvider).dependantIdentity(d.id);
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.depIdentityTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LabeledValue(label: l.fieldLegalName, value: identity.legalName),
+              LabeledValue(label: l.fieldDateOfBirth, value: Fmt.dateString(context, identity.dateOfBirth)),
+            ],
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.close))],
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage(l, e))));
+    }
+  }
+
   Future<void> _remove(BuildContext context, WidgetRef ref, Dependant d) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -53,7 +80,9 @@ class DependantsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.dependantsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final added = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const AddDependantScreen()));
+          final added = await Navigator.of(
+            context,
+          ).push<bool>(MaterialPageRoute(builder: (_) => const AddDependantScreen()));
           if (added == true) ref.invalidate(dependantsProvider);
         },
         icon: const Icon(Icons.add),
@@ -64,7 +93,11 @@ class DependantsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(dependantsProvider),
         data: (items) {
           if (items.isEmpty) {
-            return EmptyView(icon: Icons.family_restroom, title: l.dependantsEmptyTitle, message: l.dependantsEmptyBody);
+            return EmptyView(
+              icon: Icons.family_restroom,
+              title: l.dependantsEmptyTitle,
+              message: l.dependantsEmptyBody,
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(AfyaSpacing.screen, AfyaSpacing.screen, AfyaSpacing.screen, 96),
@@ -100,6 +133,11 @@ class DependantsScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: l.depIdentityAction,
+                      icon: const Icon(Icons.visibility_outlined, color: AfyaColors.inkSoft),
+                      onPressed: () => _showIdentity(context, ref, d),
                     ),
                     IconButton(
                       tooltip: l.dependantRemoveTitle,
@@ -152,7 +190,9 @@ class _AddDependantScreenState extends ConsumerState<AddDependantScreen> {
     try {
       final dob = Fmt.apiDate(_birth!);
       final key = _keys.forRequest('${_name.text.trim()}|$dob|${_relationship.wire}');
-      await ref.read(accountRepositoryProvider).addDependant(
+      await ref
+          .read(accountRepositoryProvider)
+          .addDependant(
             legalName: _name.text.trim(),
             dateOfBirth: dob,
             relationship: _relationship,

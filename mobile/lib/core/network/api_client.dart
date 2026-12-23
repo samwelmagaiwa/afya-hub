@@ -66,6 +66,27 @@ class ApiClient {
     });
   }
 
+  /// Replaces a whole list (`PUT`), answered with the list now in force.
+  Future<List<T>> putList<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
+    final json = await _send('PUT', path, body: body);
+    return _decode(() {
+      if (json is! List) throw const FormatException('array expected');
+      return json.map((e) => parse(_asObject(e))).toList(growable: false);
+    });
+  }
+
+  /// Replaces one object (`PUT`), answered with the object now in force.
+  Future<T> putObject<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
+    final json = await _send('PUT', path, body: body);
+    return _decode(() => parse(_asObject(json)));
+  }
+
+  /// Changes only the fields sent (`PATCH`).
+  Future<T> patchObject<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
+    final json = await _send('PATCH', path, body: body);
+    return _decode(() => parse(_asObject(json)));
+  }
+
   /// For answers with no body (204).
   Future<void> postNoContent(String path, {Object? body}) async {
     await _send('POST', path, body: body);

@@ -58,6 +58,10 @@ tags:
     description: Paying for a priced appointment (the amount is the price stored on the appointment, never taken from the request), and the payment provider's signed callbacks. Only the account that booked may pay and read.
   - name: Payment operations
     description: Staff routes for refunds, disputes and the provider statement. A support agent asks for a refund, a different person who is a platform administrator decides it. Staff see ids, amounts and states only, never who paid.
+  - name: Payouts
+    description: A professional's own earnings, payout number and withdrawals. Money is available seven days after the visit was completed, a new payout number waits 48 hours before it is used, and every payout needs a support agent's review and a different administrator's approval. Only the caller's own rows are reachable.
+  - name: Payout operations
+    description: Staff routes for payouts. A support agent reviews a request, a different person who is a platform administrator approves it. Staff see ids, amounts, states, notes and a masked number, never a name or a full number.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -3304,6 +3308,390 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/payouts/balance:
+    get:
+      tags: [Payouts]
+      operationId: getPayoutBalance
+      summary: What can be withdrawn
+      description: |
+        The caller's own earnings in whole Tanzanian shillings, from the books: what the platform owes them from completed
+        visits, less refunds and what has already been paid or asked for. `availableAmount` is money for visits completed more
+        than `holdDays` (7) ago, with no open dispute, never below zero; `inHoldAmount` is younger than that;
+        `notCompletedAmount` is paid for visits that have not happened; `disputedAmount` is held by an open dispute;
+        `committedAmount` is in a payout that is open or paid. If a refund after a payout leaves more paid out than earned,
+        `shortfallAmount` shows how much and `availableAmount` stays at zero. Any professional can read this, including one
+        who is suspended. 60 reads a minute per user.
+      responses:
+        "200":
+          description: The balance.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutBalance"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payouts/account:
+    get:
+      tags: [Payouts]
+      operationId: getPayoutAccount
+      summary: The payout number
+      description: |
+        The caller's payout number, masked (`255*****678`), and a change that is waiting. A waiting change that is due is
+        applied first, unless a payout is open. The full number is never returned by any route. 60 reads a minute per user.
+      responses:
+        "200":
+          description: The destination; both numbers are null until one is set.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    put:
+      tags: [Payouts]
+      operationId: setPayoutAccount
+      summary: Set or change the payout number
+      description: |
+        Sets a Tanzanian mobile-money number (`+255712345678`, `255712345678` or `0712 345 678`; spaces and hyphens are
+        ignored). A new number, the first one too, becomes the active one only after 48 hours, and is shown as `pendingNumber`
+        meanwhile; sending another number replaces the waiting one and restarts the wait. The owner is told when a change is
+        requested, applied or cancelled, and may cancel it. A change is not applied while a payout is open. The number is
+        stored encrypted. A number that is already the caller's active number, or that anyone else uses or is waiting on,
+        is `422` with the same answer whoever has it. Needs a verified, current professional (`403` otherwise); `422` while payouts
+        are switched off. Audited, without the number. 10 writes a minute per user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetPayoutAccountRequest"
+            example:
+              phoneNumber: "0712 345 678"
+      responses:
+        "200":
+          description: The destination with the change waiting.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutAccount"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payouts/account/pending:
+    delete:
+      tags: [Payouts]
+      operationId: cancelPayoutAccountChange
+      summary: Cancel the waiting change
+      description: Drops the number that is waiting, if any. Safe to repeat. The owner is told. 10 writes a minute per user.
+      responses:
+        "200":
+          description: The destination without a waiting change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payouts:
+    post:
+      tags: [Payouts]
+      operationId: requestPayout
+      summary: Ask for a payout
+      description: |
+        Asks to withdraw `amount` whole shillings (at least 10,000 and at most 5,000,000) to the active payout number. It
+        must not be more than `availableAmount`; two requests racing for the same money cannot both succeed, and only one
+        payout can be open at a time (`422`). A professional with no active number cannot ask (`422`). The request says
+        nothing else: the number, the professional and the state are the platform's, and a body with another field is `400`.
+        Nothing is sent until a support agent has reviewed it and a different administrator has approved it. Needs a
+        verified, current professional (`403` otherwise). Audited.
+
+        `Idempotency-Key` is required: the same key and request returns the first payout, the same key with another amount is
+        `422`. 10 writes a minute per user.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8 to 64 letters, digits, `-` or `_`. Kept 24 hours, per caller.
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{8,64}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestPayoutRequest"
+            example:
+              amount: 50000
+      responses:
+        "201":
+          description: The payout, `REQUESTED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payout"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Payouts]
+      operationId: listMyPayouts
+      summary: The caller's payouts
+      description: The caller's own payouts, newest first, with the masked number each was sent to. At most 50 a page; 60 reads a minute per user.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Payout"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/payouts/{id}/cancel:
+    post:
+      tags: [Payouts]
+      operationId: cancelPayout
+      summary: Withdraw a payout request
+      description: |
+        Cancels the caller's own payout while it is `REQUESTED` or `REVIEWED`; the money is available again. Repeating it
+        returns the cancelled payout. Once approved it can no longer be cancelled (`422`). Someone else's payout is `404`.
+        Possible for a suspended professional. Audited. 10 writes a minute per user.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The payout, `CANCELLED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payout"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payouts:
+    get:
+      tags: [Payout operations]
+      operationId: listPayouts
+      summary: Payouts
+      description: |
+        Payouts of all professionals, newest first. `reviewedByMe` is true for the caller's own review, which means they cannot
+        approve it. Needs the `PAYMENT_OPS_VIEW` right. Every read is audited. At most 50 a page; 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/PayoutStatus"
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminPayout"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payouts/{id}:
+    get:
+      tags: [Payout operations]
+      operationId: getPayout
+      summary: One payout
+      description: Needs the `PAYMENT_OPS_VIEW` right. Audited. 60 reads a minute per user.
+      x-required-roles: [SUPPORT_AGENT, PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The payout.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPayout"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payouts/{id}/review:
+    post:
+      tags: [Payout operations]
+      operationId: reviewPayout
+      summary: Review a payout request
+      description: |
+        A support agent recommends the request (`REQUESTED` becomes `REVIEWED`) or rejects it (a `note` is then required).
+        Needs the `PAYOUT_REVIEW` right; the professional themself cannot review their own request (`403`, even if they hold
+        the right). The first review stands: reviewing a reviewed payout returns it unchanged. Nothing is sent to the provider
+        here. Audited. 30 writes a minute per user.
+      x-required-roles: [SUPPORT_AGENT]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutReviewRequest"
+            example:
+              decision: RECOMMEND
+      responses:
+        "200":
+          description: The payout after the review.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPayout"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/admin/payouts/{id}/decision:
+    post:
+      tags: [Payout operations]
+      operationId: decidePayout
+      summary: Approve or reject a reviewed payout
+      description: |
+        Needs the `PAYOUT_DECIDE` right, and the caller must be neither the reviewer nor the professional (`403`, even if they
+        hold both rights). Only a `REVIEWED` payout can be decided; any other state is returned unchanged. Approving checks the
+        balance again and that the payout number has not changed since the request (`422` otherwise: reject it), sends the
+        payout to the provider and returns it `SUBMITTED`; it is `SUCCEEDED` only after the provider's confirmed callback.
+        Rejecting needs a `note`. The first decision stands. `422` while payouts are switched off or there is no payment
+        provider. Audited. 30 writes a minute per user.
+      x-required-roles: [PLATFORM_ADMIN]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundDecisionRequest"
+            example:
+              decision: APPROVE
+      responses:
+        "200":
+          description: The payout after the decision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPayout"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
   /api/v1/admin/refunds:
     get:
       tags: [Payment operations]
@@ -3626,7 +4014,8 @@ paths:
 
         The body's `type` says what the callback is about: `PAYMENT` (the default, as before), `REFUND` (`merchantReference` is
         the refund's reference, `status` is `SUCCEEDED` or `FAILED`) or `DISPUTE` (`merchantReference` is the payment's,
-        `referenceId` is the provider's dispute id, `status` is `OPENED`, `WON` or `LOST`). A refund or dispute counts only after
+        `referenceId` is the provider's dispute id, `status` is `OPENED`, `WON` or `LOST`) or `PAYOUT` (`merchantReference` is the
+        payout's reference, `status` is `SUCCEEDED` or `FAILED`). A refund, dispute or payout counts only after
         the provider confirms it when asked; the amount and currency must match; a success is booked once however many times
         and in whatever order callbacks arrive.
       security: []
@@ -5136,6 +5525,189 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Dispute"
+    PayoutStatus:
+      type: string
+      enum: [REQUESTED, REVIEWED, APPROVED, SUBMITTED, SUCCEEDED, FAILED, REJECTED, CANCELLED]
+      description: |
+        `REQUESTED` waits for a support agent; `REVIEWED` for a different administrator; `APPROVED` and `SUBMITTED` are with
+        the provider; `SUCCEEDED` and `FAILED` are the provider's confirmed outcome; `REJECTED` and `CANCELLED` end it. Only
+        `REQUESTED`, `REVIEWED`, `APPROVED` and `SUBMITTED` count as open.
+    PayoutBalance:
+      type: object
+      required: [availableAmount, inHoldAmount, notCompletedAmount, disputedAmount, committedAmount, shortfallAmount, minimumAmount, maximumAmount, holdDays, destinationReady, payoutOpen, currency]
+      properties:
+        availableAmount:
+          type: integer
+          format: int64
+          minimum: 0
+        inHoldAmount:
+          type: integer
+          format: int64
+        notCompletedAmount:
+          type: integer
+          format: int64
+        disputedAmount:
+          type: integer
+          format: int64
+        committedAmount:
+          type: integer
+          format: int64
+        shortfallAmount:
+          type: integer
+          format: int64
+          minimum: 0
+        minimumAmount:
+          type: integer
+          format: int64
+        maximumAmount:
+          type: integer
+          format: int64
+        holdDays:
+          type: integer
+        destinationReady:
+          type: boolean
+          description: True when a payout number is active.
+        payoutOpen:
+          type: boolean
+          description: True when a payout is waiting or with the provider; only one can be open.
+        currency:
+          type: string
+          example: TZS
+    PayoutAccount:
+      type: object
+      required: [activeNumber, activeSince, pendingNumber, pendingEffectiveAt]
+      properties:
+        activeNumber:
+          type:
+            - string
+            - "null"
+          description: Masked, for example `255*****678`.
+          example: "255*****678"
+        activeSince:
+          type:
+            - string
+            - "null"
+          format: date-time
+        pendingNumber:
+          type:
+            - string
+            - "null"
+          description: A number that is waiting to become active, masked.
+        pendingEffectiveAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    SetPayoutAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [phoneNumber]
+      properties:
+        phoneNumber:
+          type: string
+          minLength: 9
+          maxLength: 20
+          description: A Tanzanian mobile number, `+255…`, `255…` or `0…`; spaces and hyphens are ignored.
+    RequestPayoutRequest:
+      type: object
+      additionalProperties: false
+      required: [amount]
+      properties:
+        amount:
+          type: number
+          minimum: 1
+          maximum: 10000000
+          description: Whole shillings, at least 10,000 and at most 5,000,000 (checked by the server). A fraction is refused.
+    Payout:
+      type: object
+      required: [id, amount, currency, status, destination, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: TZS
+        status:
+          $ref: "#/components/schemas/PayoutStatus"
+        destination:
+          type: string
+          description: The number the payout was asked to go to, masked.
+          example: "255*****678"
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AdminPayout:
+      type: object
+      required: [id, professionalId, amount, currency, status, destination, reviewedByMe, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        professionalId:
+          type: string
+          format: uuid
+          description: An opaque id. No name or contact is shown to staff.
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+          example: TZS
+        status:
+          $ref: "#/components/schemas/PayoutStatus"
+        destination:
+          type: string
+          description: Masked.
+        reviewNote:
+          type:
+            - string
+            - "null"
+        decisionNote:
+          type:
+            - string
+            - "null"
+        reviewedByMe:
+          type: boolean
+          description: True when the caller reviewed it; the caller cannot approve what they reviewed.
+        createdAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        decidedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        settledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    PayoutReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [RECOMMEND, REJECT]
+        note:
+          type: string
+          maxLength: 200
+          description: Required to reject. Plain text.
     Refund:
       type: object
       required: [id, paymentId, amount, currency, reason, source, status, requestedByMe, createdAt]
@@ -5259,7 +5831,7 @@ components:
           enum: [UNKNOWN_AT_PLATFORM, AMOUNT_MISMATCH, STATE_MISMATCH, MISSING_AT_PROVIDER]
         itemKind:
           type: string
-          enum: [CHARGE, REFUND, CHARGEBACK]
+          enum: [CHARGE, REFUND, CHARGEBACK, PAYOUT]
         providerReference:
           type: string
         paymentId:
@@ -5329,7 +5901,7 @@ components:
           pattern: "^[A-Za-z0-9_-]{8,64}$"
         type:
           type: string
-          enum: [PAYMENT, REFUND, DISPUTE]
+          enum: [PAYMENT, REFUND, DISPUTE, PAYOUT]
           default: PAYMENT
         referenceId:
           type: string
@@ -5341,7 +5913,7 @@ components:
         status:
           type: string
           enum: [SUCCEEDED, FAILED, OPENED, WON, LOST]
-          description: '`SUCCEEDED` or `FAILED` for `PAYMENT` and `REFUND`; `OPENED`, `WON` or `LOST` for `DISPUTE`.'
+          description: '`SUCCEEDED` or `FAILED` for `PAYMENT`, `REFUND` and `PAYOUT`; `OPENED`, `WON` or `LOST` for `DISPUTE`.'
         amount:
           type: integer
           format: int64
@@ -5624,10 +6196,11 @@ components:
           format: uuid
         kind:
           type: string
-          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER]
+          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER, PAYOUT_ACCOUNT_CHANGE_PENDING, PAYOUT_ACCOUNT_CHANGED, PAYOUT_ACCOUNT_CHANGE_CANCELLED, PAYOUT_SUCCEEDED, PAYOUT_FAILED, PAYOUT_REJECTED]
         subjectType:
           type: string
-          enum: [APPOINTMENT]
+          enum: [APPOINTMENT, PAYOUT, PAYOUT_ACCOUNT]
+          description: '`PAYOUT` for a payout; `PAYOUT_ACCOUNT` for the payout number (`subjectId` is then the professional).'
         subjectId:
           type: string
           format: uuid

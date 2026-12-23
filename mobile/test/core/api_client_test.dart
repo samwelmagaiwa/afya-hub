@@ -17,7 +17,7 @@ Future<ApiFailure> failureOf(Future<Object?> call) async {
 void main() {
   group('requests', () {
     test('sends the bearer token and accepts JSON', () async {
-      final backend = FakeBackend()..json('GET /api/v1/ping', {'ok': true});
+      final backend = FakeBackend(checkContract: false)..json('GET /api/v1/ping', {'ok': true});
       final api = backend.apiClient();
       final result = await api.getObject('/api/v1/ping', (j) => j['ok']);
       expect(result, true);
@@ -27,14 +27,14 @@ void main() {
     });
 
     test('refuses a path outside /api/v1/', () async {
-      final backend = FakeBackend();
+      final backend = FakeBackend(checkContract: false);
       final api = backend.apiClient();
       expect(() => api.getObject('/other', (j) => j), throwsArgumentError);
       expect(backend.requests, isEmpty);
     });
 
     test('sends the Idempotency-Key header when given, and not otherwise', () async {
-      final backend = FakeBackend()..json('POST /api/v1/things', {'id': '1'});
+      final backend = FakeBackend(checkContract: false)..json('POST /api/v1/things', {'id': '1'});
       final api = backend.apiClient();
       await api.postObject('/api/v1/things', (j) => j, body: {'a': 1}, idempotencyKey: 'abcdef12345');
       await api.postObject('/api/v1/things', (j) => j, body: {'a': 1});
@@ -43,13 +43,13 @@ void main() {
     });
 
     test('a public call carries no Authorization header', () async {
-      final backend = FakeBackend()..json('GET /api/v1/public/x', {'a': 1});
+      final backend = FakeBackend(checkContract: false)..json('GET /api/v1/public/x', {'a': 1});
       await backend.apiClient().getPublicObject('/api/v1/public/x', (j) => j);
       expect(backend.requests.single.headers.containsKey('Authorization'), isFalse);
     });
 
     test('empty query values are left out', () async {
-      final backend = FakeBackend()..json('GET /api/v1/list', <Object>[]);
+      final backend = FakeBackend(checkContract: false)..json('GET /api/v1/list', <Object>[]);
       await backend.apiClient().getList('/api/v1/list', (j) => j, query: {'a': null, 'b': '', 'c': 'x'});
       expect(backend.requests.single.url.queryParameters, {'c': 'x'});
     });
@@ -69,7 +69,7 @@ void main() {
     };
     cases.forEach((status, kind) {
       test('$status becomes $kind and carries no server text', () async {
-        final backend = FakeBackend()..on('GET /api/v1/x', (_) => problem(status));
+        final backend = FakeBackend(checkContract: false)..on('GET /api/v1/x', (_) => problem(status));
         final failure = await failureOf(backend.apiClient(tokens: FakeTokens(refreshed: 'again')).getObject('/api/v1/x', (j) => j));
         expect(failure.kind, kind);
         expect(failure.toString(), isNot(contains('SECRET')));
@@ -77,7 +77,7 @@ void main() {
     });
 
     test('429 keeps Retry-After, clamped to a sane range', () async {
-      final backend = FakeBackend()
+      final backend = FakeBackend(checkContract: false)
         ..on('GET /api/v1/a', (_) => problem(429, headers: {'retry-after': '30'}))
         ..on('GET /api/v1/b', (_) => problem(429, headers: {'retry-after': '999999'}))
         ..on('GET /api/v1/c', (_) => problem(429));
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('a 400 keeps the names of the invalid fields, not their values', () async {
-      final backend = FakeBackend()
+      final backend = FakeBackend(checkContract: false)
         ..on('POST /api/v1/x', (_) => jsonResponse({'status': 400, 'fields': ['legalName'], 'detail': 'bad Jane Doe'}, status: 400));
       final failure = await failureOf(backend.apiClient().postObject('/api/v1/x', (j) => j, body: {}));
       expect(failure.fields, ['legalName']);
@@ -96,19 +96,19 @@ void main() {
     });
 
     test('a body that is not JSON is an unexpected response', () async {
-      final backend = FakeBackend()..on('GET /api/v1/x', (_) => http.Response('<html>', 200));
+      final backend = FakeBackend(checkContract: false)..on('GET /api/v1/x', (_) => http.Response('<html>', 200));
       final failure = await failureOf(backend.apiClient().getObject('/api/v1/x', (j) => j));
       expect(failure.kind, FailureKind.unexpectedResponse);
     });
 
     test('a body of the wrong shape is an unexpected response', () async {
-      final backend = FakeBackend()..json('GET /api/v1/x', {'id': 5});
+      final backend = FakeBackend(checkContract: false)..json('GET /api/v1/x', {'id': 5});
       final failure = await failureOf(backend.apiClient().getObject('/api/v1/x', (j) => j['id'] as String));
       expect(failure.kind, FailureKind.unexpectedResponse);
     });
 
     test('an unconfigured build makes no request', () async {
-      final backend = FakeBackend();
+      final backend = FakeBackend(checkContract: false);
       final api = backend.apiClient(config: const AppConfig(apiBaseUrl: '', issuer: '', clientId: 'x', redirectUrl: 'a:/b', privacyNoticeVersion: ''));
       expect((await failureOf(api.getObject('/api/v1/x', (j) => j))).kind, FailureKind.notConfigured);
       expect(backend.requests, isEmpty);
@@ -123,7 +123,7 @@ void main() {
   group('expired token', () {
     test('one refresh and one retry, then the call succeeds', () async {
       var calls = 0;
-      final backend = FakeBackend()..on('GET /api/v1/x', (r) => ++calls == 1 ? problem(401) : jsonResponse({'ok': true}));
+      final backend = FakeBackend(checkContract: false)..on('GET /api/v1/x', (r) => ++calls == 1 ? problem(401) : jsonResponse({'ok': true}));
       final tokens = FakeTokens(token: 'old', refreshed: 'new');
       final result = await backend.apiClient(tokens: tokens).getObject('/api/v1/x', (j) => j['ok']);
       expect(result, true);
@@ -133,7 +133,7 @@ void main() {
     });
 
     test('a second 401 ends the session instead of looping', () async {
-      final backend = FakeBackend()..on('GET /api/v1/x', (_) => problem(401));
+      final backend = FakeBackend(checkContract: false)..on('GET /api/v1/x', (_) => problem(401));
       final tokens = FakeTokens(token: 'old', refreshed: 'newer');
       final failure = await failureOf(backend.apiClient(tokens: tokens).getObject('/api/v1/x', (j) => j));
       expect(failure.kind, FailureKind.unauthorized);
@@ -143,7 +143,7 @@ void main() {
 
     test('the same Idempotency-Key is used on the retry', () async {
       var calls = 0;
-      final backend = FakeBackend()..on('POST /api/v1/x', (r) => ++calls == 1 ? problem(401) : jsonResponse({'id': '1'}));
+      final backend = FakeBackend(checkContract: false)..on('POST /api/v1/x', (r) => ++calls == 1 ? problem(401) : jsonResponse({'id': '1'}));
       await backend.apiClient(tokens: FakeTokens(refreshed: 'new')).postObject('/api/v1/x', (j) => j, body: {}, idempotencyKey: 'key-12345678');
       expect(backend.requests.map((r) => r.headers['Idempotency-Key']), ['key-12345678', 'key-12345678']);
     });

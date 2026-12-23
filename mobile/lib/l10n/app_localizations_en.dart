@@ -2374,4 +2374,943 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitWeek => '1 week';
+
+  @override
+  String get homeFeaturedVirtual => 'Online doctor consultation';
+
+  @override
+  String get homeFeaturedVirtualText => 'Talk to a doctor by video or message';
+
+  @override
+  String get profileTabAbout => 'About';
+
+  @override
+  String get profileTabAvailability => 'Availability';
+
+  @override
+  String get providerOpenDaysHint =>
+      'Open days and times in the next 14 days. You choose a time when you book.';
+
+  @override
+  String get apptAwaitingPayment => 'Waiting for payment';
+
+  @override
+  String get apptInProgress => 'In progress';
+
+  @override
+  String get reasonPaymentNotMade => 'Payment was not made in time';
+
+  @override
+  String get notifProviderArrived => 'Your provider has arrived';
+
+  @override
+  String get notifPaymentRequired => 'Payment is needed';
+
+  @override
+  String get notifPaid => 'Payment received';
+
+  @override
+  String get payTitle => 'Payment';
+
+  @override
+  String get payCta => 'Pay now';
+
+  @override
+  String payDueBy(String time) {
+    return 'Pay before $time';
+  }
+
+  @override
+  String get payNeededNote => 'Payment is needed to confirm this appointment.';
+
+  @override
+  String get payPriceSection => 'Price';
+
+  @override
+  String get payService => 'Service';
+
+  @override
+  String get payTravel => 'Travel';
+
+  @override
+  String get payConsumables => 'Consumables';
+
+  @override
+  String get payFee => 'Platform fee';
+
+  @override
+  String get payTax => 'Tax';
+
+  @override
+  String get payTotal => 'Total';
+
+  @override
+  String get payInvoice => 'Record number';
+
+  @override
+  String get payRecordNote => 'This is a payment record, not a tax invoice.';
+
+  @override
+  String get payStatusInitiated => 'The payment is being started.';
+
+  @override
+  String get payStatusPending =>
+      'We are waiting for the payment provider to confirm. Complete the payment as the provider asks, then check the status here.';
+
+  @override
+  String get payStatusSucceeded => 'Payment received. Thank you.';
+
+  @override
+  String get payStatusFailed =>
+      'The payment did not go through. You can try again.';
+
+  @override
+  String get payStatusExpired =>
+      'The payment time ran out. You can start again.';
+
+  @override
+  String get payCheck => 'Check status';
+
+  @override
+  String get payNotAvailable =>
+      'Online payments are not switched on yet, or this appointment does not need payment now.';
+
+  @override
+  String get payFreeNote => 'There is no charge for this appointment.';
+
+  @override
+  String get payRefunds => 'Refunds';
+
+  @override
+  String get payRefundFull => 'Fully refunded.';
+
+  @override
+  String get payRefundPartial => 'Partly refunded.';
+
+  @override
+  String get payRefundRequired =>
+      'Money arrived that the appointment cannot use. It will be refunded.';
+
+  @override
+  String get payDisputed =>
+      'The payment provider has an open dispute on this payment.';
+
+  @override
+  String get refundRequested => 'Waiting for a decision';
+
+  @override
+  String get refundApproved => 'Approved';
+
+  @override
+  String get refundSubmitted => 'Sent to the payment provider';
+
+  @override
+  String get refundSucceeded => 'Refunded';
+
+  @override
+  String get refundFailed => 'Did not go through';
+
+  @override
+  String get refundRejected => 'Declined';
+
+  @override
+  String get refundReasonCancelled => 'The appointment was cancelled';
+
+  @override
+  String get refundReasonNotPayable => 'The appointment could not be paid for';
+
+  @override
+  String get refundReasonService => 'A problem with the service';
+
+  @override
+  String get refundReasonDuplicate => 'Duplicate payment';
+
+  @override
+  String get refundReasonGoodwill => 'Goodwill';
+
+  @override
+  String get refundReasonOther => 'Another reason';
+
+  @override
+  String get prescriptionsTitle => 'Prescriptions';
+
+  @override
+  String get prescriptionsEmptyTitle => 'No prescriptions yet';
+
+  @override
+  String get prescriptionsEmptyBody =>
+      'When a doctor prescribes after a visit, the prescription appears here.';
+
+  @override
+  String get prescStatusActive => 'Active';
+
+  @override
+  String get prescStatusCancelled => 'Cancelled';
+
+  @override
+  String get prescStatusExpired => 'Expired';
+
+  @override
+  String get prescDetailTitle => 'Prescription';
+
+  @override
+  String prescIssuedOn(String date) {
+    return 'Issued $date';
+  }
+
+  @override
+  String prescValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String prescBy(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String prescMedicineCount(String count) {
+    return 'Medicines: $count';
+  }
+
+  @override
+  String get prescRoute => 'Route';
+
+  @override
+  String get prescDose => 'Dose';
+
+  @override
+  String get prescFrequency => 'How often';
+
+  @override
+  String get prescDuration => 'Duration';
+
+  @override
+  String prescDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get prescQuantity => 'Quantity';
+
+  @override
+  String get prescInstructions => 'Instructions';
+
+  @override
+  String get prescPatientRef => 'Patient reference';
+
+  @override
+  String get prescSignedNote =>
+      'Signed by the prescriber and cannot be changed.';
+
+  @override
+  String prescCancelledOn(String date) {
+    return 'Cancelled $date';
+  }
+
+  @override
+  String get prescReasonEnteredInError => 'Entered in error';
+
+  @override
+  String get prescReasonClinicalChange => 'Clinical change';
+
+  @override
+  String get prescReasonPatientRequest => 'Patient request';
+
+  @override
+  String get prescReasonReplaced => 'Replaced by a new one';
+
+  @override
+  String get routeOral => 'Oral';
+
+  @override
+  String get routeTopical => 'Topical';
+
+  @override
+  String get routeInhaled => 'Inhaled';
+
+  @override
+  String get routeOphthalmic => 'Eye';
+
+  @override
+  String get routeOtic => 'Ear';
+
+  @override
+  String get routeNasal => 'Nasal';
+
+  @override
+  String get routeRectal => 'Rectal';
+
+  @override
+  String get routeVaginal => 'Vaginal';
+
+  @override
+  String get routeSublingual => 'Under the tongue';
+
+  @override
+  String get routeInjection => 'Injection';
+
+  @override
+  String get routeOther => 'Other';
+
+  @override
+  String get prescribeAction => 'Prescribe';
+
+  @override
+  String get prescribeTitle => 'New prescription';
+
+  @override
+  String prescribeMedicineHeading(String n) {
+    return 'Medicine $n';
+  }
+
+  @override
+  String get prescribeAddMedicine => 'Add a medicine';
+
+  @override
+  String get prescribeRemoveMedicine => 'Remove this medicine';
+
+  @override
+  String get prescribeMedicine => 'Medicine';
+
+  @override
+  String get prescribeStrength => 'Strength (optional, e.g. 500 mg)';
+
+  @override
+  String get prescribeForm => 'Form (optional, e.g. capsule)';
+
+  @override
+  String get prescribeDose => 'Dose (e.g. 1 capsule)';
+
+  @override
+  String get prescribeFrequency => 'How often (e.g. three times a day)';
+
+  @override
+  String get prescribeDurationDays => 'Days of use (1 to 90)';
+
+  @override
+  String get prescribeQuantity => 'Quantity (1 to 1000)';
+
+  @override
+  String get prescribeQuantityUnit => 'Unit (e.g. capsules)';
+
+  @override
+  String get prescribeInstructions => 'Instructions (optional)';
+
+  @override
+  String get prescribeValidFor => 'Valid for days (1 to 90)';
+
+  @override
+  String get prescribeAttest =>
+      'I confirm that no controlled medicine is in this prescription.';
+
+  @override
+  String get prescribeSubmit => 'Sign and send';
+
+  @override
+  String get prescribeRequired => 'This field is required';
+
+  @override
+  String get prescribeNumber => 'Enter a number in the allowed range';
+
+  @override
+  String get prescribeText => 'Plain text only, without characters like < or >';
+
+  @override
+  String get prescribeDuplicate => 'A medicine can appear only once';
+
+  @override
+  String get prescribeAttestRequired => 'Confirm before sending';
+
+  @override
+  String get prescribeRule =>
+      'The prescription was not accepted. The consultation must be in progress, you must be responsible for it, and the limit must not be reached.';
+
+  @override
+  String get prescribeDone => 'The prescription was signed and sent';
+
+  @override
+  String get prescribeRulesNote =>
+      'Once sent it cannot be changed, only cancelled by you.';
+
+  @override
+  String get prescCancelAction => 'Cancel prescription';
+
+  @override
+  String get prescCancelTitle => 'Cancel this prescription?';
+
+  @override
+  String get prescCancelBody =>
+      'The patient will no longer be able to use it. This cannot be undone. Choose a reason:';
+
+  @override
+  String get prescCancelRule =>
+      'This prescription cannot be cancelled now (it is not yours, or it is no longer active).';
+
+  @override
+  String get depIdentityAction => 'View name and date of birth';
+
+  @override
+  String get depIdentityTitle => 'Dependant\'s details';
+
+  @override
+  String get arrivalAction => 'I have arrived';
+
+  @override
+  String get arrivalNotNow =>
+      'Arrival can be recorded from 60 minutes before the visit until 60 minutes after it ends, for a confirmed home visit.';
+
+  @override
+  String get arrivalDone => 'Arrival recorded. The patient has been told.';
+
+  @override
+  String get payExpires => 'Expires';
+
+  @override
+  String get fmDetailsSection => 'Facility details';
+
+  @override
+  String get fmLegalName => 'Legal name';
+
+  @override
+  String get fmTradingName => 'Trading name';
+
+  @override
+  String get fmHfr => 'HFR number';
+
+  @override
+  String get fmAddress => 'Address';
+
+  @override
+  String get fmJurisdiction => 'Jurisdiction';
+
+  @override
+  String get fmYourRole => 'Your role';
+
+  @override
+  String get fmRoleOwner => 'Owner';
+
+  @override
+  String get fmRoleAdmin => 'Administrator';
+
+  @override
+  String get fmRoleStaff => 'Staff';
+
+  @override
+  String get fmOperational =>
+      'The facility is operating and can take bookings.';
+
+  @override
+  String get fmNotOperational =>
+      'The facility cannot take bookings yet: it must be verified and have a verified licence that has not expired.';
+
+  @override
+  String get fmHoursSection => 'Opening hours';
+
+  @override
+  String get fmHoursNone => 'Opening hours are not set.';
+
+  @override
+  String get fmClosed => 'Closed';
+
+  @override
+  String get fmEdit => 'Edit';
+
+  @override
+  String get fmEditTitle => 'Edit facility';
+
+  @override
+  String get fmEditHint =>
+      'Trading name and opening hours. Every change is kept in the history.';
+
+  @override
+  String get fmOpens => 'Opens';
+
+  @override
+  String get fmCloses => 'Closes';
+
+  @override
+  String get fmHoursOrder => 'Closing time must be after opening time.';
+
+  @override
+  String get fmSaved => 'Changes saved.';
+
+  @override
+  String get fmRule =>
+      'The facility cannot take this change now (a rejected facility cannot be changed).';
+
+  @override
+  String get fmLicencesSection => 'Licences';
+
+  @override
+  String get fmLicenceNone => 'No licences.';
+
+  @override
+  String fmLicenceValidTo(String date) {
+    return 'Valid to $date';
+  }
+
+  @override
+  String get fmLicenceSubmitted => 'Awaiting review';
+
+  @override
+  String get fmLicenceVerified => 'Verified';
+
+  @override
+  String get fmLicenceRejected => 'Rejected';
+
+  @override
+  String get fmLicenceExpired => 'Expired';
+
+  @override
+  String get fmLicenceAdd => 'Add a licence';
+
+  @override
+  String get fmLicenceIntro =>
+      'An officer reviews the licence before it counts. The limit is 10 licences.';
+
+  @override
+  String get fmLicenceAuthority => 'Issuing authority';
+
+  @override
+  String get fmLicenceType => 'Licence type';
+
+  @override
+  String get fmLicenceNumber => 'Licence number';
+
+  @override
+  String get fmLicenceEnd => 'Valid until';
+
+  @override
+  String get fmLicenceDone => 'The licence was sent for review.';
+
+  @override
+  String get fmLicenceConflict =>
+      'This licence already exists or the limit was reached.';
+
+  @override
+  String get fmManageSection => 'Manage';
+
+  @override
+  String get fmServicesTitle => 'Services';
+
+  @override
+  String get fmServicesHint => 'What the facility says it offers';
+
+  @override
+  String get fmServicesIntro =>
+      'This is the facility\'s own claim. A service must fit the type of facility.';
+
+  @override
+  String get fmServicesSave => 'Save services';
+
+  @override
+  String get fmServicesRule =>
+      'The server refused: the service does not fit this type of facility, or the delivery way is not allowed.';
+
+  @override
+  String get fmServicesNone => 'No services listed.';
+
+  @override
+  String get fmBranchesTitle => 'Branches';
+
+  @override
+  String get fmBranchesHint => 'The facility\'s branches';
+
+  @override
+  String get fmBranchesEmpty => 'No branches';
+
+  @override
+  String get fmBranchActive => 'Active';
+
+  @override
+  String get fmBranchClosed => 'Closed';
+
+  @override
+  String get fmBranchAdd => 'Add a branch';
+
+  @override
+  String get fmBranchName => 'Branch name';
+
+  @override
+  String get fmBranchAddress => 'Branch address';
+
+  @override
+  String get fmBranchLatitude => 'Latitude';
+
+  @override
+  String get fmBranchLongitude => 'Longitude';
+
+  @override
+  String get fmBranchPlace => 'The location must be inside Tanzania.';
+
+  @override
+  String get fmBranchDone => 'The branch was added.';
+
+  @override
+  String get fmBranchConflict =>
+      'A branch with this name exists, or the limit of 50 branches was reached.';
+
+  @override
+  String get fmBranchCloseTitle => 'Close this branch?';
+
+  @override
+  String get fmBranchCloseBody =>
+      'A branch is closed, never deleted. This cannot be undone.';
+
+  @override
+  String get fmBranchCloseYes => 'Close branch';
+
+  @override
+  String get fmStaffTitle => 'Staff requests';
+
+  @override
+  String get fmStaffHint => 'Professionals asking to work here';
+
+  @override
+  String get fmStaffEmptyTitle => 'No requests waiting';
+
+  @override
+  String get fmStaffEmptyBody =>
+      'When a professional asks to work here, the request appears here.';
+
+  @override
+  String fmStaffRequested(String date) {
+    return 'Asked $date';
+  }
+
+  @override
+  String fmStaffSince(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String fmStaffSinceUntil(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get fmStaffApprove => 'Approve';
+
+  @override
+  String get fmStaffReject => 'Reject';
+
+  @override
+  String get fmStaffRejectTitle => 'Reject this request?';
+
+  @override
+  String get fmStaffRejectBody =>
+      'The professional will not be able to work here.';
+
+  @override
+  String get fmStaffOwn => 'You cannot approve your own request.';
+
+  @override
+  String get fmStaffConflict =>
+      'This request was already decided, or the facility is not verified yet.';
+
+  @override
+  String get fmArrPending => 'Waiting';
+
+  @override
+  String get fmArrApproved => 'Approved';
+
+  @override
+  String get fmArrRejected => 'Rejected';
+
+  @override
+  String get fmArrEnded => 'Ended';
+
+  @override
+  String get fmWorkEmployee => 'Employee';
+
+  @override
+  String get fmWorkContractor => 'Contractor';
+
+  @override
+  String get fmWorkVisiting => 'Visiting';
+
+  @override
+  String get fmWorkLocum => 'Locum';
+
+  @override
+  String get fmHistoryTitle => 'Change history';
+
+  @override
+  String get fmHistoryHint => 'What changed and when';
+
+  @override
+  String get fmHistoryEmpty => 'No changes yet';
+
+  @override
+  String get fmFieldAddress => 'Address';
+
+  @override
+  String get fmFieldLocation => 'Location';
+
+  @override
+  String get fmFieldTradingName => 'Trading name';
+
+  @override
+  String get fmFieldHours => 'Opening hours';
+
+  @override
+  String get fmFieldLicenceAdded => 'Licence added';
+
+  @override
+  String get fmFieldBranchAdded => 'Branch added';
+
+  @override
+  String get fmFieldBranchClosed => 'Branch closed';
+
+  @override
+  String get fmFacilityNotFound => 'The facility was not found.';
+
+  @override
+  String get fmJoinTitle => 'Work at a facility';
+
+  @override
+  String get fmJoinHint => 'Find a verified facility and send a request';
+
+  @override
+  String get fmJoinSearch => 'Facility name (3 or more letters)';
+
+  @override
+  String get fmJoinSearchAction => 'Search';
+
+  @override
+  String get fmJoinShort => 'Type at least 3 letters.';
+
+  @override
+  String get fmJoinNone => 'No verified facility matches.';
+
+  @override
+  String get fmJoinFormTitle => 'Request to work here';
+
+  @override
+  String get fmJoinRole => 'Your role there (e.g. Nurse)';
+
+  @override
+  String get fmJoinDepartment => 'Department (optional)';
+
+  @override
+  String get fmJoinStart => 'Start date';
+
+  @override
+  String get fmJoinArrangement => 'Work arrangement';
+
+  @override
+  String get fmJoinCurrent => 'I still work here';
+
+  @override
+  String get fmJoinEnd => 'End date';
+
+  @override
+  String get fmJoinSubmit => 'Send request';
+
+  @override
+  String get fmJoinDone =>
+      'Request sent. A facility administrator will decide.';
+
+  @override
+  String get fmJoinConflict =>
+      'You already have an open or approved request at this facility.';
+
+  @override
+  String get fmJoinRule =>
+      'The request is not accepted: check the dates and that you have a professional application.';
+
+  @override
+  String get fmJoinNotFound => 'This facility does not take requests.';
+
+  @override
+  String get poTitle => 'Earnings and payouts';
+
+  @override
+  String get poHint => 'Balance, payout number and withdrawals';
+
+  @override
+  String get poAvailable => 'Available to withdraw';
+
+  @override
+  String poAvailableNote(String days) {
+    return 'From visits completed more than $days days ago, with no open dispute.';
+  }
+
+  @override
+  String poInHold(String days) {
+    return 'Waiting period of $days days after the visit';
+  }
+
+  @override
+  String get poNotCompleted => 'Paid, visit not done yet';
+
+  @override
+  String get poDisputed => 'Held by a dispute';
+
+  @override
+  String get poCommitted => 'In a payout request';
+
+  @override
+  String poShortfall(String amount) {
+    return 'Refunds after earlier payouts left $amount paid out above what you earned. It comes off your next earnings.';
+  }
+
+  @override
+  String get poNumberTitle => 'Payout number';
+
+  @override
+  String get poNumberNone => 'No payout number yet.';
+
+  @override
+  String poNumberActive(String number) {
+    return 'Active: $number';
+  }
+
+  @override
+  String poNumberPending(String number, String time) {
+    return 'Waiting: $number, active from $time';
+  }
+
+  @override
+  String get poNumberSet => 'Set payout number';
+
+  @override
+  String get poNumberChange => 'Change number';
+
+  @override
+  String get poNumberCancelChange => 'Cancel this change';
+
+  @override
+  String get poNumberCancelled => 'The waiting change was cancelled.';
+
+  @override
+  String get poNumberFieldLabel => 'Mobile-money number';
+
+  @override
+  String get poNumberFieldHint => '0712 345 678';
+
+  @override
+  String get poNumberInvalid =>
+      'Enter a Tanzanian mobile number, for example 0712 345 678.';
+
+  @override
+  String get poNumberWarn =>
+      'The number becomes active after a waiting period of about 48 hours, and you can cancel it until then. You will be told when it changes. Use your own number.';
+
+  @override
+  String get poNumberConfirmTitle => 'Use this number?';
+
+  @override
+  String poNumberConfirmBody(String number) {
+    return '$number\n\nCheck every digit. Money is sent to this number once it is active.';
+  }
+
+  @override
+  String get poNumberConfirmYes => 'Yes, save it';
+
+  @override
+  String poNumberSaved(String time) {
+    return 'Saved. The number will be active from $time.';
+  }
+
+  @override
+  String get poNumberRefused =>
+      'This number cannot be used. Try another number that is yours.';
+
+  @override
+  String get poAsk => 'Ask for a payout';
+
+  @override
+  String get poAskOpen =>
+      'A payout request is already open. You can ask again when it is finished.';
+
+  @override
+  String get poAskNeedNumber =>
+      'Set a payout number first. It becomes active after the waiting period.';
+
+  @override
+  String poAskTooLow(String min) {
+    return 'You can ask for a payout once at least $min is available.';
+  }
+
+  @override
+  String get poAmountLabel => 'Amount (TSh)';
+
+  @override
+  String poAmountHelp(String min, String max) {
+    return 'Between $min and $max. Whole shillings only.';
+  }
+
+  @override
+  String poAmountInvalid(String min, String max) {
+    return 'Enter a whole amount between $min and $max.';
+  }
+
+  @override
+  String poAmountTooMuch(String max) {
+    return 'You can ask for up to $max now.';
+  }
+
+  @override
+  String get poAskConfirmTitle => 'Send this request?';
+
+  @override
+  String poAskConfirmBody(String amount, String number) {
+    return 'Amount: $amount\nTo: $number\n\nTwo members of staff must approve it before any money is sent. You can withdraw the request until it is approved.';
+  }
+
+  @override
+  String get poAskSend => 'Send request';
+
+  @override
+  String get poAskSent => 'Request sent. Staff will review it.';
+
+  @override
+  String get poRuleNow =>
+      'This cannot be done now. Check your balance, your payout number and any open request.';
+
+  @override
+  String get poHistory => 'Your payout requests';
+
+  @override
+  String get poHistoryEmpty => 'No payout requests yet.';
+
+  @override
+  String get poWithdraw => 'Withdraw request';
+
+  @override
+  String get poWithdrawn => 'Request withdrawn.';
+
+  @override
+  String poPaidOn(String time) {
+    return 'Paid $time';
+  }
+
+  @override
+  String get poStatusRequested => 'Waiting for review';
+
+  @override
+  String get poStatusReviewed => 'Reviewed, waiting for approval';
+
+  @override
+  String get poStatusApproved => 'Approved, being sent';
+
+  @override
+  String get poStatusSubmitted => 'Sent to the payment provider';
+
+  @override
+  String get poStatusSucceeded => 'Paid';
+
+  @override
+  String get poStatusFailed => 'Failed, the money stays with you';
+
+  @override
+  String get poStatusRejected => 'Rejected';
+
+  @override
+  String get poStatusCancelled => 'Withdrawn';
+
+  @override
+  String get poStatusUnknown => 'In progress';
 }

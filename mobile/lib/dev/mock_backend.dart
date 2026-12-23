@@ -37,6 +37,7 @@ class MockBackend {
 
   /// Set by registering inside the mock, so a new account becomes a patient or an applicant in the same session.
   var _registeredPatient = false;
+  var _patientLanguage = 'sw';
   var _applied = false;
 
   bool get _isPatient => role == MockRole.patient || role == MockRole.both || _registeredPatient;
@@ -55,8 +56,15 @@ class MockBackend {
   final _encounters = <Map<String, Object?>>[];
   final _records = <String, List<Map<String, Object?>>>{};
   final _procedures = <String, List<Map<String, Object?>>>{};
+  final _prescriptions = <Map<String, Object?>>[];
+  final _payments = <String, Map<String, Object?>>{};
+  final _paymentReads = <String, int>{};
   final _slots = <String, Map<String, Object?>>{};
   final _published = <Map<String, Object?>>[];
+  final _payouts = <Map<String, Object?>>[];
+  final String _payoutNumber = '255*****678';
+  String? _pendingPayoutNumber;
+  DateTime? _pendingPayoutAt;
   var _next = 100;
 
   late final http.Client client = MockClient((request) async {
@@ -78,6 +86,16 @@ class MockBackend {
   static DateTime _in(Duration d) => DateTime.now().toUtc().add(d);
 
   String _id(String prefix) => '$prefix${_next++}';
+
+  static bool _payoutOpen(Map<String, Object?> p) =>
+      const {'REQUESTED', 'REVIEWED', 'APPROVED', 'SUBMITTED'}.contains(p['status']);
+
+  Map<String, Object?> _payoutAccountJson() => {
+    'activeNumber': _payoutNumber,
+    'activeSince': _iso(_ago(const Duration(days: 30))),
+    'pendingNumber': _pendingPayoutNumber,
+    'pendingEffectiveAt': _pendingPayoutAt == null ? null : _iso(_pendingPayoutAt!),
+  };
 
   static Map<String, Object?> _decode(String text) {
     final value = jsonDecode(text);
@@ -115,7 +133,53 @@ class MockBackend {
     'subject': {'publicId': subject ?? _patientId},
   };
 
+  static const _price = {
+    'serviceAmount': 25000,
+    'travelAmount': 0,
+    'consumablesAmount': 0,
+    'platformFeeAmount': 2500,
+    'taxAmount': 0,
+    'totalAmount': 27500,
+    'currency': 'TZS',
+  };
+
+  Map<String, Object?> _prescription(String id, String encounterId, {String status = 'ACTIVE'}) => {
+    'id': id,
+    'encounterId': encounterId,
+    'status': status,
+    'issuedAt': _iso(_ago(const Duration(days: 10))),
+    'expiresAt': _iso(_in(const Duration(days: 20))),
+    'prescriberName': _providerName,
+    'professionCode': 'MEDICAL_PRACTITIONER',
+    'patientReference': _patientId,
+    'items': [
+      {
+        'medicine': 'Amoxicillin',
+        'strength': '500 mg',
+        'form': 'capsule',
+        'route': 'ORAL',
+        'dose': '1 capsule',
+        'frequency': 'three times a day',
+        'durationDays': 7,
+        'quantity': 21,
+        'quantityUnit': 'capsules',
+        'instructions': 'Take after food.',
+      },
+      {
+        'medicine': 'Paracetamol',
+        'strength': '500 mg',
+        'route': 'ORAL',
+        'dose': '2 tablets',
+        'frequency': 'when in pain, at most four times a day',
+        'durationDays': 3,
+        'quantity': 12,
+        'quantityUnit': 'tablets',
+      },
+    ],
+  };
+
   void _seed() {
+    _prescriptions.add(_prescription('rx1', 'e1'));
     _appointments.addAll([
       _appointment('a1', 'CONFIRMED', _in(const Duration(days: 1, hours: 2))),
       _appointment('a3', 'PENDING_PROVIDER', _in(const Duration(days: 4)), subject: 'PTZ-5R9D4-LM2X7'),
@@ -126,6 +190,9 @@ class MockBackend {
         family: 'NURSING',
         subject: 'PTZ-2C6F8-HK3Q9',
       ),
+      _appointment('a6', 'AWAITING_PAYMENT', _in(const Duration(days: 3)))
+        ..['price'] = _price
+        ..['paymentDueAt'] = _iso(_in(const Duration(hours: 20))),
       _appointment('a2', 'CANCELLED', _ago(const Duration(days: 3)), reason: 'PATIENT_REQUEST'),
       _appointment('a4', 'COMPLETED', _ago(const Duration(days: 10))),
     ]);
@@ -223,6 +290,21 @@ class MockBackend {
     'status': 'VERIFIED',
     'operational': true,
     'myRole': 'OWNER',
+    'hfrIdentifier': 'HFR-104233',
+    'licences': [
+      {
+        'id': 'lic-1',
+        'authority': 'Ministry of Health',
+        'licenceType': 'Clinic licence',
+        'licenceNumber': 'L-55120',
+        'validTo': '2030-06-30',
+        'status': 'VERIFIED',
+        'valid': true,
+      },
+    ],
+    'operatingHours': [
+      for (var d = 1; d <= 5; d++) {'weekday': d, 'opens': '08:00:00', 'closes': '17:00:00'},
+    ],
   };
 
   Map<String, Object?> _slot(int day, int hour) {
@@ -259,14 +341,11 @@ class MockBackend {
           'roles': [if (_isPatient) 'PATIENT', if (_isProfessional) 'PROFESSIONAL'],
         };
       case 'GET /api/v1/patients/me':
-        return _isPatient ? {'patientId': _patientId, 'preferredLanguage': 'sw', 'status': 'ACTIVE'} : null;
+        return _isPatient ? {'patientId': _patientId, 'preferredLanguage': _patientLanguage, 'status': 'ACTIVE'} : null;
       case 'POST /api/v1/patients/me':
         _registeredPatient = true;
-        return _Created({
-          'patientId': _patientId,
-          'preferredLanguage': body['preferredLanguage'] ?? 'sw',
-          'status': 'ACTIVE',
-        });
+        _patientLanguage = body['preferredLanguage'] == 'en' ? 'en' : 'sw';
+        return _Created({'patientId': _patientId, 'preferredLanguage': _patientLanguage, 'status': 'ACTIVE'});
       case 'GET /api/v1/patients/me/identity':
         return {'legalName': 'Neema Joseph Kileo', 'dateOfBirth': '1991-03-14', 'phone': '+255712000111'};
       case 'GET /api/v1/professionals/me':
@@ -276,10 +355,69 @@ class MockBackend {
       case 'POST /api/v1/professionals/submissions':
         _applied = true;
         return _Created({..._verified, 'status': 'SUBMITTED', 'bookable': false, 'statusLabel': 'Submitted'});
+      case 'GET /api/v1/facilities/search':
+        return [
+          {
+            'id': 'fac-1',
+            'displayName': _facilityName,
+            'facilityType': 'CLINIC',
+            'jurisdiction': 'TZ-MAINLAND',
+            'addressText': _facilityAddress,
+          },
+        ];
       case 'GET /api/v1/facilities/mine':
         return role == MockRole.professional || role == MockRole.both ? [_facility] : <Object>[];
       case 'POST /api/v1/facilities':
         return {..._facility, 'id': _id('fac-'), 'status': 'SUBMITTED', 'operational': false};
+      case 'GET /api/v1/payouts/balance':
+        if (!_isProfessional) return null;
+        final committed = _payouts.where(_payoutOpen).fold<int>(0, (sum, p) => sum + (p['amount']! as int));
+        return {
+          'availableAmount': 185000 - committed,
+          'inHoldAmount': 60000,
+          'notCompletedAmount': 25000,
+          'disputedAmount': 0,
+          'committedAmount': committed,
+          'shortfallAmount': 0,
+          'minimumAmount': 10000,
+          'maximumAmount': 5000000,
+          'holdDays': 7,
+          'destinationReady': true,
+          'payoutOpen': _payouts.any(_payoutOpen),
+          'currency': 'TZS',
+        };
+      case 'GET /api/v1/payouts/account':
+        return _isProfessional ? _payoutAccountJson() : null;
+      case 'PUT /api/v1/payouts/account':
+        if (!_isProfessional) return null;
+        final digits = '${body['phoneNumber'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '');
+        if (digits.length < 9) return const _RuleViolation();
+        _pendingPayoutNumber = '255*****${digits.substring(digits.length - 3)}';
+        _pendingPayoutAt = _in(const Duration(hours: 48));
+        return _payoutAccountJson();
+      case 'DELETE /api/v1/payouts/account/pending':
+        _pendingPayoutNumber = null;
+        _pendingPayoutAt = null;
+        return _payoutAccountJson();
+      case 'POST /api/v1/payouts':
+        if (!_isProfessional) return null;
+        final amount = body['amount'];
+        if (amount is! int || amount < 10000 || amount > 185000 || _payouts.any(_payoutOpen)) {
+          return const _RuleViolation();
+        }
+        final payout = {
+          'id': _id('po-'),
+          'amount': amount,
+          'currency': 'TZS',
+          'status': 'REQUESTED',
+          'destination': _payoutNumber,
+          'createdAt': _iso(DateTime.now()),
+          'settledAt': null,
+        };
+        _payouts.insert(0, payout);
+        return _Created(payout);
+      case 'GET /api/v1/payouts':
+        return _isProfessional ? {'items': _payouts} : null;
       case 'GET /api/v1/notifications':
         return {'unread': _notifications.where((n) => n['read'] == false).length, 'items': _notifications};
       case 'POST /api/v1/notifications/read-all':
@@ -293,6 +431,10 @@ class MockBackend {
         return _book(body);
       case 'GET /api/v1/professionals/me/appointments':
         return _isProfessional ? _assigned(query['status']) : null;
+      case 'GET /api/v1/patients/me/prescriptions':
+        return _isPatient ? _prescriptions : null;
+      case 'POST /api/v1/payments/intents':
+        return _openPayment(body);
       case 'GET /api/v1/patients/me/dependants':
         return _dependants;
       case 'POST /api/v1/patients/me/dependants':
@@ -352,6 +494,12 @@ class MockBackend {
     switch ('$method $area $action') {
       case 'GET appointments ':
         return _find(_appointments, id);
+      case 'POST payouts cancel':
+        final payout = _find(_payouts, id);
+        if (payout == null) return null;
+        if (payout['status'] != 'REQUESTED' && payout['status'] != 'REVIEWED') return const _RuleViolation();
+        payout['status'] = 'CANCELLED';
+        return payout;
       case 'POST appointments cancel':
         return _setStatus(
           id,
@@ -378,6 +526,90 @@ class MockBackend {
         return const _NoContent();
       case 'DELETE dependants ':
         return null;
+      case 'GET patients dependants/d1/identity':
+        return {'legalName': 'Neema Joseph', 'dateOfBirth': '2019-04-02'};
+      case 'GET facilities ':
+        return id == 'fac-1' ? _facility : null;
+      case 'GET facilities services':
+        return [
+          {
+            'family': 'CONSULTATION',
+            'modes': ['FACILITY', 'TELE_CONSULT'],
+          },
+          {
+            'family': 'NURSING',
+            'modes': ['FACILITY', 'HOME_VISIT'],
+          },
+        ];
+      case 'PUT facilities services':
+        return body['services'];
+      case 'GET facilities branches':
+        return [
+          {
+            'id': 'br-1',
+            'name': 'Mikocheni Main',
+            'addressText': _facilityAddress,
+            'latitude': -6.77,
+            'longitude': 39.25,
+            'status': 'ACTIVE',
+          },
+        ];
+      case 'GET facilities affiliations':
+        return [
+          {
+            'id': 'af-1',
+            'roleAtFacility': 'Nurse',
+            'department': 'Maternity',
+            'status': 'PENDING',
+            'requestedAt': _iso(_ago(const Duration(hours: 5))),
+            'startDate': '2025-03-01',
+            'workArrangement': 'EMPLOYEE',
+            'current': true,
+          },
+        ];
+      case 'POST facilities affiliations':
+        return _Created({
+          'id': _id('af-'),
+          'roleAtFacility': body['roleAtFacility'],
+          'department': body['department'],
+          'status': 'PENDING',
+          'requestedAt': _iso(DateTime.now()),
+          'startDate': body['startDate'],
+          'workArrangement': body['workArrangement'],
+          'current': body['current'],
+        });
+      case 'POST facilities affiliations/af-1/decision':
+        return {
+          'id': 'af-1',
+          'roleAtFacility': 'Nurse',
+          'status': body['decision'] == 'APPROVE' ? 'APPROVED' : 'REJECTED',
+          'requestedAt': _iso(_ago(const Duration(hours: 5))),
+          'startDate': '2025-03-01',
+          'workArrangement': 'EMPLOYEE',
+          'current': true,
+        };
+      case 'GET facilities changes':
+        return [
+          {
+            'changedBy': 'u-1',
+            'changedAt': _iso(_ago(const Duration(days: 2))),
+            'field': 'TRADING_NAME',
+            'oldValue': 'Mikocheni Clinic Ltd',
+            'newValue': _facilityName,
+          },
+        ];
+      case 'GET payments ':
+        return _readPayment(id);
+      case 'GET prescriptions ':
+        return _find(_prescriptions, id);
+      case 'POST prescriptions cancellation':
+        return _cancelPrescription(id, body);
+      case 'GET encounters prescriptions':
+        return {'items': _prescriptions.where((p) => p['encounterId'] == id).toList()};
+      case 'POST encounters prescriptions':
+        return _issuePrescription(id, body);
+      case 'POST appointments arrival':
+        return _find(_appointments, id);
       case 'GET encounters ':
         return _find(_encounters, id);
       case 'GET encounters records':
@@ -613,6 +845,64 @@ class MockBackend {
     };
     list.add(created);
     return _Created(created);
+  }
+
+  Object? _openPayment(Map<String, Object?> body) {
+    final a = _find(_appointments, '${body['appointmentId']}');
+    if (a == null || body.length != 1) return null;
+    if (a['status'] != 'AWAITING_PAYMENT') return const _RuleViolation();
+    final id = _id('pay');
+    final payment = {
+      'id': id,
+      'appointmentId': a['id'],
+      'status': 'PENDING',
+      'invoiceNumber': 'INV-2026-${_next.toString().padLeft(6, '0')}',
+      'amounts': a['price'],
+      'provider': 'MOBILE_MONEY',
+      'expiresAt': _iso(_in(const Duration(minutes: 30))),
+      'createdAt': _iso(DateTime.now()),
+      'refundedAmount': 0,
+      'refundState': 'NONE',
+      'disputed': false,
+      'refunds': <Object>[],
+    };
+    _payments[id] = payment;
+    return _Created(payment);
+  }
+
+  /// The second read settles the payment, as the provider's callback would.
+  Object? _readPayment(String id) {
+    final p = _payments[id];
+    if (p == null) return null;
+    final reads = _paymentReads[id] = (_paymentReads[id] ?? 0) + 1;
+    if (reads >= 2 && p['status'] == 'PENDING') {
+      p['status'] = 'SUCCEEDED';
+      p['settledAt'] = _iso(DateTime.now());
+      _setStatus('${p['appointmentId']}', 'CONFIRMED');
+    }
+    return p;
+  }
+
+  Object? _issuePrescription(String encounterId, Map<String, Object?> body) {
+    final e = _find(_encounters, encounterId);
+    final items = body['items'];
+    if (e == null || items is! List || items.isEmpty || body['confirmsNoControlledMedicine'] != true) return null;
+    if (e['status'] != 'IN_PROGRESS') return const _RuleViolation();
+    final created = _prescription(_id('rx'), encounterId)..['items'] = items;
+    _prescriptions.insert(0, created);
+    return _Created(created);
+  }
+
+  Object? _cancelPrescription(String id, Map<String, Object?> body) {
+    final p = _find(_prescriptions, id);
+    if (p == null) return null;
+    const allowed = {'ENTERED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST'};
+    if (!allowed.contains(body['reason'])) return null;
+    if (p['status'] != 'ACTIVE') return const _Conflict();
+    p['status'] = 'CANCELLED';
+    p['cancelledAt'] = _iso(DateTime.now());
+    p['cancellationReason'] = body['reason'];
+    return p;
   }
 
   Object? _completeEncounter(String id) {

@@ -224,6 +224,16 @@ class DatabaseRoleIsolationTest {
 		assertThat(attempt(r, "update payments.provider_statements set line_count = 0")).contains("permission denied");
 		assertThat(attempt(r, "delete from payments.statement_lines")).contains("permission denied");
 		assertThat(attempt(r, "select count(*) from payments.refunds")).isNull();
+		// Phase 5C: payouts and their history are never deleted or rewritten behind the application's back
+		assertThat(attempt(r, "delete from payments.payouts")).contains("permission denied");
+		assertThat(attempt(r, "truncate payments.payouts")).contains("permission denied");
+		assertThat(attempt(r, "delete from payments.payout_accounts")).contains("permission denied");
+		assertThat(attempt(r, "truncate payments.payout_accounts")).contains("permission denied");
+		assertThat(attempt(r, "update payments.payout_status_history set reason = 'X'")).contains("permission denied");
+		assertThat(attempt(r, "delete from payments.payout_status_history")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from payments.payouts")).isNull();
+		assertThat(attempt("afya_m_appointments", "select count(*) from payments.payouts")).contains("permission denied");
+		assertThat(attempt("afya_m_appointments", "select count(*) from payments.payout_accounts")).contains("permission denied");
 		assertThat(attempt(r, "select count(*) from appointments.appointments")).contains("permission denied");
 		assertThat(attempt(r, "select count(*) from patients.patient_identity")).contains("permission denied");
 		assertThat(attempt(r, "select count(*) from identity.users")).contains("permission denied");

@@ -67,10 +67,12 @@ List<T> objectList<T>(Json j, String key, T Function(Json) parse) {
   final v = j[key];
   if (v == null) return const [];
   if (v is! List) throw FormatException('array expected: $key');
-  return v.map((e) {
-    if (e is! Map<String, dynamic>) throw FormatException('object expected in $key');
-    return parse(e);
-  }).toList(growable: false);
+  return v
+      .map((e) {
+        if (e is! Map<String, dynamic>) throw FormatException('object expected in $key');
+        return parse(e);
+      })
+      .toList(growable: false);
 }
 
 /// An enum that is read from, and written to, the API as a fixed string. Unknown values are kept as

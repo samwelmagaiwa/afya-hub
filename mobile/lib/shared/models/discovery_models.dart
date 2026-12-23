@@ -8,9 +8,9 @@ class ServiceOffer {
   const ServiceOffer({required this.family, required this.modes});
 
   factory ServiceOffer.fromJson(Json j) => ServiceOffer(
-        family: ServiceFamily.parse(j['family']),
-        modes: (j['modes'] as List? ?? const []).map(ServiceMode.parse).toList(growable: false),
-      );
+    family: ServiceFamily.parse(j['family']),
+    modes: (j['modes'] as List? ?? const []).map(ServiceMode.parse).toList(growable: false),
+  );
 
   final ServiceFamily family;
   final List<ServiceMode> modes;
@@ -29,14 +29,14 @@ class FacilityResult {
   });
 
   factory FacilityResult.fromJson(Json j) => FacilityResult(
-        id: reqString(j, 'id'),
-        name: reqString(j, 'name'),
-        type: FacilityType.parse(j['type']),
-        addressText: reqString(j, 'addressText'),
-        distanceKm: reqDouble(j, 'distanceKm'),
-        openNow: optBool(j, 'openNow'),
-        services: objectList(j, 'services', ServiceOffer.fromJson),
-      );
+    id: reqString(j, 'id'),
+    name: reqString(j, 'name'),
+    type: FacilityType.parse(j['type']),
+    addressText: reqString(j, 'addressText'),
+    distanceKm: reqDouble(j, 'distanceKm'),
+    openNow: optBool(j, 'openNow'),
+    services: objectList(j, 'services', ServiceOffer.fromJson),
+  );
 
   final String id;
   final String name;
@@ -63,13 +63,13 @@ class ProviderFacility {
   });
 
   factory ProviderFacility.fromJson(Json j) => ProviderFacility(
-        id: reqString(j, 'id'),
-        name: reqString(j, 'name'),
-        type: FacilityType.parse(j['type']),
-        addressText: reqString(j, 'addressText'),
-        distanceKm: reqDouble(j, 'distanceKm'),
-        openNow: optBool(j, 'openNow'),
-      );
+    id: reqString(j, 'id'),
+    name: reqString(j, 'name'),
+    type: FacilityType.parse(j['type']),
+    addressText: reqString(j, 'addressText'),
+    distanceKm: reqDouble(j, 'distanceKm'),
+    openNow: optBool(j, 'openNow'),
+  );
 
   final String id;
   final String name;
@@ -90,12 +90,12 @@ class ProviderResult {
   });
 
   factory ProviderResult.fromJson(Json j) => ProviderResult(
-        providerId: reqString(j, 'providerId'),
-        displayName: reqString(j, 'displayName'),
-        profession: Profession.parse(j['profession']),
-        roleAtFacility: optString(j, 'roleAtFacility'),
-        facility: ProviderFacility.fromJson(reqObject(j, 'facility')),
-      );
+    providerId: reqString(j, 'providerId'),
+    displayName: reqString(j, 'displayName'),
+    profession: Profession.parse(j['profession']),
+    roleAtFacility: optString(j, 'roleAtFacility'),
+    facility: ProviderFacility.fromJson(reqObject(j, 'facility')),
+  );
 
   /// Opaque; the API identifies the provider by this, never by an account id.
   final String providerId;
@@ -128,15 +128,15 @@ class OpenSlot {
   });
 
   factory OpenSlot.fromJson(Json j) => OpenSlot(
-        id: reqString(j, 'id'),
-        facilityId: reqString(j, 'facilityId'),
-        facilityName: reqString(j, 'facilityName'),
-        family: ServiceFamily.parse(j['family']),
-        mode: ServiceMode.parse(j['mode']),
-        equipmentModel: j['equipmentModel'] == null ? null : EquipmentModel.parse(j['equipmentModel']),
-        startsAt: reqDateTime(j, 'startsAt'),
-        endsAt: reqDateTime(j, 'endsAt'),
-      );
+    id: reqString(j, 'id'),
+    facilityId: reqString(j, 'facilityId'),
+    facilityName: reqString(j, 'facilityName'),
+    family: ServiceFamily.parse(j['family']),
+    mode: ServiceMode.parse(j['mode']),
+    equipmentModel: j['equipmentModel'] == null ? null : EquipmentModel.parse(j['equipmentModel']),
+    startsAt: reqDateTime(j, 'startsAt'),
+    endsAt: reqDateTime(j, 'endsAt'),
+  );
 
   final String id;
   final String facilityId;

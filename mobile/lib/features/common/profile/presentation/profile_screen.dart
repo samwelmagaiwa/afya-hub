@@ -13,6 +13,7 @@ import '../../notifications/presentation/notifications_screen.dart';
 import '../../../patient/appointments/presentation/my_appointments_screen.dart';
 import '../../../patient/consultations/presentation/medical_records_screen.dart';
 import '../../emergency/presentation/emergency_screen.dart';
+import '../../facility/presentation/join_facility_screen.dart';
 import '../../registration/presentation/my_facilities_screen.dart';
 import '../../registration/presentation/professional_registration_screen.dart';
 import '../../registration/presentation/professional_status_screen.dart';
@@ -93,32 +94,22 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [
           if (patient != null && !asProvider) ...[
-            SoftCard(
-              color: AfyaColors.tint,
-              padding: const EdgeInsets.fromLTRB(AfyaSpacing.m - 4, AfyaSpacing.s, AfyaSpacing.xs, AfyaSpacing.s),
-              child: Row(
-                children: [
-                  const CircleIcon(Icons.person_outline, size: 48, background: Colors.white),
-                  const SizedBox(width: AfyaSpacing.m - 4),
-                  Expanded(
-                    child: SelectableText(
-                      '${l.patientIdLabel}: ${patient.patientId}',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l.copy,
-                    icon: const Icon(Icons.copy, size: 18, color: AfyaColors.primary),
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await Clipboard.setData(ClipboardData(text: patient.patientId));
-                      messenger.showSnackBar(SnackBar(content: Text(l.copied)));
-                    },
-                  ),
-                ],
+            PersonBanner(
+              // The patient is shown by Patient ID, never by name: the name stays in the identity vault.
+              initials: '',
+              title: patient.patientId,
+              lines: [l.patientIdLabel],
+              trailing: IconButton(
+                tooltip: l.copy,
+                icon: const Icon(Icons.copy, size: 20, color: Colors.white),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: patient.patientId));
+                  messenger.showSnackBar(SnackBar(content: Text(l.copied)));
+                },
               ),
             ),
-            const SizedBox(height: AfyaSpacing.s),
+            const SizedBox(height: AfyaSpacing.m + 2),
             CardTile(
               leading: const Icon(Icons.badge_outlined),
               title: l.identityTitle,
@@ -154,6 +145,7 @@ class ProfileScreen extends ConsumerWidget {
           ],
           SectionHeader(l.settingsSection),
           Card(
+            margin: const EdgeInsets.only(bottom: AfyaSpacing.s + 4),
             child: Padding(
               padding: const EdgeInsets.all(AfyaSpacing.m),
               child: Column(
@@ -196,6 +188,13 @@ class ProfileScreen extends ConsumerWidget {
             title: l.myFacilitiesTitle,
             onTap: () => _push(context, const MyFacilitiesScreen()),
           ),
+          if (professional != null)
+            CardTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: l.fmJoinTitle,
+              subtitle: l.fmJoinHint,
+              onTap: () => _push(context, const JoinFacilityScreen()),
+            ),
           if (onSwitchArea != null && switchLabel != null)
             CardTile(leading: const Icon(Icons.swap_horiz), title: switchLabel!, onTap: onSwitchArea),
           const SizedBox(height: AfyaSpacing.m),

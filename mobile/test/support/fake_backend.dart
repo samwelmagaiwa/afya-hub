@@ -14,11 +14,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'api_contract.dart';
+
 const testConfig = AppConfig(
   apiBaseUrl: 'https://api.test',
   issuer: 'https://id.test/realms/afya',
   clientId: 'afya-mobile',
-  redirectUrl: 'tz.healthcare.afya_hub:/oauthredirect',
+  redirectUrl: 'tz.healthcare.afyahub:/oauth2redirect',
   privacyNoticeVersion: '2026-1',
 );
 
@@ -61,6 +63,8 @@ http.Response problem(int status, {Map<String, String> headers = const {}}) =>
 /// A stand-in for the API. Routes are `"GET /api/v1/appointments"`; a route may also end in `*` to match a prefix.
 /// Every request is kept so tests can check headers, bodies and that nothing was sent.
 class FakeBackend {
+  FakeBackend({this.checkContract = true});
+
   final routes = <String, Responder>{};
   final requests = <http.Request>[];
 
@@ -68,8 +72,21 @@ class FakeBackend {
 
   void json(String route, Object? body, {int status = 200}) => on(route, (_) => jsonResponse(body, status: status));
 
+  /// Requests that do not match docs/api/openapi-v1.yaml (see [ApiContract]). A test fails at its end if any exist,
+  /// unless the backend was made with `checkContract: false` because the test sends made-up paths on purpose.
+  final contractProblems = <String>[];
+  final bool checkContract;
+  bool _contractGuard = false;
+
   late final http.Client client = MockClient((request) async {
     requests.add(request);
+    if (!_contractGuard) {
+      _contractGuard = true;
+      addTearDown(() {
+        if (checkContract) expect(contractProblems, isEmpty, reason: 'requests that break the API contract');
+      });
+    }
+    contractProblems.addAll(ApiContract.instance.check(request.method, request.url.path, request.headers));
     final exact = '${request.method} ${request.url.path}';
     final responder = routes[exact] ??
         routes.entries.where((e) => e.key.endsWith('*') && exact.startsWith(e.key.substring(0, e.key.length - 1))).map((e) => e.value).firstOrNull;

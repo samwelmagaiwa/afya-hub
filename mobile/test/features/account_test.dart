@@ -13,6 +13,7 @@ import 'package:afya_hub/features/common/registration/presentation/patient_id_sc
 import 'package:afya_hub/features/common/registration/presentation/patient_registration_screen.dart';
 import 'package:afya_hub/features/provider/appointments/presentation/facility_checkin_screen.dart';
 import 'package:afya_hub/shared/models/registration_models.dart';
+import 'package:afya_hub/shared/widgets/design_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +149,21 @@ void main() {
       expect(find.text('You must accept the privacy notice to continue.'), findsOneWidget);
       expect(backend.requests, isEmpty);
     });
+
+    for (final phone in ['1', '12', '123', '+1', '+12', '+123', '0712345678', '255712345678', '+255 abc', '+0712345678']) {
+      testWidgets('the phone "$phone" is refused and nothing is sent', (tester) async {
+        final backend = FakeBackend();
+        await pumpScreen(tester, const PatientRegistrationScreen(), backend);
+        await tester.enterText(find.widgetWithText(TextFormField, 'Full legal name'), 'Neema Joseph');
+        await tester.enterText(find.widgetWithText(TextFormField, 'Phone number'), phone);
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+        await tester.tap(find.byType(Checkbox));
+        await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+        await tester.pump();
+        expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
+        expect(backend.requests, isEmpty);
+      });
+    }
   });
 
   group('Patient ID screen', () {
@@ -307,6 +323,26 @@ void main() {
       expect(backend.requests, isEmpty);
     });
 
+    for (final scale in [1.0, 1.3, 1.6]) {
+      testWidgets('patient Home and Medical records fit a 360 dp phone, text x$scale', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final backend = account(patient: true);
+        await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'Home overflowed');
+        expect(find.byType(TileGrid), findsOneWidget);
+        await tester.dragUntilVisible(find.text('Medical records').first, find.byType(ListView).first, const Offset(0, -80));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Medical records').first);
+        await tester.pumpAndSettle();
+        expect(find.byType(AppBar), findsOneWidget, reason: 'the Medical records screen did not open');
+        expect(tester.takeException(), isNull, reason: 'Medical records overflowed');
+        expect(find.byType(TileGrid), findsOneWidget);
+      });
+    }
+
     testWidgets('a patient lands in the patient area with an unread badge', (tester) async {
       final backend = account(patient: true);
       await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
@@ -321,7 +357,7 @@ void main() {
       await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
       await tester.pumpAndSettle();
-      expect(find.text('Patient ID: PTZ-ABCDE-FGHJK'), findsOneWidget);
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsWidgets);
       expect(find.text('My appointments'), findsOneWidget);
       expect(find.text('Medical records'), findsOneWidget);
       expect(find.text('Dependants'), findsOneWidget);
@@ -329,6 +365,21 @@ void main() {
       expect(find.text('2'), findsWidgets);
       await tester.ensureVisible(find.text('Sign out'));
       expect(find.text('Sign out'), findsOneWidget);
+    });
+
+    testWidgets('Home and Profile never read the patient name; Profile shows the Patient ID', (tester) async {
+      final backend = account(patient: true);
+      await pumpRoot(tester, backend, stored: const AuthTokens(accessToken: 'tok'));
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsNothing, reason: 'the Patient ID lives in the secure Profile');
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+      await tester.pumpAndSettle();
+      expect(find.text('PTZ-ABCDE-FGHJK'), findsWidgets);
+      expect(
+        backend.sent('GET', '/api/v1/patients/me/identity'),
+        isEmpty,
+        reason: 'the legal name lives in the identity vault and each read is audited: only on request',
+      );
     });
 
     testWidgets('someone with neither record is asked how they want to register', (tester) async {

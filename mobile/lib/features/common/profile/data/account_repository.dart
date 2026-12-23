@@ -46,13 +46,13 @@ class AccountRepository {
   /// Audited on the server. Call only when the person asks to see it.
   Future<PatientIdentity> identity() => _api.getObject('/api/v1/patients/me/identity', PatientIdentity.fromJson);
 
+  /// A dependant's name and date of birth. Audited on the server; call only when the person asks to see it.
+  Future<DependantIdentity> dependantIdentity(String dependantId) =>
+      _api.getObject('/api/v1/patients/me/dependants/$dependantId/identity', DependantIdentity.fromJson);
+
   Future<List<Consent>> consents() => _api.getList('/api/v1/patients/me/consents', Consent.fromJson);
 
-  Future<List<Consent>> setConsent({
-    required ConsentPurpose purpose,
-    required bool granted,
-    String? noticeVersion,
-  }) {
+  Future<List<Consent>> setConsent({required ConsentPurpose purpose, required bool granted, String? noticeVersion}) {
     return _api.postList(
       '/api/v1/patients/me/consents',
       Consent.fromJson,
@@ -85,8 +85,8 @@ class AccountRepository {
 
   /// Public: works without a token and while the rest of the platform is down.
   Future<EmergencyGuidance> emergencyGuidance(String language) => _api.getPublicObject(
-        '/api/v1/public/emergency-guidance',
-        EmergencyGuidance.fromJson,
-        query: {'lang': language == 'en' ? 'en' : 'sw'},
-      );
+    '/api/v1/public/emergency-guidance',
+    EmergencyGuidance.fromJson,
+    query: {'lang': language == 'en' ? 'en' : 'sw'},
+  );
 }

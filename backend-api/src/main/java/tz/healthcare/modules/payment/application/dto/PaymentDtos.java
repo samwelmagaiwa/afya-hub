@@ -111,4 +111,43 @@ public final class PaymentDtos {
 			return new StatementView(s.statementDate(), s.provider(), s.lineCount(), s.fetchedAt(), s.openExceptions());
 		}
 	}
+
+	// ---- payouts (docs/security/PHASE5C_THREAT_MODEL.md) ----
+
+	/** The destination as its owner sees it: masked numbers only, and a change that is waiting. */
+	public record PayoutAccountView(String activeNumber, Instant activeSince, String pendingNumber, Instant pendingEffectiveAt) {
+
+		public static PayoutAccountView of(tz.healthcare.modules.payment.domain.model.PayoutAccount a) {
+			return new PayoutAccountView(a == null ? null : a.activeMask(), a == null ? null : a.activeSince(),
+					a == null ? null : a.pendingMask(), a == null ? null : a.pendingEffectiveAt());
+		}
+	}
+
+	/** What a professional may withdraw. {@code availableAmount} is never below zero; {@code shortfallAmount} is how far refunds after a payout pushed them below it. */
+	public record PayoutBalanceView(long availableAmount, long inHoldAmount, long notCompletedAmount, long disputedAmount,
+			long committedAmount, long shortfallAmount, long minimumAmount, long maximumAmount, int holdDays,
+			boolean destinationReady, boolean payoutOpen, String currency) {
+	}
+
+	/** A payout as the professional sees it. */
+	public record PayoutView(UUID id, long amount, String currency, String status, String destination, Instant createdAt,
+			Instant settledAt) {
+
+		public static PayoutView of(tz.healthcare.modules.payment.domain.model.Payout p) {
+			return new PayoutView(p.id(), p.amount(), p.currency(), p.status().name(), p.destinationMask(), p.createdAt(),
+					p.settledAt());
+		}
+	}
+
+	/** A payout for staff: ids, amounts, masked destination and notes. {@code reviewedByMe} tells a reviewer they cannot approve it. */
+	public record AdminPayoutView(UUID id, UUID professionalId, long amount, String currency, String status, String destination,
+			String reviewNote, String decisionNote, boolean reviewedByMe, Instant createdAt, Instant reviewedAt,
+			Instant decidedAt, Instant settledAt) {
+
+		public static AdminPayoutView of(tz.healthcare.modules.payment.domain.model.Payout p, UUID viewer) {
+			return new AdminPayoutView(p.id(), p.professionalId(), p.amount(), p.currency(), p.status().name(),
+					p.destinationMask(), p.reviewNote(), p.decisionNote(), p.reviewedBy() != null && p.reviewedBy().equals(viewer),
+					p.createdAt(), p.reviewedAt(), p.decidedAt(), p.settledAt());
+		}
+	}
 }

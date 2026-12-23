@@ -35,12 +35,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final last = _page == slides.length - 1;
     return Scaffold(
       appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsets.only(left: AfyaSpacing.s),
-          child: Center(child: LanguageSwitch()),
-        ),
-        leadingWidth: 120,
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.skip))],
+        leading: BackButton(onPressed: () => Navigator.of(context).pop()),
+        actions: [
+          const LanguageSwitch(),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.skip)),
+        ],
       ),
       body: SafeArea(
         child: Column(

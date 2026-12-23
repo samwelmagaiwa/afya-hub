@@ -114,6 +114,10 @@ class AppointmentRepository {
     );
   }
 
+  /// The assigned professional says they arrived at a home visit (no location is taken). The patient is notified once.
+  Future<Appointment> recordArrival(String id) =>
+      _api.postObject('/api/v1/appointments/$id/arrival', Appointment.fromJson);
+
   /// By facility staff or the assigned professional, never the patient.
   Future<Appointment> checkIn(String id) =>
       _api.postObject('/api/v1/appointments/$id/check-in', Appointment.fromJson);
