@@ -66,7 +66,7 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 
 ### design 3.jpg: Login with mobile number, OTP entry, OTP resent (3 screens, indigo)
 
-Phone sign-in follows the backend contract in `docs/api/openapi-v1.yaml` (tag "Phone sign-in"). Threats and rules: `docs/phone-sign-in.md`. Tested against fakes only, not against a real Keycloak or SMS provider.
+Phone sign-in follows the backend contract in `docs/api/openapi-v1.yaml` (tag "Phone sign-in"). Threats and rules: `docs/phone-sign-in.md`. Automated tests use fakes; a manual Android emulator run against the real backend and Keycloak passed on 2026-12-24 (sandbox SMS, no real provider).
 
 | Screen | Status |
 |---|---|
