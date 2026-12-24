@@ -16,6 +16,7 @@ import 'package:afya_hub/features/provider/appointments/presentation/facility_ch
 import 'package:afya_hub/shared/models/registration_models.dart';
 import 'package:afya_hub/shared/widgets/design_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -215,6 +216,16 @@ void main() {
         expect(find.byType(PatientIdScreen), findsOneWidget);
       });
     }
+
+    testWidgets('the whole name and phone messages are shown, not cut off at one line', (tester) async {
+      await pumpScreen(tester, const PatientRegistrationScreen(), FakeBackend());
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+      await tester.pump();
+      for (final message in ['Enter a valid name (letters, spaces, dots, apostrophes or hyphens).', phoneMessage]) {
+        expect(tester.renderObject<RenderParagraph>(find.text(message)).didExceedMaxLines, isFalse, reason: message);
+      }
+    });
 
     testWidgets('after phone sign-in the field starts with that number, which is sent and then forgotten', (tester) async {
       final backend = accepting();
