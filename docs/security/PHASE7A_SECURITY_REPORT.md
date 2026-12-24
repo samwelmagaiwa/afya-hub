@@ -47,7 +47,7 @@ Not run: trivy, semgrep, ZAP, a penetration test, or any load test. This report 
 - `Permission` and `AccessMatrix`: two new rights (`FOLLOW_UP_MANAGE`, `FOLLOW_UP_RESPOND_OWN`), no new role; matrix document regenerated.
 - The `followup` module database role and its password variable (`MODULE_DB_PASSWORD_FOLLOWUP`) added to `application.yml` and
   `backend-api/.env.example`. The dev compose file, its `.env.example` and the PostgreSQL init script already had it, so they are unchanged.
-- `V23__followup.sql`: seven tables, append-only triggers, REVOKEs.
+- `V24__followup.sql`: seven tables, append-only triggers, REVOKEs.
 - `openapi-v1.yaml` and `docs/api/CHANGELOG.md`.
 
 ## Known risks and what is left
