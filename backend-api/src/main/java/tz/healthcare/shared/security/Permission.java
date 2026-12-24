@@ -87,6 +87,8 @@ public enum Permission {
 	LAB_SPECIMEN_HANDLE(Scope.CARE_RELATIONSHIP, true),
 	LAB_TEST_PERFORM(Scope.CARE_RELATIONSHIP, true),
 	LAB_RESULT_AUTHORISE(Scope.CARE_RELATIONSHIP, true),
+	/** Refer a patient for imaging from one's own consultation. */
+	IMAGING_ORDER_PLACE(Scope.CARE_RELATIONSHIP, true),
 	IMAGING_ORDER_READ(Scope.CARE_RELATIONSHIP, true),
 	IMAGING_PERFORM(Scope.CARE_RELATIONSHIP, true),
 	IMAGING_REPORT(Scope.CARE_RELATIONSHIP, true),

@@ -259,6 +259,20 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void radiologyModuleRole_cannotRewriteReportsOrBeReadByOthers() throws SQLException {
+		String r = "afya_m_radiology";
+		for (String table : List.of("examinations", "examination_events", "orders", "cancellations", "schedules",
+				"performances", "reports", "acknowledgements")) {
+			assertThat(attempt(r, "select count(*) from radiology." + table)).isNull();
+			assertThat(attempt(r, "delete from radiology." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate radiology." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update radiology.reports set content_enc = 'x'")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from laboratory.results")).contains("permission denied");
+		assertThat(attempt("afya_m_laboratory", "select count(*) from radiology.reports")).contains("permission denied");
+	}
+
+	@Test
 	void laboratoryModuleRole_cannotRewriteResultsOrBeReadByOthers() throws SQLException {
 		String r = "afya_m_laboratory";
 		for (String table : List.of("tests", "test_events", "orders", "order_tests", "order_cancellations", "specimens",

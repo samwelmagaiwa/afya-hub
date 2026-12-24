@@ -10,6 +10,11 @@ mounted under `/api/v<N>`.
 
 | Area | Endpoint | Who |
 |---|---|---|
+| Radiology | `POST`, `GET /admin/imaging-examinations`; `POST /admin/imaging-examinations/{id}/approval`, `/withdrawal` | clinical reviewers |
+| Radiology | `GET /imaging-examinations`; `GET /radiology-centres/{facilityId}/examinations`; `PUT /radiology-centres/{facilityId}/examinations/{examinationId}` | signed in; the centre's manager to set |
+| Radiology | `POST`, `GET /encounters/{encounterId}/imaging-orders`; `POST /imaging-orders/{id}/cancellation`, `/acknowledgement` | the consultation's participants; changes by the responsible clinician |
+| Radiology | `GET /patients/me/imaging-orders` | patient |
+| Radiology | `GET /radiology-centres/{facilityId}/orders`; `POST /imaging-orders/{id}/schedule`, `/performance`, `/reports` | verified staff approved there; reports by doctors only |
 | Laboratory | `POST`, `GET /admin/lab-tests`; `POST /admin/lab-tests/{id}/approval`, `/withdrawal` | clinical reviewers |
 | Laboratory | `GET /lab-tests`; `GET /laboratories/{facilityId}/tests`; `PUT /laboratories/{facilityId}/tests/{testId}` | signed in; the laboratory's manager to set |
 | Laboratory | `POST`, `GET /encounters/{encounterId}/lab-orders`; `POST /lab-orders/{id}/cancellation`, `/results/{testId}/acknowledgement` | the consultation's participants; changes by the responsible clinician |

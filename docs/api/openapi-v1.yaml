@@ -75,6 +75,8 @@ tags:
 
 security:
   - bearerAuth: []
+  - name: Radiology
+    description: Referrals and signed reports (PHASE7C_THREAT_MODEL).
   - name: Laboratory
     description: Referrals, specimens and results (PHASE7B_THREAT_MODEL).
   - name: Pharmacy orders
@@ -5892,6 +5894,405 @@ paths:
           $ref: "#/components/responses/RuleViolation"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/imaging-examinations:
+    post:
+      tags: [Radiology]
+      operationId: createImagingExamination
+      summary: Draft an imaging examination
+      x-required-roles: [CLINICAL_REVIEWER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingExaminationRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingExamination"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Radiology]
+      operationId: listImagingExaminationsForReview
+      summary: Every examination with its status
+      x-required-roles: [CLINICAL_REVIEWER]
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingExaminationList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/admin/imaging-examinations/{id}/approval:
+    post:
+      tags: [Radiology]
+      operationId: approveImagingExamination
+      summary: Approve another reviewer's draft
+      x-required-roles: [CLINICAL_REVIEWER]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingExamination"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+  /api/v1/admin/imaging-examinations/{id}/withdrawal:
+    post:
+      tags: [Radiology]
+      operationId: withdrawImagingExamination
+      summary: Withdraw an examination
+      x-required-roles: [CLINICAL_REVIEWER]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingExamination"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+  /api/v1/imaging-examinations:
+    get:
+      tags: [Radiology]
+      operationId: listImagingExaminations
+      summary: Examinations that can be requested
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingExaminationList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/radiology-centres/{facilityId}/examinations/{examinationId}:
+    put:
+      tags: [Radiology]
+      operationId: setImagingOffering
+      summary: Set a price and whether an examination is offered
+      description: |
+        The centre's owner or administrator.
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: examinationId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingOfferingRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOffering"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/radiology-centres/{facilityId}/examinations:
+    get:
+      tags: [Radiology]
+      operationId: listImagingOfferings
+      summary: What a centre offers
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOfferingList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/encounters/{encounterId}/imaging-orders:
+    post:
+      tags: [Radiology]
+      operationId: requestImaging
+      summary: Refer the patient for imaging (responsible clinician)
+      parameters:
+        - { name: encounterId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingOrderRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Radiology]
+      operationId: listEncounterImagingOrders
+      summary: Referrals and released reports of a consultation
+      parameters:
+        - { name: encounterId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/patients/me/imaging-orders:
+    get:
+      tags: [Radiology]
+      operationId: listMyImagingOrders
+      summary: My imaging and released reports
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/imaging-orders/{id}/cancellation:
+    post:
+      tags: [Radiology]
+      operationId: cancelImagingOrder
+      summary: Cancel a referral before the examination
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/radiology-centres/{facilityId}/orders:
+    get:
+      tags: [Radiology]
+      operationId: listCentreImagingOrders
+      summary: The centre's referrals
+      description: |
+        Verified staff approved there. Shows the Patient ID, never a name. Reports only to doctors.
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/imaging-orders/{id}/schedule:
+    post:
+      tags: [Radiology]
+      operationId: scheduleImaging
+      summary: Set the time of the examination
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingScheduleRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/imaging-orders/{id}/performance:
+    post:
+      tags: [Radiology]
+      operationId: recordImagingPerformed
+      summary: Record that the examination was done
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingPerformanceRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/imaging-orders/{id}/reports:
+    post:
+      tags: [Radiology]
+      operationId: writeImagingReport
+      summary: Write and sign a report, or a correction
+      description: |
+        A verified doctor approved at the centre, not the referring one.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingReportRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/imaging-orders/{id}/acknowledgement:
+    post:
+      tags: [Radiology]
+      operationId: acknowledgeCriticalImagingReport
+      summary: Record that a critical report was seen
+      description: |
+        The referring clinician. Until then the patient does not see the report.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagingAcknowledgementRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
 
 components:
   securitySchemes:
@@ -6444,6 +6845,123 @@ components:
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/LabOrder" } }
+    ImagingExaminationRequest:
+      type: object
+      additionalProperties: false
+      required: [code, name, modality]
+      properties:
+        code: { type: string, pattern: "^[A-Z0-9][A-Z0-9_.-]{1,31}$" }
+        name: { type: string, maxLength: 120 }
+        modality: { type: string, enum: [XRAY, ULTRASOUND, CT, MRI, MAMMOGRAPHY, FLUOROSCOPY] }
+        preparation: { type: string, maxLength: 500 }
+    ImagingExamination:
+      type: object
+      required: [id, code, name, modality, status]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        modality: { type: string, enum: [XRAY, ULTRASOUND, CT, MRI, MAMMOGRAPHY, FLUOROSCOPY] }
+        preparation: { type: string }
+        status: { type: string, enum: [DRAFT, ACTIVE, WITHDRAWN] }
+    ImagingExaminationList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ImagingExamination" } }
+    ImagingOfferingRequest:
+      type: object
+      additionalProperties: false
+      required: [priceTzs, offered]
+      properties:
+        priceTzs: { type: integer, minimum: 0, maximum: 100000000 }
+        offered: { type: boolean }
+    ImagingOffering:
+      type: object
+      required: [examination, priceTzs, offered]
+      properties:
+        examination: { $ref: "#/components/schemas/ImagingExamination" }
+        priceTzs: { type: integer }
+        offered: { type: boolean }
+    ImagingOfferingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ImagingOffering" } }
+    ImagingOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [facilityId, examinationId]
+      properties:
+        facilityId: { type: string, format: uuid }
+        examinationId: { type: string, format: uuid }
+    ImagingScheduleRequest:
+      type: object
+      additionalProperties: false
+      required: [scheduledFor]
+      properties:
+        scheduledFor: { type: string, format: date-time }
+    ImagingPerformanceRequest:
+      type: object
+      additionalProperties: false
+      required: [confirmsSafetyScreening]
+      properties:
+        confirmsSafetyScreening: { type: boolean }
+    ImagingReportRequest:
+      type: object
+      additionalProperties: false
+      required: [studyId, findings, conclusion, critical]
+      properties:
+        studyId: { type: string, pattern: "^[A-Za-z0-9._-]{1,64}$" }
+        findings: { type: string, maxLength: 8000 }
+        conclusion: { type: string, maxLength: 2000 }
+        critical: { type: boolean }
+        correctionReason: { type: string, enum: [ENTRY_ERROR, FURTHER_REVIEW, WRONG_IMAGES, NEW_INFORMATION, OTHER] }
+    ImagingAcknowledgementRequest:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 10 }
+    ImagingReportContent:
+      type: object
+      required: [studyId, findings, conclusion]
+      properties:
+        studyId: { type: string }
+        findings: { type: string }
+        conclusion: { type: string }
+    ImagingReport:
+      type: object
+      required: [version, content, critical, acknowledged, reporterName, reportedAt]
+      properties:
+        version: { type: integer }
+        content: { $ref: "#/components/schemas/ImagingReportContent" }
+        critical: { type: boolean }
+        acknowledged: { type: boolean }
+        correctionReason: { type: string }
+        reporterName: { type: string }
+        reportedAt: { type: string, format: date-time }
+    ImagingOrder:
+      type: object
+      required: [id, encounterId, facilityId, patientId, clinicianName, examination, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        encounterId: { type: string, format: uuid }
+        facilityId: { type: string, format: uuid }
+        centreName: { type: string }
+        patientId: { type: string }
+        clinicianName: { type: string }
+        examination: { $ref: "#/components/schemas/ImagingExamination" }
+        status: { type: string, enum: [ORDERED, SCHEDULED, PERFORMED, REPORTED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        scheduledFor: { type: string, format: date-time }
+        performedAt: { type: string, format: date-time }
+        report: { $ref: "#/components/schemas/ImagingReport" }
+    ImagingOrderList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ImagingOrder" } }
     PharmacyOrderRequest:
       type: object
       additionalProperties: false
