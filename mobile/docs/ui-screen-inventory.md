@@ -22,8 +22,8 @@ app follows the device language (English or Swahili) and otherwise starts in Swa
 server's `preferredLanguage`.
 
 Deliberate differences from the images: photos, ratings, prices and other facts the API does not return are **not drawn
-and not invented** (a drawn banner and initials stand in for photos); the design's in-app password, OTP and social-login
-fields are **not built** (Keycloak hosts credentials); the font is the platform's Roboto, not the kits' typeface.
+and not invented** (a drawn banner and initials stand in for photos); the design's in-app password and social-login
+fields are **not built** (Keycloak hosts credentials; the SMS-code sign-in below is the one in-app credential, for patients); the font is the platform's Roboto, not the kits' typeface.
 
 How to read the status column:
 
@@ -44,7 +44,7 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 | # | Screen | Widgets and states | Backend | Status |
 |---|---|---|---|---|
 | 1.1 | Splash / welcome ("Your Health, Our Priority") | logo, hero, headline, primary "Get Started", text link "Learn more" | none | **Wired as** the welcome screen: "Get started" begins sign-in; "Learn more" opens the emergency guidance (public) |
-| 1.2 | Sign in ("Welcome back") | phone or email field, password field with eye, forgot password, Sign in, social buttons (Google, Apple, Microsoft), "Sign up" link | Keycloak, Authorization Code + PKCE | **Wired as** a sign-in screen with one button that opens the Keycloak page. Credentials are typed only on the identity provider's page, never in the app (an app that collects passwords is a phishing target and would bypass the second factor). Social buttons and in-app password fields are **not built** for that reason |
+| 1.2 | Sign in ("Welcome back") | phone or email field, password field with eye, forgot password, Sign in, social buttons (Google, Apple, Microsoft), "Sign up" link | `POST /auth/otp/challenges` then Keycloak token endpoint (SMS code); Keycloak Authorization Code + PKCE for professionals | **Wired as** a sign-in screen with the design-three toggle: **Mobile number** (patients: `+255 \|` field checked on the device, REQUEST OTP, then the code screen) and **Afya Hub ID** (professionals and staff: one button that opens the Keycloak page; their password and second factor are typed only there). In-app password fields and the social buttons are **not built** |
 | 1.3 | Home | greeting + avatar + bell with badge, hero card "Book an appointment today", 5 quick actions (Book, My appointments, Lab results, Medical records, Consultation (virtual), More), Featured services banner, bottom nav | `GET /patients/me`, `GET /appointments`, `GET /notifications` (unread count) | **Wired** (greeting has no name: the name is encrypted identity data and is not fetched for a greeting). Lab results, virtual consultation: layout-only entries under "More" |
 | 1.4 | Find a doctor | search field, category chips (All, Cardiology, ...), doctor rows with photo, specialty, rating, "Book" | `GET /discovery/providers` | **Wired**. Chips become profession and service filters from the API enums. Photo and rating are not in the API: initials avatar, no rating |
 | 1.5 | Doctor profile | hero photo, name, specialty, rating, Available chip, stats (experience, patients, qualification), About, Working hours, "Book appointment" | provider result + `GET /discovery/providers/{id}/slots` | **Wired** from provider result (name, profession, facility, role at facility, verified chip). Stats, rating, about text, hours-per-provider are not in the API: omitted |
@@ -61,16 +61,18 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 | Screen | Status |
 |---|---|
 | Login (phone or email, password, show password, Google) | **Wired as** the sign-in screen (see 1.2). In-app credential fields and Google button not built (identity provider page) |
-| Register (full name, phone or email, password) | **Wired as** patient registration (`POST /patients/me`): legal name, date of birth, phone, language, privacy-notice acceptance. The account itself (email, password) is created on the Keycloak page. A password field in the app is not built |
-| OTP verification (6 digits, resend) | **Not built**: the API has no OTP endpoint; any second factor is asked by Keycloak in its own page. Building a code screen with no endpoint would be invented behaviour |
+| Register (full name, phone or email, password) | **Wired as** patient registration (`POST /patients/me`): legal name, date of birth, phone, language, privacy-notice acceptance. The phone field is pre-filled after a phone sign-in and takes local or international forms (`docs/phone-sign-in.md`, M10). The account itself (email, password) is created on the Keycloak page. A password field in the app is not built |
+| OTP verification (6 digits, resend) | **Wired** (see design 3): six boxes, resend countdown, expiry, wrong-code and limit messages in Swahili and English. The login-with-password link of the design is not built |
 
 ### design 3.jpg: Login with mobile number, OTP entry, OTP resent (3 screens, indigo)
 
+Phone sign-in follows the backend contract in `docs/api/openapi-v1.yaml` (tag "Phone sign-in"). Threats and rules: `docs/phone-sign-in.md`. Automated tests use fakes; a manual Android emulator run against the real backend and Keycloak passed on 2026-12-24 (sandbox SMS, no real provider).
+
 | Screen | Status |
 |---|---|
-| Login account (Mobile number / ID tabs, +91 phone field, Request OTP, Google, Facebook, Apple, terms line) | **Not built** as a form (see OTP above). The terms and privacy line is reproduced on the sign-in screen |
-| Verify number, 4 boxes, submit | **Not built** (no endpoint) |
-| OTP resent successfully | **Not built** (no endpoint) |
+| Login account (Mobile number / ID tabs, +91 phone field, Request OTP, Google, Facebook, Apple, terms line) | **Wired**: the Mobile number / Afya Hub ID toggle, the `+255 \|` field (Tanzanian mobile only: nine digits starting 6 or 7, checked before any call) and REQUEST OTP (`POST /auth/otp/challenges`). Google, Facebook and Apple buttons are not built (no social login); the terms line is not shown |
+| Verify number, 4 boxes, submit | **Wired** with **six** boxes (the server's code has 6 digits). SUBMIT sends the code to Keycloak's token endpoint, not to the API; five wrong codes or the code's five minutes end the attempt and a new code is asked for |
+| OTP resent successfully | **Wired**: after a resend the picture changes to the tick and "A new code was sent"; the countdown and expiry restart |
 
 ### design 4.jpg: Personal details, height and pain areas (2 screens, beige)
 

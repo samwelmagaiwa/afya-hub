@@ -58,6 +58,41 @@ void main() {
       expect(Validators.phone('+0123456789'), isFalse);
     });
 
+    test('a patient phone takes the sign-in forms and gives +255', () {
+      for (final ok in ['0712000111', '712000111', '255712000111', '+255712000111', ' 0712 000-111 ']) {
+        expect(Validators.patientPhone(ok), '+255712000111', reason: ok);
+      }
+      expect(Validators.patientPhone('0612000111'), '+255612000111');
+    });
+
+    test('a patient phone keeps other international numbers', () {
+      expect(Validators.patientPhone('+44 20 7946-0958'), '+442079460958');
+      expect(Validators.patientPhone('+919876543210'), '+919876543210');
+      // A Tanzanian landline is not a sign-in number but has always been accepted here.
+      expect(Validators.patientPhone('+255 22 215 0302'), '+255222150302');
+    });
+
+    test('a patient phone that cannot be right is refused', () {
+      for (final bad in [
+        '',
+        '+',
+        'abc',
+        '12345',
+        '0812000111', // not a mobile prefix
+        '07120001', // short
+        '07120001112', // long
+        '919876543210', // another country without +
+        '+0712000111',
+        '+25571200011', // mobile, one digit short
+        '+2557120001112', // mobile, one digit long
+        '+2550712000111', // country code and the leading 0
+        '+255 712 000 11x',
+        '0712000111; DROP TABLE x',
+      ]) {
+        expect(Validators.patientPhone(bad), isNull, reason: bad);
+      }
+    });
+
     test('registration numbers', () {
       expect(Validators.registrationNumber('MCT/12345'), isTrue);
       expect(Validators.registrationNumber('ab'), isFalse);

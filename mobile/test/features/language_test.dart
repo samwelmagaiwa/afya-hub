@@ -113,11 +113,11 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
-    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('REQUEST OTP'), findsOneWidget);
     expect(find.byType(LanguageSwitch), findsOneWidget);
     await tester.tap(find.text('SW'));
     await tester.pumpAndSettle();
-    expect(find.text('Ingia'), findsWidgets);
+    expect(find.text('OMBA OTP'), findsOneWidget);
     Navigator.of(tester.element(find.byType(SignInScreen))).pop();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jifunze zaidi'));

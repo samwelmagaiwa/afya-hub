@@ -1,3 +1,5 @@
+import '../../core/security/phone_number.dart';
+
 /// Client-side checks that only save a round trip and give quick feedback. They are never a security control:
 /// the server validates every field again and is the authority.
 class Validators {
@@ -8,6 +10,16 @@ class Validators {
 
   /// International format: `+`, then 8 to 15 digits once spaces and hyphens are removed.
   static bool phone(String v) => RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(v.replaceAll(RegExp(r'[ \-]'), ''));
+
+  /// The phone number of a patient record in the form the API takes, or null when it cannot be one. A Tanzanian mobile
+  /// may be typed as on the sign-in screen ([PhoneNumber.parse]) and comes back as `+255…`. Any other number must be in
+  /// international format ([phone]), except that `+255` followed by 0, 6 or 7 is a mistyped mobile and is refused.
+  static String? patientPhone(String v) {
+    final mobile = PhoneNumber.parse(v).number;
+    if (mobile != null) return mobile.e164;
+    final t = v.replaceAll(RegExp(r'[ \-]'), '');
+    return phone(t) && !RegExp(r'^\+255[067]').hasMatch(t) ? t : null;
+  }
 
   /// A Tanzanian mobile-money number as the payout API takes it: `+255`, `255` or `0`, then 6 or 7 and eight digits,
   /// once spaces and hyphens are removed. The server normalises and checks again.
