@@ -24,6 +24,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.DispenseCommand;
+import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.PharmacyList;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.DispensedLine;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.PharmacyShareView;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.Queue;
@@ -77,6 +78,11 @@ class PharmacyController {
 	@PostMapping("/pharmacy-shares/{id}/revocation")
 	ShareView revoke(@PathVariable UUID id) {
 		return pharmacy.revoke(id);
+	}
+
+	@GetMapping("/pharmacies/mine")
+	PharmacyList myPharmacies() {
+		return pharmacy.myPharmacies();
 	}
 
 	@GetMapping("/pharmacies/{facilityId}/prescription-shares")

@@ -65,6 +65,8 @@ forged or cancelled prescription; a double tap recording a dispensing twice; a p
 - **D11 No free text.** A rejection reason is one of a closed set. The batch number is limited to letters, digits and `- / . space`.
 - **D12 Bounded and rate limited.** At most 10 lines; pages of at most 100; lower per-user limits on writes and reads of shares.
 - **D13 Audit.** Every share, revocation, read, dispensing and rejection is recorded with ids and counts, never medicine names or batches.
+- **D14 A pharmacist finds their counter (added with the mobile screens).** `GET /pharmacies/mine` answers only a verified pharmacist,
+  takes no id, and returns public facts (id, name, address) of verified pharmacies where the caller's own affiliation is approved.
 
 ## 6. STRIDE
 
@@ -77,6 +79,7 @@ forged or cancelled prescription; a double tap recording a dispensing twice; a p
 | I: browsing other people's prescriptions (BOLA) | High / medium | D1, D3, D4 | other pharmacy, other patient get 404 |
 | I: medication leaks in logs or audit | High / low | D13, encryption | database holds no medicine text in pharmacy tables |
 | D: scraping or flooding | Medium / medium | D12 | limits configured |
+| I: learning where someone else works | Low / low | D14: no id in the request | another pharmacist gets only their own; patient and owner 403 |
 | E: facility staff reads health data | High / medium | D3: facility membership is not enough | staff gets 403 |
 
 ## 7. Accepted limits (to be decided by the owner)

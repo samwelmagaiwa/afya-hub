@@ -22,6 +22,8 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.DispenseCommand;
+import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.PharmacyList;
+import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.PharmacyRef;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.DispensedLine;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.DispensingView;
 import tz.healthcare.modules.pharmacy.application.dto.PharmacyDtos.PharmacyItem;
@@ -174,6 +176,15 @@ public class PharmacyService {
 	}
 
 	// ---- the pharmacist ----
+
+	@Transactional(value = "pharmacyTx", readOnly = true)
+	public PharmacyList myPharmacies() {
+		Actor actor = CurrentActor.require();
+		Pharmacist pharmacist = pharmacist(actor);
+		return new PharmacyList(facilities.approvedFacilitiesOf(pharmacist.professionalId()).stream()
+				.filter(f -> f.services().containsKey(ServiceFamily.PHARMACY))
+				.map(f -> new PharmacyRef(f.id(), f.name(), f.addressText())).toList());
+	}
 
 	@Transactional(value = "pharmacyTx", readOnly = true)
 	public Queue queue(UUID facilityId, Integer size) {

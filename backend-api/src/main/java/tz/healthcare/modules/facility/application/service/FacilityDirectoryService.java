@@ -61,6 +61,13 @@ class FacilityDirectoryService implements FacilityDirectory {
 
 	@Override
 	@Transactional(value = "facilitiesTx", readOnly = true)
+	public List<VerifiedFacility> approvedFacilitiesOf(UUID professionalId) {
+		return repository.findApprovedFacilityIds(professionalId).stream().map(this::verifiedFacility)
+				.flatMap(Optional::stream).toList();
+	}
+
+	@Override
+	@Transactional(value = "facilitiesTx", readOnly = true)
 	public boolean isApprovedAffiliate(UUID facilityId, UUID professionalId) {
 		return repository.isApprovedAffiliate(facilityId, professionalId);
 	}

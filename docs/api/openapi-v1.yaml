@@ -4595,6 +4595,26 @@ paths:
           $ref: "#/components/responses/RuleViolation"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacies/mine:
+    get:
+      tags: [Pharmacy]
+      operationId: listMyPharmacies
+      summary: The pharmacies the signed-in pharmacist dispenses at
+      description: |
+        A verified pharmacist. Verified facilities that run a pharmacy and where the caller's affiliation is approved and current. Public facility facts only.
+      responses:
+        "200":
+          description: The pharmacies; empty if there is no approved affiliation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyPharmacies"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
   /api/v1/pharmacies/{facilityId}/prescription-shares:
     get:
       tags: [Pharmacy]
@@ -5028,6 +5048,19 @@ components:
         sharedAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
         itemCount: { type: integer }
+    MyPharmacies:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [facilityId, name, addressText]
+            properties:
+              facilityId: { type: string, format: uuid }
+              name: { type: string }
+              addressText: { type: string }
     PharmacyQueue:
       type: object
       required: [items]
