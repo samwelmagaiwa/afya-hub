@@ -10,6 +10,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import tz.healthcare.SharedTestState;
+
 /** The rate limits on booking and on slot searching (threat model S18; D14), with the limiter switched on. */
 class AppointmentLimitsIT extends AppointmentTestBase {
 
@@ -17,6 +19,7 @@ class AppointmentLimitsIT extends AppointmentTestBase {
 	void bookingAttempts_areLimitedPerUser_withRetryAfter() throws Exception {
 		String patient = patient();
 		int limited = 0;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 26; i++) {
 			var response = mvc.perform(json(as(post("/api/v1/appointments"), patient),
 					"{\"slotId\":\"" + UUID.randomUUID() + "\"}").header("Idempotency-Key", key())).andReturn().getResponse();
@@ -25,7 +28,7 @@ class AppointmentLimitsIT extends AppointmentTestBase {
 				assertThat(response.getHeader("Retry-After")).isNotBlank();
 			}
 		}
-		assertThat(limited).isBetween(4, 8); // 20 a minute; a minute boundary can move a few either way
+		assertThat(limited).isBetween(4, 8); // 20 a minute
 		// another person is not affected
 		mvc.perform(json(as(post("/api/v1/appointments"), patient()), "{\"slotId\":\"" + UUID.randomUUID() + "\"}")
 				.header("Idempotency-Key", key())).andExpect(status().isNotFound());
@@ -35,6 +38,7 @@ class AppointmentLimitsIT extends AppointmentTestBase {
 	void slotSearching_sharesTheDiscoveryReadLimit() throws Exception {
 		String patient = patient();
 		int limited = 0;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 40; i++) {
 			var response = mvc.perform(as(get("/api/v1/discovery/providers/" + UUID.randomUUID() + "/slots"), patient))
 					.andReturn().getResponse();

@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 
+import tz.healthcare.SharedTestState;
+
 /**
  * Stored XSS defence in depth: free text that other people's screens will show cannot carry markup or control
  * characters, in the facility and professional modules. Ordinary punctuation is still fine.
@@ -47,7 +49,7 @@ class FreeTextSafetyIT extends FacilityTestBase {
 		String sub = newSubject();
 		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), sub), """
 				{"profession":"NURSE","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
+				.formatted(SharedTestState.nextRegistrationNumber()))).andExpect(status().isCreated()), "$.lookupId");
 		// The write limit on /professionals is 10 a minute, so use a representative three.
 		for (String bad : new String[] { BAD[0], BAD[2], BAD[5] }) {
 			int name = mvc.perform(json(as(post("/api/v1/professionals/submissions"), sub),
