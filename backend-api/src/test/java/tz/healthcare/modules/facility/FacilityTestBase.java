@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import tz.healthcare.IntegrationTestBase;
+import tz.healthcare.SharedTestState;
 import tz.healthcare.shared.security.Role;
 
 /** Shared set-up for the facility integration tests. */
@@ -54,7 +55,7 @@ abstract class FacilityTestBase extends IntegrationTestBase {
 	protected String professional(String sub) throws Exception {
 		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), sub), """
 				{"profession":"NURSE","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
+				.formatted(SharedTestState.nextRegistrationNumber()))).andExpect(status().isCreated()), "$.lookupId");
 		return read(mvc.perform(json(as(post("/api/v1/professionals/submissions"), sub),
 				"{\"lookupId\":\"%s\",\"displayName\":\"Neema Kimaro\"}".formatted(lookup))).andExpect(status().isCreated()), "$.id");
 	}

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
 
 import tz.healthcare.IntegrationTestBase;
+import tz.healthcare.SharedTestState;
 import tz.healthcare.shared.security.Role;
 
 /**
@@ -23,7 +24,7 @@ import tz.healthcare.shared.security.Role;
 class ProfessionalFlowIT extends IntegrationTestBase {
 
 	private static String number() {
-		return "TNMC/" + (100000 + (int) (Math.random() * 899999));
+		return "TNMC/" + (SharedTestState.nextRegistrationNumber());
 	}
 
 	private String lookup(String sub, String registration) throws Exception {
