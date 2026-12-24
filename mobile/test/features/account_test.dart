@@ -268,9 +268,15 @@ void main() {
         tester.view.physicalSize = const Size(360, 640);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(find.text('REQUEST OTP'), 100, scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull);
+        expect(find.text('REQUEST OTP'), findsOneWidget);
+        // The professionals' tab fits too.
+        await tester.tap(find.text('Afya Hub ID'));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(find.text('Sign in'), 100, scrollable: find.byType(Scrollable).first);
         expect(tester.takeException(), isNull);
-        expect(find.text('Sign in'), findsWidgets);
+        expect(find.text('Sign in'), findsOneWidget);
       });
     }
   });

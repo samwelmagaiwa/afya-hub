@@ -12,6 +12,11 @@ abstract class AuthGateway {
   /// Throws [ApiFailure] with [FailureKind.cancelled] when the person closes the page.
   Future<AuthTokens> signIn();
 
+  /// Phone sign-in, second step: sends the SMS code to the identity provider's token endpoint with the challenge id
+  /// the API gave for the number. Throws [ApiFailure]: [FailureKind.unauthorized] for a wrong, expired or used code
+  /// (the provider gives one answer for all of them), [FailureKind.invalid] for a malformed request.
+  Future<AuthTokens> signInWithCode({required String challengeId, required String code});
+
   /// Exchanges a refresh token. Returns null when the provider no longer accepts it.
   Future<AuthTokens?> refresh(String refreshToken);
 
@@ -58,6 +63,14 @@ class SessionManager implements AccessTokenSource {
 
   Future<void> signIn() async {
     final tokens = await _gateway.signIn();
+    _tokens = tokens;
+    await _store.write(tokens);
+    status.value = SessionStatus.signedIn;
+  }
+
+  /// Completes a phone sign-in. The tokens are kept exactly as after the browser sign-in. Never logs the code.
+  Future<void> signInWithCode({required String challengeId, required String code}) async {
+    final tokens = await _gateway.signInWithCode(challengeId: challengeId, code: code);
     _tokens = tokens;
     await _store.write(tokens);
     status.value = SessionStatus.signedIn;
