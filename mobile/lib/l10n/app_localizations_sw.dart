@@ -3295,4 +3295,509 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get poStatusUnknown => 'Linaendelea';
+
+  @override
+  String get fuTitle => 'Ufuatiliaji';
+
+  @override
+  String get fuHint => 'Maswali ya daktari baada ya kutembelewa';
+
+  @override
+  String get fuEmptyTitle => 'Hakuna ufuatiliaji';
+
+  @override
+  String get fuEmptyBody => 'Daktari akipanga ufuatiliaji, utauona hapa.';
+
+  @override
+  String get fuStatusScheduled => 'Imepangwa';
+
+  @override
+  String get fuStatusDue => 'Jibu sasa';
+
+  @override
+  String get fuStatusResponded => 'Imejibiwa';
+
+  @override
+  String get fuStatusNeedsReview => 'Inahitaji mapitio';
+
+  @override
+  String get fuStatusReviewed => 'Imepitiwa';
+
+  @override
+  String get fuStatusMissed => 'Muda umepita';
+
+  @override
+  String get fuStatusCancelled => 'Imeghairiwa';
+
+  @override
+  String fuDueOn(String when) {
+    return 'Maswali yanafunguka $when';
+  }
+
+  @override
+  String fuAnswerBy(String when) {
+    return 'Jibu kabla ya $when';
+  }
+
+  @override
+  String fuNotYet(String when) {
+    return 'Bado si wakati wa kujibu. Maswali yataonekana $when.';
+  }
+
+  @override
+  String get fuMissedBody =>
+      'Muda wa kujibu umepita. Ukiwa na tatizo, wasiliana na kituo chako.';
+
+  @override
+  String get fuCancelledBody => 'Ufuatiliaji huu umeghairiwa.';
+
+  @override
+  String get fuUrgentLine => 'Kama ni dharura, usisubiri jibu la maswali haya.';
+
+  @override
+  String get fuEmergencyButton => 'Mwongozo wa dharura';
+
+  @override
+  String get fuEmergencyTitle => 'Tafuta msaada sasa';
+
+  @override
+  String get fuEmergencyBody =>
+      'Jibu lako linaonyesha unaweza kuhitaji huduma haraka. Usisubiri simu; fuata mwongozo wa dharura.';
+
+  @override
+  String get fuYes => 'Ndiyo';
+
+  @override
+  String get fuNo => 'Hapana';
+
+  @override
+  String get fuScaleHint => '0 hakuna kabisa · 10 kali mno';
+
+  @override
+  String get fuTextLabel => 'Jibu lako';
+
+  @override
+  String get fuAnswerAll => 'Jibu maswali yote.';
+
+  @override
+  String get fuSend => 'Tuma majibu';
+
+  @override
+  String get fuSendTitle => 'Tuma majibu?';
+
+  @override
+  String get fuSendBody => 'Unaweza kujibu mara moja tu. Hutaweza kubadilisha.';
+
+  @override
+  String get fuSent => 'Majibu yametumwa.';
+
+  @override
+  String fuSentOn(String when) {
+    return 'Ulijibu $when';
+  }
+
+  @override
+  String fuReviewedByClinician(String action) {
+    return 'Daktari amepitia majibu yako: $action';
+  }
+
+  @override
+  String get fuAwaitingReview => 'Daktari bado hajapitia majibu.';
+
+  @override
+  String get fuYourAnswers => 'Majibu';
+
+  @override
+  String get fuActionNone => 'Hakuna hatua zaidi';
+
+  @override
+  String get fuActionBook => 'Panga miadi';
+
+  @override
+  String get fuActionCalled => 'Simu imepigwa';
+
+  @override
+  String get fuActionEmergency => 'Ametumwa huduma ya dharura';
+
+  @override
+  String get fuRuleNow => 'Ufuatiliaji huu hauwezi kubadilishwa sasa.';
+
+  @override
+  String get fuPlanSection => 'Ufuatiliaji baada ya ziara';
+
+  @override
+  String get fuPlanOpen => 'Mpango wa ufuatiliaji';
+
+  @override
+  String get fuPlanStartBody =>
+      'Anzisha mpango wa kumfuatilia mgonjwa baada ya ziara hii.';
+
+  @override
+  String get fuEpisodeTitleLabel => 'Unafuatilia nini?';
+
+  @override
+  String get fuEpisodeTitleHelp =>
+      'Herufi 3 hadi 100. Usiandike jina la mgonjwa.';
+
+  @override
+  String get fuEpisodeStart => 'Anzisha mpango';
+
+  @override
+  String get fuEpisodeTooShort => 'Andika angalau herufi 3.';
+
+  @override
+  String get fuEpisodeConflict => 'Ziara hii tayari ina mpango.';
+
+  @override
+  String get fuEpisodeClosed => 'Umefungwa';
+
+  @override
+  String get fuEpisodeOpen => 'Unaendelea';
+
+  @override
+  String get fuClose => 'Funga mpango';
+
+  @override
+  String get fuCloseTitle => 'Funga mpango?';
+
+  @override
+  String get fuCloseBody => 'Hutaweza kupanga ufuatiliaji mwingine chini yake.';
+
+  @override
+  String get fuCancelFollowUp => 'Ghairi ufuatiliaji';
+
+  @override
+  String get fuCancelTitle => 'Ghairi ufuatiliaji huu?';
+
+  @override
+  String get fuCancelBody => 'Mgonjwa hataombwa kujibu.';
+
+  @override
+  String get fuScheduleAction => 'Panga ufuatiliaji';
+
+  @override
+  String get fuScheduleTitle => 'Ufuatiliaji mpya';
+
+  @override
+  String get fuWhen => 'Uliza baada ya';
+
+  @override
+  String fuDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Siku $count',
+      one: 'Siku 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fuQuestions => 'Maswali';
+
+  @override
+  String get fuAddQuestion => 'Ongeza swali';
+
+  @override
+  String fuQuestionN(String n) {
+    return 'Swali $n';
+  }
+
+  @override
+  String get fuQuestionText => 'Swali';
+
+  @override
+  String get fuQuestionType => 'Aina ya jibu';
+
+  @override
+  String get fuTypeYesNo => 'Ndiyo / Hapana';
+
+  @override
+  String get fuTypeScale => 'Kipimo 0–10';
+
+  @override
+  String get fuTypeText => 'Maneno';
+
+  @override
+  String get fuFlagOn => 'Tahadhari ikiwa jibu ni';
+
+  @override
+  String get fuFlagAtLeast => 'Tahadhari ikiwa ni angalau';
+
+  @override
+  String get fuFlagNone => 'Hakuna tahadhari';
+
+  @override
+  String get fuFlagHint => 'Majibu ya maneno hayachambuliwi.';
+
+  @override
+  String get fuRemoveQuestion => 'Ondoa swali';
+
+  @override
+  String get fuQuestionsInvalid => 'Kila swali liwe na herufi 3 hadi 200.';
+
+  @override
+  String get fuScheduled => 'Ufuatiliaji umepangwa.';
+
+  @override
+  String get fuScheduleRule => 'Mpango umefungwa au umefikia kikomo.';
+
+  @override
+  String get fuNoneInPlan => 'Bado hakuna ufuatiliaji katika mpango huu.';
+
+  @override
+  String get fuAssignedTitle => 'Ufuatiliaji wa wagonjwa';
+
+  @override
+  String get fuAssignedHint => 'Majibu yanayosubiri mapitio yako';
+
+  @override
+  String get fuFilterAll => 'Yote';
+
+  @override
+  String get fuWarningBanner =>
+      'Jibu limevuka kiwango cha tahadhari ulichoweka.';
+
+  @override
+  String fuFlagLineValue(String value) {
+    return 'Tahadhari: $value';
+  }
+
+  @override
+  String get fuReviewTitle => 'Mapitio yako';
+
+  @override
+  String get fuReviewNote => 'Maelezo (hiari)';
+
+  @override
+  String get fuReviewNoteHelp => 'Mgonjwa hayaoni maelezo haya.';
+
+  @override
+  String get fuReviewSave => 'Hifadhi mapitio';
+
+  @override
+  String fuReviewConfirm(String action) {
+    return 'Hifadhi “$action”? Mapitio hayabadilishwi.';
+  }
+
+  @override
+  String get fuReviewSaved => 'Mapitio yamehifadhiwa.';
+
+  @override
+  String get phTitle => 'Dawa zilizotumwa famasi';
+
+  @override
+  String get phHint => 'Ulichotuma na kilichotolewa';
+
+  @override
+  String get phEmptyTitle => 'Hujatuma cheti chochote';
+
+  @override
+  String get phEmptyBody =>
+      'Fungua cheti cha dawa kisha uchague “Tuma famasi”.';
+
+  @override
+  String get phSend => 'Tuma famasi';
+
+  @override
+  String get phPickTitle => 'Chagua famasi';
+
+  @override
+  String get phNearMe => 'Famasi zilizo karibu';
+
+  @override
+  String get phSearchLabel => 'Tafuta kwa jina';
+
+  @override
+  String get phSearchHelp => 'Angalau herufi 3';
+
+  @override
+  String get phNoneFound => 'Hakuna famasi iliyopatikana.';
+
+  @override
+  String phShareTitle(String name) {
+    return 'Tuma kwa $name?';
+  }
+
+  @override
+  String get phShareBody =>
+      'Wafamasia wake wataona dawa, dozi, jina la mwandishi na namba yako ya mgonjwa — si jina lako. Unaweza kuiondoa kabla dawa zote hazijatolewa.';
+
+  @override
+  String get phShareYes => 'Tuma';
+
+  @override
+  String get phShared => 'Cheti kimetumwa.';
+
+  @override
+  String get phShareConflict =>
+      'Cheti hiki tayari kimetumwa famasi. Kiondoe kwanza.';
+
+  @override
+  String get phShareRule => 'Haiwezekani kutuma cheti hiki hapa.';
+
+  @override
+  String get phStatusWaiting => 'Kinasubiri';
+
+  @override
+  String get phStatusPartly => 'Zimetolewa baadhi';
+
+  @override
+  String get phStatusDispensed => 'Zimetolewa';
+
+  @override
+  String get phStatusRevoked => 'Uliondoa';
+
+  @override
+  String get phStatusRejected => 'Kimekataliwa';
+
+  @override
+  String get phStatusExpired => 'Muda umeisha';
+
+  @override
+  String get phStatusEnded => 'Cheti kimekwisha';
+
+  @override
+  String phSentOn(String when) {
+    return 'Kilitumwa $when';
+  }
+
+  @override
+  String phOpenUntil(String when) {
+    return 'Kinabaki wazi hadi $when';
+  }
+
+  @override
+  String get phRevoke => 'Ondoa famasi';
+
+  @override
+  String get phRevokeTitle => 'Ondoa cheti?';
+
+  @override
+  String get phRevokeBody =>
+      'Famasi hii haitakiona tena, isipokuwa kile ilichotoa.';
+
+  @override
+  String get phReasonStock => 'Dawa haipo';
+
+  @override
+  String get phReasonClarify => 'Inahitaji ufafanuzi wa mwandishi';
+
+  @override
+  String get phReasonSafety => 'Wasiwasi wa usalama';
+
+  @override
+  String get phReasonOther => 'Sababu nyingine';
+
+  @override
+  String get phHandedOver => 'Zilizotolewa';
+
+  @override
+  String phLineSummary(
+    String line,
+    String quantity,
+    String batch,
+    String expiry,
+  ) {
+    return 'Dawa $line: $quantity · toleo $batch · mwisho $expiry';
+  }
+
+  @override
+  String phByPharmacist(String name, String when) {
+    return '$name · $when';
+  }
+
+  @override
+  String get phCounselled => 'Ushauri ulitolewa';
+
+  @override
+  String get phCounterTitle => 'Kaunta ya famasi';
+
+  @override
+  String get phCounterHint => 'Vyeti vilivyotumwa na wagonjwa';
+
+  @override
+  String get phNoPharmacy =>
+      'Huna famasi iliyokuidhinisha. Omba uhusiano na kituo chenye famasi.';
+
+  @override
+  String get phChoosePharmacy => 'Famasi';
+
+  @override
+  String get phQueueEmpty => 'Hakuna cheti kinachosubiri.';
+
+  @override
+  String phQueueItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dawa $count',
+      one: 'Dawa 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phDispenseTitle => 'Toa dawa';
+
+  @override
+  String phRemaining(String remaining, String total, String unit) {
+    return 'Zilizobaki $remaining kati ya $total $unit';
+  }
+
+  @override
+  String get phQuantityNow => 'Kiasi unachotoa';
+
+  @override
+  String get phBatch => 'Namba ya toleo';
+
+  @override
+  String get phExpiry => 'Tarehe ya mwisho';
+
+  @override
+  String get phPickExpiry => 'Chagua tarehe';
+
+  @override
+  String get phCounselledLabel => 'Nimemshauri mgonjwa';
+
+  @override
+  String get phReviewedLabel => 'Nimekikagua cheti hiki';
+
+  @override
+  String phLineInvalid(String line) {
+    return 'Kagua dawa $line: kiasi, namba ya toleo na tarehe.';
+  }
+
+  @override
+  String get phNothingEntered => 'Weka kiasi kwa angalau dawa moja.';
+
+  @override
+  String get phMustReview => 'Thibitisha kwamba umekikagua cheti.';
+
+  @override
+  String get phRecord => 'Hifadhi utoaji';
+
+  @override
+  String get phRecordTitle => 'Hifadhi utoaji huu?';
+
+  @override
+  String phRecordBody(String lines) {
+    return 'Hautaweza kubadilishwa.\n$lines';
+  }
+
+  @override
+  String get phRecorded => 'Utoaji umehifadhiwa.';
+
+  @override
+  String get phDispenseRule =>
+      'Kiasi au hali ya cheti haikubali tena. Fungua upya.';
+
+  @override
+  String get phReject => 'Kataa cheti';
+
+  @override
+  String get phRejectTitle => 'Kwa nini unakikataa?';
+
+  @override
+  String get phRejected => 'Cheti kimekataliwa.';
 }

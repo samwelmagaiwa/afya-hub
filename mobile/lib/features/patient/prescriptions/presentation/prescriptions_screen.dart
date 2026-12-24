@@ -13,6 +13,7 @@ import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../pharmacy/presentation/share_prescription_screen.dart';
 
 /// Loaded whenever a screen opens and dropped when it closes: prescriptions are clinical content and are never cached
 /// on the phone. Every read is audited by the server.
@@ -201,6 +202,17 @@ class _PrescriptionDetailScreenState extends ConsumerState<PrescriptionDetailScr
             for (final item in p.items) _ItemCard(item: item),
             const SizedBox(height: AfyaSpacing.s),
             Text(l.prescSignedNote, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AfyaColors.inkSoft)),
+            // The patient chooses where to take it; the server checks ownership and the pharmacy again.
+            if (!widget.asProvider && p.status == PrescriptionStatus.active) ...[
+              const SizedBox(height: AfyaSpacing.l),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => SharePrescriptionScreen(prescriptionId: p.id))),
+                icon: const Icon(Icons.local_pharmacy_outlined),
+                label: Text(l.phSend),
+              ),
+            ],
             if (widget.asProvider && p.status == PrescriptionStatus.active) ...[
               const SizedBox(height: AfyaSpacing.l),
               BusyButton(label: l.prescCancelAction, busy: _busy, destructive: true, onPressed: _cancel),

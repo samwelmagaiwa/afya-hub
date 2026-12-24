@@ -436,3 +436,86 @@ enum BranchStatus with WireEnum {
   final String wire;
   static BranchStatus parse(Object? raw) => parseWire(values, raw, unknown);
 }
+
+/// Derived by the server from the follow-up's facts and the clock; the phone never works it out.
+enum FollowUpStatus with WireEnum {
+  scheduled('SCHEDULED'),
+  due('DUE'),
+  responded('RESPONDED'),
+  needsReview('NEEDS_REVIEW'),
+  reviewed('REVIEWED'),
+  missed('MISSED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const FollowUpStatus(this.wire);
+  @override
+  final String wire;
+  static FollowUpStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  bool get canCancel => this == scheduled || this == due;
+}
+
+enum QuestionType with WireEnum {
+  yesNo('YES_NO'),
+  scale('SCALE_0_10'),
+  shortText('SHORT_TEXT'),
+  unknown('UNKNOWN');
+
+  const QuestionType(this.wire);
+  @override
+  final String wire;
+  static QuestionType parse(Object? raw) => parseWire(values, raw, unknown);
+
+  static const sendable = [yesNo, scale, shortText];
+}
+
+enum ReviewAction with WireEnum {
+  noFurtherAction('NO_FURTHER_ACTION'),
+  bookVisit('BOOK_VISIT'),
+  phoneCallMade('PHONE_CALL_MADE'),
+  sentToEmergencyCare('SENT_TO_EMERGENCY_CARE'),
+  unknown('UNKNOWN');
+
+  const ReviewAction(this.wire);
+  @override
+  final String wire;
+  static ReviewAction parse(Object? raw) => parseWire(values, raw, unknown);
+
+  static const sendable = [noFurtherAction, bookVisit, phoneCallMade, sentToEmergencyCare];
+}
+
+/// Where a shared prescription stands at one pharmacy.
+enum ShareStatus with WireEnum {
+  waiting('WAITING'),
+  partlyDispensed('PARTLY_DISPENSED'),
+  dispensed('DISPENSED'),
+  revoked('REVOKED'),
+  rejected('REJECTED'),
+  expired('EXPIRED'),
+  prescriptionEnded('PRESCRIPTION_ENDED'),
+  unknown('UNKNOWN');
+
+  const ShareStatus(this.wire);
+  @override
+  final String wire;
+  static ShareStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Still at the counter: it can be dispensed against, and the patient can take it back.
+  bool get open => this == waiting || this == partlyDispensed;
+}
+
+enum ShareRejectionReason with WireEnum {
+  outOfStock('OUT_OF_STOCK'),
+  needsClarification('NEEDS_PRESCRIBER_CLARIFICATION'),
+  safetyConcern('SAFETY_CONCERN'),
+  other('OTHER'),
+  unknown('UNKNOWN');
+
+  const ShareRejectionReason(this.wire);
+  @override
+  final String wire;
+  static ShareRejectionReason parse(Object? raw) => parseWire(values, raw, unknown);
+
+  static const sendable = [outOfStock, needsClarification, safetyConcern, other];
+}
