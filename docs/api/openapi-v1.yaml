@@ -75,6 +75,8 @@ tags:
 
 security:
   - bearerAuth: []
+  - name: Laboratory
+    description: Referrals, specimens and results (PHASE7B_THREAT_MODEL).
   - name: Pharmacy orders
     description: Order, hold, collect or deliver. No online payment.
   - name: Medicines
@@ -5436,6 +5438,460 @@ paths:
           description: The route is switched off (no internal key configured).
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/lab-tests:
+    post:
+      tags: [Laboratory]
+      operationId: createLabTest
+      summary: Draft a laboratory test
+      x-required-roles: [CLINICAL_REVIEWER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabTestRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Laboratory]
+      operationId: listLabTestsForReview
+      summary: Every test with its status
+      x-required-roles: [CLINICAL_REVIEWER]
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTestList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/admin/lab-tests/{id}/approval:
+    post:
+      tags: [Laboratory]
+      operationId: approveLabTest
+      summary: Approve another reviewer's draft
+      x-required-roles: [CLINICAL_REVIEWER]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+  /api/v1/admin/lab-tests/{id}/withdrawal:
+    post:
+      tags: [Laboratory]
+      operationId: withdrawLabTest
+      summary: Withdraw a test
+      x-required-roles: [CLINICAL_REVIEWER]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+  /api/v1/lab-tests:
+    get:
+      tags: [Laboratory]
+      operationId: listLabTests
+      summary: Tests that can be requested
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTestList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/laboratories/{facilityId}/tests/{testId}:
+    put:
+      tags: [Laboratory]
+      operationId: setLabOffering
+      summary: Set a price and whether a test is offered
+      description: |
+        The laboratory's owner or administrator.
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: testId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabOfferingRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOffering"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/laboratories/{facilityId}/tests:
+    get:
+      tags: [Laboratory]
+      operationId: listLabOfferings
+      summary: What a laboratory offers
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOfferingList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/encounters/{encounterId}/lab-orders:
+    post:
+      tags: [Laboratory]
+      operationId: requestLabTests
+      summary: Refer the patient for tests (responsible clinician)
+      parameters:
+        - { name: encounterId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabOrderRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Laboratory]
+      operationId: listEncounterLabOrders
+      summary: Referrals and released results of a consultation
+      parameters:
+        - { name: encounterId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/patients/me/lab-orders:
+    get:
+      tags: [Laboratory]
+      operationId: listMyLabOrders
+      summary: My tests and released results
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/lab-orders/{id}/cancellation:
+    post:
+      tags: [Laboratory]
+      operationId: cancelLabOrder
+      summary: Cancel a referral before a specimen is received
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/laboratories/{facilityId}/orders:
+    get:
+      tags: [Laboratory]
+      operationId: listLaboratoryOrders
+      summary: The laboratory's referrals
+      description: |
+        Verified laboratory staff approved there. Shows the Patient ID, never a name.
+      parameters:
+        - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/lab-orders/{id}/specimens:
+    post:
+      tags: [Laboratory]
+      operationId: collectLabSpecimen
+      summary: Record a specimen collection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/lab-specimens/{id}/receipt:
+    post:
+      tags: [Laboratory]
+      operationId: receiveLabSpecimen
+      summary: Receive a specimen
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/lab-specimens/{id}/rejection:
+    post:
+      tags: [Laboratory]
+      operationId: rejectLabSpecimen
+      summary: Reject a specimen
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecimenRejectionRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/lab-orders/{id}/results/{testId}:
+    post:
+      tags: [Laboratory]
+      operationId: enterLabResult
+      summary: Enter or correct a result
+      description: |
+        A new version each time. Seen only by the laboratory until authorised.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: testId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabResultRequest"
+      responses:
+        "201":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/lab-orders/{id}/results/{testId}/authorisation:
+    post:
+      tags: [Laboratory]
+      operationId: authoriseLabResult
+      summary: Authorise and release a result entered by someone else
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: testId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabAuthorisationRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/lab-orders/{id}/results/{testId}/acknowledgement:
+    post:
+      tags: [Laboratory]
+      operationId: acknowledgeCriticalLabResult
+      summary: Record that a critical result was seen
+      description: |
+        The referring clinician. Until then the patient does not see the result.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: testId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabAcknowledgementRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
 
 components:
   securitySchemes:
@@ -5855,6 +6311,139 @@ components:
               unitPriceTzs: { type: integer }
               confirmedAt: { type: string, format: date-time }
               stale: { type: boolean }
+    LabTestRequest:
+      type: object
+      additionalProperties: false
+      required: [code, name, specimenType]
+      properties:
+        code: { type: string, pattern: "^[A-Z0-9][A-Z0-9_.-]{1,31}$" }
+        name: { type: string, maxLength: 120 }
+        specimenType: { type: string, maxLength: 60 }
+        preparation: { type: string, maxLength: 500 }
+    LabTest:
+      type: object
+      required: [id, code, name, specimenType, status]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        specimenType: { type: string }
+        preparation: { type: string }
+        status: { type: string, enum: [DRAFT, ACTIVE, WITHDRAWN] }
+    LabTestList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LabTest" } }
+    LabOfferingRequest:
+      type: object
+      additionalProperties: false
+      required: [priceTzs, offered]
+      properties:
+        priceTzs: { type: integer, minimum: 0, maximum: 100000000 }
+        offered: { type: boolean }
+    LabOffering:
+      type: object
+      required: [test, priceTzs, offered]
+      properties:
+        test: { $ref: "#/components/schemas/LabTest" }
+        priceTzs: { type: integer }
+        offered: { type: boolean }
+    LabOfferingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LabOffering" } }
+    LabOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [facilityId, testIds]
+      properties:
+        facilityId: { type: string, format: uuid }
+        testIds: { type: array, minItems: 1, maxItems: 10, items: { type: string, format: uuid } }
+    SpecimenRejectionRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, enum: [HAEMOLYSED, CLOTTED, INSUFFICIENT, WRONG_CONTAINER, MISLABELLED, TOO_OLD, OTHER] }
+    LabValue:
+      type: object
+      additionalProperties: false
+      required: [analyte, value]
+      properties:
+        analyte: { type: string, maxLength: 80 }
+        value: { type: string, maxLength: 200 }
+        unit: { type: string, maxLength: 30 }
+        referenceRange: { type: string, maxLength: 60 }
+    LabResultRequest:
+      type: object
+      additionalProperties: false
+      required: [values]
+      properties:
+        values: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/LabValue" } }
+        correctionReason: { type: string, enum: [ENTRY_ERROR, REPEAT_TEST, ANALYSER_FAULT, SPECIMEN_PROBLEM, OTHER] }
+    LabAuthorisationRequest:
+      type: object
+      additionalProperties: false
+      required: [version, critical]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 20 }
+        critical: { type: boolean }
+    LabAcknowledgementRequest:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 20 }
+    LabSpecimen:
+      type: object
+      required: [id, accession, collectedAt, state]
+      properties:
+        id: { type: string, format: uuid }
+        accession: { type: string }
+        collectedAt: { type: string, format: date-time }
+        state: { type: string, enum: [COLLECTED, RECEIVED, REJECTED] }
+        rejectionReason: { type: string }
+    LabResult:
+      type: object
+      required: [version, values, critical, authorised, acknowledged, enteredAt]
+      properties:
+        version: { type: integer }
+        values: { type: array, items: { $ref: "#/components/schemas/LabValue" } }
+        critical: { type: boolean }
+        authorised: { type: boolean }
+        acknowledged: { type: boolean }
+        correctionReason: { type: string }
+        enteredAt: { type: string, format: date-time }
+        authorisedAt: { type: string, format: date-time }
+    LabOrderTest:
+      type: object
+      required: [testId, code, name]
+      properties:
+        testId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        result: { $ref: "#/components/schemas/LabResult" }
+    LabOrder:
+      type: object
+      required: [id, encounterId, facilityId, patientId, clinicianName, status, createdAt, specimens, tests]
+      properties:
+        id: { type: string, format: uuid }
+        encounterId: { type: string, format: uuid }
+        facilityId: { type: string, format: uuid }
+        laboratoryName: { type: string }
+        patientId: { type: string }
+        clinicianName: { type: string }
+        status: { type: string, enum: [ORDERED, COLLECTED, RECOLLECTION_NEEDED, IN_PROGRESS, COMPLETED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        specimens: { type: array, items: { $ref: "#/components/schemas/LabSpecimen" } }
+        tests: { type: array, items: { $ref: "#/components/schemas/LabOrderTest" } }
+    LabOrderList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LabOrder" } }
     PharmacyOrderRequest:
       type: object
       additionalProperties: false

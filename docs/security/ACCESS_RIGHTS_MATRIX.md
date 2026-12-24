@@ -46,6 +46,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `FOLLOW_UP_MANAGE` | care relationship | yes | yes | yes | yes | yes |  | yes |  |  |  |
 | `NURSING_PROCEDURE_PERFORM` | care relationship | yes |  |  | yes | yes |  |  |  |  |  |
 | `PHYSIOTHERAPY_TREAT` | care relationship | yes |  |  |  |  |  | yes |  |  |  |
+| `LAB_ORDER_PLACE` | care relationship | yes | yes | yes |  |  |  |  |  |  |  |
 | `LAB_ORDER_READ` | care relationship | yes |  |  |  |  |  |  | yes | yes |  |
 | `LAB_SPECIMEN_HANDLE` | care relationship | yes |  |  |  |  |  |  | yes | yes |  |
 | `LAB_TEST_PERFORM` | care relationship | yes |  |  |  |  |  |  | yes | yes |  |

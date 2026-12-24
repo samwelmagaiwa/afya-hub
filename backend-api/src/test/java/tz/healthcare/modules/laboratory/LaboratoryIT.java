@@ -1,0 +1,257 @@
+package tz.healthcare.modules.laboratory;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.ResultActions;
+
+import tz.healthcare.modules.encounter.EncounterTestBase;
+import tz.healthcare.shared.security.Role;
+
+/** Referrals, specimens, two-person authorisation and who reads a result (PHASE7B). */
+class LaboratoryIT extends EncounterTestBase {
+
+	private record Lab(String owner, String facility, String technician, String practitioner) {
+	}
+
+	private record Referral(Lab lab, String doctor, String patient, String encounter, String test, String order) {
+	}
+
+	private String reviewerSubject() throws Exception {
+		String sub = newSubject();
+		grant(sub, Role.CLINICAL_REVIEWER);
+		return sub;
+	}
+
+	private String approvedTest() throws Exception {
+		String id = read(create(reviewerSubject()).andExpect(status().isCreated()), "$.id");
+		mvc.perform(as(post("/api/v1/admin/lab-tests/" + id + "/approval"), reviewerSubject())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("ACTIVE"));
+		return id;
+	}
+
+	private ResultActions create(String sub) throws Exception {
+		return mvc.perform(json(as(post("/api/v1/admin/lab-tests"), sub), """
+				{"code":"T%s","name":"Test panel","specimenType":"Venous blood","preparation":"Fast for 8 hours."}"""
+				.formatted(UUID.randomUUID().toString().substring(0, 8).toUpperCase())));
+	}
+
+	private Lab lab() throws Exception {
+		String owner = newSubject();
+		String facility = read(mvc.perform(json(as(post("/api/v1/facilities"), owner), """
+				{"legalName":"Test Laboratory %s","facilityType":"LABORATORY","jurisdiction":"TZ-MAINLAND",
+				 "hfrIdentifier":"HFR-%s","addressText":"Plot 2, Test Road, Somewhere","latitude":-6.79,"longitude":39.21,
+				 "licence":{"authority":"MoH","licenceType":"Laboratory licence","licenceNumber":"LB-%s","validTo":"%s"}}"""
+				.formatted(UUID.randomUUID().toString().substring(0, 6), UUID.randomUUID().toString().substring(0, 8),
+						UUID.randomUUID().toString().substring(0, 6), LocalDate.now().plusYears(1))))
+				.andExpect(status().isCreated()), "$.id");
+		mvc.perform(json(as(post("/api/v1/admin/facility-verifications/" + facility + "/decision"), officer()),
+				"{\"decision\":\"APPROVE\",\"sourceReference\":\"MoH facility register\"}")).andExpect(status().isOk());
+		mvc.perform(json(as(put("/api/v1/facilities/" + facility + "/services"), owner),
+				"{\"services\":[{\"family\":\"LABORATORY\",\"modes\":[\"FACILITY\"]}]}")).andExpect(status().isOk());
+		return new Lab(owner, facility, worker("LABORATORY_TECHNICIAN", facility, owner),
+				worker("LABORATORY_PRACTITIONER", facility, owner));
+	}
+
+	private String worker(String profession, String facility, String owner) throws Exception {
+		String sub = newSubject();
+		verify(submittedProfessional(sub, profession));
+		affiliate(sub, facility, owner);
+		return sub;
+	}
+
+	private ResultActions offer(String sub, Lab lab, String test) throws Exception {
+		return mvc.perform(json(as(put("/api/v1/laboratories/" + lab.facility() + "/tests/" + test), sub),
+				"{\"priceTzs\":15000,\"offered\":true}"));
+	}
+
+	private Referral referral() throws Exception {
+		Lab lab = lab();
+		String test = approvedTest();
+		offer(lab.owner(), lab, test).andExpect(status().isOk());
+		String clinicOwner = newSubject();
+		String clinic = verifiedFacility(clinicOwner, "[{\"family\":\"CONSULTATION\",\"modes\":[\"FACILITY\"]}]");
+		String doctor = worker("MEDICAL_PRACTITIONER", clinic, clinicOwner);
+		String patient = patient();
+		String slot = read(mvc.perform(json(as(post("/api/v1/professionals/me/availability"), doctor),
+				publishBody(clinic, "CONSULTATION", "FACILITY", in(300), in(330), 30))).andExpect(status().isCreated()),
+				"$[0].id");
+		String appointment = booked(patient, slot);
+		mvc.perform(json(as(post("/api/v1/appointments/" + appointment + "/decision"), doctor), "{\"decision\":\"ACCEPT\"}"))
+				.andExpect(status().isOk());
+		startsIn(appointment, 5);
+		String encounter = read(start(doctor, appointment).andExpect(status().isCreated()), "$.id");
+		String order = read(order(doctor, encounter, lab, test).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("ORDERED")), "$.id");
+		return new Referral(lab, doctor, patient, encounter, test, order);
+	}
+
+	private ResultActions order(String sub, String encounter, Lab lab, String test) throws Exception {
+		return mvc.perform(json(as(post("/api/v1/encounters/" + encounter + "/lab-orders"), sub),
+				"{\"facilityId\":\"%s\",\"testIds\":[\"%s\"]}".formatted(lab.facility(), test)));
+	}
+
+	private String collected(Referral r) throws Exception {
+		return read(mvc.perform(as(post("/api/v1/lab-orders/" + r.order() + "/specimens"), r.lab().technician()))
+				.andExpect(status().isCreated()), "$.specimens[-1:].id").replaceAll("[\\[\\]\"]", "");
+	}
+
+	private void received(Referral r) throws Exception {
+		mvc.perform(as(post("/api/v1/lab-specimens/" + collected(r) + "/receipt"), r.lab().technician()))
+				.andExpect(status().isOk());
+	}
+
+	private ResultActions enter(String sub, Referral r, String value, String reason) throws Exception {
+		return mvc.perform(json(as(post("/api/v1/lab-orders/" + r.order() + "/results/" + r.test()), sub),
+				"{\"values\":[{\"analyte\":\"Haemoglobin\",\"value\":\"" + value
+						+ "\",\"unit\":\"g/dL\",\"referenceRange\":\"<13\"}]"
+						+ (reason == null ? "" : ",\"correctionReason\":\"" + reason + "\"") + "}"));
+	}
+
+	private ResultActions authorise(String sub, Referral r, int version, boolean critical) throws Exception {
+		return mvc.perform(json(as(post("/api/v1/lab-orders/" + r.order() + "/results/" + r.test() + "/authorisation"), sub),
+				"{\"version\":" + version + ",\"critical\":" + critical + "}"));
+	}
+
+	private ResultActions mine(String patient) throws Exception {
+		return mvc.perform(as(get("/api/v1/patients/me/lab-orders"), patient));
+	}
+
+	private ResultActions clinician(Referral r) throws Exception {
+		return mvc.perform(as(get("/api/v1/encounters/" + r.encounter() + "/lab-orders"), r.doctor()));
+	}
+
+	@Test
+	void aResultIsReleasedOnlyAfterASecondPersonAuthorisesIt() throws Exception {
+		Referral r = referral();
+		mvc.perform(as(get("/api/v1/laboratories/" + r.lab().facility() + "/orders"), r.lab().technician()))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.items[0].patientId").exists())
+				.andExpect(jsonPath("$.items[0].patientName").doesNotExist());
+		received(r);
+		enter(r.lab().technician(), r, "11.2", null).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.tests[0].result.authorised").value(false));
+
+		mine(r.patient()).andExpect(jsonPath("$.items[0].tests[0].result").doesNotExist());
+		clinician(r).andExpect(jsonPath("$.items[0].tests[0].result").doesNotExist());
+		authorise(r.lab().technician(), r, 1, false).andExpect(status().isForbidden());
+		authorise(r.lab().practitioner(), r, 1, false).andExpect(status().isOk());
+
+		mine(r.patient()).andExpect(jsonPath("$.items[0].status").value("COMPLETED"))
+				.andExpect(jsonPath("$.items[0].tests[0].result.values[0].value").value("11.2"));
+		clinician(r).andExpect(jsonPath("$.items[0].tests[0].result.values[0].referenceRange").value("<13"));
+		assertThat(jdbc.queryForObject("select values_enc from laboratory.results where order_id = ?::uuid", String.class,
+				r.order())).doesNotContain("Haemoglobin").doesNotContain("11.2");
+	}
+
+	@Test
+	void whoeverEnteredAResultCannotAuthoriseIt() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().practitioner(), r, "11.2", null).andExpect(status().isCreated());
+
+		authorise(r.lab().practitioner(), r, 1, false).andExpect(status().isUnprocessableEntity());
+	}
+
+	@Test
+	void aCriticalResultReachesThePatientOnlyAfterTheClinicianHasSeenIt() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().technician(), r, "4.0", null).andExpect(status().isCreated());
+		authorise(r.lab().practitioner(), r, 1, true).andExpect(status().isOk());
+
+		mine(r.patient()).andExpect(jsonPath("$.items[0].status").value("IN_PROGRESS"))
+				.andExpect(jsonPath("$.items[0].tests[0].result").doesNotExist());
+		String path = "/api/v1/lab-orders/" + r.order() + "/results/" + r.test() + "/acknowledgement";
+		mvc.perform(json(as(post(path), r.patient()), "{\"version\":1}")).andExpect(status().isNotFound());
+		mvc.perform(json(as(post(path), r.doctor()), "{\"version\":1}")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tests[0].result.acknowledged").value(true));
+		mine(r.patient()).andExpect(jsonPath("$.items[0].tests[0].result.values[0].value").value("4.0"));
+	}
+
+	@Test
+	void aCorrectionIsANewVersion_andTheOldOneStandsUntilItIsAuthorised() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().technician(), r, "11.2", null).andExpect(status().isCreated());
+		authorise(r.lab().practitioner(), r, 1, false).andExpect(status().isOk());
+
+		enter(r.lab().technician(), r, "12.1", null).andExpect(status().isUnprocessableEntity());
+		enter(r.lab().technician(), r, "12.1", "ENTRY_ERROR").andExpect(status().isCreated());
+		mine(r.patient()).andExpect(jsonPath("$.items[0].tests[0].result.version").value(1));
+		authorise(r.lab().practitioner(), r, 1, false).andExpect(status().isUnprocessableEntity());
+		authorise(r.lab().practitioner(), r, 2, false).andExpect(status().isOk());
+		mine(r.patient()).andExpect(jsonPath("$.items[0].tests[0].result.values[0].value").value("12.1"))
+				.andExpect(jsonPath("$.items[0].tests[0].result.correctionReason").value("ENTRY_ERROR"));
+	}
+
+	@Test
+	void nobodyElseSeesOrTouchesTheReferral() throws Exception {
+		Referral r = referral();
+		Referral other = referral();
+		String order = "/api/v1/lab-orders/" + r.order();
+
+		mvc.perform(get("/api/v1/patients/me/lab-orders")).andExpect(status().isUnauthorized());
+		mine(other.patient()).andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].id").value(other.order()));
+		for (String who : new String[] { other.patient(), other.doctor(), other.lab().technician() }) {
+			mvc.perform(as(get("/api/v1/encounters/" + r.encounter() + "/lab-orders"), who)).andExpect(status().isNotFound());
+		}
+		mvc.perform(as(post(order + "/specimens"), other.lab().technician())).andExpect(status().isNotFound());
+		mvc.perform(as(post(order + "/cancellation"), other.doctor())).andExpect(status().isNotFound());
+		mvc.perform(as(post(order + "/cancellation"), r.patient())).andExpect(status().isNotFound());
+		mvc.perform(as(post("/api/v1/lab-specimens/" + UUID.randomUUID() + "/receipt"), other.patient()))
+				.andExpect(status().isForbidden());
+		for (String who : new String[] { r.patient(), r.doctor(), r.lab().owner() }) {
+			mvc.perform(as(post(order + "/specimens"), who)).andExpect(status().isForbidden());
+		}
+		mvc.perform(as(get("/api/v1/laboratories/" + r.lab().facility() + "/orders"), other.lab().technician()))
+				.andExpect(status().isNotFound());
+		order(other.doctor(), r.encounter(), r.lab(), r.test()).andExpect(status().isNotFound());
+		offer(other.lab().owner(), r.lab(), r.test()).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void aRejectedSpecimenIsCollectedAgain_andNoResultComesWithoutOne() throws Exception {
+		Referral r = referral();
+		enter(r.lab().technician(), r, "11.2", null).andExpect(status().isUnprocessableEntity());
+		String first = collected(r);
+		mvc.perform(as(post("/api/v1/lab-orders/" + r.order() + "/specimens"), r.lab().technician()))
+				.andExpect(status().isUnprocessableEntity());
+		mvc.perform(json(as(post("/api/v1/lab-specimens/" + first + "/rejection"), r.lab().technician()),
+				"{\"reason\":\"BECAUSE\"}")).andExpect(status().isUnprocessableEntity());
+		mvc.perform(json(as(post("/api/v1/lab-specimens/" + first + "/rejection"), r.lab().technician()),
+				"{\"reason\":\"HAEMOLYSED\"}")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("RECOLLECTION_NEEDED"));
+		mvc.perform(as(post("/api/v1/lab-specimens/" + first + "/receipt"), r.lab().technician()))
+				.andExpect(status().isUnprocessableEntity());
+		received(r);
+		mvc.perform(as(post("/api/v1/lab-orders/" + r.order() + "/cancellation"), r.doctor()))
+				.andExpect(status().isUnprocessableEntity());
+		enter(r.lab().technician(), r, "<script>", null).andExpect(status().isUnprocessableEntity());
+	}
+
+	@Test
+	void theTestListNeedsTwoReviewers_andOnlyListedOfferedTestsAreOrdered() throws Exception {
+		Referral r = referral();
+		String author = reviewerSubject();
+		String draft = read(create(author).andExpect(status().isCreated()), "$.id");
+		mvc.perform(as(post("/api/v1/admin/lab-tests/" + draft + "/approval"), author)).andExpect(status().isForbidden());
+		create(r.lab().owner()).andExpect(status().isForbidden());
+		offer(r.lab().owner(), r.lab(), draft).andExpect(status().isUnprocessableEntity());
+		order(r.doctor(), r.encounter(), r.lab(), draft).andExpect(status().isUnprocessableEntity());
+		order(r.doctor(), r.encounter(), r.lab(), approvedTest()).andExpect(status().isUnprocessableEntity());
+
+		mvc.perform(as(post("/api/v1/lab-orders/" + r.order() + "/cancellation"), r.doctor())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("CANCELLED"));
+		mvc.perform(as(post("/api/v1/lab-orders/" + r.order() + "/specimens"), r.lab().technician()))
+				.andExpect(status().isUnprocessableEntity());
+	}
+}

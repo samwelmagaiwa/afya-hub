@@ -81,6 +81,8 @@ public enum Permission {
 	FOLLOW_UP_MANAGE(Scope.CARE_RELATIONSHIP, true),
 	NURSING_PROCEDURE_PERFORM(Scope.CARE_RELATIONSHIP, true),
 	PHYSIOTHERAPY_TREAT(Scope.CARE_RELATIONSHIP, true),
+	/** Refer a patient for tests from one's own consultation. */
+	LAB_ORDER_PLACE(Scope.CARE_RELATIONSHIP, true),
 	LAB_ORDER_READ(Scope.CARE_RELATIONSHIP, true),
 	LAB_SPECIMEN_HANDLE(Scope.CARE_RELATIONSHIP, true),
 	LAB_TEST_PERFORM(Scope.CARE_RELATIONSHIP, true),
