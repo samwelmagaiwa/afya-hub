@@ -91,6 +91,16 @@ class ModuleDatabaseConfiguration {
 		return new DataSourceTransactionManager(sources.forModule("encounters"));
 	}
 
+	@Bean("followupJdbc")
+	JdbcClient followupJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("followup"));
+	}
+
+	@Bean("followupTx")
+	DataSourceTransactionManager followupTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("followup"));
+	}
+
 	@Bean("clinicalJdbc")
 	JdbcClient clinicalJdbc(ModuleDataSources sources) {
 		return JdbcClient.create(sources.forModule("clinical"));

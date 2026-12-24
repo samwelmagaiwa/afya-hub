@@ -55,6 +55,8 @@ public enum Permission {
 	DEPENDANT_MANAGE(Scope.OWN, false),
 	CONSENT_MANAGE(Scope.OWN, false),
 	PATIENT_RECORD_READ_OWN(Scope.OWN, true),
+	/** Answer a follow-up questionnaire for oneself or a dependant (docs/security/PHASE7A_THREAT_MODEL.md F2). */
+	FOLLOW_UP_RESPOND_OWN(Scope.OWN, true),
 	BOOKING_MANAGE_OWN(Scope.OWN, false),
 	PAYMENT_MANAGE_OWN(Scope.OWN, false),
 
@@ -73,6 +75,8 @@ public enum Permission {
 	/** The prescription and the minimum dispensing context for an order, not the full history. */
 	PRESCRIPTION_READ_FOR_DISPENSING(Scope.CARE_RELATIONSHIP, true),
 	DISPENSE(Scope.CARE_RELATIONSHIP, true),
+	/** Open a care episode for an encounter, schedule follow-ups, review the answers (docs/security/PHASE7A_THREAT_MODEL.md F1). */
+	FOLLOW_UP_MANAGE(Scope.CARE_RELATIONSHIP, true),
 	NURSING_PROCEDURE_PERFORM(Scope.CARE_RELATIONSHIP, true),
 	PHYSIOTHERAPY_TREAT(Scope.CARE_RELATIONSHIP, true),
 	LAB_ORDER_READ(Scope.CARE_RELATIONSHIP, true),
