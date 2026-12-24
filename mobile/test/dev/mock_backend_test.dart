@@ -6,6 +6,9 @@ import 'package:afya_hub/features/common/profile/data/account_repository.dart';
 import 'package:afya_hub/features/common/registration/data/registration_repository.dart';
 import 'package:afya_hub/features/patient/appointments/data/appointment_repository.dart';
 import 'package:afya_hub/features/patient/consultations/data/encounter_repository.dart';
+import 'package:afya_hub/features/patient/follow_up/data/follow_up_repository.dart';
+import 'package:afya_hub/features/patient/pharmacy/data/pharmacy_repository.dart';
+import 'package:afya_hub/shared/models/follow_up_models.dart';
 import 'package:afya_hub/features/patient/provider_discovery/data/discovery_repository.dart';
 import 'package:afya_hub/features/provider/availability/data/availability_repository.dart';
 import 'package:afya_hub/shared/models/availability_models.dart';
@@ -258,6 +261,22 @@ void main() {
     final account = AccountRepository(api);
     expect((await account.emergencyGuidance('sw')).title, 'Katika dharura');
     expect((await account.emergencyGuidance('en')).title, 'In an emergency');
+  });
+
+  test('follow-up and pharmacy data parse for both sides', () async {
+    final patient = clientFor(MockBackend());
+    final followUps = FollowUpRepository(patient);
+    expect((await followUps.mine()).single.status, FollowUpStatus.due);
+    final answered = await followUps.answer('fu1', const [FollowUpAnswer('q1', 'NO')]);
+    expect(answered.status, FollowUpStatus.responded);
+
+    final pharmacy = PharmacyRepository(patient);
+    await pharmacy.share(prescriptionId: 'rx1', facilityId: 'fac-1');
+    final share = (await pharmacy.mine()).single;
+    expect((await pharmacy.revoke(share.id)).status, ShareStatus.revoked);
+    expect((await pharmacy.myPharmacies()).single.facilityId, 'fac-1');
+    expect((await pharmacy.queue('fac-1')).single.shareId, 'sh1');
+    expect((await pharmacy.open('sh1')).items.single.remainingQuantity, 21);
   });
 
   test('an unknown address is a not-found answer, not a crash', () async {

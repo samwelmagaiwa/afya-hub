@@ -106,6 +106,42 @@ class MockBackend {
     return http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json; charset=utf-8'});
   }
 
+  // Follow-up and pharmacy --------------------------------------------------------------------------------------
+
+  final _shares = <Map<String, Object?>>[];
+  List<Object?>? _followUpAnswers;
+
+  Map<String, Object?> _share(String id) => {
+    'id': id,
+    'prescriptionId': 'rx1',
+    'facilityId': 'fac-1',
+    'facilityName': _facilityName,
+    'status': 'WAITING',
+    'sharedAt': _iso(DateTime.now()),
+    'expiresAt': _iso(_in(const Duration(days: 3))),
+    'dispensings': <Object?>[],
+  };
+
+  Map<String, Object?> _followUp({required bool forPatient}) {
+    final answered = _followUpAnswers != null;
+    return {
+      'id': 'fu1',
+      'episodeId': 'ep1',
+      'status': answered ? 'RESPONDED' : 'DUE',
+      'dueAt': _iso(_ago(const Duration(hours: 2))),
+      'answerBy': _iso(_in(const Duration(days: 6))),
+      'channel': 'IN_APP',
+      'subjectPublicId': _patientId,
+      'episodeTitle': 'Chest infection',
+      'questions': [
+        {'id': 'q1', 'text': 'Are you short of breath?', 'type': 'YES_NO', if (!forPatient) 'redFlagOn': 'YES'},
+        {'id': 'q2', 'text': 'How bad is the cough today?', 'type': 'SCALE_0_10'},
+        {'id': 'q3', 'text': 'Anything else you want to tell us?', 'type': 'SHORT_TEXT'},
+      ],
+      'response': answered ? {'answers': _followUpAnswers, 'respondedAt': _iso(DateTime.now())} : null,
+    };
+  }
+
   // Seed data ----------------------------------------------------------------------------------------------------
 
   Map<String, Object?> _appointment(
@@ -334,6 +370,37 @@ class MockBackend {
   Object? _route(String method, String path, Map<String, String> query, Map<String, Object?> body) {
     final key = '$method $path';
     switch (key) {
+      case 'GET /api/v1/patients/me/follow-ups' || 'GET /api/v1/professionals/me/follow-ups':
+        return {
+          'items': [_followUp(forPatient: path.startsWith('/api/v1/patients'))],
+        };
+      case 'GET /api/v1/patients/me/pharmacy-shares':
+        return {'items': _shares};
+      case 'POST /api/v1/pharmacy-shares':
+        final share = _share('sh${_shares.length + 1}');
+        _shares.insert(0, share);
+        return share;
+      case 'GET /api/v1/pharmacies/mine':
+        return {
+          'items': [
+            {'facilityId': 'fac-1', 'name': _facilityName, 'addressText': _facilityAddress},
+          ],
+        };
+      case 'GET /api/v1/pharmacies/fac-1/prescription-shares':
+        return {
+          'items': [
+            {
+              'shareId': 'sh1',
+              'status': 'WAITING',
+              'patientReference': _patientId,
+              'prescriberName': _providerName,
+              'professionCode': 'MEDICAL_PRACTITIONER',
+              'sharedAt': _iso(_ago(const Duration(hours: 1))),
+              'expiresAt': _iso(_in(const Duration(days: 3))),
+              'itemCount': 1,
+            },
+          ],
+        };
       // Phone sign-in, first step. The mock gateway accepts the code 123456 (see mock_app.dart).
       case 'POST /api/v1/auth/otp/challenges':
         return _Created({'challengeId': '00000000-0000-4000-8000-000000000001', 'validForSeconds': 300, 'resendAfterSeconds': 60});
@@ -495,6 +562,44 @@ class MockBackend {
     final action = parts.length > 5 ? parts.sublist(5).join('/') : '';
 
     switch ('$method $area $action') {
+      case 'GET follow-ups ':
+        return _followUp(forPatient: _isPatient);
+      case 'POST follow-ups responses':
+        _followUpAnswers = body['answers'] as List<Object?>?;
+        return _followUp(forPatient: true);
+      case 'POST pharmacy-shares revocation':
+        final share = _find(_shares, id);
+        if (share == null) return null;
+        share['status'] = 'REVOKED';
+        return share;
+      case 'GET pharmacy-shares ':
+        return {
+          'id': id,
+          'status': 'WAITING',
+          'patientReference': _patientId,
+          'prescriberName': _providerName,
+          'professionCode': 'MEDICAL_PRACTITIONER',
+          'issuedAt': _iso(_ago(const Duration(days: 1))),
+          'prescriptionExpiresAt': _iso(_in(const Duration(days: 29))),
+          'expiresAt': _iso(_in(const Duration(days: 3))),
+          'items': [
+            {
+              'line': 1,
+              'medicine': 'Amoxicillin',
+              'strength': '500 mg',
+              'form': 'capsule',
+              'route': 'ORAL',
+              'dose': '1 capsule',
+              'frequency': 'three times a day',
+              'durationDays': 7,
+              'quantity': 21,
+              'quantityUnit': 'capsules',
+              'dispensedQuantity': 0,
+              'remainingQuantity': 21,
+            },
+          ],
+          'dispensings': <Object?>[],
+        };
       case 'GET appointments ':
         return _find(_appointments, id);
       case 'POST payouts cancel':

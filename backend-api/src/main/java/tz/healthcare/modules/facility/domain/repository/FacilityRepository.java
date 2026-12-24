@@ -75,6 +75,9 @@ public interface FacilityRepository {
 
 	boolean isApprovedAffiliate(UUID facilityId, UUID professionalId);
 
+	/** Facilities where the professional's affiliation is approved, current and started (at most 50). */
+	List<UUID> findApprovedFacilityIds(UUID professionalId);
+
 	List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
 			java.util.Collection<UUID> facilityIds);
 

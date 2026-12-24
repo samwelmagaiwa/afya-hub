@@ -345,6 +345,16 @@ class JdbcFacilityRepository implements FacilityRepository {
 	}
 
 	@Override
+	public List<UUID> findApprovedFacilityIds(UUID professionalId) {
+		return jdbc.sql("""
+				SELECT DISTINCT facility_id FROM facilities.facility_affiliations
+				 WHERE professional_id = :professional AND status = 'APPROVED' AND is_current AND start_date <= CURRENT_DATE
+				 ORDER BY facility_id LIMIT 50""")
+				.param("professional", professionalId)
+				.query((rs, n) -> rs.getObject("facility_id", UUID.class)).list();
+	}
+
+	@Override
 	public List<tz.healthcare.shared.ports.FacilityDirectory.Affiliate> findApprovedAffiliates(
 			java.util.Collection<UUID> facilityIds) {
 		if (facilityIds.isEmpty()) {

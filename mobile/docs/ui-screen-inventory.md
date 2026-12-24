@@ -349,3 +349,25 @@ Built against backend Phase 5 slice C (PR #25, not merged when written). Threat 
 | Earnings (balance, payout number, history) | `GET /payouts/balance`, `GET /payouts/account`, `GET /payouts` | Figures drawn exactly as sent; only the masked number is ever shown; nothing is stored on the phone |
 | Set payout number | `PUT /payouts/account`, `DELETE /payouts/account/pending` | Shape checked on the phone, shown back for confirmation, sent once, cleared; active only after the server's waiting time; a waiting change is shown with a Cancel button |
 | Ask for a payout | `POST /payouts` (`Idempotency-Key`, body is only `amount`), `POST /payouts/{id}/cancel` | Whole shillings; limits come from the server; confirmation before sending; one key per amount; form hidden while a payout is open |
+
+
+## Follow-up after a visit (backend Phase 7 slice A, PR #27)
+
+Threat model: [FOLLOWUP_PHARMACY_MOBILE_THREAT_MODEL.md](FOLLOWUP_PHARMACY_MOBILE_THREAT_MODEL.md).
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Follow-ups (patient, More menu) | `GET /patients/me/follow-ups`, `GET /follow-ups/{id}`, `POST /follow-ups/{id}/responses` | Answered once after a confirmation; the emergency warning is drawn whenever the server asks for it; no thresholds |
+| Follow-up plan (from a consultation) | `GET`/`POST /encounters/{id}/care-episode`, `POST /care-episodes/{id}/follow-ups` (`Idempotency-Key`), `POST /care-episodes/{id}/closure` | Due after 1, 3, 7, 14, 30 or 90 days; up to 10 questions |
+| Patient follow-ups (provider Tools) | `GET /professionals/me/follow-ups`, `POST /follow-ups/{id}/review`, `POST /follow-ups/{id}/cancellation` | Opens on the answers that need review |
+
+## Pharmacy (backend Phase 6 slice A)
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Send to a pharmacy (from a prescription) | `GET /discovery/facilities?service=PHARMACY` or `GET /facilities/search?type=PHARMACY`, `POST /pharmacy-shares` | Says what the pharmacy will see before sending |
+| Pharmacy prescriptions (patient, More menu) | `GET /patients/me/pharmacy-shares`, `POST /pharmacy-shares/{id}/revocation` | What was handed over, by line number |
+| Pharmacy counter (pharmacist, Tools) | `GET /pharmacies/mine`, `GET /pharmacies/{facilityId}/prescription-shares` | Patient ID only |
+| Dispense | `GET /pharmacy-shares/{id}`, `POST /pharmacy-shares/{id}/dispensings` (`Idempotency-Key`), `POST /pharmacy-shares/{id}/rejection` | No medicine name is typed or sent; review tick required |
+
+Not built: medicine search, stock, price, ordering and delivery. Those screens stay marked "soon".

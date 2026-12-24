@@ -318,3 +318,71 @@ extension PrescriptionCancellationReasonLabel on PrescriptionCancellationReason 
     PrescriptionCancellationReason.replaced => l.prescReasonReplaced,
   };
 }
+
+extension FollowUpStatusLabel on FollowUpStatus {
+  /// The patient is not told that an answer was flagged by a chip; the emergency warning is a screen of its own.
+  String label(AppLocalizations l, {bool forPatient = false}) => switch (this) {
+    FollowUpStatus.scheduled => l.fuStatusScheduled,
+    FollowUpStatus.due => l.fuStatusDue,
+    FollowUpStatus.responded => l.fuStatusResponded,
+    FollowUpStatus.needsReview => forPatient ? l.fuStatusResponded : l.fuStatusNeedsReview,
+    FollowUpStatus.reviewed => l.fuStatusReviewed,
+    FollowUpStatus.missed => l.fuStatusMissed,
+    FollowUpStatus.cancelled => l.fuStatusCancelled,
+    FollowUpStatus.unknown => l.fuStatusScheduled,
+  };
+
+  Tone tone({bool forPatient = false}) => switch (this) {
+    FollowUpStatus.due => Tone.warning,
+    FollowUpStatus.needsReview => forPatient ? Tone.info : Tone.danger,
+    FollowUpStatus.responded || FollowUpStatus.scheduled => Tone.info,
+    FollowUpStatus.reviewed => Tone.success,
+    FollowUpStatus.missed || FollowUpStatus.cancelled || FollowUpStatus.unknown => Tone.neutral,
+  };
+}
+
+extension ReviewActionLabel on ReviewAction {
+  String label(AppLocalizations l) => switch (this) {
+    ReviewAction.noFurtherAction || ReviewAction.unknown => l.fuActionNone,
+    ReviewAction.bookVisit => l.fuActionBook,
+    ReviewAction.phoneCallMade => l.fuActionCalled,
+    ReviewAction.sentToEmergencyCare => l.fuActionEmergency,
+  };
+}
+
+extension QuestionTypeLabel on QuestionType {
+  String label(AppLocalizations l) => switch (this) {
+    QuestionType.yesNo => l.fuTypeYesNo,
+    QuestionType.scale => l.fuTypeScale,
+    QuestionType.shortText || QuestionType.unknown => l.fuTypeText,
+  };
+}
+
+extension ShareStatusLabel on ShareStatus {
+  String label(AppLocalizations l) => switch (this) {
+    ShareStatus.waiting || ShareStatus.unknown => l.phStatusWaiting,
+    ShareStatus.partlyDispensed => l.phStatusPartly,
+    ShareStatus.dispensed => l.phStatusDispensed,
+    ShareStatus.revoked => l.phStatusRevoked,
+    ShareStatus.rejected => l.phStatusRejected,
+    ShareStatus.expired => l.phStatusExpired,
+    ShareStatus.prescriptionEnded => l.phStatusEnded,
+  };
+
+  /// Only a finished dispensing is green; an unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    ShareStatus.dispensed => Tone.success,
+    ShareStatus.rejected => Tone.danger,
+    ShareStatus.waiting || ShareStatus.partlyDispensed || ShareStatus.unknown => Tone.warning,
+    ShareStatus.revoked || ShareStatus.expired || ShareStatus.prescriptionEnded => Tone.neutral,
+  };
+}
+
+extension ShareRejectionReasonLabel on ShareRejectionReason {
+  String label(AppLocalizations l) => switch (this) {
+    ShareRejectionReason.outOfStock => l.phReasonStock,
+    ShareRejectionReason.needsClarification => l.phReasonClarify,
+    ShareRejectionReason.safetyConcern => l.phReasonSafety,
+    ShareRejectionReason.other || ShareRejectionReason.unknown => l.phReasonOther,
+  };
+}

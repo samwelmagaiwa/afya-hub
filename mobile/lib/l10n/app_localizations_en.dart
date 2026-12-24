@@ -3407,4 +3407,512 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpInvalidCode => 'Enter the 6-digit code.';
+
+  @override
+  String get fuTitle => 'Follow-ups';
+
+  @override
+  String get fuHint => 'Questions from your clinician after a visit';
+
+  @override
+  String get fuEmptyTitle => 'No follow-ups';
+
+  @override
+  String get fuEmptyBody =>
+      'When a clinician plans a follow-up, you will see it here.';
+
+  @override
+  String get fuStatusScheduled => 'Planned';
+
+  @override
+  String get fuStatusDue => 'Answer now';
+
+  @override
+  String get fuStatusResponded => 'Answered';
+
+  @override
+  String get fuStatusNeedsReview => 'Needs review';
+
+  @override
+  String get fuStatusReviewed => 'Reviewed';
+
+  @override
+  String get fuStatusMissed => 'Missed';
+
+  @override
+  String get fuStatusCancelled => 'Cancelled';
+
+  @override
+  String fuDueOn(String when) {
+    return 'Questions open $when';
+  }
+
+  @override
+  String fuAnswerBy(String when) {
+    return 'Answer before $when';
+  }
+
+  @override
+  String fuNotYet(String when) {
+    return 'It is not time yet. The questions appear $when.';
+  }
+
+  @override
+  String get fuMissedBody =>
+      'The time to answer has passed. If something is wrong, contact your facility.';
+
+  @override
+  String get fuCancelledBody => 'This follow-up was withdrawn.';
+
+  @override
+  String get fuUrgentLine =>
+      'If this is an emergency, do not wait for these questions.';
+
+  @override
+  String get fuEmergencyButton => 'Emergency guidance';
+
+  @override
+  String get fuEmergencyTitle => 'Get help now';
+
+  @override
+  String get fuEmergencyBody =>
+      'Your answer suggests you may need care quickly. Do not wait for a call; follow the emergency guidance.';
+
+  @override
+  String get fuYes => 'Yes';
+
+  @override
+  String get fuNo => 'No';
+
+  @override
+  String get fuScaleHint => '0 none at all · 10 the worst';
+
+  @override
+  String get fuTextLabel => 'Your answer';
+
+  @override
+  String get fuAnswerAll => 'Answer every question.';
+
+  @override
+  String get fuSend => 'Send answers';
+
+  @override
+  String get fuSendTitle => 'Send your answers?';
+
+  @override
+  String get fuSendBody =>
+      'You can answer only once. You cannot change them afterwards.';
+
+  @override
+  String get fuSent => 'Your answers were sent.';
+
+  @override
+  String fuSentOn(String when) {
+    return 'Answered $when';
+  }
+
+  @override
+  String fuReviewedByClinician(String action) {
+    return 'A clinician has reviewed your answers: $action';
+  }
+
+  @override
+  String get fuAwaitingReview =>
+      'A clinician has not reviewed the answers yet.';
+
+  @override
+  String get fuYourAnswers => 'Answers';
+
+  @override
+  String get fuActionNone => 'No further action';
+
+  @override
+  String get fuActionBook => 'Book a visit';
+
+  @override
+  String get fuActionCalled => 'Phone call made';
+
+  @override
+  String get fuActionEmergency => 'Sent to emergency care';
+
+  @override
+  String get fuRuleNow => 'This follow-up can no longer be changed.';
+
+  @override
+  String get fuPlanSection => 'Follow-up after the visit';
+
+  @override
+  String get fuPlanOpen => 'Follow-up plan';
+
+  @override
+  String get fuPlanStartBody =>
+      'Start a plan to follow this patient after the visit.';
+
+  @override
+  String get fuEpisodeTitleLabel => 'What are you following?';
+
+  @override
+  String get fuEpisodeTitleHelp =>
+      '3 to 100 characters. Do not write the patient’s name.';
+
+  @override
+  String get fuEpisodeStart => 'Start plan';
+
+  @override
+  String get fuEpisodeTooShort => 'Write at least 3 characters.';
+
+  @override
+  String get fuEpisodeConflict => 'This consultation already has a plan.';
+
+  @override
+  String get fuEpisodeClosed => 'Closed';
+
+  @override
+  String get fuEpisodeOpen => 'Open';
+
+  @override
+  String get fuClose => 'Close plan';
+
+  @override
+  String get fuCloseTitle => 'Close this plan?';
+
+  @override
+  String get fuCloseBody => 'No more follow-ups can be planned under it.';
+
+  @override
+  String get fuCancelFollowUp => 'Cancel follow-up';
+
+  @override
+  String get fuCancelTitle => 'Cancel this follow-up?';
+
+  @override
+  String get fuCancelBody => 'The patient will not be asked to answer.';
+
+  @override
+  String get fuScheduleAction => 'Plan a follow-up';
+
+  @override
+  String get fuScheduleTitle => 'New follow-up';
+
+  @override
+  String get fuWhen => 'Ask after';
+
+  @override
+  String fuDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fuQuestions => 'Questions';
+
+  @override
+  String get fuAddQuestion => 'Add question';
+
+  @override
+  String fuQuestionN(String n) {
+    return 'Question $n';
+  }
+
+  @override
+  String get fuQuestionText => 'Question text';
+
+  @override
+  String get fuQuestionType => 'Kind of answer';
+
+  @override
+  String get fuTypeYesNo => 'Yes / No';
+
+  @override
+  String get fuTypeScale => 'Scale 0–10';
+
+  @override
+  String get fuTypeText => 'In words';
+
+  @override
+  String get fuFlagOn => 'Warn when the answer is';
+
+  @override
+  String get fuFlagAtLeast => 'Warn when it is at least';
+
+  @override
+  String get fuFlagNone => 'No warning';
+
+  @override
+  String get fuFlagHint => 'Answers in words are not analysed.';
+
+  @override
+  String get fuRemoveQuestion => 'Remove question';
+
+  @override
+  String get fuQuestionsInvalid => 'Each question needs 3 to 200 characters.';
+
+  @override
+  String get fuScheduled => 'Follow-up planned.';
+
+  @override
+  String get fuScheduleRule => 'The plan is closed or has reached its limit.';
+
+  @override
+  String get fuNoneInPlan => 'No follow-ups in this plan yet.';
+
+  @override
+  String get fuAssignedTitle => 'Patient follow-ups';
+
+  @override
+  String get fuAssignedHint => 'Answers waiting for your review';
+
+  @override
+  String get fuFilterAll => 'All';
+
+  @override
+  String get fuWarningBanner => 'An answer crossed the warning level you set.';
+
+  @override
+  String fuFlagLineValue(String value) {
+    return 'Warns at: $value';
+  }
+
+  @override
+  String get fuReviewTitle => 'Your review';
+
+  @override
+  String get fuReviewNote => 'Note (optional)';
+
+  @override
+  String get fuReviewNoteHelp => 'The patient does not see this note.';
+
+  @override
+  String get fuReviewSave => 'Save review';
+
+  @override
+  String fuReviewConfirm(String action) {
+    return 'Save “$action”? A review cannot be changed.';
+  }
+
+  @override
+  String get fuReviewSaved => 'Review saved.';
+
+  @override
+  String get phTitle => 'Pharmacy prescriptions';
+
+  @override
+  String get phHint => 'What you sent and what was handed over';
+
+  @override
+  String get phEmptyTitle => 'Nothing sent yet';
+
+  @override
+  String get phEmptyBody =>
+      'Open a prescription and choose “Send to a pharmacy”.';
+
+  @override
+  String get phSend => 'Send to a pharmacy';
+
+  @override
+  String get phPickTitle => 'Choose a pharmacy';
+
+  @override
+  String get phNearMe => 'Pharmacies near me';
+
+  @override
+  String get phSearchLabel => 'Search by name';
+
+  @override
+  String get phSearchHelp => 'At least 3 characters';
+
+  @override
+  String get phNoneFound => 'No pharmacy found.';
+
+  @override
+  String phShareTitle(String name) {
+    return 'Send to $name?';
+  }
+
+  @override
+  String get phShareBody =>
+      'Its pharmacists will see the medicines, doses, the prescriber’s name and your Patient ID — not your name. You can take it back until everything is dispensed.';
+
+  @override
+  String get phShareYes => 'Send';
+
+  @override
+  String get phShared => 'Prescription sent.';
+
+  @override
+  String get phShareConflict =>
+      'This prescription is already at a pharmacy. Take it back first.';
+
+  @override
+  String get phShareRule => 'This prescription cannot be sent there.';
+
+  @override
+  String get phStatusWaiting => 'Waiting';
+
+  @override
+  String get phStatusPartly => 'Partly dispensed';
+
+  @override
+  String get phStatusDispensed => 'Dispensed';
+
+  @override
+  String get phStatusRevoked => 'Taken back';
+
+  @override
+  String get phStatusRejected => 'Turned away';
+
+  @override
+  String get phStatusExpired => 'Expired';
+
+  @override
+  String get phStatusEnded => 'Prescription ended';
+
+  @override
+  String phSentOn(String when) {
+    return 'Sent $when';
+  }
+
+  @override
+  String phOpenUntil(String when) {
+    return 'Open until $when';
+  }
+
+  @override
+  String get phRevoke => 'Take back';
+
+  @override
+  String get phRevokeTitle => 'Take the prescription back?';
+
+  @override
+  String get phRevokeBody =>
+      'This pharmacy will no longer see it, apart from what it handed over.';
+
+  @override
+  String get phReasonStock => 'Out of stock';
+
+  @override
+  String get phReasonClarify => 'Needs the prescriber to clarify';
+
+  @override
+  String get phReasonSafety => 'Safety concern';
+
+  @override
+  String get phReasonOther => 'Another reason';
+
+  @override
+  String get phHandedOver => 'Handed over';
+
+  @override
+  String phLineSummary(
+    String line,
+    String quantity,
+    String batch,
+    String expiry,
+  ) {
+    return 'Item $line: $quantity · batch $batch · expires $expiry';
+  }
+
+  @override
+  String phByPharmacist(String name, String when) {
+    return '$name · $when';
+  }
+
+  @override
+  String get phCounselled => 'Counselling given';
+
+  @override
+  String get phCounterTitle => 'Pharmacy counter';
+
+  @override
+  String get phCounterHint => 'Prescriptions patients sent';
+
+  @override
+  String get phNoPharmacy =>
+      'No pharmacy has approved you yet. Ask to join a facility that runs one.';
+
+  @override
+  String get phChoosePharmacy => 'Pharmacy';
+
+  @override
+  String get phQueueEmpty => 'No prescription is waiting.';
+
+  @override
+  String phQueueItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phDispenseTitle => 'Dispense';
+
+  @override
+  String phRemaining(String remaining, String total, String unit) {
+    return '$remaining of $total $unit left';
+  }
+
+  @override
+  String get phQuantityNow => 'Quantity now';
+
+  @override
+  String get phBatch => 'Batch number';
+
+  @override
+  String get phExpiry => 'Expiry date';
+
+  @override
+  String get phPickExpiry => 'Choose date';
+
+  @override
+  String get phCounselledLabel => 'I counselled the patient';
+
+  @override
+  String get phReviewedLabel => 'I have reviewed this prescription';
+
+  @override
+  String phLineInvalid(String line) {
+    return 'Check item $line: quantity, batch and expiry.';
+  }
+
+  @override
+  String get phNothingEntered => 'Enter a quantity for at least one item.';
+
+  @override
+  String get phMustReview => 'Confirm that you have reviewed the prescription.';
+
+  @override
+  String get phRecord => 'Record dispensing';
+
+  @override
+  String get phRecordTitle => 'Record this dispensing?';
+
+  @override
+  String phRecordBody(String lines) {
+    return 'It cannot be changed.\n$lines';
+  }
+
+  @override
+  String get phRecorded => 'Dispensing recorded.';
+
+  @override
+  String get phDispenseRule =>
+      'The quantity or the prescription no longer allows this. Open it again.';
+
+  @override
+  String get phReject => 'Turn away';
+
+  @override
+  String get phRejectTitle => 'Why are you turning it away?';
+
+  @override
+  String get phRejected => 'Prescription turned away.';
 }

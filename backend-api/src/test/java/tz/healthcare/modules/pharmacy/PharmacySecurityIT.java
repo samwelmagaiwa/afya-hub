@@ -3,6 +3,7 @@ package tz.healthcare.modules.pharmacy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
@@ -55,6 +56,27 @@ class PharmacySecurityIT extends PharmacyTestBase {
 		jdbc.update("update patients.dependants set valid_until = current_date - 1 where id = ?::uuid", child);
 		share(guardian, s.prescription(), c.facility()).andExpect(status().isNotFound());
 		myShares(guardian).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items.length()").value(0));
+	}
+
+	@Test
+	void aPharmacistIsToldOnlyTheirOwnPharmacies() throws Exception {
+		Counter mine = counter();
+		Counter other = counter();
+
+		mvc.perform(as(get("/api/v1/pharmacies/mine"), mine.pharmacist())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].facilityId").value(mine.facility()));
+		mvc.perform(as(get("/api/v1/pharmacies/mine"), other.pharmacist())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].facilityId").value(other.facility()));
+
+		mvc.perform(get("/api/v1/pharmacies/mine")).andExpect(status().isUnauthorized());
+		mvc.perform(as(get("/api/v1/pharmacies/mine"), patient())).andExpect(status().isForbidden());
+		mvc.perform(as(get("/api/v1/pharmacies/mine"), mine.owner())).andExpect(status().isForbidden());
+
+		String waiting = newSubject();
+		verify(submittedProfessional(waiting, "PHARMACIST"));
+		mvc.perform(as(get("/api/v1/pharmacies/mine"), waiting)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(0));
 	}
 
 	@Test

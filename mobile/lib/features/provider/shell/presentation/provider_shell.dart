@@ -15,6 +15,9 @@ import '../../../patient/nursing_services/presentation/nursing_catalogue_screen.
 import '../../../patient/shell/presentation/patient_shell.dart';
 import '../../availability/presentation/availability_screen.dart';
 import '../../earnings/presentation/earnings_screen.dart';
+import '../../follow_up/presentation/assigned_follow_ups_screen.dart';
+import '../../pharmacy/presentation/pharmacy_counter_screen.dart';
+import '../../../../shared/models/api_enums.dart';
 
 /// The provider area, for a professional whose registration is verified and current: assigned appointments,
 /// consultations, procedures and the account menu. What each button does is checked again by the server.
@@ -41,7 +44,7 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
       return switch (i) {
         0 => const MyAppointmentsScreen(asProvider: true),
         1 => const VisitHistoryScreen(asProvider: true),
-        2 => const _ToolsScreen(),
+        2 => _ToolsScreen(pharmacist: account.professional?.profession == Profession.pharmacist),
         3 => const NotificationsScreen(asProvider: true),
         _ => ProfileScreen(
             account: account,
@@ -102,7 +105,10 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
 
 /// The nursing catalogue and the prescription form (layout only) for the professional.
 class _ToolsScreen extends StatelessWidget {
-  const _ToolsScreen();
+  const _ToolsScreen({required this.pharmacist});
+
+  /// Only which tile is drawn; the server decides who may dispense.
+  final bool pharmacist;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +130,22 @@ class _ToolsScreen extends StatelessWidget {
             subtitle: l.poHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen())),
           ),
+          if (pharmacist)
+            CardTile(
+              leading: const CircleIcon(Icons.local_pharmacy_outlined, size: 44),
+              title: l.phCounterTitle,
+              subtitle: l.phCounterHint,
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PharmacyCounterScreen())),
+            )
+          else
+            CardTile(
+              leading: const CircleIcon(Icons.event_repeat, size: 44),
+              title: l.fuAssignedTitle,
+              subtitle: l.fuAssignedHint,
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AssignedFollowUpsScreen())),
+            ),
           CardTile(
             leading: const CircleIcon(Icons.healing_outlined, size: 44),
             title: l.nursingTitle,

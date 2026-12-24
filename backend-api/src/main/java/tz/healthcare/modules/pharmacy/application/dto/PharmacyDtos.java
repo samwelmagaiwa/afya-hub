@@ -30,6 +30,13 @@ public final class PharmacyDtos {
 	public record ShareList(List<ShareView> items) {
 	}
 
+	/** A pharmacy the caller dispenses at. Public facility facts only. */
+	public record PharmacyRef(UUID facilityId, String name, String addressText) {
+	}
+
+	public record PharmacyList(List<PharmacyRef> items) {
+	}
+
 	/** One waiting prescription at a counter. No medicine is named until the pharmacist opens it. */
 	public record QueueEntry(UUID shareId, String status, String patientReference, String prescriberName,
 			String professionCode, Instant sharedAt, Instant expiresAt, int itemCount) {

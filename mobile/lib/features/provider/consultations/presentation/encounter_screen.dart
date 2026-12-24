@@ -18,6 +18,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../../patient/consultations/presentation/visit_detail_screen.dart';
 import '../../../patient/consultations/presentation/visit_history_screen.dart';
 import '../../../patient/prescriptions/presentation/prescriptions_screen.dart';
+import '../../follow_up/presentation/care_episode_screen.dart';
 import '../../prescriptions/presentation/issue_prescription_screen.dart';
 import 'record_procedure_screen.dart';
 
@@ -206,6 +207,14 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                       ),
                     ),
               ],
+              SectionHeader(l.fuPlanSection),
+              CardTile(
+                leading: const CircleIcon(Icons.event_repeat, size: 44, background: Colors.white),
+                title: l.fuPlanOpen,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => CareEpisodeScreen(encounterId: widget.encounterId)),
+                ),
+              ),
               if (open) ...[
                 const SizedBox(height: AfyaSpacing.l),
                 BusyButton(label: l.completeConsultation, busy: _busy, onPressed: _complete),

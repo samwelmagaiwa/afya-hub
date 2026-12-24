@@ -6415,6 +6415,893 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Weka msimbo wa tarakimu 6.'**
   String get otpInvalidCode;
+
+  /// No description provided for @fuTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji'**
+  String get fuTitle;
+
+  /// No description provided for @fuHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maswali ya daktari baada ya kutembelewa'**
+  String get fuHint;
+
+  /// No description provided for @fuEmptyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna ufuatiliaji'**
+  String get fuEmptyTitle;
+
+  /// No description provided for @fuEmptyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari akipanga ufuatiliaji, utauona hapa.'**
+  String get fuEmptyBody;
+
+  /// No description provided for @fuStatusScheduled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imepangwa'**
+  String get fuStatusScheduled;
+
+  /// No description provided for @fuStatusDue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu sasa'**
+  String get fuStatusDue;
+
+  /// No description provided for @fuStatusResponded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imejibiwa'**
+  String get fuStatusResponded;
+
+  /// No description provided for @fuStatusNeedsReview.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inahitaji mapitio'**
+  String get fuStatusNeedsReview;
+
+  /// No description provided for @fuStatusReviewed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imepitiwa'**
+  String get fuStatusReviewed;
+
+  /// No description provided for @fuStatusMissed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda umepita'**
+  String get fuStatusMissed;
+
+  /// No description provided for @fuStatusCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeghairiwa'**
+  String get fuStatusCancelled;
+
+  /// No description provided for @fuDueOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maswali yanafunguka {when}'**
+  String fuDueOn(String when);
+
+  /// No description provided for @fuAnswerBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu kabla ya {when}'**
+  String fuAnswerBy(String when);
+
+  /// No description provided for @fuNotYet.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado si wakati wa kujibu. Maswali yataonekana {when}.'**
+  String fuNotYet(String when);
+
+  /// No description provided for @fuMissedBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa kujibu umepita. Ukiwa na tatizo, wasiliana na kituo chako.'**
+  String get fuMissedBody;
+
+  /// No description provided for @fuCancelledBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji huu umeghairiwa.'**
+  String get fuCancelledBody;
+
+  /// No description provided for @fuUrgentLine.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kama ni dharura, usisubiri jibu la maswali haya.'**
+  String get fuUrgentLine;
+
+  /// No description provided for @fuEmergencyButton.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwongozo wa dharura'**
+  String get fuEmergencyButton;
+
+  /// No description provided for @fuEmergencyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta msaada sasa'**
+  String get fuEmergencyTitle;
+
+  /// No description provided for @fuEmergencyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu lako linaonyesha unaweza kuhitaji huduma haraka. Usisubiri simu; fuata mwongozo wa dharura.'**
+  String get fuEmergencyBody;
+
+  /// No description provided for @fuYes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ndiyo'**
+  String get fuYes;
+
+  /// No description provided for @fuNo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hapana'**
+  String get fuNo;
+
+  /// No description provided for @fuScaleHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'0 hakuna kabisa · 10 kali mno'**
+  String get fuScaleHint;
+
+  /// No description provided for @fuTextLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu lako'**
+  String get fuTextLabel;
+
+  /// No description provided for @fuAnswerAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu maswali yote.'**
+  String get fuAnswerAll;
+
+  /// No description provided for @fuSend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma majibu'**
+  String get fuSend;
+
+  /// No description provided for @fuSendTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma majibu?'**
+  String get fuSendTitle;
+
+  /// No description provided for @fuSendBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unaweza kujibu mara moja tu. Hutaweza kubadilisha.'**
+  String get fuSendBody;
+
+  /// No description provided for @fuSent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu yametumwa.'**
+  String get fuSent;
+
+  /// No description provided for @fuSentOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ulijibu {when}'**
+  String fuSentOn(String when);
+
+  /// No description provided for @fuReviewedByClinician.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari amepitia majibu yako: {action}'**
+  String fuReviewedByClinician(String action);
+
+  /// No description provided for @fuAwaitingReview.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari bado hajapitia majibu.'**
+  String get fuAwaitingReview;
+
+  /// No description provided for @fuYourAnswers.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu'**
+  String get fuYourAnswers;
+
+  /// No description provided for @fuActionNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna hatua zaidi'**
+  String get fuActionNone;
+
+  /// No description provided for @fuActionBook.
+  ///
+  /// In sw, this message translates to:
+  /// **'Panga miadi'**
+  String get fuActionBook;
+
+  /// No description provided for @fuActionCalled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Simu imepigwa'**
+  String get fuActionCalled;
+
+  /// No description provided for @fuActionEmergency.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ametumwa huduma ya dharura'**
+  String get fuActionEmergency;
+
+  /// No description provided for @fuRuleNow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji huu hauwezi kubadilishwa sasa.'**
+  String get fuRuleNow;
+
+  /// No description provided for @fuPlanSection.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji baada ya ziara'**
+  String get fuPlanSection;
+
+  /// No description provided for @fuPlanOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mpango wa ufuatiliaji'**
+  String get fuPlanOpen;
+
+  /// No description provided for @fuPlanStartBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anzisha mpango wa kumfuatilia mgonjwa baada ya ziara hii.'**
+  String get fuPlanStartBody;
+
+  /// No description provided for @fuEpisodeTitleLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unafuatilia nini?'**
+  String get fuEpisodeTitleLabel;
+
+  /// No description provided for @fuEpisodeTitleHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Herufi 3 hadi 100. Usiandike jina la mgonjwa.'**
+  String get fuEpisodeTitleHelp;
+
+  /// No description provided for @fuEpisodeStart.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anzisha mpango'**
+  String get fuEpisodeStart;
+
+  /// No description provided for @fuEpisodeTooShort.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika angalau herufi 3.'**
+  String get fuEpisodeTooShort;
+
+  /// No description provided for @fuEpisodeConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara hii tayari ina mpango.'**
+  String get fuEpisodeConflict;
+
+  /// No description provided for @fuEpisodeClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umefungwa'**
+  String get fuEpisodeClosed;
+
+  /// No description provided for @fuEpisodeOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unaendelea'**
+  String get fuEpisodeOpen;
+
+  /// No description provided for @fuClose.
+  ///
+  /// In sw, this message translates to:
+  /// **'Funga mpango'**
+  String get fuClose;
+
+  /// No description provided for @fuCloseTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Funga mpango?'**
+  String get fuCloseTitle;
+
+  /// No description provided for @fuCloseBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hutaweza kupanga ufuatiliaji mwingine chini yake.'**
+  String get fuCloseBody;
+
+  /// No description provided for @fuCancelFollowUp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ghairi ufuatiliaji'**
+  String get fuCancelFollowUp;
+
+  /// No description provided for @fuCancelTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ghairi ufuatiliaji huu?'**
+  String get fuCancelTitle;
+
+  /// No description provided for @fuCancelBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa hataombwa kujibu.'**
+  String get fuCancelBody;
+
+  /// No description provided for @fuScheduleAction.
+  ///
+  /// In sw, this message translates to:
+  /// **'Panga ufuatiliaji'**
+  String get fuScheduleAction;
+
+  /// No description provided for @fuScheduleTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji mpya'**
+  String get fuScheduleTitle;
+
+  /// No description provided for @fuWhen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uliza baada ya'**
+  String get fuWhen;
+
+  /// No description provided for @fuDays.
+  ///
+  /// In sw, this message translates to:
+  /// **'{count, plural, =1{Siku 1} other{Siku {count}}}'**
+  String fuDays(int count);
+
+  /// No description provided for @fuQuestions.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maswali'**
+  String get fuQuestions;
+
+  /// No description provided for @fuAddQuestion.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongeza swali'**
+  String get fuAddQuestion;
+
+  /// No description provided for @fuQuestionN.
+  ///
+  /// In sw, this message translates to:
+  /// **'Swali {n}'**
+  String fuQuestionN(String n);
+
+  /// No description provided for @fuQuestionText.
+  ///
+  /// In sw, this message translates to:
+  /// **'Swali'**
+  String get fuQuestionText;
+
+  /// No description provided for @fuQuestionType.
+  ///
+  /// In sw, this message translates to:
+  /// **'Aina ya jibu'**
+  String get fuQuestionType;
+
+  /// No description provided for @fuTypeYesNo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ndiyo / Hapana'**
+  String get fuTypeYesNo;
+
+  /// No description provided for @fuTypeScale.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo 0–10'**
+  String get fuTypeScale;
+
+  /// No description provided for @fuTypeText.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maneno'**
+  String get fuTypeText;
+
+  /// No description provided for @fuFlagOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tahadhari ikiwa jibu ni'**
+  String get fuFlagOn;
+
+  /// No description provided for @fuFlagAtLeast.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tahadhari ikiwa ni angalau'**
+  String get fuFlagAtLeast;
+
+  /// No description provided for @fuFlagNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna tahadhari'**
+  String get fuFlagNone;
+
+  /// No description provided for @fuFlagHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya maneno hayachambuliwi.'**
+  String get fuFlagHint;
+
+  /// No description provided for @fuRemoveQuestion.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa swali'**
+  String get fuRemoveQuestion;
+
+  /// No description provided for @fuQuestionsInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kila swali liwe na herufi 3 hadi 200.'**
+  String get fuQuestionsInvalid;
+
+  /// No description provided for @fuScheduled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji umepangwa.'**
+  String get fuScheduled;
+
+  /// No description provided for @fuScheduleRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mpango umefungwa au umefikia kikomo.'**
+  String get fuScheduleRule;
+
+  /// No description provided for @fuNoneInPlan.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna ufuatiliaji katika mpango huu.'**
+  String get fuNoneInPlan;
+
+  /// No description provided for @fuAssignedTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ufuatiliaji wa wagonjwa'**
+  String get fuAssignedTitle;
+
+  /// No description provided for @fuAssignedHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu yanayosubiri mapitio yako'**
+  String get fuAssignedHint;
+
+  /// No description provided for @fuFilterAll.
+  ///
+  /// In sw, this message translates to:
+  /// **'Yote'**
+  String get fuFilterAll;
+
+  /// No description provided for @fuWarningBanner.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu limevuka kiwango cha tahadhari ulichoweka.'**
+  String get fuWarningBanner;
+
+  /// No description provided for @fuFlagLineValue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tahadhari: {value}'**
+  String fuFlagLineValue(String value);
+
+  /// No description provided for @fuReviewTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mapitio yako'**
+  String get fuReviewTitle;
+
+  /// No description provided for @fuReviewNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maelezo (hiari)'**
+  String get fuReviewNote;
+
+  /// No description provided for @fuReviewNoteHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa hayaoni maelezo haya.'**
+  String get fuReviewNoteHelp;
+
+  /// No description provided for @fuReviewSave.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi mapitio'**
+  String get fuReviewSave;
+
+  /// No description provided for @fuReviewConfirm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi “{action}”? Mapitio hayabadilishwi.'**
+  String fuReviewConfirm(String action);
+
+  /// No description provided for @fuReviewSaved.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mapitio yamehifadhiwa.'**
+  String get fuReviewSaved;
+
+  /// No description provided for @phTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa zilizotumwa famasi'**
+  String get phTitle;
+
+  /// No description provided for @phHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ulichotuma na kilichotolewa'**
+  String get phHint;
+
+  /// No description provided for @phEmptyTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hujatuma cheti chochote'**
+  String get phEmptyTitle;
+
+  /// No description provided for @phEmptyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua cheti cha dawa kisha uchague “Tuma famasi”.'**
+  String get phEmptyBody;
+
+  /// No description provided for @phSend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma famasi'**
+  String get phSend;
+
+  /// No description provided for @phPickTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua famasi'**
+  String get phPickTitle;
+
+  /// No description provided for @phNearMe.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi zilizo karibu'**
+  String get phNearMe;
+
+  /// No description provided for @phSearchLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta kwa jina'**
+  String get phSearchLabel;
+
+  /// No description provided for @phSearchHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Angalau herufi 3'**
+  String get phSearchHelp;
+
+  /// No description provided for @phNoneFound.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna famasi iliyopatikana.'**
+  String get phNoneFound;
+
+  /// No description provided for @phShareTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma kwa {name}?'**
+  String phShareTitle(String name);
+
+  /// No description provided for @phShareBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wafamasia wake wataona dawa, dozi, jina la mwandishi na namba yako ya mgonjwa — si jina lako. Unaweza kuiondoa kabla dawa zote hazijatolewa.'**
+  String get phShareBody;
+
+  /// No description provided for @phShareYes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma'**
+  String get phShareYes;
+
+  /// No description provided for @phShared.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti kimetumwa.'**
+  String get phShared;
+
+  /// No description provided for @phShareConflict.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti hiki tayari kimetumwa famasi. Kiondoe kwanza.'**
+  String get phShareConflict;
+
+  /// No description provided for @phShareRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haiwezekani kutuma cheti hiki hapa.'**
+  String get phShareRule;
+
+  /// No description provided for @phStatusWaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kinasubiri'**
+  String get phStatusWaiting;
+
+  /// No description provided for @phStatusPartly.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zimetolewa baadhi'**
+  String get phStatusPartly;
+
+  /// No description provided for @phStatusDispensed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zimetolewa'**
+  String get phStatusDispensed;
+
+  /// No description provided for @phStatusRevoked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uliondoa'**
+  String get phStatusRevoked;
+
+  /// No description provided for @phStatusRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kimekataliwa'**
+  String get phStatusRejected;
+
+  /// No description provided for @phStatusExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda umeisha'**
+  String get phStatusExpired;
+
+  /// No description provided for @phStatusEnded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti kimekwisha'**
+  String get phStatusEnded;
+
+  /// No description provided for @phSentOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kilitumwa {when}'**
+  String phSentOn(String when);
+
+  /// No description provided for @phOpenUntil.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kinabaki wazi hadi {when}'**
+  String phOpenUntil(String when);
+
+  /// No description provided for @phRevoke.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa famasi'**
+  String get phRevoke;
+
+  /// No description provided for @phRevokeTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoa cheti?'**
+  String get phRevokeTitle;
+
+  /// No description provided for @phRevokeBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi hii haitakiona tena, isipokuwa kile ilichotoa.'**
+  String get phRevokeBody;
+
+  /// No description provided for @phReasonStock.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa haipo'**
+  String get phReasonStock;
+
+  /// No description provided for @phReasonClarify.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inahitaji ufafanuzi wa mwandishi'**
+  String get phReasonClarify;
+
+  /// No description provided for @phReasonSafety.
+  ///
+  /// In sw, this message translates to:
+  /// **'Wasiwasi wa usalama'**
+  String get phReasonSafety;
+
+  /// No description provided for @phReasonOther.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sababu nyingine'**
+  String get phReasonOther;
+
+  /// No description provided for @phHandedOver.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zilizotolewa'**
+  String get phHandedOver;
+
+  /// No description provided for @phLineSummary.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa {line}: {quantity} · toleo {batch} · mwisho {expiry}'**
+  String phLineSummary(
+    String line,
+    String quantity,
+    String batch,
+    String expiry,
+  );
+
+  /// No description provided for @phByPharmacist.
+  ///
+  /// In sw, this message translates to:
+  /// **'{name} · {when}'**
+  String phByPharmacist(String name, String when);
+
+  /// No description provided for @phCounselled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ushauri ulitolewa'**
+  String get phCounselled;
+
+  /// No description provided for @phCounterTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kaunta ya famasi'**
+  String get phCounterTitle;
+
+  /// No description provided for @phCounterHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vyeti vilivyotumwa na wagonjwa'**
+  String get phCounterHint;
+
+  /// No description provided for @phNoPharmacy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Huna famasi iliyokuidhinisha. Omba uhusiano na kituo chenye famasi.'**
+  String get phNoPharmacy;
+
+  /// No description provided for @phChoosePharmacy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi'**
+  String get phChoosePharmacy;
+
+  /// No description provided for @phQueueEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna cheti kinachosubiri.'**
+  String get phQueueEmpty;
+
+  /// No description provided for @phQueueItems.
+  ///
+  /// In sw, this message translates to:
+  /// **'{count, plural, =1{Dawa 1} other{Dawa {count}}}'**
+  String phQueueItems(int count);
+
+  /// No description provided for @phDispenseTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Toa dawa'**
+  String get phDispenseTitle;
+
+  /// No description provided for @phRemaining.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zilizobaki {remaining} kati ya {total} {unit}'**
+  String phRemaining(String remaining, String total, String unit);
+
+  /// No description provided for @phQuantityNow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi unachotoa'**
+  String get phQuantityNow;
+
+  /// No description provided for @phBatch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya toleo'**
+  String get phBatch;
+
+  /// No description provided for @phExpiry.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarehe ya mwisho'**
+  String get phExpiry;
+
+  /// No description provided for @phPickExpiry.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua tarehe'**
+  String get phPickExpiry;
+
+  /// No description provided for @phCounselledLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nimemshauri mgonjwa'**
+  String get phCounselledLabel;
+
+  /// No description provided for @phReviewedLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nimekikagua cheti hiki'**
+  String get phReviewedLabel;
+
+  /// No description provided for @phLineInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kagua dawa {line}: kiasi, namba ya toleo na tarehe.'**
+  String phLineInvalid(String line);
+
+  /// No description provided for @phNothingEntered.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka kiasi kwa angalau dawa moja.'**
+  String get phNothingEntered;
+
+  /// No description provided for @phMustReview.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha kwamba umekikagua cheti.'**
+  String get phMustReview;
+
+  /// No description provided for @phRecord.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi utoaji'**
+  String get phRecord;
+
+  /// No description provided for @phRecordTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi utoaji huu?'**
+  String get phRecordTitle;
+
+  /// No description provided for @phRecordBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hautaweza kubadilishwa.\n{lines}'**
+  String phRecordBody(String lines);
+
+  /// No description provided for @phRecorded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Utoaji umehifadhiwa.'**
+  String get phRecorded;
+
+  /// No description provided for @phDispenseRule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi au hali ya cheti haikubali tena. Fungua upya.'**
+  String get phDispenseRule;
+
+  /// No description provided for @phReject.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa cheti'**
+  String get phReject;
+
+  /// No description provided for @phRejectTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kwa nini unakikataa?'**
+  String get phRejectTitle;
+
+  /// No description provided for @phRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti kimekataliwa.'**
+  String get phRejected;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,9 @@ import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../consultations/presentation/visit_history_screen.dart';
+import '../../follow_up/presentation/follow_ups_screen.dart';
 import '../../nursing_services/presentation/nursing_catalogue_screen.dart';
+import '../../pharmacy/presentation/pharmacy_shares_screen.dart';
 import 'kit_care_screens.dart';
 import 'kit_more_screens.dart';
 import 'kit_results_screens.dart';
@@ -47,6 +49,18 @@ class MoreScreen extends StatelessWidget {
             subtitle: l.nursingHint,
             onTap: () => _open(context, const NursingCatalogueScreen()),
           ),
+          CardTile(
+            leading: const CircleIcon(Icons.event_repeat, size: 44),
+            title: l.fuTitle,
+            subtitle: l.fuHint,
+            onTap: () => _open(context, const FollowUpsScreen()),
+          ),
+          CardTile(
+            leading: const CircleIcon(Icons.local_pharmacy_outlined, size: 44),
+            title: l.phTitle,
+            subtitle: l.phHint,
+            onTap: () => _open(context, const PharmacySharesScreen()),
+          ),
           SectionHeader(l.moreSoon),
           soon(Icons.assignment_outlined, l.previewSurveyTitle, const HealthSurveyPreview()),
           soon(Icons.monitor_heart_outlined, l.previewHealthTitle, const HealthSummaryPreview()),
@@ -66,7 +80,6 @@ class MoreScreen extends StatelessWidget {
           soon(Icons.qr_code_2, l.previewQrTitle, const PrescriptionQrPreview()),
           soon(Icons.local_pharmacy_outlined, l.previewPharmacyTitle, const PharmacySearchPreview()),
           soon(Icons.how_to_reg_outlined, l.previewCheckInTitle, const CheckInPreview()),
-          soon(Icons.event_repeat, l.previewFollowUpTitle, const FollowUpPreview()),
           soon(Icons.videocam_outlined, l.previewTeleCheckTitle, const TeleCheckPreview()),
           soon(Icons.contact_phone_outlined, l.previewEmergencyContactTitle, const EmergencyContactPreview()),
           soon(Icons.privacy_tip_outlined, l.previewPrivacyTitle, const PrivacyCentrePreview()),

@@ -316,11 +316,12 @@ described in [PHASE7A_SECURITY_REPORT.md](../security/PHASE7A_SECURITY_REPORT.md
 
 ### Phase 6, slice A: dispensing against a digital prescription
 
-New in v1, all additive (new tag *Pharmacy*, 7 operations). Nothing that worked before is refused. Threat model:
+New in v1, all additive (new tag *Pharmacy*, 8 operations). Nothing that worked before is refused. Threat model:
 [PHASE6A_THREAT_MODEL.md](../security/PHASE6A_THREAT_MODEL.md).
 
 - **Share.** The patient shares one active prescription with one verified pharmacy (`POST /pharmacy-shares`; `409` while another share
   of it is open), sees it in `GET /patients/me/pharmacy-shares`, and can withdraw it (`POST /pharmacy-shares/{id}/revocation`).
+- **My pharmacies.** A verified pharmacist lists where they dispense (`GET /pharmacies/mine`).
 - **Counter.** A verified pharmacist approved at that pharmacy lists what is waiting
   (`GET /pharmacies/{facilityId}/prescription-shares`), opens it (`GET /pharmacy-shares/{id}`), records what was handed over
   (`POST /pharmacy-shares/{id}/dispensings`, `Idempotency-Key` required) or turns it away
