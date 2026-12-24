@@ -213,6 +213,8 @@ afya:
       "[/api/v1/follow-ups]": 10
       # Pharmacy shares and dispensing: a person shares rarely; a counter dispenses one at a time (PHASE6A D12).
       "[/api/v1/pharmacy-shares]": 20
+      # Orders and handover codes (PHASE6C E7, E8).
+      "[/api/v1/pharmacy-orders]": 20
       # Stock writes are many but bounded; search is what a scraper would hit (PHASE6B D12).
       "[/api/v1/pharmacies]": 60
       "[/api/v1/payments]": 10
@@ -250,6 +252,8 @@ afya:
       "[/api/v1/pharmacy-shares]": 60
       "[/api/v1/pharmacies]": 60
       "[/api/v1/medicines]": 30
+      "[/api/v1/pharmacy-orders]": 60
+      "[/api/v1/patients/me/pharmacy-orders]": 60
       "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60
       "[/api/v1/professionals/me/follow-ups]": 60
