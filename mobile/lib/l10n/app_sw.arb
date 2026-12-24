@@ -180,7 +180,7 @@
   "languageEnglish": "Kiingereza",
   "invalidName": "Weka jina sahihi (herufi, nafasi, nukta, kistari au kikomo).",
   "invalidBirthDate": "Weka tarehe ya kuzaliwa iliyo sahihi.",
-  "invalidPhone": "Tumia muundo wa kimataifa, mfano +255712345678.",
+  "invalidPhone": "Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.",
   "invalidLength": "Urefu wa maandishi si sahihi.",
   "registerPatientPrivacyExplain": "Jina, tarehe ya kuzaliwa na simu yako huhifadhiwa kwa usimbaji fiche na wewe pekee ndiye unayeweza kuviona.",
   "acceptPrivacyNotice": "Nakubali taarifa ya faragha (toleo {version})",

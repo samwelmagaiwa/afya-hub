@@ -159,7 +159,7 @@
   "languageEnglish": "English",
   "invalidName": "Enter a valid name (letters, spaces, dots, apostrophes or hyphens).",
   "invalidBirthDate": "Enter a valid date of birth.",
-  "invalidPhone": "Use the international format, for example +255712345678.",
+  "invalidPhone": "Enter a mobile number such as 0712 345 678. For another country, start with + and the country code.",
   "invalidLength": "The text length is not valid.",
   "registerPatientPrivacyExplain": "Your name, date of birth and phone are stored encrypted and only you can see them.",
   "acceptPrivacyNotice": "I accept the privacy notice (version {version})",

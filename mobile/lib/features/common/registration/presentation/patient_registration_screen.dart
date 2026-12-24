@@ -33,6 +33,13 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // After a phone sign-in the person has just proved this number. They may still change it.
+    _phone.text = ref.read(sessionManagerProvider).verifiedPhone?.display ?? '';
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
@@ -42,9 +49,11 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
+    final session = ref.read(sessionManagerProvider);
     setState(() => _showErrors = true);
     final birthOk = _birth != null && Validators.birthDate(_birth!);
-    if (!(_form.currentState?.validate() ?? false) || !birthOk || !_accepted) return;
+    final phone = Validators.patientPhone(_phone.text);
+    if (!(_form.currentState?.validate() ?? false) || phone == null || !birthOk || !_accepted) return;
     final version = ref.read(appConfigProvider).privacyNoticeVersion;
     if (version.isEmpty) {
       setState(() => _error = l.errNotConfigured);
@@ -59,10 +68,11 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
       final profile = await ref.read(accountRepositoryProvider).registerPatient(
             legalName: _name.text.trim(),
             dateOfBirth: Fmt.apiDate(_birth!),
-            phone: _phone.text.replaceAll(RegExp(r'[ \-]'), ''),
+            phone: phone,
             preferredLanguage: language == 'en' ? 'en' : 'sw',
             privacyNoticeVersion: version,
           );
+      session.forgetVerifiedPhone();
       ref.invalidate(accountContextProvider);
       // The Patient ID is shown once, on top of the home route, before the person continues into the app.
       navigator.pushAndRemoveUntil(
@@ -128,7 +138,7 @@ class _PatientRegistrationScreenState extends ConsumerState<PatientRegistrationS
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumber],
                 decoration: InputDecoration(labelText: l.fieldPhone, hintText: '+255…'),
-                validator: (v) => Validators.phone(v ?? '') ? null : l.invalidPhone,
+                validator: (v) => Validators.patientPhone(v ?? '') == null ? l.invalidPhone : null,
               ),
               const SizedBox(height: AfyaSpacing.m),
               Text(l.fieldLanguage, style: Theme.of(context).textTheme.labelLarge),
