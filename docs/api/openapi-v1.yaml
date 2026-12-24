@@ -54,6 +54,8 @@ tags:
     description: The catalogue of nursing procedures (written by clinical reviewers, published by a second reviewer, read by everyone signed in) and the signed records of procedures done in a consultation.
   - name: Prescriptions
     description: Signed prescriptions written in a consultation by a doctor or dentist. Only the prescriber and the patient it is about; every read is audited.
+  - name: Follow-up
+    description: Care episodes and follow-ups after a consultation. The responsible professional opens an episode, schedules follow-ups with their own questions and red-flag thresholds, and reviews the answers; the patient who booked answers once. The red flag is worked out on the server and is never a diagnosis. Every read is audited.
   - name: Payments
     description: Paying for a priced appointment (the amount is the price stored on the appointment, never taken from the request), and the payment provider's signed callbacks. Only the account that booked may pay and read.
   - name: Payment operations
@@ -4157,6 +4159,351 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/encounters/{id}/care-episode:
+    post:
+      tags: [Follow-up]
+      operationId: openCareEpisode
+      summary: Open the care episode of a consultation (its responsible professional only)
+      description: |
+        Only the verified, current professional who is responsible for the consultation, and whose profession may manage follow-ups
+        (doctor, dentist, nurse, midwife, physiotherapist). One episode per consultation (`409` if it exists). The title is
+        stored encrypted. 10 writes a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenCareEpisodeRequest"
+      responses:
+        "201":
+          description: The care episode.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareEpisode"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Follow-up]
+      operationId: getCareEpisodeOfEncounter
+      summary: The care episode of a consultation
+      description: |
+        The responsible professional only (`404` for anyone else, including the patient). Audited. 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The care episode with its follow-ups (without questions or answers).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareEpisode"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/care-episodes/{id}:
+    get:
+      tags: [Follow-up]
+      operationId: getCareEpisode
+      summary: One care episode
+      description: |
+        The responsible professional only. Audited. 60 reads a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The care episode with its follow-ups.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareEpisode"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/care-episodes/{id}/closure:
+    post:
+      tags: [Follow-up]
+      operationId: closeCareEpisode
+      summary: Close a care episode (its professional only)
+      description: |
+        Refused with `422` while a follow-up is scheduled or due, or an answer is waiting for review. Once closed, no follow-up can
+        be added. One closure: a racing second one is `422`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The closed care episode.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareEpisode"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/care-episodes/{id}/follow-ups:
+    post:
+      tags: [Follow-up]
+      operationId: scheduleFollowUp
+      summary: Schedule a follow-up with its questions (the episode's professional only)
+      description: |
+        One to ten questions; each is `YES_NO` (may flag on `YES` or `NO`), `SCALE_0_10` (may flag at or above a value) or `SHORT_TEXT`
+        (never flags: answers in words are not analysed). Due between 1 hour and 180 days from now; at most ten follow-ups per
+        episode. `Idempotency-Key` is required: the same key with the same body returns the first follow-up, with another body `422`.
+        The server assigns the question ids. 10 writes a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleFollowUpRequest"
+      responses:
+        "201":
+          description: The follow-up, with the questions and thresholds (the professional's view).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/follow-ups/{id}:
+    get:
+      tags: [Follow-up]
+      operationId: getFollowUp
+      summary: One follow-up
+      description: |
+        The professional of the episode sees the questions with their thresholds, the answers, the red flag and the review note.
+        The patient who booked sees the questions (without thresholds) only once the follow-up is due, their own answers, whether
+        they should use the emergency guidance, and the clinician's next step (never the note). Anyone else: `404`. Audited.
+        `status` is derived: `SCHEDULED`, `DUE`, `RESPONDED`, `NEEDS_REVIEW`, `REVIEWED`, `MISSED`, `CANCELLED`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The follow-up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/follow-ups/{id}/cancellation:
+    post:
+      tags: [Follow-up]
+      operationId: cancelFollowUp
+      summary: Cancel a follow-up that has not been answered (the episode's professional only)
+      description: |
+        Only while `SCHEDULED` or `DUE`. A second cancellation is `422`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The follow-up, now `CANCELLED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/follow-ups/{id}/responses:
+    post:
+      tags: [Follow-up]
+      operationId: answerFollowUp
+      summary: Answer a follow-up (the patient who booked, once)
+      description: |
+        Only from the due time until seven days after it (`422` before and after). Every question must be answered: `YES` or `NO`, a
+        whole number `0` to `10`, or up to 300 characters of plain text. The red flag is computed on the server from the
+        professional's thresholds and cannot be sent. One answer: a racing second one is `422`. A guardian answers for a dependant
+        while their authority is in force. 10 writes a minute.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerFollowUpRequest"
+      responses:
+        "201":
+          description: The follow-up with the answers; `showEmergencyGuidance` is true when an answer crossed a threshold (the app then shows the public emergency guidance).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/follow-ups/{id}/review:
+    post:
+      tags: [Follow-up]
+      operationId: reviewFollowUp
+      summary: Record what was done about an answer (the episode's professional only)
+      description: |
+        Only after an answer exists. The action is one of a fixed set; the note (up to 500 characters, plain text) is stored
+        encrypted and never shown to the patient. One review: a second is `422`.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewFollowUpRequest"
+      responses:
+        "200":
+          description: The follow-up, now `REVIEWED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUp"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/patients/me/follow-ups:
+    get:
+      tags: [Follow-up]
+      operationId: listMyFollowUps
+      summary: My follow-ups, as the patient
+      description: |
+        Follow-ups of consultations the signed-in patient booked, for themselves and for dependants whose guardianship is still in
+        force. Latest due first. No questions or answers in the list. Audited. 60 reads a minute.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/FollowUpStatus"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Follow-ups, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUpList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/professionals/me/follow-ups:
+    get:
+      tags: [Follow-up]
+      operationId: listAssignedFollowUps
+      summary: Follow-ups of my care episodes, as the professional
+      description: |
+        Only the signed-in professional's own episodes. Filter by `status=NEEDS_REVIEW` to see answers waiting for review.
+        No questions or answers in the list. Audited. 60 reads a minute.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/FollowUpStatus"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Follow-ups, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowUpList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -6636,3 +6983,216 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Prescription"
+    FollowUpStatus:
+      type: string
+      enum: [SCHEDULED, DUE, RESPONDED, NEEDS_REVIEW, REVIEWED, MISSED, CANCELLED]
+    OpenCareEpisodeRequest:
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 100
+          description: What is being followed. Plain text; stored encrypted.
+    FollowUpQuestionRequest:
+      type: object
+      required: [text, type]
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 3
+          maxLength: 200
+        type:
+          type: string
+          enum: [YES_NO, SCALE_0_10, SHORT_TEXT]
+        redFlagOn:
+          type: string
+          enum: [YES, NO]
+          description: For a `YES_NO` question only.
+        redFlagAtLeast:
+          type: integer
+          minimum: 0
+          maximum: 10
+          description: For a `SCALE_0_10` question only.
+    ScheduleFollowUpRequest:
+      type: object
+      required: [dueAt, questions]
+      additionalProperties: false
+      properties:
+        dueAt:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/FollowUpQuestionRequest"
+    FollowUpAnswerRequest:
+      type: object
+      required: [questionId, value]
+      additionalProperties: false
+      properties:
+        questionId:
+          type: string
+          example: q1
+        value:
+          type: string
+          maxLength: 300
+    AnswerFollowUpRequest:
+      type: object
+      required: [answers]
+      additionalProperties: false
+      properties:
+        answers:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/FollowUpAnswerRequest"
+    ReviewFollowUpRequest:
+      type: object
+      required: [action]
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum: [NO_FURTHER_ACTION, BOOK_VISIT, PHONE_CALL_MADE, SENT_TO_EMERGENCY_CARE]
+        note:
+          type: string
+          maxLength: 500
+    FollowUpQuestion:
+      type: object
+      required: [id, text, type]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum: [YES_NO, SCALE_0_10, SHORT_TEXT]
+        redFlagOn:
+          type: string
+          nullable: true
+          description: The professional's view only; never sent to the patient.
+        redFlagAtLeast:
+          type: integer
+          nullable: true
+          description: The professional's view only; never sent to the patient.
+    FollowUpAnswer:
+      type: object
+      required: [questionId, value]
+      properties:
+        questionId:
+          type: string
+        value:
+          type: string
+    FollowUpResponseView:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowUpAnswer"
+        respondedAt:
+          type: string
+          format: date-time
+    FollowUpReview:
+      type: object
+      properties:
+        action:
+          type: string
+        note:
+          type: string
+          nullable: true
+          description: The professional's view only.
+        reviewedAt:
+          type: string
+          format: date-time
+    FollowUp:
+      type: object
+      required: [id, episodeId, status, dueAt, answerBy, channel, subjectPublicId, episodeTitle]
+      properties:
+        id:
+          type: string
+          format: uuid
+        episodeId:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/FollowUpStatus"
+        dueAt:
+          type: string
+          format: date-time
+        answerBy:
+          type: string
+          format: date-time
+        channel:
+          type: string
+          enum: [IN_APP]
+        subjectPublicId:
+          type: string
+          description: The public reference of the patient or dependant, never a name.
+        episodeTitle:
+          type: string
+        questions:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/FollowUpQuestion"
+        response:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/FollowUpResponseView"
+        redFlag:
+          type: boolean
+          nullable: true
+          description: The professional's view only.
+        showEmergencyGuidance:
+          type: boolean
+          nullable: true
+          description: The patient's view only. True when an answer crossed a threshold; it is not a diagnosis.
+        review:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/FollowUpReview"
+    FollowUpList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowUp"
+    CareEpisode:
+      type: object
+      required: [id, encounterId, status, title, subjectPublicId, openedAt, followUps]
+      properties:
+        id:
+          type: string
+          format: uuid
+        encounterId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN, CLOSED]
+        title:
+          type: string
+        subjectPublicId:
+          type: string
+        openedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+        followUps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowUp"

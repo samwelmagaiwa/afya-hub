@@ -121,6 +121,7 @@ afya:
       encounters: {username: afya_m_encounters, password: "${MODULE_DB_PASSWORD_ENCOUNTERS:}"}
       nursing: {username: afya_m_nursing, password: "${MODULE_DB_PASSWORD_NURSING:}"}
       clinical: {username: afya_m_clinical, password: "${MODULE_DB_PASSWORD_CLINICAL:}"}
+      followup: {username: afya_m_followup, password: "${MODULE_DB_PASSWORD_FOLLOWUP:}"}
       payments: {username: afya_m_payments, password: "${MODULE_DB_PASSWORD_PAYMENTS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
@@ -197,6 +198,9 @@ afya:
       "[/api/v1/appointments]": 20
       "[/api/v1/encounters]": 30
       "[/api/v1/prescriptions]": 30
+      # Follow-ups and care episodes: a professional schedules a few; a patient answers once each (PHASE7A threat model F12).
+      "[/api/v1/care-episodes]": 10
+      "[/api/v1/follow-ups]": 10
       "[/api/v1/payments]": 10
       # Staff writes: refund requests and decisions, resolving reconciliation exceptions.
       "[/api/v1/admin/payments]": 30
@@ -221,6 +225,11 @@ afya:
       "[/api/v1/admin/nursing-procedures]": 60
       # Prescriptions are health information: same lower limit as clinical history.
       "[/api/v1/prescriptions]": 60
+      # Follow-up questions and answers are health information (PHASE7A threat model F12).
+      "[/api/v1/care-episodes]": 60
+      "[/api/v1/follow-ups]": 60
+      "[/api/v1/patients/me/follow-ups]": 60
+      "[/api/v1/professionals/me/follow-ups]": 60
       # Payout balances and destinations are money information.
       "[/api/v1/payouts]": 60
       "[/api/v1/admin/payouts]": 60

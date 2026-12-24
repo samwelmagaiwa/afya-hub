@@ -33,6 +33,8 @@ mounted under `/api/v<N>`.
 | Payouts | `GET /api/v1/payouts/balance`, `GET`/`PUT /api/v1/payouts/account`, `DELETE …/account/pending`, `POST`/`GET /api/v1/payouts`, `POST …/{id}/cancel` | the signed-in professional, their own only (10 writes and 60 reads a minute); `PUT` and `POST` need a verified, current professional |
 | Payout operations | `GET /api/v1/admin/payouts`, `GET …/{id}` | support agent, platform administrator |
 | Payout operations | `POST /api/v1/admin/payouts/{id}/review` (support agent), `POST …/{id}/decision` (platform administrator, never the reviewer) | staff, second factor required |
+| Follow-up | `POST`/`GET /api/v1/encounters/{id}/care-episode`, `GET /api/v1/care-episodes/{id}`, `POST …/{id}/closure`, `POST …/{id}/follow-ups`, `GET /api/v1/follow-ups/{id}`, `POST …/{id}/cancellation`, `POST …/{id}/review`, `GET /api/v1/professionals/me/follow-ups` | the responsible professional of the encounter (10 writes and 60 reads a minute) |
+| Follow-up | `POST /api/v1/follow-ups/{id}/responses`, `GET /api/v1/patients/me/follow-ups` | the patient who booked the encounter (a guardian for a dependant) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule` | the patient who booked it (`Idempotency-Key` required) |
 | Appointments | `POST /api/v1/appointments/{id}/reschedule-request` | the assigned professional |
 | Appointments | `POST /api/v1/appointments/{id}/check-in` | active staff of the appointment's facility (owner, administrator, staff), or the assigned professional |
@@ -269,3 +271,26 @@ Added in place, because no client uses v1 yet. Everything new is optional for ex
 - Every `/api/v1/admin/**` and `/api/v1/audit/**` route answers `403` to a caller who holds no platform role, before the
   request body is read. Before, a malformed body could get `400` first.
 - The `/actuator` index page is no longer served; the response headers now include `Permissions-Policy`.
+
+### Phase 7, slice A: follow-up after a visit
+
+New in v1, all additive (new tag *Follow-up*, 11 operations). Nothing that worked before is refused. Written and tested as
+described in [PHASE7A_SECURITY_REPORT.md](../security/PHASE7A_SECURITY_REPORT.md).
+
+- **Care episode.** One per encounter (`POST /encounters/{id}/care-episode`, `openCareEpisode`; a second call for the same encounter is
+  `409`; `GET` reads it). Closing (`POST /care-episodes/{id}/closure`) is refused with `422` while a follow-up is scheduled, due or waiting
+  for review.
+- **Follow-up.** `POST /care-episodes/{id}/follow-ups` (`scheduleFollowUp`, `Idempotency-Key` required; same key and body returns the
+  first, another body `422`). Due between 1 hour and 180 days ahead; 1 to 10 follow-ups per episode; 1 to 10 questions of type
+  `YES_NO`, `SCALE_0_10` or `SHORT_TEXT`. A clinician sets a red-flag threshold per question (`redFlagOn` `YES`/`NO` or
+  `redFlagAtLeast` 0 to 10; `SHORT_TEXT` never flags). Text is plain text; markup and control characters are refused.
+- **Answer.** `POST /follow-ups/{id}/responses` (`answerFollowUp`) once, from the due time until 7 days after it. The red flag is
+  worked out on the server; clients cannot send it (unknown fields are `400`). A flagged answer sets `showEmergencyGuidance`.
+- **Review.** `POST /follow-ups/{id}/review` with `NO_FURTHER_ACTION`, `BOOK_VISIT`, `PHONE_CALL_MADE` or `SENT_TO_EMERGENCY_CARE` and
+  an optional note (500 characters, never shown to the patient).
+- **Status** is derived: `SCHEDULED`, `DUE`, `RESPONDED`, `NEEDS_REVIEW`, `REVIEWED`, `MISSED`, `CANCELLED`. The patient's view
+  hides thresholds, and hides the questions until the due time.
+- **Who may do what.** New rights on existing roles, no new role: patients hold `FOLLOW_UP_RESPOND_OWN`; doctors, dentists, nurses,
+  midwives and physiotherapists hold `FOLLOW_UP_MANAGE` and may act only on their own encounters, while verified and current (`403`
+  after a suspension).
+- **Not in this slice:** reminders and notifications for follow-ups (no new `kind` values yet), escalation of an unread red flag.

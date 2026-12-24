@@ -241,6 +241,24 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void followUpModuleRole_cannotRewriteOrDeleteHistoryOrReadOtherModules() throws SQLException {
+		String r = "afya_m_followup";
+		for (String table : List.of("care_episodes", "care_episode_closures", "follow_ups", "follow_up_cancellations",
+				"follow_up_responses", "follow_up_reviews")) {
+			assertThat(attempt(r, "select count(*) from followup." + table)).isNull();
+			assertThat(attempt(r, "delete from followup." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate followup." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update followup.follow_up_responses set red_flag = false")).contains("permission denied");
+		assertThat(attempt(r, "update followup.follow_ups set due_at = now()")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from encounters.encounters")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from patients.patient_identity")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from audit.audit_events")).contains("permission denied");
+		assertThat(attempt("afya_m_encounters", "select count(*) from followup.follow_ups")).contains("permission denied");
+		assertThat(attempt("afya_m_patients", "select count(*) from followup.follow_up_responses")).contains("permission denied");
+	}
+
+	@Test
 	void patientModuleRole_cannotReadIdentityAccountsOrProfessionals() throws SQLException {
 		String r = "afya_m_patients";
 		assertThat(attempt(r, "select count(*) from patients.patient_identity")).isNull();
