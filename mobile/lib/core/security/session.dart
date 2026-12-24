@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../errors/api_failure.dart';
 import '../network/api_client.dart';
 import '../storage/token_store.dart';
+import 'phone_number.dart';
 
 /// Talks to the identity provider (Keycloak). The real one uses AppAuth with PKCE; tests replace it.
 abstract class AuthGateway {
@@ -50,6 +51,14 @@ class SessionManager implements AccessTokenSource {
   final ValueNotifier<SessionStatus> status = ValueNotifier(SessionStatus.restoring);
   AuthTokens? _tokens;
   Future<AuthTokens?>? _refreshing;
+  PhoneNumber? _verifiedPhone;
+
+  /// The number proved by SMS code for this session, so that a form can start with it. Held in memory only, never
+  /// written to storage: null after a browser sign-in, a sign-out or an app restart.
+  PhoneNumber? get verifiedPhone => _verifiedPhone;
+
+  /// Drops the number once nothing needs it any more.
+  void forgetVerifiedPhone() => _verifiedPhone = null;
 
   /// Loads a stored session at start-up.
   Future<void> restore() async {
@@ -63,14 +72,17 @@ class SessionManager implements AccessTokenSource {
 
   Future<void> signIn() async {
     final tokens = await _gateway.signIn();
+    _verifiedPhone = null;
     _tokens = tokens;
     await _store.write(tokens);
     status.value = SessionStatus.signedIn;
   }
 
-  /// Completes a phone sign-in. The tokens are kept exactly as after the browser sign-in. Never logs the code.
-  Future<void> signInWithCode({required String challengeId, required String code}) async {
+  /// Completes a phone sign-in for [phone], the number the challenge was asked for. The tokens are kept exactly as after
+  /// the browser sign-in. Never logs the code or the number.
+  Future<void> signInWithCode({required String challengeId, required String code, required PhoneNumber phone}) async {
     final tokens = await _gateway.signInWithCode(challengeId: challengeId, code: code);
+    _verifiedPhone = phone;
     _tokens = tokens;
     await _store.write(tokens);
     status.value = SessionStatus.signedIn;
@@ -123,6 +135,7 @@ class SessionManager implements AccessTokenSource {
 
   Future<void> _clear() async {
     _tokens = null;
+    _verifiedPhone = null;
     try {
       await _store.clear();
     } on Object {

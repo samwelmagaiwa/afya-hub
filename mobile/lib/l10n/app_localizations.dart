@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidPhone.
   ///
   /// In sw, this message translates to:
-  /// **'Tumia muundo wa kimataifa, mfano +255712345678.'**
+  /// **'Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.'**
   String get invalidPhone;
 
   /// No description provided for @invalidLength.

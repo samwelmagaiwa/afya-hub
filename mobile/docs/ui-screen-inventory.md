@@ -61,7 +61,7 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 | Screen | Status |
 |---|---|
 | Login (phone or email, password, show password, Google) | **Wired as** the sign-in screen (see 1.2). In-app credential fields and Google button not built (identity provider page) |
-| Register (full name, phone or email, password) | **Wired as** patient registration (`POST /patients/me`): legal name, date of birth, phone, language, privacy-notice acceptance. The account itself (email, password) is created on the Keycloak page. A password field in the app is not built |
+| Register (full name, phone or email, password) | **Wired as** patient registration (`POST /patients/me`): legal name, date of birth, phone, language, privacy-notice acceptance. The phone field is pre-filled after a phone sign-in and takes local or international forms (`docs/phone-sign-in.md`, M10). The account itself (email, password) is created on the Keycloak page. A password field in the app is not built |
 | OTP verification (6 digits, resend) | **Wired** (see design 3): six boxes, resend countdown, expiry, wrong-code and limit messages in Swahili and English. The login-with-password link of the design is not built |
 
 ### design 3.jpg: Login with mobile number, OTP entry, OTP resent (3 screens, indigo)

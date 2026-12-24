@@ -265,6 +265,8 @@ void main() {
       expect(gateway.codes.single.code, '123456');
       expect(session.status.value, SessionStatus.signedIn);
       expect(store.stored?.accessToken, 'c1');
+      // Kept in memory for the registration form.
+      expect(session.verifiedPhone?.e164, '+255712345678');
     });
 
     testWidgets('a pasted code fills every box', (tester) async {

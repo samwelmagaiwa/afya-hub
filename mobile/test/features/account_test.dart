@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:afya_hub/app/afya_root.dart';
 import 'package:afya_hub/app/providers.dart';
+import 'package:afya_hub/core/security/phone_number.dart';
 import 'package:afya_hub/core/security/session.dart';
 import 'package:afya_hub/core/storage/token_store.dart';
 import 'package:afya_hub/features/common/authentication/presentation/sign_in_screen.dart';
@@ -24,6 +25,8 @@ import '../support/fake_backend.dart';
 import '../support/fake_session.dart';
 
 final keyPattern = RegExp(r'^[A-Za-z0-9_-]{8,64}$');
+
+const phoneMessage = 'Enter a mobile number such as 0712 345 678. For another country, start with + and the country code.';
 
 Map<String, Object?> notification({String id = 'n1', bool read = false, String kind = 'APPOINTMENT_CONFIRMED'}) => {
       'id': id,
@@ -145,12 +148,12 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Register'));
       await tester.pump();
       expect(find.text('Enter a valid name (letters, spaces, dots, apostrophes or hyphens).'), findsOneWidget);
-      expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
+      expect(find.text(phoneMessage), findsOneWidget);
       expect(find.text('You must accept the privacy notice to continue.'), findsOneWidget);
       expect(backend.requests, isEmpty);
     });
 
-    for (final phone in ['1', '12', '123', '+1', '+12', '+123', '0712345678', '255712345678', '+255 abc', '+0712345678']) {
+    for (final phone in ['1', '12', '123', '+1', '+12', '+123', '0812345678', '07123456', '+255 abc', '+0712345678', '+2550712345678']) {
       testWidgets('the phone "$phone" is refused and nothing is sent', (tester) async {
         final backend = FakeBackend();
         await pumpScreen(tester, const PatientRegistrationScreen(), backend);
@@ -160,10 +163,107 @@ void main() {
         await tester.tap(find.byType(Checkbox));
         await tester.tap(find.widgetWithText(FilledButton, 'Register'));
         await tester.pump();
-        expect(find.text('Use the international format, for example +255712345678.'), findsOneWidget);
+        expect(find.text(phoneMessage), findsOneWidget);
         expect(backend.requests, isEmpty);
       });
     }
+
+    final phoneField = find.widgetWithText(TextFormField, 'Phone number');
+    String phoneText(WidgetTester tester) =>
+        tester.widget<EditableText>(find.descendant(of: phoneField, matching: find.byType(EditableText))).controller.text;
+
+    FakeBackend accepting() => FakeBackend()
+      ..on('POST /api/v1/patients/me', (_) => jsonResponse({'patientId': 'PTZ-7K2M9-QX4R8', 'preferredLanguage': 'en', 'status': 'ACTIVE'}, status: 201));
+
+    Future<SessionManager> signedInByCode() async {
+      final session = SessionManager(gateway: FakeGateway(), store: MemoryStore());
+      await session.signInWithCode(challengeId: 'chal-0001', code: '123456', phone: PhoneNumber.parse('0712000111').number!);
+      return session;
+    }
+
+    Future<void> open(WidgetTester tester, FakeBackend backend, SessionManager session) =>
+        pumpScreen(tester, const PatientRegistrationScreen(), backend, overrides: [sessionManagerProvider.overrideWithValue(session)]);
+
+    Future<void> register(WidgetTester tester) async {
+      await tester.enterText(find.widgetWithText(TextFormField, 'Full legal name'), 'Neema Joseph');
+      await tester.tap(find.text('Date of birth'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+      await tester.tap(find.byType(Checkbox));
+      await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+      await tester.pumpAndSettle();
+    }
+
+    String sentPhone(FakeBackend backend) =>
+        (jsonDecode(backend.sent('POST', '/api/v1/patients/me').single.body) as Map<String, Object?>)['phone']! as String;
+
+    for (final typed in {
+      '0712000111': '+255712000111',
+      '712 000 111': '+255712000111',
+      '255712000111': '+255712000111',
+      '+255-712-000-111': '+255712000111',
+      '+44 20 7946 0958': '+442079460958',
+    }.entries) {
+      testWidgets('the phone "${typed.key}" is sent as ${typed.value}', (tester) async {
+        final backend = accepting();
+        await pumpScreen(tester, const PatientRegistrationScreen(), backend);
+        await tester.enterText(phoneField, typed.key);
+        await register(tester);
+        expect(sentPhone(backend), typed.value);
+        expect(find.byType(PatientIdScreen), findsOneWidget);
+      });
+    }
+
+    testWidgets('after phone sign-in the field starts with that number, which is sent and then forgotten', (tester) async {
+      final backend = accepting();
+      final session = await signedInByCode();
+      await open(tester, backend, session);
+      expect(phoneText(tester), '+255 712 000 111');
+      await register(tester);
+      expect(sentPhone(backend), '+255712000111');
+      expect(session.verifiedPhone, isNull);
+    });
+
+    testWidgets('the pre-filled number can be changed', (tester) async {
+      final backend = accepting();
+      await open(tester, backend, await signedInByCode());
+      await tester.enterText(phoneField, '0754 000 222');
+      await register(tester);
+      expect(sentPhone(backend), '+255754000222');
+    });
+
+    testWidgets('the number is kept for another try when the server refuses', (tester) async {
+      final backend = FakeBackend()..on('POST /api/v1/patients/me', (_) => problem(422));
+      final session = await signedInByCode();
+      await open(tester, backend, session);
+      await register(tester);
+      expect(phoneText(tester), '+255 712 000 111');
+      expect(session.verifiedPhone, isNotNull);
+    });
+
+    testWidgets('after a browser sign-in the field is empty', (tester) async {
+      final session = SessionManager(gateway: FakeGateway(), store: MemoryStore());
+      await session.signIn();
+      await open(tester, FakeBackend(), session);
+      expect(phoneText(tester), isEmpty);
+    });
+
+    testWidgets('a session restored after a restart leaves the field empty', (tester) async {
+      final store = MemoryStore()..stored = const AuthTokens(accessToken: 'stored');
+      final session = SessionManager(gateway: FakeGateway(), store: store);
+      await session.restore();
+      await open(tester, FakeBackend(), session);
+      expect(phoneText(tester), isEmpty);
+    });
+
+    testWidgets('after signing out the next person sees an empty field', (tester) async {
+      final session = await signedInByCode();
+      await session.signOut();
+      await open(tester, FakeBackend(), session);
+      expect(phoneText(tester), isEmpty);
+    });
   });
 
   group('Patient ID screen', () {

@@ -509,7 +509,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get invalidBirthDate => 'Weka tarehe ya kuzaliwa iliyo sahihi.';
 
   @override
-  String get invalidPhone => 'Tumia muundo wa kimataifa, mfano +255712345678.';
+  String get invalidPhone =>
+      'Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.';
 
   @override
   String get invalidLength => 'Urefu wa maandishi si sahihi.';

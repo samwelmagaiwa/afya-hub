@@ -515,7 +515,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidPhone =>
-      'Use the international format, for example +255712345678.';
+      'Enter a mobile number such as 0712 345 678. For another country, start with + and the country code.';
 
   @override
   String get invalidLength => 'The text length is not valid.';

@@ -20,7 +20,8 @@ import 'otp_failure_message.dart';
 /// The six digits go to the identity provider through the session manager, never to the API. Wrong, expired and used
 /// codes come back as one answer, and this screen gives one message for all of them. After five wrong codes the
 /// challenge is treated as dead and a new code must be asked for; a code is also dead when its time is up. The code
-/// and the number are never logged and live only in this screen's controllers.
+/// and the number are never logged. The code lives only in this screen's controllers; after a right code the session
+/// manager keeps the number in memory so registration can start with it.
 class OtpVerificationScreen extends ConsumerStatefulWidget {
   const OtpVerificationScreen({super.key, required this.phone, required this.challenge});
 
@@ -141,7 +142,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       _error = null;
     });
     try {
-      await ref.read(sessionManagerProvider).signInWithCode(challengeId: _challenge.challengeId, code: code);
+      await ref
+          .read(sessionManagerProvider)
+          .signInWithCode(challengeId: _challenge.challengeId, code: code, phone: widget.phone);
       // The gate now shows the signed-in area; remove this screen, the sign-in screen and the welcome screen.
       navigator.popUntil((route) => route.isFirst);
     } on ApiFailure catch (e) {
