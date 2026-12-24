@@ -108,6 +108,12 @@ class ApiClient {
     return _decode(() => parse(_asObject(json)));
   }
 
+  /// For an unauthenticated `POST` (phone sign-in, where the caller has no account or token yet).
+  Future<T> postPublicObject<T>(String path, T Function(JsonObject) parse, {required Object body}) async {
+    final json = await _send('POST', path, body: body, authenticated: false);
+    return _decode(() => parse(_asObject(json)));
+  }
+
   JsonObject _asObject(Object? json) {
     if (json is! Map<String, dynamic>) throw const FormatException('object expected');
     return json;

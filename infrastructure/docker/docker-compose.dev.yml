@@ -17,6 +17,9 @@ services:
       - "${DEV_BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_CONSOLE_HOST_PORT:-15673}:15672"   # management console
 
   keycloak:
+    # Lets Keycloak reach an API running on this machine (AFYA_OTP_BACKEND_URL) even where Docker does not provide the name.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${DEV_BIND_ADDRESS:-127.0.0.1}:${KEYCLOAK_HOST_PORT:-8180}:8080"
 
