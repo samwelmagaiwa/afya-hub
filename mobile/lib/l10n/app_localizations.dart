@@ -7140,6 +7140,78 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Cheti kimekataliwa.'**
   String get phRejected;
+
+  /// No description provided for @msTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta dawa'**
+  String get msTitle;
+
+  /// No description provided for @msHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi zinazosema zinayo'**
+  String get msHint;
+
+  /// No description provided for @msSearchLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jina la dawa'**
+  String get msSearchLabel;
+
+  /// No description provided for @msNoMatch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna dawa iliyopatikana.'**
+  String get msNoMatch;
+
+  /// No description provided for @msRx.
+  ///
+  /// In sw, this message translates to:
+  /// **'Inahitaji cheti cha daktari'**
+  String get msRx;
+
+  /// No description provided for @msNearMe.
+  ///
+  /// In sw, this message translates to:
+  /// **'Onyesha famasi zilizo karibu'**
+  String get msNearMe;
+
+  /// No description provided for @msNoneNear.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna famasi karibu iliyosema inayo.'**
+  String get msNoneNear;
+
+  /// No description provided for @msConfirmNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa hizi zinatoka kwa famasi. Thibitisha kabla ya kwenda.'**
+  String get msConfirmNote;
+
+  /// No description provided for @msConfirmedAt.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ilithibitishwa {when}'**
+  String msConfirmedAt(String when);
+
+  /// No description provided for @msStale.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa ya zamani — uliza kwanza'**
+  String get msStale;
+
+  /// No description provided for @msPriceFrom.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuanzia {price} kwa pakiti'**
+  String msPriceFrom(String price);
+
+  /// No description provided for @msPack.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pakiti ya {size} {unit}'**
+  String msPack(String size, String unit);
 }
 
 class _AppLocalizationsDelegate

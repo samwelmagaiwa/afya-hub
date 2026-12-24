@@ -367,6 +367,17 @@ class MockBackend {
 
   // Routing ------------------------------------------------------------------------------------------------------
 
+  Map<String, Object?> _medicine() => {
+    'id': 'med-1',
+    'ingredient': 'Paracetamol',
+    'brand': null,
+    'strength': '500 mg',
+    'dosageForm': 'TABLET',
+    'packSize': 20,
+    'packUnit': 'tablets',
+    'prescriptionRequired': false,
+  };
+
   Object? _route(String method, String path, Map<String, String> query, Map<String, Object?> body) {
     final key = '$method $path';
     switch (key) {
@@ -380,6 +391,26 @@ class MockBackend {
         final share = _share('sh${_shares.length + 1}');
         _shares.insert(0, share);
         return share;
+      case 'GET /api/v1/medicines':
+        return {
+          'items': [_medicine()],
+        };
+      case 'GET /api/v1/medicines/med-1/availability':
+        return {
+          'medicine': _medicine(),
+          'items': [
+            {
+              'facilityId': 'fac-1',
+              'name': 'Mwenge Pharmacy',
+              'addressText': 'Mwenge, Dar es Salaam',
+              'distanceKm': 1.4,
+              'openNow': true,
+              'unitPriceTzs': 4800,
+              'confirmedAt': DateTime.now().toUtc().subtract(const Duration(hours: 3)).toIso8601String(),
+              'stale': false,
+            },
+          ],
+        };
       case 'GET /api/v1/pharmacies/mine':
         return {
           'items': [

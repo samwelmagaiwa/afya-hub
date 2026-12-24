@@ -1172,5 +1172,17 @@
   "phDispenseRule": "The quantity or the prescription no longer allows this. Open it again.",
   "phReject": "Turn away",
   "phRejectTitle": "Why are you turning it away?",
-  "phRejected": "Prescription turned away."
+  "phRejected": "Prescription turned away.",
+  "msTitle": "Find a medicine",
+  "msHint": "Pharmacies that say they have it",
+  "msSearchLabel": "Medicine name",
+  "msNoMatch": "No medicine found.",
+  "msRx": "Prescription needed",
+  "msNearMe": "Show pharmacies near me",
+  "msNoneNear": "No pharmacy nearby says it has it.",
+  "msConfirmNote": "This comes from the pharmacies. Confirm before you travel.",
+  "msConfirmedAt": "Confirmed {when}",
+  "msStale": "Old information — ask first",
+  "msPriceFrom": "From {price} a pack",
+  "msPack": "Pack of {size} {unit}"
 }

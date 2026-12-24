@@ -25,6 +25,21 @@ class PharmacyRepository {
   Future<PharmacyShare> revoke(String id) =>
       _api.postObject('/api/v1/pharmacy-shares/$id/revocation', PharmacyShare.fromJson);
 
+  // ---- finding a medicine (nothing searched for is kept, here or on the server) ----
+
+  Future<List<Medicine>> searchMedicines(String text) => _api.getObject(
+    '/api/v1/medicines',
+    (j) => objectList(j, 'items', Medicine.fromJson),
+    query: {'q': text},
+  );
+
+  Future<List<MedicineOffer>> availability(String medicineId, {required double latitude, required double longitude}) =>
+      _api.getObject(
+        '/api/v1/medicines/$medicineId/availability',
+        (j) => objectList(j, 'items', MedicineOffer.fromJson),
+        query: {'lat': latitude.toStringAsFixed(5), 'lon': longitude.toStringAsFixed(5)},
+      );
+
   // ---- the pharmacist ----
 
   Future<List<MyPharmacy>> myPharmacies() =>

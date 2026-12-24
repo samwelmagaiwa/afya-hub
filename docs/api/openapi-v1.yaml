@@ -75,6 +75,8 @@ tags:
 
 security:
   - bearerAuth: []
+  - name: Medicines
+    description: Catalogue, pharmacy stock, recalls and medicine search.
   - name: Pharmacy
     description: Sharing a prescription with a pharmacy and recording what was dispensed.
 
@@ -4597,6 +4599,302 @@ paths:
           $ref: "#/components/responses/RuleViolation"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/medicines:
+    post:
+      tags: [Medicines]
+      operationId: createMedicine
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Add a catalogue entry as a draft (clinical reviewer)
+      description: |
+        Needs the catalogue authoring right. A second reviewer must approve it before it can be stocked or found.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineRequest"
+      responses:
+        "201":
+          description: The draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewMedicine"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      tags: [Medicines]
+      operationId: listMedicinesForReview
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Catalogue entries with their status (clinical reviewer)
+      description: |
+        Newest first.
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [DRAFT, ACTIVE, WITHDRAWN] }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: The entries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewMedicineList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/medicines/{id}/approval:
+    post:
+      tags: [Medicines]
+      operationId: approveMedicine
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Approve a draft (a different reviewer)
+      description: |
+        The person who added the entry gets `403`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewMedicine"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/medicines/{id}/withdrawal:
+    post:
+      tags: [Medicines]
+      operationId: withdrawMedicine
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Withdraw an entry
+      description: |
+        It can no longer be stocked or found. Cannot be undone.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewMedicine"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/admin/medicines/{id}/recalls:
+    post:
+      tags: [Medicines]
+      operationId: recallMedicineBatch
+      x-required-roles: [CLINICAL_REVIEWER]
+      summary: Recall a batch
+      description: |
+        The batch is no longer offered, cannot be restocked, and a dispensing naming that batch number is refused. Cannot be undone.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecallRequest"
+      responses:
+        "204":
+          description: Recorded (also when it already was).
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacies/{facilityId}/stock:
+    get:
+      tags: [Medicines]
+      operationId: listPharmacyStock
+      summary: A pharmacy's own stock (its members)
+      description: |
+        Anyone else gets `404`.
+      parameters:
+        - name: facilityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: Stock with exact quantities.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyStockList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    put:
+      tags: [Medicines]
+      operationId: setPharmacyStock
+      summary: State what one batch holds now (the pharmacy's members)
+      description: |
+        Owner, admin or staff of the verified pharmacy. Replaces the figures of that medicine and batch; every write is kept.
+      parameters:
+        - name: facilityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockRequest"
+      responses:
+        "200":
+          description: The row now.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyStock"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/medicines:
+    get:
+      tags: [Medicines]
+      operationId: searchMedicines
+      summary: Find a medicine by ingredient or brand
+      description: |
+        Listed products only. What is searched for is not recorded.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 60 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50 }
+      responses:
+        "200":
+          description: Matches.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/medicines/{id}/availability:
+    get:
+      tags: [Medicines]
+      operationId: medicineAvailability
+      summary: Pharmacies near a point that say they have it
+      description: |
+        Nearest first, at most 50. No quantity or batch. A statement older than 24 hours is `stale`; older than 7 days it is left out. The position is not stored.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - name: radius_km
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50 }
+      responses:
+        "200":
+          description: The pharmacies.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicineAvailability"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
   /api/v1/pharmacies/mine:
     get:
       tags: [Pharmacy]
@@ -5142,6 +5440,124 @@ components:
         sharedAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
         itemCount: { type: integer }
+    MedicineRequest:
+      type: object
+      additionalProperties: false
+      required: [ingredient, strength, dosageForm, packSize, packUnit, prescriptionRequired, controlled, restricted]
+      properties:
+        ingredient: { type: string, minLength: 2, maxLength: 120 }
+        brand: { type: string, maxLength: 120 }
+        strength: { type: string, maxLength: 60 }
+        dosageForm: { type: string, enum: [TABLET, CAPSULE, SYRUP, SUSPENSION, INJECTION, CREAM, OINTMENT, DROPS, INHALER, SUPPOSITORY, POWDER, OTHER] }
+        packSize: { type: integer, minimum: 1, maximum: 10000 }
+        packUnit: { type: string, maxLength: 24 }
+        prescriptionRequired: { type: boolean }
+        controlled: { type: boolean }
+        restricted: { type: boolean }
+    RecallRequest:
+      type: object
+      additionalProperties: false
+      required: [batchNumber]
+      properties:
+        batchNumber: { type: string, maxLength: 40 }
+    StockRequest:
+      type: object
+      additionalProperties: false
+      required: [medicineId, batchNumber, expiryDate, quantity, unitPriceTzs]
+      properties:
+        medicineId: { type: string, format: uuid }
+        batchNumber: { type: string, maxLength: 40 }
+        expiryDate: { type: string, format: date }
+        quantity: { type: integer, minimum: 0, maximum: 1000000 }
+        unitPriceTzs: { type: integer, minimum: 1, maximum: 100000000 }
+    Medicine:
+      type: object
+      required: [id, ingredient, strength, dosageForm, packSize, packUnit, prescriptionRequired]
+      properties:
+        id: { type: string, format: uuid }
+        ingredient: { type: string }
+        brand: { type: string, nullable: true }
+        strength: { type: string }
+        dosageForm: { type: string }
+        packSize: { type: integer }
+        packUnit: { type: string }
+        prescriptionRequired: { type: boolean }
+    MedicineList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Medicine"
+    ReviewMedicine:
+      type: object
+      required: [id, ingredient, strength, dosageForm, packSize, packUnit, prescriptionRequired, controlled, restricted, status, createdAt, createdByMe]
+      properties:
+        id: { type: string, format: uuid }
+        ingredient: { type: string }
+        brand: { type: string, nullable: true }
+        strength: { type: string }
+        dosageForm: { type: string }
+        packSize: { type: integer }
+        packUnit: { type: string }
+        prescriptionRequired: { type: boolean }
+        controlled: { type: boolean }
+        restricted: { type: boolean }
+        status: { type: string, enum: [DRAFT, ACTIVE, WITHDRAWN] }
+        createdAt: { type: string, format: date-time }
+        createdByMe: { type: boolean }
+    ReviewMedicineList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewMedicine"
+    PharmacyStock:
+      type: object
+      required: [medicine, batchNumber, expiryDate, quantity, unitPriceTzs, verifiedAt, recalled, withdrawn, expired, stale]
+      properties:
+        medicine:
+          $ref: "#/components/schemas/Medicine"
+        batchNumber: { type: string }
+        expiryDate: { type: string, format: date }
+        quantity: { type: integer }
+        unitPriceTzs: { type: integer }
+        verifiedAt: { type: string, format: date-time }
+        recalled: { type: boolean }
+        withdrawn: { type: boolean }
+        expired: { type: boolean }
+        stale: { type: boolean }
+    PharmacyStockList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyStock"
+    MedicineAvailability:
+      type: object
+      required: [medicine, items]
+      properties:
+        medicine:
+          $ref: "#/components/schemas/Medicine"
+        items:
+          type: array
+          items:
+            type: object
+            required: [facilityId, name, addressText, distanceKm, unitPriceTzs, confirmedAt, stale]
+            properties:
+              facilityId: { type: string, format: uuid }
+              name: { type: string }
+              addressText: { type: string }
+              distanceKm: { type: number }
+              openNow: { type: boolean, nullable: true }
+              unitPriceTzs: { type: integer }
+              confirmedAt: { type: string, format: date-time }
+              stale: { type: boolean }
     MyPharmacies:
       type: object
       required: [items]

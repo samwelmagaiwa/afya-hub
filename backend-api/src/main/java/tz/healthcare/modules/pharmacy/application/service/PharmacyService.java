@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -37,6 +38,7 @@ import tz.healthcare.modules.pharmacy.domain.enums.ShareOutcome;
 import tz.healthcare.modules.pharmacy.domain.enums.ShareStatus;
 import tz.healthcare.modules.pharmacy.domain.model.Dispensing;
 import tz.healthcare.modules.pharmacy.domain.model.PrescriptionShare;
+import tz.healthcare.modules.pharmacy.domain.repository.MedicineRepository;
 import tz.healthcare.modules.pharmacy.domain.repository.PharmacyRepository;
 import tz.healthcare.shared.audit.AuditEntry;
 import tz.healthcare.shared.audit.AuditOutcome;
@@ -79,6 +81,7 @@ public class PharmacyService {
 	private static final int DEFAULT_PAGE = 50;
 
 	private final PharmacyRepository repository;
+	private final MedicineRepository medicines;
 	private final PrescriptionDirectory prescriptions;
 	private final ProfessionalDirectory professionals;
 	private final ProfessionalCatalogue catalogue;
@@ -88,10 +91,11 @@ public class PharmacyService {
 	private final FieldCipher cipher;
 	private final Clock clock = Clock.systemUTC();
 
-	PharmacyService(PharmacyRepository repository, PrescriptionDirectory prescriptions, ProfessionalDirectory professionals,
+	PharmacyService(PharmacyRepository repository, MedicineRepository medicines, PrescriptionDirectory prescriptions, ProfessionalDirectory professionals,
 			ProfessionalCatalogue catalogue, FacilityDirectory facilities, PatientDirectory patients, AuditRecorder audit,
 			FieldCipher cipher) {
 		this.repository = repository;
+		this.medicines = medicines;
 		this.prescriptions = prescriptions;
 		this.professionals = professionals;
 		this.catalogue = catalogue;
@@ -256,6 +260,10 @@ public class PharmacyService {
 		}
 		if (!status(share, prescription, done, now).open()) {
 			throw new RuleViolation("This share is no longer open.");
+		}
+		// A prescription line is free text, so a recall is matched on the batch number alone (PHASE6B D7).
+		if (medicines.anyRecalled(lines.stream().map(l -> l.batchNumber().strip().toUpperCase(Locale.ROOT)).toList())) {
+			throw new RuleViolation("A batch number here is under recall. Do not hand it over until it is checked.");
 		}
 		Map<Integer, Integer> totals = totals(done);
 		for (DispensedLine l : lines) {

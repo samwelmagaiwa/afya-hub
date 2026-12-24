@@ -1488,5 +1488,20 @@
   "phDispenseRule": "Kiasi au hali ya cheti haikubali tena. Fungua upya.",
   "phReject": "Kataa cheti",
   "phRejectTitle": "Kwa nini unakikataa?",
-  "phRejected": "Cheti kimekataliwa."
+  "phRejected": "Cheti kimekataliwa.",
+  "msTitle": "Tafuta dawa",
+  "msHint": "Famasi zinazosema zinayo",
+  "msSearchLabel": "Jina la dawa",
+  "msNoMatch": "Hakuna dawa iliyopatikana.",
+  "msRx": "Inahitaji cheti cha daktari",
+  "msNearMe": "Onyesha famasi zilizo karibu",
+  "msNoneNear": "Hakuna famasi karibu iliyosema inayo.",
+  "msConfirmNote": "Taarifa hizi zinatoka kwa famasi. Thibitisha kabla ya kwenda.",
+  "msConfirmedAt": "Ilithibitishwa {when}",
+  "@msConfirmedAt": {"placeholders": {"when": {"type": "String"}}},
+  "msStale": "Taarifa ya zamani — uliza kwanza",
+  "msPriceFrom": "Kuanzia {price} kwa pakiti",
+  "@msPriceFrom": {"placeholders": {"price": {"type": "String"}}},
+  "msPack": "Pakiti ya {size} {unit}",
+  "@msPack": {"placeholders": {"size": {"type": "String"}, "unit": {"type": "String"}}}
 }

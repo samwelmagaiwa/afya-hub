@@ -327,3 +327,12 @@ New in v1, all additive (new tag *Pharmacy*, 8 operations). Nothing that worked 
   (`POST /pharmacy-shares/{id}/dispensings`, `Idempotency-Key` required) or turns it away
   (`POST /pharmacy-shares/{id}/rejection`). Never more than was prescribed, across all pharmacies; no substitution.
 - **Not included:** medicine catalogue, stock, search, orders, payment, delivery and notifications.
+
+### Medicine catalogue, pharmacy stock and medicine search (Phase 6, slice B)
+
+New in v1, additive (new tag *Medicines*, 9 operations). Threat model: `docs/security/PHASE6B_THREAT_MODEL.md`.
+
+- Clinical reviewers add catalogue entries; a different reviewer approves; entries can be withdrawn and batches recalled.
+- A verified pharmacy's members state their stock by batch, with price (`PUT /pharmacies/{facilityId}/stock`).
+- Anyone signed in searches medicines and sees nearby pharmacies that say they have one, without quantities.
+- **Changed behaviour:** recording a dispensing is now refused (`422`) when a line names a recalled batch number.

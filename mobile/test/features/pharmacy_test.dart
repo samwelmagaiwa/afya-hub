@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:afya_hub/features/patient/pharmacy/presentation/medicine_search_screen.dart';
 import 'package:afya_hub/features/patient/pharmacy/presentation/pharmacy_shares_screen.dart';
+import 'package:afya_hub/features/patient/provider_discovery/data/location_service.dart';
 import 'package:afya_hub/features/patient/pharmacy/presentation/share_prescription_screen.dart';
 import 'package:afya_hub/features/provider/pharmacy/presentation/dispense_screen.dart';
 import 'package:afya_hub/features/provider/pharmacy/presentation/pharmacy_counter_screen.dart';
+import 'package:afya_hub/shared/models/pharmacy_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -242,6 +245,95 @@ void main() {
 
       final r = backend.sent('POST', '/api/v1/pharmacy-shares/sh1/rejection').single;
       expect(jsonDecode(r.body), {'reason': 'OUT_OF_STOCK'});
+    });
+  });
+
+  group('Finding a medicine', () {
+    FakeBackend backend({bool stale = false}) => FakeBackend()
+      ..json('GET /api/v1/medicines', {
+        'items': [
+          {
+            'id': 'med1',
+            'ingredient': 'Amoxicillin',
+            'brand': null,
+            'strength': '500 mg',
+            'dosageForm': 'CAPSULE',
+            'packSize': 21,
+            'packUnit': 'capsules',
+            'prescriptionRequired': true,
+          },
+        ],
+      })
+      ..json('GET /api/v1/medicines/med1/availability', {
+        'medicine': <String, Object?>{},
+        'items': [
+          {
+            'facilityId': 'f1',
+            'name': 'Mwenge Pharmacy',
+            'addressText': 'Plot 3, Mwenge',
+            'distanceKm': 1.4,
+            'openNow': null,
+            'unitPriceTzs': 4800,
+            'confirmedAt': DateTime.now().toUtc().toIso8601String(),
+            'stale': stale,
+          },
+        ],
+      });
+
+    testWidgets('what is typed is not offered to the keyboard to learn, and two letters send nothing', (tester) async {
+      final b = backend();
+      await pumpScreen(tester, const MedicineSearchScreen(), b);
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+      expect(field.enableSuggestions, isFalse);
+      await tester.enterText(find.byType(TextField), 'am');
+      await tapOn(tester, find.widgetWithText(FilledButton, 'Find a medicine'));
+      expect(b.requests, isEmpty);
+    });
+
+    testWidgets('shows who has it, with a warning to confirm and no quantity', (tester) async {
+      final b = backend(stale: true);
+      await pumpScreen(
+        tester,
+        const MedicineSearchScreen(),
+        b,
+        location: FakeLocation(const LocationResult(LocationOutcome.ok, searchPlace)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'amox');
+      await tapOn(tester, find.widgetWithText(FilledButton, 'Find a medicine'));
+      await tapOn(tester, find.textContaining('Amoxicillin'));
+      await tapOn(tester, find.widgetWithText(FilledButton, 'Show pharmacies near me'));
+
+      expect(find.text('Mwenge Pharmacy'), findsOneWidget);
+      expect(find.textContaining('Confirm before you travel'), findsOneWidget);
+      expect(find.text('Old information — ask first'), findsOneWidget);
+      final sent = b.sent('GET', '/api/v1/medicines/med1/availability').single;
+      expect(sent.url.queryParameters, {'lat': '-6.79000', 'lon': '39.21000'});
+    });
+
+    testWidgets('without the location nothing is sent', (tester) async {
+      final b = backend();
+      await pumpScreen(
+        tester,
+        const MedicineAvailabilityScreen(
+          medicine: Medicine(
+            id: 'med1',
+            ingredient: 'Amoxicillin',
+            strength: '500 mg',
+            packSize: 21,
+            packUnit: 'capsules',
+            prescriptionRequired: false,
+          ),
+        ),
+        b,
+        location: FakeLocation(const LocationResult(LocationOutcome.denied)),
+      );
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.widgetWithText(FilledButton, 'Show pharmacies near me'));
+      expect(b.requests, isEmpty);
     });
   });
 }
