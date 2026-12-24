@@ -16,7 +16,7 @@ name: afya-hub-dev
 
 services:
   postgres:
-    image: postgis/postgis:17-3.7
+    image: postgis/postgis:18-3.7
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
