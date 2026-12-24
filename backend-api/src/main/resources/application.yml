@@ -123,6 +123,8 @@ afya:
       clinical: {username: afya_m_clinical, password: "${MODULE_DB_PASSWORD_CLINICAL:}"}
       followup: {username: afya_m_followup, password: "${MODULE_DB_PASSWORD_FOLLOWUP:}"}
       pharmacy: {username: afya_m_pharmacy, password: "${MODULE_DB_PASSWORD_PHARMACY:}"}
+      laboratory: {username: afya_m_laboratory, password: "${MODULE_DB_PASSWORD_LABORATORY:}"}
+      radiology: {username: afya_m_radiology, password: "${MODULE_DB_PASSWORD_RADIOLOGY:}"}
       payments: {username: afya_m_payments, password: "${MODULE_DB_PASSWORD_PAYMENTS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
@@ -215,6 +217,12 @@ afya:
       "[/api/v1/pharmacy-shares]": 20
       # Orders and handover codes (PHASE6C E7, E8).
       "[/api/v1/pharmacy-orders]": 20
+      # Referrals and results (PHASE7B).
+      "[/api/v1/lab-orders]": 30
+      "[/api/v1/lab-specimens]": 30
+      "[/api/v1/laboratories]": 30
+      "[/api/v1/imaging-orders]": 30
+      "[/api/v1/radiology-centres]": 30
       # Stock writes are many but bounded; search is what a scraper would hit (PHASE6B D12).
       "[/api/v1/pharmacies]": 60
       "[/api/v1/payments]": 10
@@ -253,6 +261,10 @@ afya:
       "[/api/v1/pharmacies]": 60
       "[/api/v1/medicines]": 30
       "[/api/v1/pharmacy-orders]": 60
+      "[/api/v1/laboratories]": 60
+      "[/api/v1/patients/me/lab-orders]": 60
+      "[/api/v1/radiology-centres]": 60
+      "[/api/v1/patients/me/imaging-orders]": 60
       "[/api/v1/patients/me/pharmacy-orders]": 60
       "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60

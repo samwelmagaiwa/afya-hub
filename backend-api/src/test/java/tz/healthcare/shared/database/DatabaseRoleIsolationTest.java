@@ -259,6 +259,34 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void radiologyModuleRole_cannotRewriteReportsOrBeReadByOthers() throws SQLException {
+		String r = "afya_m_radiology";
+		for (String table : List.of("examinations", "examination_events", "orders", "cancellations", "schedules",
+				"performances", "reports", "acknowledgements")) {
+			assertThat(attempt(r, "select count(*) from radiology." + table)).isNull();
+			assertThat(attempt(r, "delete from radiology." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate radiology." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update radiology.reports set content_enc = 'x'")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from laboratory.results")).contains("permission denied");
+		assertThat(attempt("afya_m_laboratory", "select count(*) from radiology.reports")).contains("permission denied");
+	}
+
+	@Test
+	void laboratoryModuleRole_cannotRewriteResultsOrBeReadByOthers() throws SQLException {
+		String r = "afya_m_laboratory";
+		for (String table : List.of("tests", "test_events", "orders", "order_tests", "order_cancellations", "specimens",
+				"specimen_decisions", "results", "authorisations", "acknowledgements")) {
+			assertThat(attempt(r, "select count(*) from laboratory." + table)).isNull();
+			assertThat(attempt(r, "delete from laboratory." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate laboratory." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update laboratory.results set values_enc = 'x'")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from clinical.prescriptions")).contains("permission denied");
+		assertThat(attempt("afya_m_clinical", "select count(*) from laboratory.results")).contains("permission denied");
+	}
+
+	@Test
 	void pharmacyModuleRole_cannotRewriteTheCatalogueRecallsOrStockHistory() throws SQLException {
 		String r = "afya_m_pharmacy";
 		for (String table : List.of("medicines", "medicine_events", "medicine_recalls", "stock_changes")) {

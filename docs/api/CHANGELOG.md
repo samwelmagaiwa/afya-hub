@@ -10,6 +10,16 @@ mounted under `/api/v<N>`.
 
 | Area | Endpoint | Who |
 |---|---|---|
+| Radiology | `POST`, `GET /admin/imaging-examinations`; `POST /admin/imaging-examinations/{id}/approval`, `/withdrawal` | clinical reviewers |
+| Radiology | `GET /imaging-examinations`; `GET /radiology-centres/{facilityId}/examinations`; `PUT /radiology-centres/{facilityId}/examinations/{examinationId}` | signed in; the centre's manager to set |
+| Radiology | `POST`, `GET /encounters/{encounterId}/imaging-orders`; `POST /imaging-orders/{id}/cancellation`, `/acknowledgement` | the consultation's participants; changes by the responsible clinician |
+| Radiology | `GET /patients/me/imaging-orders` | patient |
+| Radiology | `GET /radiology-centres/{facilityId}/orders`; `POST /imaging-orders/{id}/schedule`, `/performance`, `/reports` | verified staff approved there; reports by doctors only |
+| Laboratory | `POST`, `GET /admin/lab-tests`; `POST /admin/lab-tests/{id}/approval`, `/withdrawal` | clinical reviewers |
+| Laboratory | `GET /lab-tests`; `GET /laboratories/{facilityId}/tests`; `PUT /laboratories/{facilityId}/tests/{testId}` | signed in; the laboratory's manager to set |
+| Laboratory | `POST`, `GET /encounters/{encounterId}/lab-orders`; `POST /lab-orders/{id}/cancellation`, `/results/{testId}/acknowledgement` | the consultation's participants; changes by the responsible clinician |
+| Laboratory | `GET /patients/me/lab-orders` | patient |
+| Laboratory | `GET /laboratories/{facilityId}/orders`; `POST /lab-orders/{id}/specimens`, `/results/{testId}`, `/results/{testId}/authorisation`; `POST /lab-specimens/{id}/receipt`, `/rejection` | verified laboratory staff approved there |
 | Public | `GET /api/v1/public/emergency-guidance?lang=sw\|en` | anyone, no sign-in |
 | Account | `GET /api/v1/users/me` | signed-in user |
 | Account administration | `GET /api/v1/admin/users/by-subject/{subject}`, `PUT`/`DELETE /api/v1/admin/users/{userId}/roles/{role}`, `POST`/`DELETE /api/v1/admin/users/{userId}/suspension` | platform administrator |
