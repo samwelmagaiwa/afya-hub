@@ -31,5 +31,6 @@ note covers only what the app does and must not do.
 ## Not covered
 
 SMS auto-fill (needs a platform SMS API and its permission review); SIM-swap and number-recycling risk (an SMS code proves the
-number now, not the person); screenshot blocking (FLAG_SECURE) is not set anywhere in the app; running against a real Keycloak
-and a real SMS provider (only fakes were used in tests).
+number now, not the person); screenshot blocking (FLAG_SECURE) is not set anywhere in the app; a real SMS provider, a physical
+phone and an iOS build. The automated tests use fakes; one manual run on an Android emulator against the real backend and
+Keycloak passed on 2026-12-24.
