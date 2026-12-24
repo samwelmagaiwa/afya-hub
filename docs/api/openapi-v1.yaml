@@ -75,6 +75,8 @@ tags:
 
 security:
   - bearerAuth: []
+  - name: Pharmacy orders
+    description: Order, hold, collect or deliver. No online payment.
   - name: Medicines
     description: Catalogue, pharmacy stock, recalls and medicine search.
   - name: Pharmacy
@@ -4895,6 +4897,301 @@ paths:
           $ref: "#/components/responses/RuleViolation"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders:
+    post:
+      tags: [Pharmacy orders]
+      operationId: placePharmacyOrder
+      summary: Order from a pharmacy (patient)
+      description: |
+        A prescription medicine needs `shareId`, a prescription you sent to that pharmacy. At most 5 open orders. No money moves through the platform.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{8,64}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyOrderRequest"
+      responses:
+        "201":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/patients/me/pharmacy-orders:
+    get:
+      tags: [Pharmacy orders]
+      operationId: listMyPharmacyOrders
+      summary: My orders
+      description: |
+        Newest first, at most 50.
+      responses:
+        "200":
+          description: The orders.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/patients/me/pharmacy-orders/{id}:
+    get:
+      tags: [Pharmacy orders]
+      operationId: getMyPharmacyOrder
+      summary: One of my orders
+      description: |
+        While stock is held it carries the handover code to show at the counter.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/confirmation:
+    post:
+      tags: [Pharmacy orders]
+      operationId: confirmPharmacyOrder
+      summary: Agree to the price and hold the stock (patient)
+      description: |
+        Holds the accepted packs for 24 hours.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/cancellation:
+    post:
+      tags: [Pharmacy orders]
+      operationId: cancelPharmacyOrder
+      summary: Cancel my order
+      description: |
+        Releases anything held.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacies/{facilityId}/orders:
+    get:
+      tags: [Pharmacy orders]
+      operationId: listPharmacyOrders
+      summary: A pharmacy's open orders (its pharmacists)
+      description: |
+        Patient ID only, never a name.
+      parameters:
+        - name: facilityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Open orders.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/review:
+    get:
+      tags: [Pharmacy orders]
+      operationId: reviewPharmacyOrder
+      summary: Open an order (pharmacist)
+      description: |
+        Audited.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/decision:
+    post:
+      tags: [Pharmacy orders]
+      operationId: decidePharmacyOrder
+      summary: Accept, partly accept or reject (pharmacist)
+      description: |
+        Either every line with its quantity, or `rejectionReason`. No substitution. The price is fixed here.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyOrderDecision"
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/ready:
+    post:
+      tags: [Pharmacy orders]
+      operationId: markPharmacyOrderReady
+      summary: Mark ready (pharmacist)
+      description: |
+        After the patient confirmed.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-orders/{id}/handover:
+    post:
+      tags: [Pharmacy orders]
+      operationId: handOverPharmacyOrder
+      summary: Hand over against the patient's code (pharmacist)
+      description: |
+        Five wrong codes close the handover. A prescription order needs its dispensing recorded first. Recalled or expired stock is refused.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyHandover"
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyOrder"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
   /api/v1/pharmacies/mine:
     get:
       tags: [Pharmacy]
@@ -5558,6 +5855,91 @@ components:
               unitPriceTzs: { type: integer }
               confirmedAt: { type: string, format: date-time }
               stale: { type: boolean }
+    PharmacyOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [facilityId, fulfilment, lines]
+      properties:
+        facilityId: { type: string, format: uuid }
+        shareId: { type: string, format: uuid }
+        fulfilment: { type: string, enum: [PICKUP, DELIVERY] }
+        address: { type: string, maxLength: 200 }
+        phone: { type: string, maxLength: 16 }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [medicineId, quantity]
+            properties:
+              medicineId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 20 }
+    PharmacyOrderDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        lines:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [line, quantity]
+            properties:
+              line: { type: integer, minimum: 1, maximum: 10 }
+              quantity: { type: integer, minimum: 0, maximum: 20 }
+        rejectionReason: { type: string, enum: [OUT_OF_STOCK, PRESCRIPTION_NOT_SUFFICIENT, CANNOT_DELIVER, OTHER] }
+    PharmacyHandover:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, pattern: "^[0-9]{6}$" }
+    PharmacyOrder:
+      type: object
+      required: [id, status, facilityId, patientId, fulfilment, createdAt, lines]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [SUBMITTED, ACCEPTED, CONFIRMED, READY, COMPLETED, REJECTED, CANCELLED, LAPSED, EXPIRED] }
+        facilityId: { type: string, format: uuid }
+        pharmacyName: { type: string, nullable: true }
+        patientId: { type: string }
+        shareId: { type: string, format: uuid, nullable: true }
+        fulfilment: { type: string, enum: [PICKUP, DELIVERY] }
+        createdAt: { type: string, format: date-time }
+        respondBy: { type: string, format: date-time, nullable: true }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [line, medicine, quantity]
+            properties:
+              line: { type: integer }
+              medicine:
+                $ref: "#/components/schemas/Medicine"
+              quantity: { type: integer }
+              acceptedQuantity: { type: integer, nullable: true }
+              unitPriceTzs: { type: integer, nullable: true }
+        totalTzs: { type: integer, nullable: true }
+        rejectionReason: { type: string, nullable: true }
+        handoverCode: { type: string, nullable: true }
+        delivery:
+          type: object
+          nullable: true
+          required: [address, phone]
+          properties:
+            address: { type: string }
+            phone: { type: string }
+    PharmacyOrderList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyOrder"
     MyPharmacies:
       type: object
       required: [items]

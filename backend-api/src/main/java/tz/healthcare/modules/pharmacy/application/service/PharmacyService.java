@@ -318,6 +318,16 @@ public class PharmacyService {
 
 	// ---- rules ----
 
+	/** True for a verified pharmacist approved at this verified pharmacy; false for everyone else. */
+	boolean isPharmacistAt(Actor actor, UUID facilityId) {
+		try {
+			return worksAt(pharmacist(actor), facilityId);
+		}
+		catch (Forbidden e) {
+			return false;
+		}
+	}
+
 	private record Pharmacist(UUID professionalId, String displayName) {
 	}
 

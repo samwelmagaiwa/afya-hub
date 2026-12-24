@@ -336,3 +336,13 @@ New in v1, additive (new tag *Medicines*, 9 operations). Threat model: `docs/sec
 - A verified pharmacy's members state their stock by batch, with price (`PUT /pharmacies/{facilityId}/stock`).
 - Anyone signed in searches medicines and sees nearby pharmacies that say they have one, without quantities.
 - **Changed behaviour:** recording a dispensing is now refused (`422`) when a line names a recalled batch number.
+
+### Pharmacy orders (Phase 6, slice C)
+
+New in v1, additive (new tag *Pharmacy orders*, 10 operations). Threat model: `docs/security/PHASE6C_THREAT_MODEL.md`.
+
+- A patient orders from one pharmacy, for collection or delivery; a pharmacist accepts or rejects; confirming holds stock for
+  24 hours; handover needs the patient's 6-digit code. Money is paid to the pharmacy; the platform takes no payment here.
+- **Changed behaviour:** medicine availability no longer counts packs held for an order.
+- **Changed behaviour:** a pharmacy may declare the `HOME_VISIT` mode (it delivers); before, it was refused with `422`.
+

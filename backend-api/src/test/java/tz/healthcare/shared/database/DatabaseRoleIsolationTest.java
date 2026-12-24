@@ -267,6 +267,11 @@ class DatabaseRoleIsolationTest {
 			assertThat(attempt(r, "truncate pharmacy." + table)).contains("permission denied");
 		}
 		assertThat(attempt(r, "update pharmacy.medicines set controlled = false")).contains("permission denied");
+		for (String table : List.of("orders", "order_lines", "order_events", "order_quotes", "order_codes",
+				"order_code_failures", "reservations")) {
+			assertThat(attempt(r, "select count(*) from pharmacy." + table)).isNull();
+			assertThat(attempt(r, "delete from pharmacy." + table)).contains("permission denied");
+		}
 		assertThat(attempt(r, "delete from pharmacy.stock")).contains("permission denied");
 		assertThat(attempt("afya_m_clinical", "select count(*) from pharmacy.stock")).contains("permission denied");
 	}

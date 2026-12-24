@@ -18,7 +18,8 @@ public enum ServiceFamily {
 	NURSING(Set.of("HOSPITAL", "CLINIC", "DISPENSARY"), EnumSet.of(ServiceMode.FACILITY, ServiceMode.HOME_VISIT)),
 	PHYSIOTHERAPY(Set.of("HOSPITAL", "CLINIC"),
 			EnumSet.of(ServiceMode.FACILITY, ServiceMode.HOME_VISIT, ServiceMode.TELE_CONSULT)),
-	PHARMACY(Set.of("HOSPITAL", "DISPENSARY", "PHARMACY"), EnumSet.of(ServiceMode.FACILITY)),
+	/** {@code HOME_VISIT} means the pharmacy delivers (PHASE6C E9); it needs regulatory sign-off like the rest. */
+	PHARMACY(Set.of("HOSPITAL", "DISPENSARY", "PHARMACY"), EnumSet.of(ServiceMode.FACILITY, ServiceMode.HOME_VISIT)),
 	LABORATORY(Set.of("HOSPITAL", "CLINIC", "LABORATORY", "DIAGNOSTIC_CENTRE"),
 			EnumSet.of(ServiceMode.FACILITY, ServiceMode.HOME_VISIT)),
 	RADIOLOGY(Set.of("HOSPITAL", "DIAGNOSTIC_CENTRE"), EnumSet.of(ServiceMode.FACILITY));

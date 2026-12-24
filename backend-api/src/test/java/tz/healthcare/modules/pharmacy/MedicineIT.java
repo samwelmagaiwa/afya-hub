@@ -3,7 +3,6 @@ package tz.healthcare.modules.pharmacy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,44 +15,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tz.healthcare.shared.security.Role;
 
 /** Catalogue governance, pharmacy stock, recalls and search (PHASE6B). */
-class MedicineIT extends PharmacyTestBase {
-
-	private String reviewerSubject() throws Exception {
-		String sub = newSubject();
-		grant(sub, Role.CLINICAL_REVIEWER);
-		return sub;
-	}
-
-	private static String uniqueName() {
-		return "Testamine" + UUID.randomUUID().toString().substring(0, 8);
-	}
-
-	private static String entry(String ingredient, boolean controlled) {
-		return """
-				{"ingredient":"%s","brand":"Brandex","strength":"500 mg","dosageForm":"CAPSULE","packSize":21,
-				 "packUnit":"capsules","prescriptionRequired":true,"controlled":%s,"restricted":false}"""
-				.formatted(ingredient, controlled);
-	}
-
-	private ResultActions create(String sub, String body) throws Exception {
-		return mvc.perform(json(as(post("/api/v1/admin/medicines"), sub), body));
-	}
-
-	/** An entry added by one reviewer and approved by another. */
-	private String listed(String ingredient, boolean controlled) throws Exception {
-		String id = read(create(reviewerSubject(), entry(ingredient, controlled)).andExpect(status().isCreated()), "$.id");
-		mvc.perform(as(post("/api/v1/admin/medicines/" + id + "/approval"), reviewerSubject())).andExpect(status().isOk());
-		return id;
-	}
-
-	private static String stockBody(String medicine, String batch, LocalDate expiry, int quantity, int price) {
-		return "{\"medicineId\":\"%s\",\"batchNumber\":\"%s\",\"expiryDate\":\"%s\",\"quantity\":%d,\"unitPriceTzs\":%d}"
-				.formatted(medicine, batch, expiry, quantity, price);
-	}
-
-	private ResultActions stock(String sub, String facility, String body) throws Exception {
-		return mvc.perform(json(as(put("/api/v1/pharmacies/" + facility + "/stock"), sub), body));
-	}
+class MedicineIT extends MedicineTestBase {
 
 	private ResultActions search(String sub, String q) throws Exception {
 		return mvc.perform(as(get("/api/v1/medicines").param("q", q), sub));
@@ -67,8 +29,6 @@ class MedicineIT extends PharmacyTestBase {
 	private static String offerOf(String facility) {
 		return "$.items[?(@.facilityId=='" + facility + "')]";
 	}
-
-	private static final LocalDate LATER = LocalDate.now().plusMonths(8);
 
 	@Test
 	void aCatalogueEntryNeedsTwoReviewers() throws Exception {

@@ -74,7 +74,7 @@ class JdbcMedicineRepository implements MedicineRepository {
 
 	@Override
 	public List<Medicine> search(String likeText, int limit) {
-		return jdbc.sql(MEDICINE + """
+		return jdbc.sql(MEDICINE + "\n" + """
 				 WHERE a.medicine_id IS NOT NULL AND w.medicine_id IS NULL AND NOT m.controlled AND NOT m.restricted
 				   AND (lower(m.ingredient) LIKE :q ESCAPE '\\' OR lower(coalesce(m.brand, '')) LIKE :q ESCAPE '\\')
 				 ORDER BY lower(m.ingredient), lower(coalesce(m.brand, '')), m.strength, m.id LIMIT :limit""")
@@ -160,7 +160,13 @@ class JdbcMedicineRepository implements MedicineRepository {
 		return jdbc.sql("""
 				SELECT s.facility_id, min(s.unit_price_tzs) AS price, max(s.verified_at) AS confirmed
 				FROM pharmacy.stock s
-				WHERE s.medicine_id = :m AND s.facility_id IN (:ids) AND s.quantity > 0 AND s.expiry_date >= :today
+				WHERE s.medicine_id = :m AND s.facility_id IN (:ids) AND s.expiry_date >= :today
+				  AND s.quantity > coalesce((
+				        SELECT sum(h.quantity) FROM pharmacy.reservations h
+				         WHERE h.facility_id = s.facility_id AND h.medicine_id = s.medicine_id
+				           AND h.batch_number = s.batch_number AND h.expires_at > now()
+				           AND NOT EXISTS (SELECT 1 FROM pharmacy.order_events e
+				                            WHERE e.order_id = h.order_id AND e.event IN ('COMPLETED', 'CANCELLED'))), 0)
 				  AND s.verified_at > :after
 				  AND NOT EXISTS (SELECT 1 FROM pharmacy.medicine_recalls r
 				                   WHERE r.medicine_id = s.medicine_id AND r.batch_key = s.batch_key)
