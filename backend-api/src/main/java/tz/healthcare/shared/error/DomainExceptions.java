@@ -44,4 +44,29 @@ public final class DomainExceptions {
 			super(message);
 		}
 	}
+
+	/** Too many attempts for a limit that the caller cannot raise (429). The message never says which limit was hit. */
+	public static class TooManyRequests extends RuntimeException {
+		private static final long serialVersionUID = 1L;
+
+		private final int retryAfterSeconds;
+
+		public TooManyRequests(int retryAfterSeconds) {
+			super("Too many requests. Try again later.");
+			this.retryAfterSeconds = retryAfterSeconds;
+		}
+
+		public int retryAfterSeconds() {
+			return retryAfterSeconds;
+		}
+	}
+
+	/** A needed outside service or feature is not available (503). */
+	public static class Unavailable extends RuntimeException {
+		private static final long serialVersionUID = 1L;
+
+		public Unavailable(String message) {
+			super(message);
+		}
+	}
 }

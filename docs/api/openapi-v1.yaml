@@ -62,6 +62,8 @@ tags:
     description: A professional's own earnings, payout number and withdrawals. Money is available seven days after the visit was completed, a new payout number waits 48 hours before it is used, and every payout needs a support agent's review and a different administrator's approval. Only the caller's own rows are reachable.
   - name: Payout operations
     description: Staff routes for payouts. A support agent reviews a request, a different person who is a platform administrator approves it. Staff see ids, amounts, states, notes and a masked number, never a name or a full number.
+  - name: Phone sign-in
+    description: Sign-in and sign-up for patients with a Tanzanian mobile number and a one-time code sent by SMS. The app asks for a code here, then sends the code to Keycloak's token endpoint (not to this API) and receives the tokens; the API checks the code for Keycloak. Staff and professionals do not use this route.
   - name: Notifications
     description: The signed-in person's in-app inbox. Entries say that something happened to an appointment, never what it was.
   - name: Audit
@@ -4157,6 +4159,98 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/auth/otp/challenges:
+    post:
+      tags: [Phone sign-in]
+      operationId: requestSignInCode
+      summary: Ask for a sign-in code by SMS
+      description: |
+        Starts a phone sign-in. It needs no token, because the caller has no account yet. A six-digit code is sent to the
+        number and is valid for five minutes, once. The answer is the same for every well-formed number, whether or not it has
+        an account, and never contains the code or the number.
+
+        The number is a Tanzanian mobile (`+255` then 6 or 7 then eight digits; `255…`, `0…`, spaces and hyphens are accepted).
+        The device id is a random string the app makes once per install (16 to 64 letters, digits, `-` or `_`); it is a limit
+        key, not proof of anything.
+
+        **Limits** (a refusal is `429` with `Retry-After` and never says which limit): one code a minute per number, 3 an hour
+        and 10 a day per number, 5 an hour per device, 20 an hour per source address, a daily cap for the whole platform, and an
+        hour's block on a number after 10 wrong codes. A new code replaces the earlier one. The route is also limited to
+        20 requests a minute per source address.
+
+        **Next step**: the app sends `grant_type=password`-style fields to Keycloak's token endpoint for the realm and the
+        `afya-mobile` client: `client_id`, `grant_type=password`, `otp_challenge` (the id returned here), `otp_code` and
+        `scope=openid`. No password is read. Wrong, expired, used and unknown codes all give `401 invalid_grant`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInCodeRequest"
+            example:
+              phoneNumber: "+255712345678"
+              deviceId: "a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      responses:
+        "201":
+          description: A code was sent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignInCodeChallenge"
+        "400":
+          description: A field is missing, has the wrong shape or an unknown field was sent.
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Phone sign-in is not available (no SMS sender is configured). Nothing was stored.
+
+  /api/v1/internal/auth/otp/verify:
+    post:
+      tags: [Phone sign-in]
+      operationId: verifySignInCodeForKeycloak
+      summary: Check a sign-in code (Keycloak only)
+      description: |
+        For Keycloak, not for apps, and not to be published by the gateway. It has no user token: the caller is proved by the
+        `X-Afya-Internal-Key` header, compared in constant time. With no key configured the route does not exist (`404`).
+        A wrong or missing key is `401` and is audited.
+
+        A right code returns the phone number once and uses the code up. Wrong, expired, used, locked, blocked and unknown
+        codes all give the same `401` with no body. Five wrong codes lock the challenge. Checks on one challenge take turns, so
+        two parallel guesses cannot both pass.
+      security: []
+      parameters:
+        - name: X-Afya-Internal-Key
+          in: header
+          required: true
+          description: The secret shared between Keycloak and this API (32 characters or more).
+          schema:
+            type: string
+            maxLength: 200
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifySignInCodeRequest"
+      responses:
+        "200":
+          description: The code was right. The challenge is used up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifiedPhone"
+        "400":
+          description: A field is missing, has the wrong shape or an unknown field was sent.
+        "401":
+          description: The key is wrong or missing, or the code is not valid. No body.
+        "404":
+          description: The route is switched off (no internal key configured).
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -4362,6 +4456,54 @@ components:
             $ref: "#/components/schemas/Problem"
 
   schemas:
+    SignInCodeRequest:
+      type: object
+      additionalProperties: false
+      required: [phoneNumber, deviceId]
+      properties:
+        phoneNumber:
+          type: string
+          minLength: 9
+          maxLength: 20
+          pattern: '^[0-9+ \-]{9,20}$'
+          description: A Tanzanian mobile number in any of the accepted forms.
+        deviceId:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: '^[A-Za-z0-9_-]{16,64}$'
+    SignInCodeChallenge:
+      type: object
+      required: [challengeId, validForSeconds, resendAfterSeconds]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+          description: Sent back to Keycloak as `otp_challenge` together with the code.
+        validForSeconds:
+          type: integer
+          example: 300
+        resendAfterSeconds:
+          type: integer
+          example: 60
+    VerifySignInCodeRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeId, code]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+    VerifiedPhone:
+      type: object
+      required: [phoneNumber]
+      properties:
+        phoneNumber:
+          type: string
+          example: "+255712345678"
     Problem:
       type: object
       description: RFC 9457 problem details. No internals, SQL, paths or submitted values.
