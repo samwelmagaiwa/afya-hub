@@ -17,6 +17,9 @@ import tools.jackson.databind.ObjectMapper;
  * and the backend rightly refuses a token with no subject.
  */
 class KeycloakRealmConfigTest {
+	/** The flow is bound by id: an import cannot resolve a binding by alias. */
+	private static final String PHONE_FLOW_ID = "b4d1c6a2-3f7e-4a58-9d0b-6c2e8f1a7d35";
+
 
 	private static final Path REALM = Path.of("..", "infrastructure", "keycloak", "realm-config", "afya-realm.json");
 
@@ -33,7 +36,7 @@ class KeycloakRealmConfigTest {
 	}
 
 	@Test
-	void everyClient_isAPublicPkceClient_withNoSecretAndNoPasswordOrImplicitFlow() throws IOException {
+	void everyClient_isAPublicPkceClient_withNoSecretAndNoImplicitFlow_andNoDirectGrantExceptPhoneSignIn() throws IOException {
 		JsonNode clients = realm().get("clients");
 		assertThat(clients.size()).isGreaterThanOrEqualTo(6);
 		for (JsonNode client : clients) {
@@ -42,7 +45,14 @@ class KeycloakRealmConfigTest {
 			assertThat(client.has("secret")).as(id + " has no secret").isFalse();
 			assertThat(client.get("standardFlowEnabled").asBoolean()).as(id + " code flow").isTrue();
 			assertThat(client.get("implicitFlowEnabled").asBoolean()).as(id + " implicit").isFalse();
-			assertThat(client.get("directAccessGrantsEnabled").asBoolean()).as(id + " password grant").isFalse();
+			// The direct grant is on only for the mobile client, and only through the phone-code flow (never a password):
+			// docs/security/OTP_LOGIN_THREAT_MODEL.md O8.
+			boolean phoneSignIn = id.equals("afya-mobile");
+			assertThat(client.get("directAccessGrantsEnabled").asBoolean()).as(id + " direct grant").isEqualTo(phoneSignIn);
+			if (phoneSignIn) {
+				assertThat(client.get("authenticationFlowBindingOverrides").get("direct_grant").asString()).as(id + " direct grant flow")
+						.isEqualTo(PHONE_FLOW_ID);
+			}
 			assertThat(client.get("attributes").get("pkce.code.challenge.method").asString()).as(id + " PKCE")
 					.isEqualTo("S256");
 		}
@@ -126,5 +136,32 @@ class KeycloakRealmConfigTest {
 		java.util.List<String> out = new java.util.ArrayList<>();
 		array.forEach(n -> out.add(n.asString()));
 		return out;
+	}
+
+	@Test
+	void thePhoneSignInFlow_hasOnlyTheCodeCheck_noPasswordStep() throws IOException {
+		JsonNode flows = realm().get("authenticationFlows");
+		JsonNode phone = null;
+		for (JsonNode flow : flows) {
+			if ("afya-phone-otp-direct-grant".equals(flow.get("alias").asString())) {
+				phone = flow;
+			}
+		}
+		assertThat(phone).as("phone sign-in flow").isNotNull();
+		assertThat(phone.get("id").asString()).isEqualTo(PHONE_FLOW_ID);
+		assertThat(phone.get("authenticationExecutions").size()).isEqualTo(1);
+		JsonNode only = phone.get("authenticationExecutions").get(0);
+		assertThat(only.get("authenticator").asString()).isEqualTo("afya-phone-otp-direct-grant");
+		assertThat(only.get("requirement").asString()).isEqualTo("REQUIRED");
+	}
+
+	@Test
+	void theUserProfile_doesNotDemandNamesOrEmail_andOnlyAnAdministratorEditsTheNumber() throws IOException {
+		// A patient who signs in by phone has no name or email, and a required field would stop the sign-in (O7).
+		String config = realm().get("components").get("org.keycloak.userprofile.UserProfileProvider").get(0).get("config")
+				.get("kc.user.profile.config").get(0).asString();
+		assertThat(config).doesNotContain("\"required\"").doesNotContain("unmanagedAttributePolicy");
+		assertThat(config).contains("\"name\":\"phoneNumber\"")
+				.contains("\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}");
 	}
 }

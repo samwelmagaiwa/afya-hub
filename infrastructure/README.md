@@ -27,7 +27,20 @@ Ports differ from the defaults so the stack does not clash with other local cont
 - URLs and ports live in `.env` files, never in code: `docker/.env` (portal origins used by the Keycloak realm, published ports, bind address), `backend-api/.env` (hosts and issuer) and `web/.env` (public URLs only). The realm file refers to `${PORTAL_*_ORIGIN}` and `${MOBILE_REDIRECT_URI}`, which Compose passes from `docker/.env`; use exact origins, never `*`.
 - Every secret comes from `docker/.env`; a missing value stops Compose. `.env` is Git-ignored, `.env.example` is committed.
 - PostgreSQL roles (no superusers; every role has a connection limit): `afya_migrator` (Flyway: may create schemas and tables), one `afya_m_<schema>` login role per module (reads and writes only its own schema; cannot change any schema), `afya_app` (connection and health checks only; no data rights) and `keycloak` (its own database only). Each module role has its own generated password in `.env`. `backend-api/src/test/.../DatabaseRoleIsolationTest` proves this against the real init script.
-- Keycloak realm `afya` is imported from `keycloak/realm-config/afya-realm.json`: Authorization Code with PKCE (S256) for the five portals and `afya-mobile`; direct password grants off; brute-force protection on; 5-minute access tokens with rotating refresh tokens; every access token carries the audience `afya-api`; the roles are patient, professional, facility_admin, platform_admin, support_agent, compliance_officer. The realm has no users and no credentials.
+- Keycloak realm `afya` is imported from `keycloak/realm-config/afya-realm.json`: Authorization Code with PKCE (S256) for the five portals and `afya-mobile`; no password grant anywhere (the one direct grant, on `afya-mobile`, is bound to the phone-code flow and reads no password; see below); brute-force protection on; 5-minute access tokens with rotating refresh tokens; every access token carries the audience `afya-api`; the roles are patient, professional, facility_admin, platform_admin, support_agent, compliance_officer. The realm has no users and no credentials.
+
+## Phone sign-in (patients)
+
+`keycloak/phone-otp` adds one step to Keycloak; Compose builds the `afya-keycloak` image from it (`docker compose build keycloak`).
+Set the same `AUTH_OTP_INTERNAL_KEY` (32 random characters or more) in `docker/.env` and `backend-api/.env`, and `AFYA_OTP_BACKEND_URL`
+in `docker/.env`. A realm that was imported before this change is not updated by a restart: the flow, the client binding and the user
+profile must be imported into a fresh Keycloak database or applied by hand. The gateway must never publish `/api/v1/internal/**`.
+
+For development only, `AUTH_OTP_SANDBOX_SMS_ENABLED=true` writes messages to a table instead of sending them. Read the newest one with:
+
+```
+docker compose exec postgres psql -U postgres -d afya -c "select phone_mask, body from identity.sandbox_sms order by id desc limit 1"
+```
 
 ## Running the API against the stack
 
