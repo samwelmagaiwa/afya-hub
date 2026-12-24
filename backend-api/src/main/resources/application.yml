@@ -179,6 +179,15 @@ afya:
       enabled: ${PAYMENTS_SANDBOX_ENABLED:false}
       webhook-secret: ${PAYMENTS_SANDBOX_WEBHOOK_SECRET:}
 
+  # Phone-number sign-in (docs/security/OTP_LOGIN_THREAT_MODEL.md). The internal key is the secret Keycloak presents when it asks
+  # this API to check a code; without it (32 characters or more) the verify route does not exist. The sandbox sender writes
+  # messages to a table instead of sending them: development and tests only, never where real people sign in.
+  auth:
+    otp:
+      internal-key: ${AUTH_OTP_INTERNAL_KEY:}
+      sandbox-sms:
+        enabled: ${AUTH_OTP_SANDBOX_SMS_ENABLED:false}
+
   # In-app notification inbox (docs/security/PHASE3B_THREAT_MODEL.md D2, D3).
   notifications:
     retention-days: 90
@@ -214,6 +223,10 @@ afya:
       "[/api/v1/admin/payouts]": 30
       # The provider's callbacks come from a few addresses and are retried; each is checked by signature first.
       "[/api/v1/webhooks/payments]": 120
+      # Phone sign-in (docs/security/OTP_LOGIN_THREAT_MODEL.md O3): a few asks a minute per source address, on top of the
+      # per-number, per-device and per-source counts in the database. Keycloak checks codes from one address.
+      "[/api/v1/auth/otp]": 20
+      "[/api/v1/internal]": 300
       "[/api/v1/admin]": 30
     # Lower limits for GET requests that could be used to scrape or enumerate (prefix match).
     strict-read-paths:
