@@ -3915,4 +3915,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phRejected => 'Prescription turned away.';
+
+  @override
+  String get msTitle => 'Find a medicine';
+
+  @override
+  String get msHint => 'Pharmacies that say they have it';
+
+  @override
+  String get msSearchLabel => 'Medicine name';
+
+  @override
+  String get msNoMatch => 'No medicine found.';
+
+  @override
+  String get msRx => 'Prescription needed';
+
+  @override
+  String get msNearMe => 'Show pharmacies near me';
+
+  @override
+  String get msNoneNear => 'No pharmacy nearby says it has it.';
+
+  @override
+  String get msConfirmNote =>
+      'This comes from the pharmacies. Confirm before you travel.';
+
+  @override
+  String msConfirmedAt(String when) {
+    return 'Confirmed $when';
+  }
+
+  @override
+  String get msStale => 'Old information — ask first';
+
+  @override
+  String msPriceFrom(String price) {
+    return 'From $price a pack';
+  }
+
+  @override
+  String msPack(String size, String unit) {
+    return 'Pack of $size $unit';
+  }
 }

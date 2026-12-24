@@ -259,6 +259,19 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void pharmacyModuleRole_cannotRewriteTheCatalogueRecallsOrStockHistory() throws SQLException {
+		String r = "afya_m_pharmacy";
+		for (String table : List.of("medicines", "medicine_events", "medicine_recalls", "stock_changes")) {
+			assertThat(attempt(r, "select count(*) from pharmacy." + table)).isNull();
+			assertThat(attempt(r, "delete from pharmacy." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate pharmacy." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update pharmacy.medicines set controlled = false")).contains("permission denied");
+		assertThat(attempt(r, "delete from pharmacy.stock")).contains("permission denied");
+		assertThat(attempt("afya_m_clinical", "select count(*) from pharmacy.stock")).contains("permission denied");
+	}
+
+	@Test
 	void pharmacyModuleRole_cannotRewriteOrDeleteHistoryOrReadOtherModules() throws SQLException {
 		String r = "afya_m_pharmacy";
 		for (String table : List.of("prescription_shares", "share_closures", "dispensings")) {

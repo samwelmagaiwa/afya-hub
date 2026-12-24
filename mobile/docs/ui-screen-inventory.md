@@ -370,4 +370,6 @@ Threat model: [FOLLOWUP_PHARMACY_MOBILE_THREAT_MODEL.md](FOLLOWUP_PHARMACY_MOBIL
 | Pharmacy counter (pharmacist, Tools) | `GET /pharmacies/mine`, `GET /pharmacies/{facilityId}/prescription-shares` | Patient ID only |
 | Dispense | `GET /pharmacy-shares/{id}`, `POST /pharmacy-shares/{id}/dispensings` (`Idempotency-Key`), `POST /pharmacy-shares/{id}/rejection` | No medicine name is typed or sent; review tick required |
 
-Not built: medicine search, stock, price, ordering and delivery. Those screens stay marked "soon".
+| Find a medicine (patient, More menu) | `GET /medicines`, `GET /medicines/{id}/availability` | Backend Phase 6 slice B. The text typed is not stored or learned; no quantity shown; asks to confirm before travelling |
+
+Stock is kept by a pharmacy's members through the API (the facility web portal's job; no phone screen). Ordering and delivery are not built.

@@ -225,3 +225,67 @@ class PharmacistShare {
   final List<PharmacyItem> items;
   final List<Dispensing> dispensings;
 }
+
+/// A listed product of the catalogue.
+@immutable
+class Medicine {
+  const Medicine({
+    required this.id,
+    required this.ingredient,
+    this.brand,
+    required this.strength,
+    required this.packSize,
+    required this.packUnit,
+    required this.prescriptionRequired,
+  });
+
+  factory Medicine.fromJson(Json j) => Medicine(
+    id: reqString(j, 'id'),
+    ingredient: reqString(j, 'ingredient'),
+    brand: optString(j, 'brand'),
+    strength: reqString(j, 'strength'),
+    packSize: reqInt(j, 'packSize'),
+    packUnit: reqString(j, 'packUnit'),
+    prescriptionRequired: reqBool(j, 'prescriptionRequired'),
+  );
+
+  final String id;
+  final String ingredient;
+  final String? brand;
+  final String strength;
+  final int packSize;
+  final String packUnit;
+  final bool prescriptionRequired;
+}
+
+/// A pharmacy that says it has a medicine. There is no quantity: the platform does not tell how much.
+@immutable
+class MedicineOffer {
+  const MedicineOffer({
+    required this.facilityId,
+    required this.name,
+    required this.address,
+    required this.distanceKm,
+    required this.unitPriceTzs,
+    required this.confirmedAt,
+    required this.stale,
+  });
+
+  factory MedicineOffer.fromJson(Json j) => MedicineOffer(
+    facilityId: reqString(j, 'facilityId'),
+    name: reqString(j, 'name'),
+    address: reqString(j, 'addressText'),
+    distanceKm: reqDouble(j, 'distanceKm'),
+    unitPriceTzs: reqInt(j, 'unitPriceTzs'),
+    confirmedAt: reqDateTime(j, 'confirmedAt'),
+    stale: reqBool(j, 'stale'),
+  );
+
+  final String facilityId;
+  final String name;
+  final String address;
+  final double distanceKm;
+  final int unitPriceTzs;
+  final DateTime confirmedAt;
+  final bool stale;
+}

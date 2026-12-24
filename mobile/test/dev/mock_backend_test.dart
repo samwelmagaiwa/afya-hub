@@ -275,6 +275,8 @@ void main() {
     final share = (await pharmacy.mine()).single;
     expect((await pharmacy.revoke(share.id)).status, ShareStatus.revoked);
     expect((await pharmacy.myPharmacies()).single.facilityId, 'fac-1');
+    final medicine = (await pharmacy.searchMedicines('para')).single;
+    expect((await pharmacy.availability(medicine.id, latitude: -6.79, longitude: 39.21)).single.name, 'Mwenge Pharmacy');
     expect((await pharmacy.queue('fac-1')).single.shareId, 'sh1');
     expect((await pharmacy.open('sh1')).items.single.remainingQuantity, 21);
   });

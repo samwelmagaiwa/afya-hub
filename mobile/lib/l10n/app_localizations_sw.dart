@@ -3897,4 +3897,47 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get phRejected => 'Cheti kimekataliwa.';
+
+  @override
+  String get msTitle => 'Tafuta dawa';
+
+  @override
+  String get msHint => 'Famasi zinazosema zinayo';
+
+  @override
+  String get msSearchLabel => 'Jina la dawa';
+
+  @override
+  String get msNoMatch => 'Hakuna dawa iliyopatikana.';
+
+  @override
+  String get msRx => 'Inahitaji cheti cha daktari';
+
+  @override
+  String get msNearMe => 'Onyesha famasi zilizo karibu';
+
+  @override
+  String get msNoneNear => 'Hakuna famasi karibu iliyosema inayo.';
+
+  @override
+  String get msConfirmNote =>
+      'Taarifa hizi zinatoka kwa famasi. Thibitisha kabla ya kwenda.';
+
+  @override
+  String msConfirmedAt(String when) {
+    return 'Ilithibitishwa $when';
+  }
+
+  @override
+  String get msStale => 'Taarifa ya zamani — uliza kwanza';
+
+  @override
+  String msPriceFrom(String price) {
+    return 'Kuanzia $price kwa pakiti';
+  }
+
+  @override
+  String msPack(String size, String unit) {
+    return 'Pakiti ya $size $unit';
+  }
 }

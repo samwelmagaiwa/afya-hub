@@ -14,7 +14,11 @@ and a record that medicine was handed over).
   closing the episode, the list of their follow-ups.
 - Pharmacist: their pharmacies, the waiting prescriptions, opening one, recording a dispensing, turning one away.
 
-Out: medicine search, stock, price, orders and payment (later slices). No offline copy of anything listed above.
+Medicine search (added with backend slice B): the text typed can name a condition, so it lives only in the screen with keyboard
+learning off; the position is asked for when the person taps, sent once and dropped; no quantity exists to show; the
+person is told to confirm with the pharmacy, and old statements are marked.
+
+Out: keeping stock, orders and payment (not phone screens or later slices). No offline copy of anything listed above.
 
 ## Assets and boundaries
 

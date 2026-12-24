@@ -213,6 +213,8 @@ afya:
       "[/api/v1/follow-ups]": 10
       # Pharmacy shares and dispensing: a person shares rarely; a counter dispenses one at a time (PHASE6A D12).
       "[/api/v1/pharmacy-shares]": 20
+      # Stock writes are many but bounded; search is what a scraper would hit (PHASE6B D12).
+      "[/api/v1/pharmacies]": 60
       "[/api/v1/payments]": 10
       # Staff writes: refund requests and decisions, resolving reconciliation exceptions.
       "[/api/v1/admin/payments]": 30
@@ -247,6 +249,7 @@ afya:
       # What was prescribed and dispensed is health information (PHASE6A D12).
       "[/api/v1/pharmacy-shares]": 60
       "[/api/v1/pharmacies]": 60
+      "[/api/v1/medicines]": 30
       "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60
       "[/api/v1/professionals/me/follow-ups]": 60

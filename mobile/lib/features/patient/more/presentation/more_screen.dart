@@ -7,6 +7,7 @@ import '../../../../shared/widgets/design_widgets.dart';
 import '../../consultations/presentation/visit_history_screen.dart';
 import '../../follow_up/presentation/follow_ups_screen.dart';
 import '../../nursing_services/presentation/nursing_catalogue_screen.dart';
+import '../../pharmacy/presentation/medicine_search_screen.dart';
 import '../../pharmacy/presentation/pharmacy_shares_screen.dart';
 import 'kit_care_screens.dart';
 import 'kit_more_screens.dart';
@@ -61,6 +62,12 @@ class MoreScreen extends StatelessWidget {
             subtitle: l.phHint,
             onTap: () => _open(context, const PharmacySharesScreen()),
           ),
+          CardTile(
+            leading: const CircleIcon(Icons.medication_outlined, size: 44),
+            title: l.msTitle,
+            subtitle: l.msHint,
+            onTap: () => _open(context, const MedicineSearchScreen()),
+          ),
           SectionHeader(l.moreSoon),
           soon(Icons.assignment_outlined, l.previewSurveyTitle, const HealthSurveyPreview()),
           soon(Icons.monitor_heart_outlined, l.previewHealthTitle, const HealthSummaryPreview()),
@@ -78,7 +85,6 @@ class MoreScreen extends StatelessWidget {
           soon(Icons.notifications_active_outlined, l.previewRefillTitle, const RefillReminderPreview()),
           soon(Icons.support_agent, l.previewHelpTitle, const PrescriptionHelpPreview()),
           soon(Icons.qr_code_2, l.previewQrTitle, const PrescriptionQrPreview()),
-          soon(Icons.local_pharmacy_outlined, l.previewPharmacyTitle, const PharmacySearchPreview()),
           soon(Icons.how_to_reg_outlined, l.previewCheckInTitle, const CheckInPreview()),
           soon(Icons.videocam_outlined, l.previewTeleCheckTitle, const TeleCheckPreview()),
           soon(Icons.contact_phone_outlined, l.previewEmergencyContactTitle, const EmergencyContactPreview()),
