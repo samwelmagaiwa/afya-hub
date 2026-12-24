@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInExplain.
   ///
   /// In sw, this message translates to:
-  /// **'Utaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako wala misimbo ya uthibitisho.'**
+  /// **'Wataalamu na wafanyakazi wanaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako.'**
   String get signInExplain;
 
   /// No description provided for @signInFailed.
@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidPhone.
   ///
   /// In sw, this message translates to:
-  /// **'Tumia muundo wa kimataifa, mfano +255712345678.'**
+  /// **'Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.'**
   String get invalidPhone;
 
   /// No description provided for @invalidLength.
@@ -6253,6 +6253,168 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Linaendelea'**
   String get poStatusUnknown;
+
+  /// No description provided for @signInTabPhone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu'**
+  String get signInTabPhone;
+
+  /// No description provided for @signInTabId.
+  ///
+  /// In sw, this message translates to:
+  /// **'Afya Hub ID'**
+  String get signInTabId;
+
+  /// No description provided for @otpPhoneLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu yenye tarakimu 9'**
+  String get otpPhoneLabel;
+
+  /// No description provided for @otpPhoneHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu'**
+  String get otpPhoneHint;
+
+  /// No description provided for @otpPhoneEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka namba yako ya simu.'**
+  String get otpPhoneEmpty;
+
+  /// No description provided for @otpPhoneDigits.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tumia tarakimu tu. Herufi na alama haziruhusiwi.'**
+  String get otpPhoneDigits;
+
+  /// No description provided for @otpPhoneLength.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu ya Tanzania ina tarakimu 9 baada ya +255.'**
+  String get otpPhoneLength;
+
+  /// No description provided for @otpPhonePrefix.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu ya Tanzania huanza na 6 au 7 baada ya +255.'**
+  String get otpPhonePrefix;
+
+  /// No description provided for @otpRequest.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba OTP'**
+  String get otpRequest;
+
+  /// No description provided for @otpSmsNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tutatuma msimbo wa tarakimu 6 kwenda namba hii kwa SMS.'**
+  String get otpSmsNote;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anza kwa kuthibitisha namba yako'**
+  String get otpTitle;
+
+  /// No description provided for @otpSentTo.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tumetuma msimbo wa tarakimu 6 kwenda'**
+  String get otpSentTo;
+
+  /// No description provided for @otpEditNumber.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hariri namba'**
+  String get otpEditNumber;
+
+  /// No description provided for @otpDigitLabel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tarakimu ya {n} kati ya 6'**
+  String otpDigitLabel(String n);
+
+  /// No description provided for @otpSubmit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha'**
+  String get otpSubmit;
+
+  /// No description provided for @otpExpiresIn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msimbo utaisha baada ya {time}'**
+  String otpExpiresIn(String time);
+
+  /// No description provided for @otpExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msimbo huu umeisha muda. Omba mwingine.'**
+  String get otpExpired;
+
+  /// No description provided for @otpDidntGet.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hukupata msimbo?'**
+  String get otpDidntGet;
+
+  /// No description provided for @otpResend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma tena OTP'**
+  String get otpResend;
+
+  /// No description provided for @otpResendIn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma tena baada ya {time}'**
+  String otpResendIn(String time);
+
+  /// No description provided for @otpResent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msimbo mpya umetumwa'**
+  String get otpResent;
+
+  /// No description provided for @otpWrong.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msimbo huo si sahihi, au umeisha muda. Uhakiki kisha ujaribu tena.'**
+  String get otpWrong;
+
+  /// No description provided for @otpLocked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umekosea msimbo mara nyingi. Omba msimbo mpya.'**
+  String get otpLocked;
+
+  /// No description provided for @otpRateLimited.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majaribio ni mengi mno. Jaribu tena baadaye, baada ya takriban sekunde {seconds}.'**
+  String otpRateLimited(String seconds);
+
+  /// No description provided for @otpRateLimitedShort.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majaribio ni mengi mno. Jaribu tena baadaye.'**
+  String get otpRateLimitedShort;
+
+  /// No description provided for @otpUnavailable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kuingia kwa namba ya simu hakupatikani sasa. Jaribu tena baadaye.'**
+  String get otpUnavailable;
+
+  /// No description provided for @otpInvalidCode.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka msimbo wa tarakimu 6.'**
+  String get otpInvalidCode;
 }
 
 class _AppLocalizationsDelegate

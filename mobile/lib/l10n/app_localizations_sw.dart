@@ -398,7 +398,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get signInExplain =>
-      'Utaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako wala misimbo ya uthibitisho.';
+      'Wataalamu na wafanyakazi wanaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako.';
 
   @override
   String get signInFailed => 'Hatukuweza kukuingiza. Jaribu tena.';
@@ -509,7 +509,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get invalidBirthDate => 'Weka tarehe ya kuzaliwa iliyo sahihi.';
 
   @override
-  String get invalidPhone => 'Tumia muundo wa kimataifa, mfano +255712345678.';
+  String get invalidPhone =>
+      'Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.';
 
   @override
   String get invalidLength => 'Urefu wa maandishi si sahihi.';
@@ -3295,4 +3296,100 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get poStatusUnknown => 'Linaendelea';
+
+  @override
+  String get signInTabPhone => 'Namba ya simu';
+
+  @override
+  String get signInTabId => 'Afya Hub ID';
+
+  @override
+  String get otpPhoneLabel => 'Namba ya simu yenye tarakimu 9';
+
+  @override
+  String get otpPhoneHint => 'Namba ya simu';
+
+  @override
+  String get otpPhoneEmpty => 'Weka namba yako ya simu.';
+
+  @override
+  String get otpPhoneDigits =>
+      'Tumia tarakimu tu. Herufi na alama haziruhusiwi.';
+
+  @override
+  String get otpPhoneLength =>
+      'Namba ya simu ya Tanzania ina tarakimu 9 baada ya +255.';
+
+  @override
+  String get otpPhonePrefix =>
+      'Namba ya simu ya Tanzania huanza na 6 au 7 baada ya +255.';
+
+  @override
+  String get otpRequest => 'Omba OTP';
+
+  @override
+  String get otpSmsNote =>
+      'Tutatuma msimbo wa tarakimu 6 kwenda namba hii kwa SMS.';
+
+  @override
+  String get otpTitle => 'Anza kwa kuthibitisha namba yako';
+
+  @override
+  String get otpSentTo => 'Tumetuma msimbo wa tarakimu 6 kwenda';
+
+  @override
+  String get otpEditNumber => 'Hariri namba';
+
+  @override
+  String otpDigitLabel(String n) {
+    return 'Tarakimu ya $n kati ya 6';
+  }
+
+  @override
+  String get otpSubmit => 'Thibitisha';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'Msimbo utaisha baada ya $time';
+  }
+
+  @override
+  String get otpExpired => 'Msimbo huu umeisha muda. Omba mwingine.';
+
+  @override
+  String get otpDidntGet => 'Hukupata msimbo?';
+
+  @override
+  String get otpResend => 'Tuma tena OTP';
+
+  @override
+  String otpResendIn(String time) {
+    return 'Tuma tena baada ya $time';
+  }
+
+  @override
+  String get otpResent => 'Msimbo mpya umetumwa';
+
+  @override
+  String get otpWrong =>
+      'Msimbo huo si sahihi, au umeisha muda. Uhakiki kisha ujaribu tena.';
+
+  @override
+  String get otpLocked => 'Umekosea msimbo mara nyingi. Omba msimbo mpya.';
+
+  @override
+  String otpRateLimited(String seconds) {
+    return 'Majaribio ni mengi mno. Jaribu tena baadaye, baada ya takriban sekunde $seconds.';
+  }
+
+  @override
+  String get otpRateLimitedShort =>
+      'Majaribio ni mengi mno. Jaribu tena baadaye.';
+
+  @override
+  String get otpUnavailable =>
+      'Kuingia kwa namba ya simu hakupatikani sasa. Jaribu tena baadaye.';
+
+  @override
+  String get otpInvalidCode => 'Weka msimbo wa tarakimu 6.';
 }

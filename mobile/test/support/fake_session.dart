@@ -29,6 +29,18 @@ class FakeGateway implements AuthGateway {
   @override
   Future<AuthTokens> signIn() async => signInResult;
 
+  /// What [signInWithCode] does: a result, or an error thrown when [codeError] is set.
+  AuthTokens codeResult = const AuthTokens(accessToken: 'c1', refreshToken: 'cr1');
+  Object? codeError;
+  final codes = <({String challengeId, String code})>[];
+
+  @override
+  Future<AuthTokens> signInWithCode({required String challengeId, required String code}) async {
+    codes.add((challengeId: challengeId, code: code));
+    if (codeError != null) throw codeError!;
+    return codeResult;
+  }
+
   @override
   Future<AuthTokens?> refresh(String refreshToken) async {
     refreshCalls++;

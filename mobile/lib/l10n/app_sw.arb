@@ -139,7 +139,7 @@
   "signInTitle": "Karibu tena",
   "signInSubtitle": "Ingia ili uendelee",
   "signInButton": "Ingia",
-  "signInExplain": "Utaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako wala misimbo ya uthibitisho.",
+  "signInExplain": "Wataalamu na wafanyakazi wanaingia kwenye ukurasa salama wa mtoa huduma wa utambulisho. Programu hii haioni nenosiri lako.",
   "signInFailed": "Hatukuweza kukuingiza. Jaribu tena.",
   "onboardTitle1": "Tafuta huduma karibu nawe",
   "onboardBody1": "Tafuta wataalamu na vituo vilivyohakikiwa karibu na mahali ulipo.",
@@ -180,7 +180,7 @@
   "languageEnglish": "Kiingereza",
   "invalidName": "Weka jina sahihi (herufi, nafasi, nukta, kistari au kikomo).",
   "invalidBirthDate": "Weka tarehe ya kuzaliwa iliyo sahihi.",
-  "invalidPhone": "Tumia muundo wa kimataifa, mfano +255712345678.",
+  "invalidPhone": "Weka namba ya simu kama 0712 345 678. Kwa nchi nyingine, anza na + na msimbo wa nchi.",
   "invalidLength": "Urefu wa maandishi si sahihi.",
   "registerPatientPrivacyExplain": "Jina, tarehe ya kuzaliwa na simu yako huhifadhiwa kwa usimbaji fiche na wewe pekee ndiye unayeweza kuviona.",
   "acceptPrivacyNotice": "Nakubali taarifa ya faragha (toleo {version})",
@@ -1323,5 +1323,60 @@
   "poStatusFailed": "Imeshindikana, pesa inabaki kwako",
   "poStatusRejected": "Limekataliwa",
   "poStatusCancelled": "Limeondolewa",
-  "poStatusUnknown": "Linaendelea"
+  "poStatusUnknown": "Linaendelea",
+  "signInTabPhone": "Namba ya simu",
+  "signInTabId": "Afya Hub ID",
+  "otpPhoneLabel": "Namba ya simu yenye tarakimu 9",
+  "otpPhoneHint": "Namba ya simu",
+  "otpPhoneEmpty": "Weka namba yako ya simu.",
+  "otpPhoneDigits": "Tumia tarakimu tu. Herufi na alama haziruhusiwi.",
+  "otpPhoneLength": "Namba ya simu ya Tanzania ina tarakimu 9 baada ya +255.",
+  "otpPhonePrefix": "Namba ya simu ya Tanzania huanza na 6 au 7 baada ya +255.",
+  "otpRequest": "Omba OTP",
+  "otpSmsNote": "Tutatuma msimbo wa tarakimu 6 kwenda namba hii kwa SMS.",
+  "otpTitle": "Anza kwa kuthibitisha namba yako",
+  "otpSentTo": "Tumetuma msimbo wa tarakimu 6 kwenda",
+  "otpEditNumber": "Hariri namba",
+  "otpDigitLabel": "Tarakimu ya {n} kati ya 6",
+  "@otpDigitLabel": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "otpSubmit": "Thibitisha",
+  "otpExpiresIn": "Msimbo utaisha baada ya {time}",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpExpired": "Msimbo huu umeisha muda. Omba mwingine.",
+  "otpDidntGet": "Hukupata msimbo?",
+  "otpResend": "Tuma tena OTP",
+  "otpResendIn": "Tuma tena baada ya {time}",
+  "@otpResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResent": "Msimbo mpya umetumwa",
+  "otpWrong": "Msimbo huo si sahihi, au umeisha muda. Uhakiki kisha ujaribu tena.",
+  "otpLocked": "Umekosea msimbo mara nyingi. Omba msimbo mpya.",
+  "otpRateLimited": "Majaribio ni mengi mno. Jaribu tena baadaye, baada ya takriban sekunde {seconds}.",
+  "@otpRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "otpRateLimitedShort": "Majaribio ni mengi mno. Jaribu tena baadaye.",
+  "otpUnavailable": "Kuingia kwa namba ya simu hakupatikani sasa. Jaribu tena baadaye.",
+  "otpInvalidCode": "Weka msimbo wa tarakimu 6."
 }

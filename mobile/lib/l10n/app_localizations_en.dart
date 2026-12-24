@@ -401,7 +401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInExplain =>
-      'You will sign in on the secure page of our identity provider. This app never sees your password or verification codes.';
+      'Professionals and staff sign in on the secure page of our identity provider. This app never sees your password.';
 
   @override
   String get signInFailed => 'We could not sign you in. Please try again.';
@@ -515,7 +515,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidPhone =>
-      'Use the international format, for example +255712345678.';
+      'Enter a mobile number such as 0712 345 678. For another country, start with + and the country code.';
 
   @override
   String get invalidLength => 'The text length is not valid.';
@@ -3313,4 +3313,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get poStatusUnknown => 'In progress';
+
+  @override
+  String get signInTabPhone => 'Mobile number';
+
+  @override
+  String get signInTabId => 'Afya Hub ID';
+
+  @override
+  String get otpPhoneLabel => '9-digit mobile number';
+
+  @override
+  String get otpPhoneHint => 'Phone number';
+
+  @override
+  String get otpPhoneEmpty => 'Enter your mobile number.';
+
+  @override
+  String get otpPhoneDigits =>
+      'Use digits only. Letters and symbols are not allowed.';
+
+  @override
+  String get otpPhoneLength =>
+      'A Tanzanian mobile number has 9 digits after +255.';
+
+  @override
+  String get otpPhonePrefix =>
+      'A Tanzanian mobile number starts with 6 or 7 after +255.';
+
+  @override
+  String get otpRequest => 'Request OTP';
+
+  @override
+  String get otpSmsNote => 'We will send a 6-digit code to this number by SMS.';
+
+  @override
+  String get otpTitle => 'Start by verifying your number';
+
+  @override
+  String get otpSentTo => 'We sent a 6-digit code to';
+
+  @override
+  String get otpEditNumber => 'Edit number';
+
+  @override
+  String otpDigitLabel(String n) {
+    return 'Digit $n of 6';
+  }
+
+  @override
+  String get otpSubmit => 'Submit';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'The code expires in $time';
+  }
+
+  @override
+  String get otpExpired => 'This code has expired. Request a new one.';
+
+  @override
+  String get otpDidntGet => 'Didn\'t get the code?';
+
+  @override
+  String get otpResend => 'Resend OTP';
+
+  @override
+  String otpResendIn(String time) {
+    return 'Resend in $time';
+  }
+
+  @override
+  String get otpResent => 'A new code was sent';
+
+  @override
+  String get otpWrong =>
+      'That code is not right, or it has expired. Check it and try again.';
+
+  @override
+  String get otpLocked => 'Too many wrong codes. Request a new code.';
+
+  @override
+  String otpRateLimited(String seconds) {
+    return 'Too many attempts. Try again later, in about $seconds seconds.';
+  }
+
+  @override
+  String get otpRateLimitedShort => 'Too many attempts. Try again later.';
+
+  @override
+  String get otpUnavailable =>
+      'Phone sign-in is not available right now. Try again later.';
+
+  @override
+  String get otpInvalidCode => 'Enter the 6-digit code.';
 }

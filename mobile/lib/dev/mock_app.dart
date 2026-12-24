@@ -15,6 +15,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../app/afya_root.dart';
 import '../app/providers.dart';
 import '../core/config/app_config.dart';
+import '../core/errors/api_failure.dart';
 import '../core/network/api_client.dart';
 import '../core/security/session.dart';
 import '../core/storage/token_store.dart';
@@ -59,6 +60,13 @@ class _MemoryStore implements TokenStore {
 class _Gateway implements AuthGateway {
   @override
   Future<AuthTokens> signIn() async => _fakeTokens;
+
+  /// In the mock the only code that works is 123456, so the screens can be seen and the wrong-code path tried.
+  @override
+  Future<AuthTokens> signInWithCode({required String challengeId, required String code}) async {
+    if (code != '123456') throw const ApiFailure(FailureKind.unauthorized, status: 401);
+    return _fakeTokens;
+  }
 
   @override
   Future<AuthTokens?> refresh(String refreshToken) async => _fakeTokens;

@@ -275,6 +275,21 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void identityModuleRole_canRunPhoneSignIn_butCannotWipeItOrBeReadByOthers() throws SQLException {
+		String r = role("identity");
+		assertThat(attempt(r, """
+				insert into identity.otp_challenges (id, phone_index, phone_enc, device_index, source_index, code_hash, created_at, expires_at)
+				values (gen_random_uuid(), 'p', 'e', 'd', 's', 'h', now(), now() + interval '5 minutes')""")).isNull();
+		assertThat(attempt(r, "update identity.otp_challenges set state = 'USED'")).isNull();
+		assertThat(attempt(r, "insert into identity.sandbox_sms (phone_mask, body, created_at) values ('m', 'b', now())")).isNull();
+		assertThat(attempt(r, "delete from identity.otp_challenges")).isNull(); // the daily clean-up
+		assertThat(attempt(r, "truncate identity.otp_challenges")).contains("permission denied");
+		assertThat(attempt(r, "truncate identity.sandbox_sms")).contains("permission denied");
+		assertThat(attempt("afya_m_payments", "select count(*) from identity.otp_challenges")).contains("permission denied");
+		assertThat(attempt("afya_m_patients", "select count(*) from identity.sandbox_sms")).contains("permission denied");
+	}
+
+	@Test
 	void patientModuleRole_cannotReadIdentityAccountsOrProfessionals() throws SQLException {
 		String r = "afya_m_patients";
 		assertThat(attempt(r, "select count(*) from patients.patient_identity")).isNull();
