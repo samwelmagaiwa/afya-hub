@@ -23,7 +23,7 @@ services:
   # API documentation (read-only): renders docs/api/openapi-v1.yaml. "Try it out" is switched off, so this page never
   # sends requests or handles tokens. It exists only in this development overlay.
   swagger-ui:
-    image: swaggerapi/swagger-ui:v5.17.14
+    image: swaggerapi/swagger-ui:v5.36.0
     restart: unless-stopped
     environment:
       SWAGGER_JSON: /spec/openapi-v1.yaml
