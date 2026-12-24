@@ -386,3 +386,35 @@ extension ShareRejectionReasonLabel on ShareRejectionReason {
     ShareRejectionReason.other || ShareRejectionReason.unknown => l.phReasonOther,
   };
 }
+
+extension OrderStatusLabel on OrderStatus {
+  String label(AppLocalizations l) => switch (this) {
+    OrderStatus.submitted => l.odStatusSubmitted,
+    OrderStatus.accepted => l.odStatusAccepted,
+    OrderStatus.confirmed => l.odStatusConfirmed,
+    OrderStatus.ready => l.odStatusReady,
+    OrderStatus.completed => l.odStatusCompleted,
+    OrderStatus.rejected => l.odStatusRejected,
+    OrderStatus.cancelled => l.odStatusCancelled,
+    OrderStatus.lapsed => l.odStatusLapsed,
+    OrderStatus.expired => l.odStatusExpired,
+    OrderStatus.unknown => l.odStatusUnknown,
+  };
+
+  /// Only a finished order is green; an unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    OrderStatus.completed || OrderStatus.ready => Tone.success,
+    OrderStatus.rejected => Tone.danger,
+    OrderStatus.submitted || OrderStatus.accepted || OrderStatus.confirmed || OrderStatus.unknown => Tone.warning,
+    OrderStatus.cancelled || OrderStatus.lapsed || OrderStatus.expired => Tone.neutral,
+  };
+}
+
+extension OrderRejectionReasonLabel on OrderRejectionReason {
+  String label(AppLocalizations l) => switch (this) {
+    OrderRejectionReason.outOfStock => l.phReasonStock,
+    OrderRejectionReason.prescriptionNotSufficient => l.odReasonPrescription,
+    OrderRejectionReason.cannotDeliver => l.odReasonDelivery,
+    OrderRejectionReason.other || OrderRejectionReason.unknown => l.phReasonOther,
+  };
+}

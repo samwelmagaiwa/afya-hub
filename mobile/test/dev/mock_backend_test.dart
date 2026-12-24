@@ -41,6 +41,22 @@ void main() {
     expect(kUseMockData, isFalse);
   });
 
+  test('serves the order flow of the demo', () async {
+    final orders = PharmacyRepository(clientFor(MockBackend()));
+    final placed = await orders.placeOrder(
+      facilityId: 'fac-1',
+      medicineId: 'med-1',
+      quantity: 2,
+      delivery: false,
+      idempotencyKey: 'demo-key-1',
+    );
+    expect(placed.status, OrderStatus.submitted);
+    expect((await orders.myOrders()).map((o) => o.id), contains(placed.id));
+    expect((await orders.acceptOrder(placed.id, {1: 2})).status, OrderStatus.accepted);
+    expect((await orders.confirmOrder(placed.id)).handoverCode, isNotNull);
+    expect((await orders.handOverOrder(placed.id, '123456')).status, OrderStatus.completed);
+  });
+
   group('patient', () {
     test('lists appointments, books one from a slot and then sees it', () async {
       final api = clientFor(MockBackend());

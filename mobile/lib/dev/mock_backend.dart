@@ -378,7 +378,81 @@ class MockBackend {
     'prescriptionRequired': false,
   };
 
+  // Orders, held in memory like the rest of the demo.
+  late final _orders = <Map<String, Object?>>[_order('ord1', 'ACCEPTED')];
+
+  Map<String, Object?> _order(String id, String status, {int quantity = 2, bool delivery = false}) {
+    final answered = status != 'SUBMITTED';
+    return {
+      'id': id,
+      'status': status,
+      'facilityId': 'fac-1',
+      'pharmacyName': _facilityName,
+      'patientId': _patientId,
+      'shareId': null,
+      'fulfilment': delivery ? 'DELIVERY' : 'PICKUP',
+      'createdAt': _iso(_ago(const Duration(hours: 2))),
+      'respondBy': _iso(_in(const Duration(hours: 20))),
+      'lines': [
+        {
+          'line': 1,
+          'medicine': _medicine(),
+          'quantity': quantity,
+          'acceptedQuantity': answered ? quantity : null,
+          'unitPriceTzs': answered ? 4800 : null,
+        },
+      ],
+      'totalTzs': answered ? quantity * 4800 : null,
+      'rejectionReason': null,
+      'handoverCode': null,
+      'delivery': null,
+    };
+  }
+
+  Object? _orderRoute(String method, String path, Map<String, Object?> body) {
+    if (method == 'GET' && (path == '/api/v1/patients/me/pharmacy-orders' || path == '/api/v1/pharmacies/fac-1/orders')) {
+      return {'items': _orders};
+    }
+    if (method == 'POST' && path == '/api/v1/pharmacy-orders') {
+      final line = (body['lines'] as List).first as Map;
+      final order = _order(
+        'ord${_orders.length + 1}',
+        'SUBMITTED',
+        quantity: line['quantity'] as int,
+        delivery: body['fulfilment'] == 'DELIVERY',
+      );
+      _orders.insert(0, order);
+      return order;
+    }
+    final parts = path.split('/');
+    final at = parts.indexWhere((p) => p == 'pharmacy-orders');
+    if (at < 0 || parts.length <= at + 1) return null;
+    final order = _find(_orders, parts[at + 1]);
+    if (order == null) return null;
+    final action = parts.length > at + 2 ? parts[at + 2] : '';
+    switch (action) {
+      case 'confirmation':
+        order['status'] = 'CONFIRMED';
+        order['handoverCode'] = '123456';
+      case 'cancellation':
+        order['status'] = 'CANCELLED';
+        order['handoverCode'] = null;
+      case 'decision':
+        order['status'] = body['rejectionReason'] == null ? 'ACCEPTED' : 'REJECTED';
+        order['rejectionReason'] = body['rejectionReason'];
+      case 'ready':
+        order['status'] = 'READY';
+      case 'handover':
+        order['status'] = 'COMPLETED';
+        order['handoverCode'] = null;
+    }
+    return order;
+  }
+
   Object? _route(String method, String path, Map<String, String> query, Map<String, Object?> body) {
+    if (path.contains('pharmacy-orders') || path == '/api/v1/pharmacies/fac-1/orders') {
+      return _orderRoute(method, path, body);
+    }
     final key = '$method $path';
     switch (key) {
       case 'GET /api/v1/patients/me/follow-ups' || 'GET /api/v1/professionals/me/follow-ups':

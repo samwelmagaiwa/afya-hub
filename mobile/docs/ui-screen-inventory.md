@@ -372,4 +372,20 @@ Threat model: [FOLLOWUP_PHARMACY_MOBILE_THREAT_MODEL.md](FOLLOWUP_PHARMACY_MOBIL
 
 | Find a medicine (patient, More menu) | `GET /medicines`, `GET /medicines/{id}/availability` | Backend Phase 6 slice B. The text typed is not stored or learned; no quantity shown; asks to confirm before travelling |
 
-Stock is kept by a pharmacy's members through the API (the facility web portal's job; no phone screen). Ordering and delivery are not built.
+Stock is kept by a pharmacy's members through the API (the facility web portal's job; no phone screen).
+
+## Pharmacy orders (backend Phase 6 slice C)
+
+Server threat model: [PHASE6C_THREAT_MODEL.md](../../docs/security/PHASE6C_THREAT_MODEL.md). On the phone: the address, number,
+collection code and order contents are never stored or logged; they live only while their screen is open.
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Order medicine (from a pharmacy that has it) | `POST /pharmacy-orders` (`Idempotency-Key`), `GET /patients/me/pharmacy-shares` | One medicine per order; a prescription medicine needs an open share at that pharmacy; pick-up or delivery |
+| My medicine orders (patient, More menu) | `GET /patients/me/pharmacy-orders` | Status and total |
+| Order (patient) | `GET /patients/me/pharmacy-orders/{id}`, `POST /pharmacy-orders/{id}/confirmation`, `/cancellation` | Shows the collection code once confirmed; both actions ask first |
+| Pharmacy orders (pharmacist, Tools) | `GET /pharmacies/mine`, `GET /pharmacies/{facilityId}/orders` | Patient ID only |
+| Order (pharmacist) | `GET /pharmacy-orders/{id}/review`, `POST .../decision`, `/ready`, `/handover` | Quantities for the server's lines only; handover needs the patient's 6 digits |
+
+Not built: several medicines in one order (the API allows up to 10), online payment, notifications, and hiding the screen from
+screenshots while the collection code is shown.

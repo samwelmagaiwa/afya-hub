@@ -7374,6 +7374,396 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Pakiti ya {size} {unit}'**
   String msPack(String size, String unit);
+
+  /// No description provided for @odOrder.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agiza'**
+  String get odOrder;
+
+  /// No description provided for @odPlaceTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agiza dawa'**
+  String get odPlaceTitle;
+
+  /// No description provided for @odPlace.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma agizo'**
+  String get odPlace;
+
+  /// No description provided for @odPlaceBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'{pharmacy} wataona agizo lako na namba yako ya mgonjwa. Ukichagua kuletewa, wataona pia anwani na simu.'**
+  String odPlaceBody(String pharmacy);
+
+  /// No description provided for @odPayNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unalipa kwa famasi unapopokea dawa. Hakuna malipo ndani ya programu.'**
+  String get odPayNote;
+
+  /// No description provided for @odQuantity.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idadi ya pakiti'**
+  String get odQuantity;
+
+  /// No description provided for @odQuantityInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika idadi kuanzia 1 hadi 20.'**
+  String get odQuantityInvalid;
+
+  /// No description provided for @odPickup.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nitachukua'**
+  String get odPickup;
+
+  /// No description provided for @odDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Niletewe'**
+  String get odDelivery;
+
+  /// No description provided for @odAddress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anwani ya kuletewa'**
+  String get odAddress;
+
+  /// No description provided for @odPhone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu'**
+  String get odPhone;
+
+  /// No description provided for @odAddressInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika anwani yenye herufi 10 hadi 200.'**
+  String get odAddressInvalid;
+
+  /// No description provided for @odPhoneInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika namba sahihi ya simu.'**
+  String get odPhoneInvalid;
+
+  /// No description provided for @odPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti cha dawa'**
+  String get odPrescription;
+
+  /// No description provided for @odSharedAt.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kilichotumwa {time}'**
+  String odSharedAt(String time);
+
+  /// No description provided for @odNeedShare.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa hii inahitaji cheti. Kwanza tuma cheti chako kwa famasi hii kutoka kwenye Vyeti vya dawa.'**
+  String get odNeedShare;
+
+  /// No description provided for @odRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo halikukubaliwa. Huenda una maagizo mengi yaliyo wazi, au cheti hakifai tena.'**
+  String get odRefused;
+
+  /// No description provided for @odRefusedDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo halikukubaliwa. Huenda famasi hii haileti dawa. Jaribu kuchukua mwenyewe.'**
+  String get odRefusedDelivery;
+
+  /// No description provided for @odMineTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo yangu ya dawa'**
+  String get odMineTitle;
+
+  /// No description provided for @odMineHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fuatilia na uthibitishe'**
+  String get odMineHint;
+
+  /// No description provided for @odNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hujaagiza dawa'**
+  String get odNone;
+
+  /// No description provided for @odPharmacy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi'**
+  String get odPharmacy;
+
+  /// No description provided for @odDetailTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo'**
+  String get odDetailTitle;
+
+  /// No description provided for @odAsked.
+  ///
+  /// In sw, this message translates to:
+  /// **'{count, plural, =1{Uliomba pakiti 1} other{Uliomba pakiti {count}}}'**
+  String odAsked(int count);
+
+  /// No description provided for @odAccepted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Watatoa {count}, {price} kwa pakiti'**
+  String odAccepted(int count, String price);
+
+  /// No description provided for @odTotal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jumla {total}'**
+  String odTotal(String total);
+
+  /// No description provided for @odRespondBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatua hii inaisha {time}'**
+  String odRespondBy(String time);
+
+  /// No description provided for @odCodeTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya kupokea'**
+  String get odCodeTitle;
+
+  /// No description provided for @odCodeWarning.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mpe mfamasia namba hii pale tu unapopokea dawa. Usiitume kwa mtu.'**
+  String get odCodeWarning;
+
+  /// No description provided for @odConfirm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha agizo'**
+  String get odConfirm;
+
+  /// No description provided for @odConfirmBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Utalipa {total} unapopokea. Famasi itakuwekea dawa.'**
+  String odConfirmBody(String total);
+
+  /// No description provided for @odCancel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Futa agizo'**
+  String get odCancel;
+
+  /// No description provided for @odCancelBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo litafutwa na dawa iliyowekwa itaachiwa.'**
+  String get odCancelBody;
+
+  /// No description provided for @odChanged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo limebadilika au hatua hii haiwezekani tena. Angalia hali yake.'**
+  String get odChanged;
+
+  /// No description provided for @odStatusSubmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri famasi'**
+  String get odStatusSubmitted;
+
+  /// No description provided for @odStatusAccepted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha'**
+  String get odStatusAccepted;
+
+  /// No description provided for @odStatusConfirmed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limethibitishwa'**
+  String get odStatusConfirmed;
+
+  /// No description provided for @odStatusReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Liko tayari'**
+  String get odStatusReady;
+
+  /// No description provided for @odStatusCompleted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekamilika'**
+  String get odStatusCompleted;
+
+  /// No description provided for @odStatusRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekataliwa'**
+  String get odStatusRejected;
+
+  /// No description provided for @odStatusCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limefutwa'**
+  String get odStatusCancelled;
+
+  /// No description provided for @odStatusLapsed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Halikujibiwa'**
+  String get odStatusLapsed;
+
+  /// No description provided for @odStatusExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda umeisha'**
+  String get odStatusExpired;
+
+  /// No description provided for @odStatusUnknown.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali haijulikani'**
+  String get odStatusUnknown;
+
+  /// No description provided for @odReasonPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti hakitoshi'**
+  String get odReasonPrescription;
+
+  /// No description provided for @odReasonDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatuwezi kuleta'**
+  String get odReasonDelivery;
+
+  /// No description provided for @odQueueTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo ya famasi'**
+  String get odQueueTitle;
+
+  /// No description provided for @odQueueHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu, andaa na kabidhi'**
+  String get odQueueHint;
+
+  /// No description provided for @odQueueEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna agizo linalosubiri.'**
+  String get odQueueEmpty;
+
+  /// No description provided for @odCanSupply.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pakiti unazoweza kutoa: {medicine}'**
+  String odCanSupply(String medicine);
+
+  /// No description provided for @odAccept.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kubali agizo'**
+  String get odAccept;
+
+  /// No description provided for @odAcceptBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bei itawekwa kutoka kwenye akiba yako. Mgonjwa atathibitisha kabla dawa haijawekwa.'**
+  String get odAcceptBody;
+
+  /// No description provided for @odAcceptRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haikubaliki. Huenda takwimu za akiba hazitoshi; zisasishe kwanza.'**
+  String get odAcceptRefused;
+
+  /// No description provided for @odAnswerInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi kisizidi kile kilichoombwa.'**
+  String get odAnswerInvalid;
+
+  /// No description provided for @odAnswerNothing.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kama huwezi kutoa chochote, kataa agizo.'**
+  String get odAnswerNothing;
+
+  /// No description provided for @odRejectReason.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sababu ya kukataa'**
+  String get odRejectReason;
+
+  /// No description provided for @odChooseReason.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua sababu.'**
+  String get odChooseReason;
+
+  /// No description provided for @odReject.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa agizo'**
+  String get odReject;
+
+  /// No description provided for @odDispenseFirst.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa za cheti: rekodi utoaji kwenye cheti kabla ya kukabidhi.'**
+  String get odDispenseFirst;
+
+  /// No description provided for @odOpenPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua cheti'**
+  String get odOpenPrescription;
+
+  /// No description provided for @odMarkReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Liko tayari'**
+  String get odMarkReady;
+
+  /// No description provided for @odEnterCode.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya mgonjwa (tarakimu 6)'**
+  String get odEnterCode;
+
+  /// No description provided for @odCodeFormat.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ina tarakimu 6.'**
+  String get odCodeFormat;
+
+  /// No description provided for @odHandOver.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kabidhi dawa'**
+  String get odHandOver;
+
+  /// No description provided for @odHandoverRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haikukabidhiwa. Angalia namba, utoaji wa cheti na hali ya akiba. Baada ya majaribio 5 namba hufungwa.'**
+  String get odHandoverRefused;
 }
 
 class _AppLocalizationsDelegate

@@ -3940,4 +3940,231 @@ class AppLocalizationsSw extends AppLocalizations {
   String msPack(String size, String unit) {
     return 'Pakiti ya $size $unit';
   }
+
+  @override
+  String get odOrder => 'Agiza';
+
+  @override
+  String get odPlaceTitle => 'Agiza dawa';
+
+  @override
+  String get odPlace => 'Tuma agizo';
+
+  @override
+  String odPlaceBody(String pharmacy) {
+    return '$pharmacy wataona agizo lako na namba yako ya mgonjwa. Ukichagua kuletewa, wataona pia anwani na simu.';
+  }
+
+  @override
+  String get odPayNote =>
+      'Unalipa kwa famasi unapopokea dawa. Hakuna malipo ndani ya programu.';
+
+  @override
+  String get odQuantity => 'Idadi ya pakiti';
+
+  @override
+  String get odQuantityInvalid => 'Andika idadi kuanzia 1 hadi 20.';
+
+  @override
+  String get odPickup => 'Nitachukua';
+
+  @override
+  String get odDelivery => 'Niletewe';
+
+  @override
+  String get odAddress => 'Anwani ya kuletewa';
+
+  @override
+  String get odPhone => 'Namba ya simu';
+
+  @override
+  String get odAddressInvalid => 'Andika anwani yenye herufi 10 hadi 200.';
+
+  @override
+  String get odPhoneInvalid => 'Andika namba sahihi ya simu.';
+
+  @override
+  String get odPrescription => 'Cheti cha dawa';
+
+  @override
+  String odSharedAt(String time) {
+    return 'Kilichotumwa $time';
+  }
+
+  @override
+  String get odNeedShare =>
+      'Dawa hii inahitaji cheti. Kwanza tuma cheti chako kwa famasi hii kutoka kwenye Vyeti vya dawa.';
+
+  @override
+  String get odRefused =>
+      'Agizo halikukubaliwa. Huenda una maagizo mengi yaliyo wazi, au cheti hakifai tena.';
+
+  @override
+  String get odRefusedDelivery =>
+      'Agizo halikukubaliwa. Huenda famasi hii haileti dawa. Jaribu kuchukua mwenyewe.';
+
+  @override
+  String get odMineTitle => 'Maagizo yangu ya dawa';
+
+  @override
+  String get odMineHint => 'Fuatilia na uthibitishe';
+
+  @override
+  String get odNone => 'Bado hujaagiza dawa';
+
+  @override
+  String get odPharmacy => 'Famasi';
+
+  @override
+  String get odDetailTitle => 'Agizo';
+
+  @override
+  String odAsked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uliomba pakiti $count',
+      one: 'Uliomba pakiti 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String odAccepted(int count, String price) {
+    return 'Watatoa $count, $price kwa pakiti';
+  }
+
+  @override
+  String odTotal(String total) {
+    return 'Jumla $total';
+  }
+
+  @override
+  String odRespondBy(String time) {
+    return 'Hatua hii inaisha $time';
+  }
+
+  @override
+  String get odCodeTitle => 'Namba ya kupokea';
+
+  @override
+  String get odCodeWarning =>
+      'Mpe mfamasia namba hii pale tu unapopokea dawa. Usiitume kwa mtu.';
+
+  @override
+  String get odConfirm => 'Thibitisha agizo';
+
+  @override
+  String odConfirmBody(String total) {
+    return 'Utalipa $total unapopokea. Famasi itakuwekea dawa.';
+  }
+
+  @override
+  String get odCancel => 'Futa agizo';
+
+  @override
+  String get odCancelBody => 'Agizo litafutwa na dawa iliyowekwa itaachiwa.';
+
+  @override
+  String get odChanged =>
+      'Agizo limebadilika au hatua hii haiwezekani tena. Angalia hali yake.';
+
+  @override
+  String get odStatusSubmitted => 'Linasubiri famasi';
+
+  @override
+  String get odStatusAccepted => 'Thibitisha';
+
+  @override
+  String get odStatusConfirmed => 'Limethibitishwa';
+
+  @override
+  String get odStatusReady => 'Liko tayari';
+
+  @override
+  String get odStatusCompleted => 'Limekamilika';
+
+  @override
+  String get odStatusRejected => 'Limekataliwa';
+
+  @override
+  String get odStatusCancelled => 'Limefutwa';
+
+  @override
+  String get odStatusLapsed => 'Halikujibiwa';
+
+  @override
+  String get odStatusExpired => 'Muda umeisha';
+
+  @override
+  String get odStatusUnknown => 'Hali haijulikani';
+
+  @override
+  String get odReasonPrescription => 'Cheti hakitoshi';
+
+  @override
+  String get odReasonDelivery => 'Hatuwezi kuleta';
+
+  @override
+  String get odQueueTitle => 'Maagizo ya famasi';
+
+  @override
+  String get odQueueHint => 'Jibu, andaa na kabidhi';
+
+  @override
+  String get odQueueEmpty => 'Hakuna agizo linalosubiri.';
+
+  @override
+  String odCanSupply(String medicine) {
+    return 'Pakiti unazoweza kutoa: $medicine';
+  }
+
+  @override
+  String get odAccept => 'Kubali agizo';
+
+  @override
+  String get odAcceptBody =>
+      'Bei itawekwa kutoka kwenye akiba yako. Mgonjwa atathibitisha kabla dawa haijawekwa.';
+
+  @override
+  String get odAcceptRefused =>
+      'Haikubaliki. Huenda takwimu za akiba hazitoshi; zisasishe kwanza.';
+
+  @override
+  String get odAnswerInvalid => 'Kiasi kisizidi kile kilichoombwa.';
+
+  @override
+  String get odAnswerNothing => 'Kama huwezi kutoa chochote, kataa agizo.';
+
+  @override
+  String get odRejectReason => 'Sababu ya kukataa';
+
+  @override
+  String get odChooseReason => 'Chagua sababu.';
+
+  @override
+  String get odReject => 'Kataa agizo';
+
+  @override
+  String get odDispenseFirst =>
+      'Dawa za cheti: rekodi utoaji kwenye cheti kabla ya kukabidhi.';
+
+  @override
+  String get odOpenPrescription => 'Fungua cheti';
+
+  @override
+  String get odMarkReady => 'Liko tayari';
+
+  @override
+  String get odEnterCode => 'Namba ya mgonjwa (tarakimu 6)';
+
+  @override
+  String get odCodeFormat => 'Namba ina tarakimu 6.';
+
+  @override
+  String get odHandOver => 'Kabidhi dawa';
+
+  @override
+  String get odHandoverRefused =>
+      'Haikukabidhiwa. Angalia namba, utoaji wa cheti na hali ya akiba. Baada ya majaribio 5 namba hufungwa.';
 }

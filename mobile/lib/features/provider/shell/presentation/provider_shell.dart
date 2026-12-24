@@ -17,6 +17,7 @@ import '../../availability/presentation/availability_screen.dart';
 import '../../earnings/presentation/earnings_screen.dart';
 import '../../follow_up/presentation/assigned_follow_ups_screen.dart';
 import '../../pharmacy/presentation/pharmacy_counter_screen.dart';
+import '../../pharmacy/presentation/pharmacy_orders_screen.dart';
 import '../../../../shared/models/api_enums.dart';
 
 /// The provider area, for a professional whose registration is verified and current: assigned appointments,
@@ -130,6 +131,14 @@ class _ToolsScreen extends StatelessWidget {
             subtitle: l.poHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen())),
           ),
+          if (pharmacist)
+            CardTile(
+              leading: const CircleIcon(Icons.shopping_bag_outlined, size: 44),
+              title: l.odQueueTitle,
+              subtitle: l.odQueueHint,
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PharmacyOrdersScreen())),
+            ),
           if (pharmacist)
             CardTile(
               leading: const CircleIcon(Icons.local_pharmacy_outlined, size: 44),

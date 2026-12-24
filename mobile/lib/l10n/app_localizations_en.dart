@@ -3958,4 +3958,232 @@ class AppLocalizationsEn extends AppLocalizations {
   String msPack(String size, String unit) {
     return 'Pack of $size $unit';
   }
+
+  @override
+  String get odOrder => 'Order';
+
+  @override
+  String get odPlaceTitle => 'Order medicine';
+
+  @override
+  String get odPlace => 'Send order';
+
+  @override
+  String odPlaceBody(String pharmacy) {
+    return '$pharmacy will see your order and your Patient ID. If you choose delivery, they also see the address and phone.';
+  }
+
+  @override
+  String get odPayNote =>
+      'You pay the pharmacy when you receive the medicine. Nothing is paid in the app.';
+
+  @override
+  String get odQuantity => 'Number of packs';
+
+  @override
+  String get odQuantityInvalid => 'Enter a number from 1 to 20.';
+
+  @override
+  String get odPickup => 'Pick up';
+
+  @override
+  String get odDelivery => 'Delivery';
+
+  @override
+  String get odAddress => 'Delivery address';
+
+  @override
+  String get odPhone => 'Phone number';
+
+  @override
+  String get odAddressInvalid => 'Enter an address of 10 to 200 characters.';
+
+  @override
+  String get odPhoneInvalid => 'Enter a valid phone number.';
+
+  @override
+  String get odPrescription => 'Prescription';
+
+  @override
+  String odSharedAt(String time) {
+    return 'Sent $time';
+  }
+
+  @override
+  String get odNeedShare =>
+      'This medicine needs a prescription. First send yours to this pharmacy from Prescriptions.';
+
+  @override
+  String get odRefused =>
+      'The order was not accepted. You may have too many open orders, or the prescription can no longer be used.';
+
+  @override
+  String get odRefusedDelivery =>
+      'The order was not accepted. This pharmacy may not deliver. Try pick-up.';
+
+  @override
+  String get odMineTitle => 'My medicine orders';
+
+  @override
+  String get odMineHint => 'Follow and confirm them';
+
+  @override
+  String get odNone => 'No orders yet';
+
+  @override
+  String get odPharmacy => 'Pharmacy';
+
+  @override
+  String get odDetailTitle => 'Order';
+
+  @override
+  String odAsked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs asked for',
+      one: '1 pack asked for',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String odAccepted(int count, String price) {
+    return 'They can supply $count, $price each';
+  }
+
+  @override
+  String odTotal(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String odRespondBy(String time) {
+    return 'This step ends $time';
+  }
+
+  @override
+  String get odCodeTitle => 'Collection code';
+
+  @override
+  String get odCodeWarning =>
+      'Give this code only when you receive the medicine. Do not send it to anyone.';
+
+  @override
+  String get odConfirm => 'Confirm order';
+
+  @override
+  String odConfirmBody(String total) {
+    return 'You will pay $total when you receive it. The pharmacy will hold the medicine for you.';
+  }
+
+  @override
+  String get odCancel => 'Cancel order';
+
+  @override
+  String get odCancelBody =>
+      'The order is cancelled and any held medicine is released.';
+
+  @override
+  String get odChanged =>
+      'The order changed or this step is no longer possible. Check its status.';
+
+  @override
+  String get odStatusSubmitted => 'Waiting for pharmacy';
+
+  @override
+  String get odStatusAccepted => 'Needs your confirmation';
+
+  @override
+  String get odStatusConfirmed => 'Confirmed';
+
+  @override
+  String get odStatusReady => 'Ready';
+
+  @override
+  String get odStatusCompleted => 'Completed';
+
+  @override
+  String get odStatusRejected => 'Refused';
+
+  @override
+  String get odStatusCancelled => 'Cancelled';
+
+  @override
+  String get odStatusLapsed => 'Not answered in time';
+
+  @override
+  String get odStatusExpired => 'Expired';
+
+  @override
+  String get odStatusUnknown => 'Status unknown';
+
+  @override
+  String get odReasonPrescription => 'Prescription not sufficient';
+
+  @override
+  String get odReasonDelivery => 'Cannot deliver';
+
+  @override
+  String get odQueueTitle => 'Pharmacy orders';
+
+  @override
+  String get odQueueHint => 'Answer, prepare and hand over';
+
+  @override
+  String get odQueueEmpty => 'No order is waiting.';
+
+  @override
+  String odCanSupply(String medicine) {
+    return 'Packs you can supply: $medicine';
+  }
+
+  @override
+  String get odAccept => 'Accept order';
+
+  @override
+  String get odAcceptBody =>
+      'The price is taken from your stock. The patient confirms before anything is held.';
+
+  @override
+  String get odAcceptRefused =>
+      'Not accepted. Your stock figures may not cover it; update them first.';
+
+  @override
+  String get odAnswerInvalid => 'A quantity cannot be more than was asked for.';
+
+  @override
+  String get odAnswerNothing => 'To supply nothing, reject the order.';
+
+  @override
+  String get odRejectReason => 'Reason for refusing';
+
+  @override
+  String get odChooseReason => 'Choose a reason.';
+
+  @override
+  String get odReject => 'Refuse order';
+
+  @override
+  String get odDispenseFirst =>
+      'Prescription medicine: record the dispensing before handing over.';
+
+  @override
+  String get odOpenPrescription => 'Open prescription';
+
+  @override
+  String get odMarkReady => 'Mark as ready';
+
+  @override
+  String get odEnterCode => 'Patient\'s code (6 digits)';
+
+  @override
+  String get odCodeFormat => 'The code has 6 digits.';
+
+  @override
+  String get odHandOver => 'Hand over';
+
+  @override
+  String get odHandoverRefused =>
+      'Not handed over. Check the code, the dispensing record and the stock. The code locks after 5 wrong tries.';
 }
