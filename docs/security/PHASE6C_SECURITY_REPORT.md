@@ -35,7 +35,7 @@ All SQL uses bound parameters.
 
 ## Full backend run
 
-FULL_RUN
+`./mvnw verify` on this branch with `master` merged in (9730d00): 691 tests, all passed.
 
 ## Not implemented
 
