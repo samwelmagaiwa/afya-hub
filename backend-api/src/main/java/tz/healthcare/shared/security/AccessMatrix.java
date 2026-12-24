@@ -37,7 +37,8 @@ public final class AccessMatrix {
 
 		// ---- Patient: own records only -----------------------------------------------------------------------------
 		TABLE.put("PATIENT", set(DISCOVERY_SEARCH, PATIENT_PROFILE_MANAGE, DEPENDANT_MANAGE, CONSENT_MANAGE, PATIENT_RECORD_READ_OWN,
-				BOOKING_MANAGE_OWN, PAYMENT_MANAGE_OWN, FOLLOW_UP_RESPOND_OWN));
+				BOOKING_MANAGE_OWN, PAYMENT_MANAGE_OWN, FOLLOW_UP_RESPOND_OWN,
+				PRESCRIPTION_SHARE_OWN));
 
 		// ---- Professions: every verified professional manages their own working life; the rest differs ---------------
 		TABLE.put("PROFESSION:MEDICAL_PRACTITIONER", professional(PATIENT_RECORD_READ_ASSIGNED, ENCOUNTER_DOCUMENT,

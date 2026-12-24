@@ -57,6 +57,8 @@ public enum Permission {
 	PATIENT_RECORD_READ_OWN(Scope.OWN, true),
 	/** Answer a follow-up questionnaire for oneself or a dependant (docs/security/PHASE7A_THREAT_MODEL.md F2). */
 	FOLLOW_UP_RESPOND_OWN(Scope.OWN, true),
+	/** Share one of their own (or a dependant's) prescriptions with a pharmacy (docs/security/PHASE6A_THREAT_MODEL.md D1). */
+	PRESCRIPTION_SHARE_OWN(Scope.OWN, true),
 	BOOKING_MANAGE_OWN(Scope.OWN, false),
 	PAYMENT_MANAGE_OWN(Scope.OWN, false),
 
