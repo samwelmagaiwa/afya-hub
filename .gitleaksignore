@@ -13,3 +13,8 @@ c5adddaa91628f4b9b7176f7b70c5132fb18655b:mobile/test/core/api_client_test.dart:g
 # Idempotency-Key header value used to check the request against the OpenAPI document. It protects nothing and is not a
 # credential. The scanner walks history, so the fingerprint of the commit that added the test is listed here.
 3d99e0d59bb52f7de60a5ac9b215601c30c7c34e:mobile/test/shared/api_contract_test.dart:generic-api-key:17
+
+# One reviewed false positive (generic-api-key): ACCESSION_LETTERS in LaboratoryService is the 32-character alphabet that
+# specimen accession numbers are drawn from at random. It is not a key or a credential; the rule matched the name. The
+# scanner walks history, so the fingerprint of the commit that added it is listed here.
+28486850e115df03759525b10f3e0d46ae4baeb6:backend-api/src/main/java/tz/healthcare/modules/laboratory/application/service/LaboratoryService.java:generic-api-key:67
