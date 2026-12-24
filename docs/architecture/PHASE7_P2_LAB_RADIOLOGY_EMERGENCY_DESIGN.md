@@ -1,5 +1,8 @@
 # Phase 7 (P2): laboratory, radiology and emergency coordination — design and threat models
 
+**Status:** 7B (laboratory) and 7C (radiology) are now built in the backend. Where they differ from the proposal below, the
+threat models govern: [7B](../security/PHASE7B_THREAT_MODEL.md), [7C](../security/PHASE7C_THREAT_MODEL.md). 7D (emergency) is not built.
+
 **Status: design only. No code, table or route exists for anything below.** The threat models are written now so that they precede the
 code, as HCP-ARCH-003 section 31.2 requires, and must be re-checked when a slice is started. Sources: HCP-PRD-001 sections 12 and 16;
 HCP-CLIN-002 sections 9 and 12; HCP-ARCH-003 (data model and API list).

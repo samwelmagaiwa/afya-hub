@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.test.web.servlet.ResultActions;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,17 @@ public abstract class AppointmentTestBase extends IntegrationTestBase {
 
 	/** A verified clinic that offers nursing at the facility and by home visit, and a verified nurse approved there. */
 	public record Clinic(String owner, String facility, String nurse, String professional) {
+	}
+
+	/**
+	 * The relay takes the oldest events first, one batch a call. Events that earlier tests never delivered would otherwise
+	 * push this test's own events out of the batch.
+	 */
+	@BeforeEach
+	void deliverWhatEarlierTestsLeft() {
+		while (relay.deliverPending() > 0) {
+			// keep going
+		}
 	}
 
 	protected String officer() throws Exception {

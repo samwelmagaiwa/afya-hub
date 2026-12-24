@@ -111,6 +111,26 @@ class ModuleDatabaseConfiguration {
 		return new DataSourceTransactionManager(sources.forModule("pharmacy"));
 	}
 
+	@Bean("laboratoryJdbc")
+	JdbcClient laboratoryJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("laboratory"));
+	}
+
+	@Bean("laboratoryTx")
+	DataSourceTransactionManager laboratoryTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("laboratory"));
+	}
+
+	@Bean("radiologyJdbc")
+	JdbcClient radiologyJdbc(ModuleDataSources sources) {
+		return JdbcClient.create(sources.forModule("radiology"));
+	}
+
+	@Bean("radiologyTx")
+	DataSourceTransactionManager radiologyTx(ModuleDataSources sources) {
+		return new DataSourceTransactionManager(sources.forModule("radiology"));
+	}
+
 	@Bean("clinicalJdbc")
 	JdbcClient clinicalJdbc(ModuleDataSources sources) {
 		return JdbcClient.create(sources.forModule("clinical"));
