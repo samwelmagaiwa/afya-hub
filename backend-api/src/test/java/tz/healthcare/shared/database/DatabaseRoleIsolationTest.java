@@ -259,6 +259,22 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void pharmacyModuleRole_cannotRewriteOrDeleteHistoryOrReadOtherModules() throws SQLException {
+		String r = "afya_m_pharmacy";
+		for (String table : List.of("prescription_shares", "share_closures", "dispensings")) {
+			assertThat(attempt(r, "select count(*) from pharmacy." + table)).isNull();
+			assertThat(attempt(r, "delete from pharmacy." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate pharmacy." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update pharmacy.dispensings set counselled = true")).contains("permission denied");
+		assertThat(attempt(r, "update pharmacy.prescription_shares set expires_at = now()")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from clinical.prescriptions")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from patients.patient_identity")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from audit.audit_events")).contains("permission denied");
+		assertThat(attempt("afya_m_clinical", "select count(*) from pharmacy.dispensings")).contains("permission denied");
+	}
+
+	@Test
 	void identityModuleRole_canRunPhoneSignIn_butCannotWipeItOrBeReadByOthers() throws SQLException {
 		String r = role("identity");
 		assertThat(attempt(r, """

@@ -75,6 +75,8 @@ tags:
 
 security:
   - bearerAuth: []
+  - name: Pharmacy
+    description: Sharing a prescription with a pharmacy and recording what was dispensed.
 
 paths:
   /api/v1/public/emergency-guidance:
@@ -4505,6 +4507,228 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-shares:
+    post:
+      tags: [Pharmacy]
+      operationId: sharePrescription
+      summary: Share an active prescription with one pharmacy (the patient)
+      description: |
+        Only the patient who booked the visit, for themselves or a dependant in force; anyone else gets `404`. The pharmacy must be verified and offer the pharmacy service. One open share per prescription (`409`). It ends after 7 days or when the prescription does.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SharePrescriptionRequest"
+      responses:
+        "201":
+          description: The share.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyShare"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/patients/me/pharmacy-shares:
+    get:
+      tags: [Pharmacy]
+      operationId: listMyPharmacyShares
+      summary: My prescription shares and what was dispensed
+      description: |
+        Newest first.
+      parameters:
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: The shares.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyShareList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-shares/{id}/revocation:
+    post:
+      tags: [Pharmacy]
+      operationId: revokePharmacyShare
+      summary: Withdraw an open share (the patient)
+      description: |
+        Only an open share. What was already dispensed stays recorded.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The share, `REVOKED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyShare"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacies/{facilityId}/prescription-shares:
+    get:
+      tags: [Pharmacy]
+      operationId: listPharmacyQueue
+      summary: Prescriptions waiting at a pharmacy (a pharmacist approved there)
+      description: |
+        A verified pharmacist approved at this verified pharmacy. Another pharmacist gets `404`. No medicine is named here.
+      parameters:
+        - name: facilityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: Open shares, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyQueue"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-shares/{id}:
+    get:
+      tags: [Pharmacy]
+      operationId: openPharmacyShare
+      summary: Open a shared prescription (a pharmacist approved at that pharmacy)
+      description: |
+        The items and what was already dispensed, with the Patient ID and never a name. A closed share is readable only by a pharmacy that dispensed under it.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The prescription as needed to dispense it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacistShare"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-shares/{id}/dispensings:
+    post:
+      tags: [Pharmacy]
+      operationId: recordDispensing
+      summary: Record what was dispensed (a pharmacist approved at that pharmacy)
+      description: |
+        Lines are named by number; no medicine name is accepted and there is no substitution. Across every pharmacy, never more than was prescribed (`422`). An expired batch is refused. Requires `Idempotency-Key`; the same key and body returns the same result, another body `422`. A pharmacist cannot dispense a prescription they shared themselves.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9_-]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordDispensingRequest"
+      responses:
+        "201":
+          description: The share after this dispensing; `DISPENSED` when nothing remains.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacistShare"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/pharmacy-shares/{id}/rejection:
+    post:
+      tags: [Pharmacy]
+      operationId: rejectPharmacyShare
+      summary: Turn a prescription away with a reason (a pharmacist approved at that pharmacy)
+      description: |
+        Closes the share; the patient sees the reason and may share it elsewhere. No free text is accepted.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectPharmacyShareRequest"
+      responses:
+        "200":
+          description: The share, `REJECTED`, without the items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacistShare"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
 
   /api/v1/auth/otp/challenges:
     post:
@@ -4803,6 +5027,149 @@ components:
             $ref: "#/components/schemas/Problem"
 
   schemas:
+    SharePrescriptionRequest:
+      type: object
+      additionalProperties: false
+      required: [prescriptionId, facilityId]
+      properties:
+        prescriptionId: { type: string, format: uuid }
+        facilityId: { type: string, format: uuid }
+    RecordDispensingRequest:
+      type: object
+      additionalProperties: false
+      required: [lines, confirmsPrescriptionReviewed]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/DispensingLineRequest"
+        counselled: { type: boolean }
+        confirmsPrescriptionReviewed: { type: boolean }
+    DispensingLineRequest:
+      type: object
+      additionalProperties: false
+      required: [line, quantity, batchNumber, expiryDate]
+      properties:
+        line: { type: integer, minimum: 1, maximum: 10 }
+        quantity: { type: integer, minimum: 1, maximum: 1000 }
+        batchNumber: { type: string, maxLength: 40 }
+        expiryDate: { type: string, format: date }
+    RejectPharmacyShareRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [OUT_OF_STOCK, NEEDS_PRESCRIBER_CLARIFICATION, SAFETY_CONCERN, OTHER]
+    DispensedLine:
+      type: object
+      required: [line, quantity, batchNumber, expiryDate]
+      properties:
+        line: { type: integer }
+        quantity: { type: integer }
+        batchNumber: { type: string }
+        expiryDate: { type: string, format: date }
+    Dispensing:
+      type: object
+      required: [id, dispensedAt, pharmacistName, counselled, lines]
+      properties:
+        id: { type: string, format: uuid }
+        dispensedAt: { type: string, format: date-time }
+        pharmacistName: { type: string }
+        counselled: { type: boolean }
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/DispensedLine"
+    PharmacyShare:
+      type: object
+      required: [id, prescriptionId, facilityId, status, sharedAt, expiresAt, dispensings]
+      properties:
+        id: { type: string, format: uuid }
+        prescriptionId: { type: string, format: uuid }
+        facilityId: { type: string, format: uuid }
+        facilityName: { type: [string, "null"] }
+        status:
+          type: string
+          enum: [WAITING, PARTLY_DISPENSED, DISPENSED, REVOKED, REJECTED, EXPIRED, PRESCRIPTION_ENDED]
+        sharedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        rejectionReason: { type: [string, "null"] }
+        dispensings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dispensing"
+    PharmacyShareList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyShare"
+    PharmacyQueueEntry:
+      type: object
+      required: [shareId, status, patientReference, prescriberName, professionCode, sharedAt, expiresAt, itemCount]
+      properties:
+        shareId: { type: string, format: uuid }
+        status: { type: string, enum: [WAITING, PARTLY_DISPENSED] }
+        patientReference: { type: string }
+        prescriberName: { type: string }
+        professionCode: { type: string }
+        sharedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        itemCount: { type: integer }
+    PharmacyQueue:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyQueueEntry"
+    PharmacistShareItem:
+      type: object
+      required: [line, medicine, route, dose, frequency, durationDays, quantity, quantityUnit, dispensedQuantity, remainingQuantity]
+      properties:
+        line: { type: integer }
+        medicine: { type: string }
+        strength: { type: string }
+        form: { type: string }
+        route: { type: string }
+        dose: { type: string }
+        frequency: { type: string }
+        durationDays: { type: integer }
+        quantity: { type: integer }
+        quantityUnit: { type: string }
+        instructions: { type: string }
+        dispensedQuantity: { type: integer }
+        remainingQuantity: { type: integer }
+    PharmacistShare:
+      type: object
+      required: [id, status, patientReference, prescriberName, professionCode, issuedAt, prescriptionExpiresAt, expiresAt, items, dispensings]
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [WAITING, PARTLY_DISPENSED, DISPENSED, REVOKED, REJECTED, EXPIRED, PRESCRIPTION_ENDED]
+        patientReference: { type: string }
+        prescriberName: { type: string }
+        professionCode: { type: string }
+        issuedAt: { type: string, format: date-time }
+        prescriptionExpiresAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacistShareItem"
+        dispensings:
+          type: array
+          description: This pharmacy's own dispensings only.
+          items:
+            $ref: "#/components/schemas/Dispensing"
     SignInCodeRequest:
       type: object
       additionalProperties: false

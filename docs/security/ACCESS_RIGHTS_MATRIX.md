@@ -79,6 +79,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `CONSENT_MANAGE` | own |  | yes |
 | `PATIENT_RECORD_READ_OWN` | own | yes | yes |
 | `FOLLOW_UP_RESPOND_OWN` | own | yes | yes |
+| `PRESCRIPTION_SHARE_OWN` | own | yes | yes |
 | `BOOKING_MANAGE_OWN` | own |  | yes |
 | `PAYMENT_MANAGE_OWN` | own |  | yes |
 

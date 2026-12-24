@@ -322,7 +322,7 @@ public class PrescriptionService {
 	}
 
 	/** Binds the ciphertext to its prescription, so it cannot be copied to another row and still be read. */
-	private static String context(UUID prescriptionId) {
+	static String context(UUID prescriptionId) {
 		return "prescription|" + prescriptionId;
 	}
 

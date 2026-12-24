@@ -122,6 +122,7 @@ afya:
       nursing: {username: afya_m_nursing, password: "${MODULE_DB_PASSWORD_NURSING:}"}
       clinical: {username: afya_m_clinical, password: "${MODULE_DB_PASSWORD_CLINICAL:}"}
       followup: {username: afya_m_followup, password: "${MODULE_DB_PASSWORD_FOLLOWUP:}"}
+      pharmacy: {username: afya_m_pharmacy, password: "${MODULE_DB_PASSWORD_PHARMACY:}"}
       payments: {username: afya_m_payments, password: "${MODULE_DB_PASSWORD_PAYMENTS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
@@ -210,6 +211,8 @@ afya:
       # Follow-ups and care episodes: a professional schedules a few; a patient answers once each (PHASE7A threat model F12).
       "[/api/v1/care-episodes]": 10
       "[/api/v1/follow-ups]": 10
+      # Pharmacy shares and dispensing: a person shares rarely; a counter dispenses one at a time (PHASE6A D12).
+      "[/api/v1/pharmacy-shares]": 20
       "[/api/v1/payments]": 10
       # Staff writes: refund requests and decisions, resolving reconciliation exceptions.
       "[/api/v1/admin/payments]": 30
@@ -241,6 +244,10 @@ afya:
       # Follow-up questions and answers are health information (PHASE7A threat model F12).
       "[/api/v1/care-episodes]": 60
       "[/api/v1/follow-ups]": 60
+      # What was prescribed and dispensed is health information (PHASE6A D12).
+      "[/api/v1/pharmacy-shares]": 60
+      "[/api/v1/pharmacies]": 60
+      "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60
       "[/api/v1/professionals/me/follow-ups]": 60
       # Payout balances and destinations are money information.
