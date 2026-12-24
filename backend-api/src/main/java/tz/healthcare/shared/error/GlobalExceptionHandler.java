@@ -25,6 +25,8 @@ import tz.healthcare.shared.error.DomainExceptions.Conflict;
 import tz.healthcare.shared.error.DomainExceptions.Forbidden;
 import tz.healthcare.shared.error.DomainExceptions.NotFound;
 import tz.healthcare.shared.error.DomainExceptions.RuleViolation;
+import tz.healthcare.shared.error.DomainExceptions.TooManyRequests;
+import tz.healthcare.shared.error.DomainExceptions.Unavailable;
 import tz.healthcare.shared.security.DeniedRequestAudit;
 
 /**
@@ -46,6 +48,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(NotFound.class)
 	ProblemDetail notFound(NotFound ex) {
 		return problem(HttpStatus.NOT_FOUND, "Not found", ex.getMessage());
+	}
+
+	@ExceptionHandler(TooManyRequests.class)
+	ResponseEntity<ProblemDetail> tooManyRequests(TooManyRequests ex) {
+		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, ex.retryAfterSeconds())))
+				.body(problem(HttpStatus.TOO_MANY_REQUESTS, "Too many requests", ex.getMessage()));
+	}
+
+	@ExceptionHandler(Unavailable.class)
+	ProblemDetail unavailable(Unavailable ex) {
+		return problem(HttpStatus.SERVICE_UNAVAILABLE, "Unavailable", ex.getMessage());
 	}
 
 	@ExceptionHandler(Conflict.class)

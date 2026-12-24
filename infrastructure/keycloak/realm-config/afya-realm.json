@@ -274,12 +274,15 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
+      "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
       "redirectUris": [
         "${MOBILE_REDIRECT_URI}"
       ],
       "webOrigins": [],
+      "authenticationFlowBindingOverrides": {
+        "direct_grant": "b4d1c6a2-3f7e-4a58-9d0b-6c2e8f1a7d35"
+      },
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
@@ -307,6 +310,18 @@
       ]
     }
   ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"phoneNumber\",\"displayName\":\"${phoneNumber}\",\"validations\":{\"length\":{\"max\":16}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false}]}"
+          ]
+        }
+      }
+    ]
+  },
   "authenticationFlows": [
     {
       "alias": "browser-mfa-stepup",
@@ -399,6 +414,23 @@
           "authenticator": "auth-otp-form",
           "requirement": "REQUIRED",
           "priority": 20
+        }
+      ]
+    },
+    {
+      "id": "b4d1c6a2-3f7e-4a58-9d0b-6c2e8f1a7d35",
+      "alias": "afya-phone-otp-direct-grant",
+      "description": "Patient sign-in with a phone number and a one-time code checked by the Afya Hub API (docs/security/OTP_LOGIN_THREAT_MODEL.md). Used only by the mobile client.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": false,
+          "userSetupAllowed": false,
+          "authenticator": "afya-phone-otp-direct-grant",
+          "requirement": "REQUIRED",
+          "priority": 10
         }
       ]
     }
