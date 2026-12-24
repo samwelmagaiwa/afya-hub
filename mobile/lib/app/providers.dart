@@ -6,8 +6,10 @@ import '../core/config/app_config.dart';
 import '../core/network/api_client.dart';
 import '../core/security/app_auth_gateway.dart';
 import '../core/security/session.dart';
+import '../core/storage/device_id_store.dart';
 import '../core/storage/language_store.dart';
 import '../core/storage/token_store.dart';
+import '../features/common/authentication/data/phone_sign_in_repository.dart';
 import '../features/common/facility/data/facility_repository.dart';
 import '../features/common/notifications/data/notification_repository.dart';
 import '../features/common/payments/data/payment_repository.dart';
@@ -33,7 +35,14 @@ final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.fromEnvironment
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
 
-final authGatewayProvider = Provider<AuthGateway>((ref) => AppAuthGateway(ref.watch(appConfigProvider)));
+final authGatewayProvider = Provider<AuthGateway>(
+  (ref) => AppAuthGateway(ref.watch(appConfigProvider), null, ref.watch(httpClientProvider)),
+);
+
+/// The time source of screens that count down (the code's life and the wait before a resend). Tests replace it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final deviceIdStoreProvider = Provider<DeviceIdStore>((ref) => SecureDeviceIdStore());
 
 final sessionManagerProvider = Provider<SessionManager>((ref) {
   return SessionManager(gateway: ref.watch(authGatewayProvider), store: ref.watch(tokenStoreProvider));
@@ -53,6 +62,9 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   );
 });
 
+final phoneSignInRepositoryProvider = Provider(
+  (ref) => PhoneSignInRepository(ref.watch(apiClientProvider), ref.watch(deviceIdStoreProvider)),
+);
 final accountRepositoryProvider = Provider((ref) => AccountRepository(ref.watch(apiClientProvider)));
 final registrationRepositoryProvider = Provider((ref) => RegistrationRepository(ref.watch(apiClientProvider)));
 final discoveryRepositoryProvider = Provider((ref) => DiscoveryRepository(ref.watch(apiClientProvider)));

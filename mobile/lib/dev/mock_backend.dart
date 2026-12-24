@@ -432,6 +432,9 @@ class MockBackend {
             },
           ],
         };
+      // Phone sign-in, first step. The mock gateway accepts the code 123456 (see mock_app.dart).
+      case 'POST /api/v1/auth/otp/challenges':
+        return _Created({'challengeId': '00000000-0000-4000-8000-000000000001', 'validForSeconds': 300, 'resendAfterSeconds': 60});
       case 'GET /api/v1/users/me':
         return {
           'id': 'u1',

@@ -35,8 +35,14 @@ direct-grant flow in the realm file, bound to the `afya-mobile` client only. Mob
 (Git `core.autocrlf` on Windows) with generated LF text; the file's content is unchanged and the test passed when rerun on an LF copy.
 The failure stopped the build before packaging, so `verify -DskipTests` was run afterwards and passed. CI checks out LF.
 
-Not run: the mobile app against this backend and Keycloak, a phone or emulator sign-in, a real SMS provider, trivy, semgrep, ZAP,
-and gitleaks (CI runs it).
+**Emulator run, 2026-12-24** (debug build of the app, this backend and the Compose Keycloak image in separate throwaway
+containers, sandbox SMS): a short number was refused on the device; a code was requested; a wrong code was refused with the
+single message; the right code signed in a new account and the challenge became `USED`; patient registration with that token
+returned a Patient ID. It showed that containers on this machine could not resolve `host.docker.internal`, so the development
+overlay now maps it for Keycloak. Two usability points are open: the registration form does not pre-fill the verified number,
+and it accepts only the `+255` form.
+
+Not run: a physical phone, an iOS build, a release build, TLS between the parts, a real SMS provider, trivy, semgrep and ZAP.
 
 ## Known risks and limits
 
