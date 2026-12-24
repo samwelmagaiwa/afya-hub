@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
 
+import tz.healthcare.SharedTestState;
+
 /** The route limit per source address, with the limiter on (T11). */
 @TestPropertySource(properties = "afya.rate-limit.enabled=true")
 class OtpLimitsIT extends OtpTestBase {
@@ -13,6 +15,7 @@ class OtpLimitsIT extends OtpTestBase {
 	void askingForCodesIsLimitedPerSourceAddress() throws Exception {
 		String source = source();
 		int limited = 0;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 28; i++) {
 			var r = mvc.perform(json(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/auth/otp/challenges").with(q -> {
 				q.setRemoteAddr(source);

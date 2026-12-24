@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import tz.healthcare.IntegrationTestBase;
+import tz.healthcare.SharedTestState;
 import tz.healthcare.shared.security.Role;
 
 /**
@@ -279,6 +280,7 @@ class DiscoveryIT extends IntegrationTestBase {
 		String sub = newSubject();
 		int allowed = 0;
 		boolean refused = false;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 70 && !refused; i++) {
 			String path = i % 2 == 0 ? "facilities" : "providers";
 			MockHttpServletRequestBuilder request = get("/api/v1/discovery/" + path + "?lat=-6.8&lon=39.2");
@@ -301,7 +303,7 @@ class DiscoveryIT extends IntegrationTestBase {
 	private String verifiedNurse(String sub, String facility, String facilityOwner) throws Exception {
 		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), sub), """
 				{"profession":"NURSE","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
+				.formatted(SharedTestState.nextRegistrationNumber()))).andExpect(status().isCreated()), "$.lookupId");
 		String id = read(mvc.perform(json(as(post("/api/v1/professionals/submissions"), sub), """
 				{"lookupId":"%s","displayName":"Neema Kimaro","qualificationSummary":"RN, QUALTEXT-8821"}"""
 				.formatted(lookup))).andExpect(status().isCreated()), "$.id");
@@ -393,7 +395,7 @@ class DiscoveryIT extends IntegrationTestBase {
 		String nurse = newSubject();
 		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), nurse), """
 				{"profession":"NURSE","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
+				.formatted(SharedTestState.nextRegistrationNumber()))).andExpect(status().isCreated()), "$.lookupId");
 		mvc.perform(json(as(post("/api/v1/professionals/submissions"), nurse),
 				"{\"lookupId\":\"" + lookup + "\",\"displayName\":\"Pending Person\"}")).andExpect(status().isCreated());
 		mvc.perform(json(as(post("/api/v1/facilities/" + facility + "/affiliations"), nurse),

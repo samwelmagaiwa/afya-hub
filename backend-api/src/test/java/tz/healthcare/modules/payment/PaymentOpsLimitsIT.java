@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import tz.healthcare.SharedTestState;
 import tz.healthcare.modules.appointment.AppointmentTestBase;
 import tz.healthcare.shared.security.Role;
 
@@ -24,6 +25,7 @@ class PaymentOpsLimitsIT extends AppointmentTestBase {
 	void staffWritesAreLimitedPerUser() throws Exception {
 		String support = staff(Role.SUPPORT_AGENT);
 		int limited = 0;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 40; i++) {
 			var response = mvc.perform(json(as(post("/api/v1/admin/payments/" + UUID.randomUUID() + "/refunds"), support),
 					"{\"amount\":1000,\"reason\":\"GOODWILL\",\"note\":\"Limit check\"}").header("Idempotency-Key", key())).andReturn().getResponse();
@@ -32,7 +34,7 @@ class PaymentOpsLimitsIT extends AppointmentTestBase {
 				assertThat(response.getHeader("Retry-After")).isNotBlank();
 			}
 		}
-		assertThat(limited).isBetween(3, 17); // 30 a minute, with a minute boundary that can move a few either way
+		assertThat(limited).isBetween(3, 17); // 30 a minute
 		var other = mvc.perform(json(as(post("/api/v1/admin/payments/" + UUID.randomUUID() + "/refunds"), staff(Role.SUPPORT_AGENT)),
 				"{\"amount\":1000,\"reason\":\"GOODWILL\",\"note\":\"Limit check\"}").header("Idempotency-Key", key())).andReturn().getResponse();
 		assertThat(other.getStatus()).isNotEqualTo(429);
@@ -42,6 +44,7 @@ class PaymentOpsLimitsIT extends AppointmentTestBase {
 	void staffReadsAreLimitedPerUser() throws Exception {
 		String support = staff(Role.SUPPORT_AGENT);
 		int limited = 0;
+		SharedTestState.awaitRoomInRateLimitWindow();
 		for (int i = 0; i < 75; i++) {
 			if (mvc.perform(as(get("/api/v1/admin/payments?limit=1"), support)).andReturn().getResponse().getStatus() == 429) {
 				limited++;

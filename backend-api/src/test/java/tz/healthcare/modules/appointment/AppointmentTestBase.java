@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import tz.healthcare.IntegrationTestBase;
+import tz.healthcare.SharedTestState;
 import tz.healthcare.modules.appointment.application.service.AppointmentService;
 import tz.healthcare.modules.appointment.application.service.OutboxRelay;
 import tz.healthcare.shared.security.Role;
@@ -58,7 +59,7 @@ public abstract class AppointmentTestBase extends IntegrationTestBase {
 	protected String submittedProfessional(String sub, String profession) throws Exception {
 		String lookup = read(mvc.perform(json(as(post("/api/v1/professional-registry/lookups"), sub), """
 				{"profession":"%s","jurisdiction":"TZ-MAINLAND","registrationNumber":"TNMC/%d"}"""
-				.formatted(profession, 100000 + (int) (Math.random() * 899999)))).andExpect(status().isCreated()), "$.lookupId");
+				.formatted(profession, SharedTestState.nextRegistrationNumber()))).andExpect(status().isCreated()), "$.lookupId");
 		return read(mvc.perform(json(as(post("/api/v1/professionals/submissions"), sub),
 				"{\"lookupId\":\"%s\",\"displayName\":\"Neema Kimaro\"}".formatted(lookup))).andExpect(status().isCreated()), "$.id");
 	}
@@ -66,7 +67,7 @@ public abstract class AppointmentTestBase extends IntegrationTestBase {
 	protected void verify(String professional) throws Exception {
 		mvc.perform(json(as(post("/api/v1/admin/professional-verifications/" + professional + "/decision"), officer()), """
 				{"decision":"APPROVE","sourceReference":"TNMC online register, checked by phone","licenceValidTo":"%s"}"""
-				.formatted(LocalDate.now().plusYears(1))));
+				.formatted(LocalDate.now().plusYears(1)))).andExpect(status().isOk());
 	}
 
 	protected void affiliate(String sub, String facility, String owner) throws Exception {
