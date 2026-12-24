@@ -108,7 +108,12 @@ services:
     networks: [afya]
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    # Keycloak with the phone sign-in step added (infrastructure/keycloak/phone-otp). Same version as before.
+    build:
+      context: ../keycloak/phone-otp
+      args:
+        KEYCLOAK_VERSION: "26.8.2"
+    image: afya-keycloak:26.8.2
     restart: unless-stopped
     # Development mode: plain HTTP on localhost only. Staging and production run "start" behind TLS
     # with a fixed hostname, and the admin console is not reachable from the internet.
@@ -130,6 +135,10 @@ services:
       PORTAL_SUPPORT_ORIGIN: ${PORTAL_SUPPORT_ORIGIN:?set PORTAL_SUPPORT_ORIGIN in .env}
       PORTAL_COMPLIANCE_ORIGIN: ${PORTAL_COMPLIANCE_ORIGIN:?set PORTAL_COMPLIANCE_ORIGIN in .env}
       MOBILE_REDIRECT_URI: ${MOBILE_REDIRECT_URI:?set MOBILE_REDIRECT_URI in .env}
+      # Phone sign-in: where Keycloak asks the API to check a code, and the key it presents (the same value as the API's
+      # AUTH_OTP_INTERNAL_KEY, at least 32 characters). Either one empty means every phone sign-in is refused.
+      AFYA_OTP_BACKEND_URL: ${AFYA_OTP_BACKEND_URL:-}
+      AFYA_OTP_INTERNAL_KEY: ${AUTH_OTP_INTERNAL_KEY:-}
     volumes:
       # Realm configuration kept as code (HCP-ARCH-003 section 23.1).
       - ../keycloak/realm-config:/opt/keycloak/data/import:ro

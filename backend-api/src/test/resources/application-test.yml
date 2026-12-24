@@ -25,6 +25,12 @@ afya:
     field-keys:
       k1: S7TrH49SRstaPz6bXwGwqToagia32KryhpGWu5ODViU=
     blind-index-key: bmIjl3ai4hWE5qKvWcAabuqT6p/wNfXvIcVJ3uoMevE=
+  auth:
+    otp:
+      # A throwaway key that protects nothing: it exists only for tests.
+      internal-key: test-only-internal-key-0123456789abcdef
+      sandbox-sms:
+        enabled: true
   privacy:
     current-notice-version: test-1
   identity:

@@ -18,6 +18,7 @@ mounted under `/api/v<N>`.
 | Professional verification | `GET /api/v1/admin/professional-verifications`, `GET …/{id}`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
 | Facility | `POST /api/v1/facilities`, `GET /api/v1/facilities/mine`, `GET /api/v1/facilities/{id}`, `POST`/`GET /api/v1/facilities/{id}/affiliations`, `POST …/affiliations/{affiliationId}/decision` | facility members; affiliation request by a professional |
 | Facility verification | `GET /api/v1/admin/facility-verifications`, `POST …/{id}/decision`, `POST …/{id}/suspension` | verification officer |
+| Phone sign-in | `POST /api/v1/auth/otp/challenges` (app), `POST /api/v1/internal/auth/otp/verify` (Keycloak only) | anyone / Keycloak |
 | Facility details | `GET /api/v1/facilities/search`, `POST /api/v1/facilities/{id}/licences`, `PATCH /api/v1/facilities/{id}/profile`, `GET /api/v1/facilities/{id}/changes`, `POST`/`GET /api/v1/facilities/{id}/branches`, `POST …/branches/{branchId}/closure` | signed-in user (search), facility members and administrators |
 | Facility licence review | `POST /api/v1/admin/facility-verifications/{id}/licences/{licenceId}/decision` | verification officer |
 | Consent | `GET`/`POST /api/v1/patients/me/consents` | the patient themself |
@@ -77,6 +78,24 @@ Also before v1 is released, made in place because no client uses v1 yet:
 What a client can see changed in each completed phase, in addition to the endpoint table above. Every phase and every
 fix that changes what a client sees gets an entry here and, where a route or schema changed, in
 [openapi-v1.yaml](openapi-v1.yaml), in the same pull request.
+
+### Phone sign-in for patients (settles ADR-011)
+
+New in v1, additive. The browser sign-in with PKCE is unchanged and is still the only way in for professionals and staff.
+
+- **`POST /api/v1/auth/otp/challenges`** (`requestSignInCode`, no token): body `phoneNumber` (Tanzanian mobile, `+255…`, `255…` or `0…`) and `deviceId`
+  (a random per-install string). Sends a six-digit code by SMS, valid five minutes, once; answers `201` with `challengeId`, `validForSeconds`,
+  `resendAfterSeconds`. The answer is the same for every well-formed number. Limits answer `429` with `Retry-After` and never say which one:
+  a minute between codes per number, 3 an hour and 10 a day per number, 5 an hour per device, 20 an hour per source address, a platform
+  daily cap, an hour's block after 10 wrong codes on a number. `503` when no SMS sender is configured; `422` for a number that is not a Tanzanian mobile.
+- **Then the app asks Keycloak, not this API, for tokens**: `POST /realms/afya/protocol/openid-connect/token` with `client_id=afya-mobile`,
+  `grant_type=password`, `otp_challenge`, `otp_code`, `scope=openid`. No password is read: the client is bound to a one-step flow that checks the
+  code. Wrong, expired, used and unknown codes all give `401 invalid_grant`; five wrong codes lock the challenge. A first sign-in creates the
+  account with the `patient` role; an account that holds any other role cannot sign in this way. Tokens, refresh and logout are Keycloak's, as before.
+- **`POST /api/v1/internal/auth/otp/verify`** (`verifySignInCodeForKeycloak`) is for Keycloak only, authenticated by `X-Afya-Internal-Key`; with no key
+  configured it is `404`. Apps never call it, and the gateway must not publish `/api/v1/internal/**`.
+- Configuration: `AUTH_OTP_INTERNAL_KEY` (shared with Keycloak) and `AUTH_OTP_SANDBOX_SMS_ENABLED` (development only). No real SMS provider yet:
+  until one is added, phone sign-in answers `503` outside development.
 
 ### Phase 5, slice C: payouts to professionals
 

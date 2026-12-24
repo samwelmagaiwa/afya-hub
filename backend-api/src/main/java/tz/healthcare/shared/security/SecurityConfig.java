@@ -64,6 +64,11 @@ public class SecurityConfig {
 						// The payment provider's callbacks have no account: each is authenticated by its signature, which the
 						// handler checks before reading the body (docs/security/PHASE5A_THREAT_MODEL.md D6).
 						.requestMatchers(HttpMethod.POST, "/api/v1/webhooks/payments/*").permitAll()
+						// Asking for a sign-in code: the caller has no account yet, so no token. The route is limited by number,
+						// device and source address (docs/security/OTP_LOGIN_THREAT_MODEL.md O3).
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/otp/challenges").permitAll()
+						// Keycloak checks a code here. It has no user token; the handler requires the shared internal key (O6).
+						.requestMatchers(HttpMethod.POST, "/api/v1/internal/auth/otp/verify").permitAll()
 						// Platform staff routes: refused before the request body or path is read, so a person without a
 						// platform role learns nothing about what the route accepts. Each endpoint still checks its own
 						// permission (defence in depth).
@@ -105,7 +110,8 @@ public class SecurityConfig {
 		return request -> {
 			String path = request.getRequestURI();
 			boolean isPublic = path.startsWith("/api/v1/public/") || path.startsWith("/actuator/health")
-					|| path.startsWith("/api/v1/webhooks/payments/");
+					|| path.startsWith("/api/v1/webhooks/payments/") || path.startsWith("/api/v1/auth/otp/")
+					|| path.startsWith("/api/v1/internal/auth/otp/");
 			return isPublic ? null : standard.resolve(request);
 		};
 	}
