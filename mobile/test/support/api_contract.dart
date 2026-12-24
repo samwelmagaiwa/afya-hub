@@ -51,11 +51,6 @@ class ApiContract {
         current.idempotencyRequired = true;
       }
     }
-    // Phone sign-in (`POST /auth/otp/challenges`, tag "Phone sign-in") is specified on the backend branch
-    // feature/otp-login and is not in this copy of the file yet. Remove this once that branch is merged.
-    if (!operations.any((o) => o.method == 'POST' && o.path == '/api/v1/auth/otp/challenges')) {
-      operations.add(_Operation('POST', '/api/v1/auth/otp/challenges'));
-    }
     if (operations.length < 50) throw StateError('Parsed only ${operations.length} operations from the OpenAPI file');
     return ApiContract._(operations);
   }

@@ -66,7 +66,7 @@ multi-step flows, 3-column time-slot chips and a horizontal day strip for bookin
 
 ### design 3.jpg: Login with mobile number, OTP entry, OTP resent (3 screens, indigo)
 
-Phone sign-in follows the contract of the backend branch `feature/otp-login` (tag "Phone sign-in"); that operation is not yet in this copy of `docs/api/openapi-v1.yaml`, so the contract test lists it separately until the branch is merged. Threats and rules: `docs/phone-sign-in.md`. Tested against fakes only, not against a real Keycloak or SMS provider.
+Phone sign-in follows the backend contract in `docs/api/openapi-v1.yaml` (tag "Phone sign-in"). Threats and rules: `docs/phone-sign-in.md`. Tested against fakes only, not against a real Keycloak or SMS provider.
 
 | Screen | Status |
 |---|---|

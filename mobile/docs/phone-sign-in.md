@@ -1,6 +1,6 @@
 # Phone-number and SMS-code sign-in (mobile side)
 
-Written before the code. The backend side is `docs/security/OTP_LOGIN_THREAT_MODEL.md` (branch `feature/otp-login`); this
+Written before the code. The backend side is `docs/security/OTP_LOGIN_THREAT_MODEL.md` (merged in pull request 28); this
 note covers only what the app does and must not do.
 
 ## Flow
