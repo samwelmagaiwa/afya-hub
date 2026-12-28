@@ -20,6 +20,8 @@ import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingOrde
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingOrderView;
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingReportView;
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.NewExamination;
+import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingWorkplace;
+import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingWorkplaceList;
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ReportContent;
 import tz.healthcare.modules.radiology.domain.model.Examination;
 import tz.healthcare.modules.radiology.domain.model.ImagingOrder;
@@ -268,6 +270,16 @@ public class RadiologyService {
 	}
 
 	// ---- the centre ----
+
+	/** Where this person is approved to do radiology work; empty when nowhere. */
+	@Transactional(value = "radiologyTx", readOnly = true)
+	public ImagingWorkplaceList workplaces() {
+		Actor actor = CurrentActor.require();
+		var staff = staff(actor, Permission.IMAGING_ORDER_READ, Permission.IMAGING_REPORT);
+		return new ImagingWorkplaceList(facilities.approvedFacilitiesOf(staff.professionalId()).stream()
+				.filter(f -> f.services().containsKey(ServiceFamily.RADIOLOGY))
+				.map(f -> new ImagingWorkplace(f.id(), f.name(), f.addressText())).toList());
+	}
 
 	@Transactional(value = "radiologyTx", readOnly = true)
 	public ImagingOrderList queue(UUID facilityId) {

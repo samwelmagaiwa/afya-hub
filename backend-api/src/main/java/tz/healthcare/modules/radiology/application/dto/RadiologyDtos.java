@@ -40,4 +40,11 @@ public final class RadiologyDtos {
 
 	public record ImagingOrderList(List<ImagingOrderView> items) {
 	}
+
+	/** A facility where the signed-in person works for this service. */
+	public record ImagingWorkplace(UUID facilityId, String name, String addressText) {
+	}
+
+	public record ImagingWorkplaceList(List<ImagingWorkplace> items) {
+	}
 }

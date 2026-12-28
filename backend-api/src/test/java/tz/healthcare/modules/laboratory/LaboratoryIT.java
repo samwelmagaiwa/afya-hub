@@ -152,6 +152,19 @@ class LaboratoryIT extends EncounterTestBase {
 	}
 
 	@Test
+	void staffSeeOnlyTheLaboratoriesTheyWorkAt() throws Exception {
+		Lab lab = lab();
+		lab();
+
+		mvc.perform(as(get("/api/v1/laboratories/mine"), lab.technician())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].facilityId").value(lab.facility()));
+		mvc.perform(as(get("/api/v1/laboratories/mine"), lab.owner())).andExpect(status().isForbidden());
+		mvc.perform(as(get("/api/v1/laboratories/mine"), patient())).andExpect(status().isForbidden());
+		mvc.perform(get("/api/v1/laboratories/mine")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void whoeverEnteredAResultCannotAuthoriseIt() throws Exception {
 		Referral r = referral();
 		received(r);

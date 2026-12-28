@@ -198,6 +198,20 @@ class RadiologyIT extends EncounterTestBase {
 	}
 
 	@Test
+	void staffSeeOnlyTheCentresTheyWorkAt() throws Exception {
+		Centre centre = centre();
+		centre();
+
+		for (String who : new String[] { centre.radiographer(), centre.radiologist() }) {
+			mvc.perform(as(get("/api/v1/radiology-centres/mine"), who)).andExpect(status().isOk())
+					.andExpect(jsonPath("$.items.length()").value(1))
+					.andExpect(jsonPath("$.items[0].facilityId").value(centre.facility()));
+		}
+		mvc.perform(as(get("/api/v1/radiology-centres/mine"), centre.owner())).andExpect(status().isForbidden());
+		mvc.perform(get("/api/v1/radiology-centres/mine")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void theExaminationListNeedsTwoReviewers_andOnlyOfferedOnesAreOrdered() throws Exception {
 		Referral r = referral();
 		String author = reviewerSubject();

@@ -14,6 +14,7 @@ mounted under `/api/v<N>`.
 | Radiology | `GET /imaging-examinations`; `GET /radiology-centres/{facilityId}/examinations`; `PUT /radiology-centres/{facilityId}/examinations/{examinationId}` | signed in; the centre's manager to set |
 | Radiology | `POST`, `GET /encounters/{encounterId}/imaging-orders`; `POST /imaging-orders/{id}/cancellation`, `/acknowledgement` | the consultation's participants; changes by the responsible clinician |
 | Radiology | `GET /patients/me/imaging-orders` | patient |
+| Laboratory, Radiology | `GET /laboratories/mine`, `GET /radiology-centres/mine` | verified staff: where they work |
 | Radiology | `GET /radiology-centres/{facilityId}/orders`; `POST /imaging-orders/{id}/schedule`, `/performance`, `/reports` | verified staff approved there; reports by doctors only |
 | Laboratory | `POST`, `GET /admin/lab-tests`; `POST /admin/lab-tests/{id}/approval`, `/withdrawal` | clinical reviewers |
 | Laboratory | `GET /lab-tests`; `GET /laboratories/{facilityId}/tests`; `PUT /laboratories/{facilityId}/tests/{testId}` | signed in; the laboratory's manager to set |

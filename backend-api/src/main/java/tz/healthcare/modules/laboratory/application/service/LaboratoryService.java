@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.NewTest;
+import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.LabWorkplace;
+import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.LabWorkplaceList;
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.OfferingList;
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.OfferingView;
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.OrderList;
@@ -279,6 +281,16 @@ public class LaboratoryService {
 	}
 
 	// ---- the laboratory ----
+
+	/** Where this person is approved to do laboratory work; empty when nowhere. */
+	@Transactional(value = "laboratoryTx", readOnly = true)
+	public LabWorkplaceList workplaces() {
+		Actor actor = CurrentActor.require();
+		var staff = staff(actor, Permission.LAB_ORDER_READ);
+		return new LabWorkplaceList(facilities.approvedFacilitiesOf(staff.professionalId()).stream()
+				.filter(f -> f.services().containsKey(ServiceFamily.LABORATORY))
+				.map(f -> new LabWorkplace(f.id(), f.name(), f.addressText())).toList());
+	}
 
 	@Transactional(value = "laboratoryTx", readOnly = true)
 	public OrderList queue(UUID facilityId) {

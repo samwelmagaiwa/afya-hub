@@ -3958,4 +3958,553 @@ class AppLocalizationsEn extends AppLocalizations {
   String msPack(String size, String unit) {
     return 'Pack of $size $unit';
   }
+
+  @override
+  String get odOrder => 'Order';
+
+  @override
+  String get odPlaceTitle => 'Order medicine';
+
+  @override
+  String get odPlace => 'Send order';
+
+  @override
+  String odPlaceBody(String pharmacy) {
+    return '$pharmacy will see your order and your Patient ID. If you choose delivery, they also see the address and phone.';
+  }
+
+  @override
+  String get odPayNote =>
+      'You pay the pharmacy when you receive the medicine. Nothing is paid in the app.';
+
+  @override
+  String get odQuantity => 'Number of packs';
+
+  @override
+  String get odQuantityInvalid => 'Enter a number from 1 to 20.';
+
+  @override
+  String get odPickup => 'Pick up';
+
+  @override
+  String get odDelivery => 'Delivery';
+
+  @override
+  String get odAddress => 'Delivery address';
+
+  @override
+  String get odPhone => 'Phone number';
+
+  @override
+  String get odAddressInvalid => 'Enter an address of 10 to 200 characters.';
+
+  @override
+  String get odPhoneInvalid => 'Enter a valid phone number.';
+
+  @override
+  String get odPrescription => 'Prescription';
+
+  @override
+  String odSharedAt(String time) {
+    return 'Sent $time';
+  }
+
+  @override
+  String get odNeedShare =>
+      'This medicine needs a prescription. First send yours to this pharmacy from Prescriptions.';
+
+  @override
+  String get odRefused =>
+      'The order was not accepted. You may have too many open orders, or the prescription can no longer be used.';
+
+  @override
+  String get odRefusedDelivery =>
+      'The order was not accepted. This pharmacy may not deliver. Try pick-up.';
+
+  @override
+  String get odMineTitle => 'My medicine orders';
+
+  @override
+  String get odMineHint => 'Follow and confirm them';
+
+  @override
+  String get odNone => 'No orders yet';
+
+  @override
+  String get odPharmacy => 'Pharmacy';
+
+  @override
+  String get odDetailTitle => 'Order';
+
+  @override
+  String odAsked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs asked for',
+      one: '1 pack asked for',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String odAccepted(int count, String price) {
+    return 'They can supply $count, $price each';
+  }
+
+  @override
+  String odTotal(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String odRespondBy(String time) {
+    return 'This step ends $time';
+  }
+
+  @override
+  String get odCodeTitle => 'Collection code';
+
+  @override
+  String get odCodeWarning =>
+      'Give this code only when you receive the medicine. Do not send it to anyone.';
+
+  @override
+  String get odConfirm => 'Confirm order';
+
+  @override
+  String odConfirmBody(String total) {
+    return 'You will pay $total when you receive it. The pharmacy will hold the medicine for you.';
+  }
+
+  @override
+  String get odCancel => 'Cancel order';
+
+  @override
+  String get odCancelBody =>
+      'The order is cancelled and any held medicine is released.';
+
+  @override
+  String get odChanged =>
+      'The order changed or this step is no longer possible. Check its status.';
+
+  @override
+  String get odStatusSubmitted => 'Waiting for pharmacy';
+
+  @override
+  String get odStatusAccepted => 'Needs your confirmation';
+
+  @override
+  String get odStatusConfirmed => 'Confirmed';
+
+  @override
+  String get odStatusReady => 'Ready';
+
+  @override
+  String get odStatusCompleted => 'Completed';
+
+  @override
+  String get odStatusRejected => 'Refused';
+
+  @override
+  String get odStatusCancelled => 'Cancelled';
+
+  @override
+  String get odStatusLapsed => 'Not answered in time';
+
+  @override
+  String get odStatusExpired => 'Expired';
+
+  @override
+  String get odStatusUnknown => 'Status unknown';
+
+  @override
+  String get odReasonPrescription => 'Prescription not sufficient';
+
+  @override
+  String get odReasonDelivery => 'Cannot deliver';
+
+  @override
+  String get odQueueTitle => 'Pharmacy orders';
+
+  @override
+  String get odQueueHint => 'Answer, prepare and hand over';
+
+  @override
+  String get odQueueEmpty => 'No order is waiting.';
+
+  @override
+  String odCanSupply(String medicine) {
+    return 'Packs you can supply: $medicine';
+  }
+
+  @override
+  String get odAccept => 'Accept order';
+
+  @override
+  String get odAcceptBody =>
+      'The price is taken from your stock. The patient confirms before anything is held.';
+
+  @override
+  String get odAcceptRefused =>
+      'Not accepted. Your stock figures may not cover it; update them first.';
+
+  @override
+  String get odAnswerInvalid => 'A quantity cannot be more than was asked for.';
+
+  @override
+  String get odAnswerNothing => 'To supply nothing, reject the order.';
+
+  @override
+  String get odRejectReason => 'Reason for refusing';
+
+  @override
+  String get odChooseReason => 'Choose a reason.';
+
+  @override
+  String get odReject => 'Refuse order';
+
+  @override
+  String get odDispenseFirst =>
+      'Prescription medicine: record the dispensing before handing over.';
+
+  @override
+  String get odOpenPrescription => 'Open prescription';
+
+  @override
+  String get odMarkReady => 'Mark as ready';
+
+  @override
+  String get odEnterCode => 'Patient\'s code (6 digits)';
+
+  @override
+  String get odCodeFormat => 'The code has 6 digits.';
+
+  @override
+  String get odHandOver => 'Hand over';
+
+  @override
+  String get odHandoverRefused =>
+      'Not handed over. Check the code, the dispensing record and the stock. The code locks after 5 wrong tries.';
+
+  @override
+  String get dxLabOrdered => 'Requested';
+
+  @override
+  String get dxLabCollected => 'Specimen taken';
+
+  @override
+  String get dxLabRecollectionNeeded => 'New specimen needed';
+
+  @override
+  String get dxLabInProgress => 'At the laboratory';
+
+  @override
+  String get dxLabCompleted => 'Results ready';
+
+  @override
+  String get dxLabCancelled => 'Cancelled';
+
+  @override
+  String get dxImgOrdered => 'Requested';
+
+  @override
+  String get dxImgScheduled => 'Scheduled';
+
+  @override
+  String get dxImgPerformed => 'Done, awaiting report';
+
+  @override
+  String get dxImgReported => 'Report ready';
+
+  @override
+  String get dxImgCancelled => 'Cancelled';
+
+  @override
+  String get dxStatusUnknown => 'Unknown status';
+
+  @override
+  String get dxLaboratory => 'Laboratory';
+
+  @override
+  String get dxCentre => 'Radiology centre';
+
+  @override
+  String get dxNoResult => 'No result yet';
+
+  @override
+  String get dxCritical => 'Critical';
+
+  @override
+  String get dxAwaitingAuthorisation => 'Entered, not yet authorised';
+
+  @override
+  String dxReference(String range) {
+    return 'Reference: $range';
+  }
+
+  @override
+  String get dxCorrected => 'Corrected result';
+
+  @override
+  String dxScheduledFor(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String dxPreparation(String text) {
+    return 'Preparation: $text';
+  }
+
+  @override
+  String get dxFindings => 'Findings';
+
+  @override
+  String get dxConclusion => 'Conclusion';
+
+  @override
+  String get dxMyLab => 'Lab tests';
+
+  @override
+  String get dxMyLabHint => 'Your referrals and results';
+
+  @override
+  String get dxNoLab => 'No lab tests yet';
+
+  @override
+  String get dxMyImaging => 'Imaging';
+
+  @override
+  String get dxMyImagingHint => 'X-ray, ultrasound and reports';
+
+  @override
+  String get dxNoImaging => 'No imaging yet';
+
+  @override
+  String get dxReferrals => 'Tests and imaging';
+
+  @override
+  String get dxReferralsOpen => 'Request or view referrals';
+
+  @override
+  String get dxRequestLab => 'Request lab tests';
+
+  @override
+  String get dxRequestImaging => 'Request imaging';
+
+  @override
+  String get dxAcknowledge => 'Acknowledge critical result';
+
+  @override
+  String get dxAcknowledgeBody =>
+      'This records that you have seen it. The patient can read it after this.';
+
+  @override
+  String get dxCancel => 'Cancel referral';
+
+  @override
+  String get dxCancelBody => 'The referral will be cancelled.';
+
+  @override
+  String get dxChanged => 'This has changed or is not allowed. Check it again.';
+
+  @override
+  String get dxLabSearch => 'Find a laboratory by name';
+
+  @override
+  String get dxCentreSearch => 'Find a radiology centre by name';
+
+  @override
+  String get dxSearch => 'Search';
+
+  @override
+  String get dxNotOffered => 'Nothing is offered there';
+
+  @override
+  String get dxChooseOne => 'Choose at least one';
+
+  @override
+  String dxSendTitle(String place) {
+    return 'Send to $place?';
+  }
+
+  @override
+  String get dxSend => 'Send referral';
+
+  @override
+  String get dxRequestRefused =>
+      'The referral was not accepted. Check the choice and that the consultation is still open.';
+
+  @override
+  String get dxLabWork => 'Laboratory work';
+
+  @override
+  String get dxImagingWork => 'Radiology work';
+
+  @override
+  String get dxLabWorkHint => 'Specimens and results';
+
+  @override
+  String get dxImagingWorkHint => 'Examinations and reports';
+
+  @override
+  String get dxNoWorkplace =>
+      'You are not approved at any facility for this work';
+
+  @override
+  String get dxWorkplace => 'Workplace';
+
+  @override
+  String get dxQueueEmpty => 'Nothing is waiting';
+
+  @override
+  String get dxCollect => 'Collect specimen';
+
+  @override
+  String get dxReceive => 'Receive specimen';
+
+  @override
+  String dxAccession(String code) {
+    return 'Specimen label: $code';
+  }
+
+  @override
+  String get dxRejectSpecimen => 'Reject specimen';
+
+  @override
+  String get dxSpecimenHaemolysed => 'Haemolysed';
+
+  @override
+  String get dxSpecimenClotted => 'Clotted';
+
+  @override
+  String get dxSpecimenInsufficient => 'Not enough';
+
+  @override
+  String get dxSpecimenContainer => 'Wrong container';
+
+  @override
+  String get dxSpecimenMislabelled => 'Mislabelled';
+
+  @override
+  String get dxSpecimenOld => 'Too old';
+
+  @override
+  String get dxOther => 'Other';
+
+  @override
+  String get dxEnterResult => 'Enter result';
+
+  @override
+  String get dxReplaceResult => 'Replace result';
+
+  @override
+  String get dxSaveResult => 'Save result';
+
+  @override
+  String get dxResultRefused =>
+      'The result was not accepted. Check the values.';
+
+  @override
+  String get dxAnalyte => 'What was measured';
+
+  @override
+  String get dxValue => 'Value';
+
+  @override
+  String get dxUnit => 'Unit (optional)';
+
+  @override
+  String get dxRange => 'Reference range (optional)';
+
+  @override
+  String get dxAddValue => 'Add another value';
+
+  @override
+  String get dxValueRequired => 'Fill in what was measured and its value';
+
+  @override
+  String get dxCorrectionReason => 'Reason for the correction';
+
+  @override
+  String get dxReasonRequired => 'Choose a reason';
+
+  @override
+  String get dxCorrectionEntry => 'Entry error';
+
+  @override
+  String get dxCorrectionRepeat => 'Test repeated';
+
+  @override
+  String get dxCorrectionAnalyser => 'Analyser fault';
+
+  @override
+  String get dxCorrectionSpecimen => 'Specimen problem';
+
+  @override
+  String get dxCorrectionReview => 'Further review';
+
+  @override
+  String get dxCorrectionImages => 'Wrong images';
+
+  @override
+  String get dxCorrectionNew => 'New information';
+
+  @override
+  String get dxAuthorise => 'Authorise';
+
+  @override
+  String get dxAuthoriseBody =>
+      'Is this a critical result? A critical one is held from the patient until the clinician has seen it.';
+
+  @override
+  String get dxAuthoriseCritical => 'Critical';
+
+  @override
+  String get dxAuthoriseNormal => 'Not critical';
+
+  @override
+  String get dxSchedule => 'Set the time';
+
+  @override
+  String get dxPerformed => 'Record as performed';
+
+  @override
+  String get dxSafetyBody =>
+      'Confirm only if the safety screening was done for this patient before the examination.';
+
+  @override
+  String get dxSafetyConfirm => 'Screening was done';
+
+  @override
+  String get dxWriteReport => 'Write report';
+
+  @override
+  String get dxReplaceReport => 'Replace report';
+
+  @override
+  String get dxStudyId => 'Study identifier';
+
+  @override
+  String get dxStudyInvalid => 'Use letters, digits, dot, underscore or hyphen';
+
+  @override
+  String get dxReportRequired => 'Write the findings and the conclusion';
+
+  @override
+  String get dxReportRefused =>
+      'The report was not accepted. Someone who requested an examination cannot report on it.';
+
+  @override
+  String get dxSign => 'Sign report';
+
+  @override
+  String get dxSignBody =>
+      'Signing releases the report. Is it critical? A critical one is held from the patient until the clinician has seen it.';
+
+  @override
+  String get dxSignCritical => 'Sign as critical';
+
+  @override
+  String get dxSignNormal => 'Sign, not critical';
 }

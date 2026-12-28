@@ -519,3 +519,68 @@ enum ShareRejectionReason with WireEnum {
 
   static const sendable = [outOfStock, needsClarification, safetyConcern, other];
 }
+
+enum OrderStatus with WireEnum {
+  submitted('SUBMITTED'),
+  accepted('ACCEPTED'),
+  confirmed('CONFIRMED'),
+  ready('READY'),
+  completed('COMPLETED'),
+  rejected('REJECTED'),
+  cancelled('CANCELLED'),
+  lapsed('LAPSED'),
+  expired('EXPIRED'),
+  unknown('UNKNOWN');
+
+  const OrderStatus(this.wire);
+  @override
+  final String wire;
+  static OrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Still going on: the patient can cancel it.
+  bool get open => this == submitted || this == accepted || this == confirmed || this == ready;
+}
+
+enum OrderRejectionReason with WireEnum {
+  outOfStock('OUT_OF_STOCK'),
+  prescriptionNotSufficient('PRESCRIPTION_NOT_SUFFICIENT'),
+  cannotDeliver('CANNOT_DELIVER'),
+  other('OTHER'),
+  unknown('UNKNOWN');
+
+  const OrderRejectionReason(this.wire);
+  @override
+  final String wire;
+  static OrderRejectionReason parse(Object? raw) => parseWire(values, raw, unknown);
+
+  static const sendable = [outOfStock, prescriptionNotSufficient, cannotDeliver, other];
+}
+
+enum LabOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  collected('COLLECTED'),
+  recollectionNeeded('RECOLLECTION_NEEDED'),
+  inProgress('IN_PROGRESS'),
+  completed('COMPLETED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const LabOrderStatus(this.wire);
+  @override
+  final String wire;
+  static LabOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum ImagingOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  scheduled('SCHEDULED'),
+  performed('PERFORMED'),
+  reported('REPORTED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const ImagingOrderStatus(this.wire);
+  @override
+  final String wire;
+  static ImagingOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}

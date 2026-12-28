@@ -378,7 +378,180 @@ class MockBackend {
     'prescriptionRequired': false,
   };
 
+  // Orders, held in memory like the rest of the demo.
+  late final _orders = <Map<String, Object?>>[_order('ord1', 'ACCEPTED')];
+
+  Map<String, Object?> _order(String id, String status, {int quantity = 2, bool delivery = false}) {
+    final answered = status != 'SUBMITTED';
+    return {
+      'id': id,
+      'status': status,
+      'facilityId': 'fac-1',
+      'pharmacyName': _facilityName,
+      'patientId': _patientId,
+      'shareId': null,
+      'fulfilment': delivery ? 'DELIVERY' : 'PICKUP',
+      'createdAt': _iso(_ago(const Duration(hours: 2))),
+      'respondBy': _iso(_in(const Duration(hours: 20))),
+      'lines': [
+        {
+          'line': 1,
+          'medicine': _medicine(),
+          'quantity': quantity,
+          'acceptedQuantity': answered ? quantity : null,
+          'unitPriceTzs': answered ? 4800 : null,
+        },
+      ],
+      'totalTzs': answered ? quantity * 4800 : null,
+      'rejectionReason': null,
+      'handoverCode': null,
+      'delivery': null,
+    };
+  }
+
+  Object? _orderRoute(String method, String path, Map<String, Object?> body) {
+    if (method == 'GET' && (path == '/api/v1/patients/me/pharmacy-orders' || path == '/api/v1/pharmacies/fac-1/orders')) {
+      return {'items': _orders};
+    }
+    if (method == 'POST' && path == '/api/v1/pharmacy-orders') {
+      final line = (body['lines'] as List).first as Map;
+      final order = _order(
+        'ord${_orders.length + 1}',
+        'SUBMITTED',
+        quantity: line['quantity'] as int,
+        delivery: body['fulfilment'] == 'DELIVERY',
+      );
+      _orders.insert(0, order);
+      return order;
+    }
+    final parts = path.split('/');
+    final at = parts.indexWhere((p) => p == 'pharmacy-orders');
+    if (at < 0 || parts.length <= at + 1) return null;
+    final order = _find(_orders, parts[at + 1]);
+    if (order == null) return null;
+    final action = parts.length > at + 2 ? parts[at + 2] : '';
+    switch (action) {
+      case 'confirmation':
+        order['status'] = 'CONFIRMED';
+        order['handoverCode'] = '123456';
+      case 'cancellation':
+        order['status'] = 'CANCELLED';
+        order['handoverCode'] = null;
+      case 'decision':
+        order['status'] = body['rejectionReason'] == null ? 'ACCEPTED' : 'REJECTED';
+        order['rejectionReason'] = body['rejectionReason'];
+      case 'ready':
+        order['status'] = 'READY';
+      case 'handover':
+        order['status'] = 'COMPLETED';
+        order['handoverCode'] = null;
+    }
+    return order;
+  }
+
+  // Laboratory and radiology: fixed examples, enough to look at every screen.
+  Object? _diagnosticsRoute(String method, String path) {
+    final at = _iso(_ago(const Duration(days: 1)));
+    final labOrder = {
+      'id': 'lab1',
+      'encounterId': 'enc-1',
+      'facilityId': 'fac-1',
+      'laboratoryName': _facilityName,
+      'patientId': _patientId,
+      'clinicianName': 'Dr Amina Mushi',
+      'status': 'COMPLETED',
+      'createdAt': at,
+      'specimens': [
+        {'id': 'spec1', 'accession': 'LAB-DEMO1', 'collectedAt': at, 'state': 'RECEIVED', 'rejectionReason': null},
+      ],
+      'tests': [
+        {
+          'testId': 'test1',
+          'code': 'HB',
+          'name': 'Haemoglobin',
+          'result': {
+            'version': 1,
+            'values': [
+              {'analyte': 'Haemoglobin', 'value': '13.1', 'unit': 'g/dL', 'referenceRange': '12-16'},
+            ],
+            'critical': false,
+            'authorised': true,
+            'acknowledged': false,
+            'correctionReason': null,
+            'enteredAt': at,
+            'authorisedAt': at,
+          },
+        },
+      ],
+    };
+    final imagingOrder = {
+      'id': 'img1',
+      'encounterId': 'enc-1',
+      'facilityId': 'fac-1',
+      'centreName': _facilityName,
+      'patientId': _patientId,
+      'clinicianName': 'Dr Amina Mushi',
+      'examination': {
+        'id': 'exam1',
+        'code': 'CXR',
+        'name': 'Chest X-ray',
+        'modality': 'XRAY',
+        'preparation': null,
+        'status': 'ACTIVE',
+      },
+      'status': 'ORDERED',
+      'createdAt': at,
+      'scheduledFor': null,
+      'performedAt': null,
+      'report': null,
+    };
+    if (path.endsWith('/mine')) {
+      return {
+        'items': [
+          {'facilityId': 'fac-1', 'name': _facilityName, 'addressText': 'Dar es Salaam'},
+        ],
+      };
+    }
+    if (method == 'GET' && path.endsWith('lab-orders')) return {'items': [labOrder]};
+    if (method == 'GET' && path.endsWith('imaging-orders')) return {'items': [imagingOrder]};
+    if (method == 'GET' && path.endsWith('/orders')) {
+      return {'items': [path.contains('/laboratories/') ? labOrder : imagingOrder]};
+    }
+    if (method == 'GET' && path.endsWith('/tests')) {
+      return {
+        'items': [
+          {
+            'test': {
+              'id': 'test1',
+              'code': 'HB',
+              'name': 'Haemoglobin',
+              'specimenType': 'Blood',
+              'preparation': null,
+              'status': 'ACTIVE',
+            },
+            'priceTzs': 8000,
+            'offered': true,
+          },
+        ],
+      };
+    }
+    if (method == 'GET' && path.endsWith('/examinations')) {
+      return {
+        'items': [
+          {'examination': imagingOrder['examination'], 'priceTzs': 30000, 'offered': true},
+        ],
+      };
+    }
+    return path.contains('imaging') ? imagingOrder : labOrder;
+  }
+
+  static final _diagnostics = RegExp(r'lab-orders|imaging-orders|lab-specimens|/laboratories/|/radiology-centres/');
+
   Object? _route(String method, String path, Map<String, String> query, Map<String, Object?> body) {
+    if (_diagnostics.hasMatch(path)) return _diagnosticsRoute(method, path);
+    if (path.contains('pharmacy-orders') || path == '/api/v1/pharmacies/fac-1/orders') {
+      return _orderRoute(method, path, body);
+    }
     final key = '$method $path';
     switch (key) {
       case 'GET /api/v1/patients/me/follow-ups' || 'GET /api/v1/professionals/me/follow-ups':
