@@ -28,7 +28,8 @@ or renumber this one). No new right.
 | Two servers escalating at once | implemented, not tested | lock and primary key; no concurrent test |
 | Delivered outbox rows purged after 30 days; give-up after 10 failures | implemented, not tested | |
 | App: an unknown entry kind opens nothing | verified | `diagnostics_test.dart` |
-| Rate limits and audit rows | implemented, not tested | |
+| The work list records each consultation whose results it shows, once per consultation | verified | `LaboratoryIT.theCriticalWorkListRecordsWhoseResultsItShowed`, `RadiologyIT.theCriticalWorkListRecordsWhoseReportsItShowed` |
+| Rate limits and the other audit rows | implemented, not tested | |
 
 All SQL uses bound parameters.
 
