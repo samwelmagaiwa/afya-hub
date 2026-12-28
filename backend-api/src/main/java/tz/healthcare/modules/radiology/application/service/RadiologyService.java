@@ -66,6 +66,10 @@ public class RadiologyService {
 			"NEW_INFORMATION", "OTHER");
 	private static final int MAX_ORDERS_PER_ENCOUNTER = 5;
 
+	/** How long a critical result may wait before it is raised again, and how many times. Clinical decisions. */
+	private final int escalationMinutes;
+	private final int escalationLevels;
+
 	private final RadiologyRepository repository;
 	private final EncounterDirectory encounters;
 	private final ProfessionalDirectory professionals;
@@ -78,7 +82,11 @@ public class RadiologyService {
 
 	RadiologyService(RadiologyRepository repository, EncounterDirectory encounters, ProfessionalDirectory professionals,
 			ProfessionalCatalogue catalogue, FacilityDirectory facilities, PatientDirectory patients, AuditRecorder audit,
-			FieldCipher cipher) {
+			FieldCipher cipher,
+			@org.springframework.beans.factory.annotation.Value("${afya.results.critical-escalation-minutes:30}") int escalationMinutes,
+			@org.springframework.beans.factory.annotation.Value("${afya.results.critical-escalation-levels:3}") int escalationLevels) {
+		this.escalationMinutes = escalationMinutes;
+		this.escalationLevels = escalationLevels;
 		this.repository = repository;
 		this.encounters = encounters;
 		this.professionals = professionals;
@@ -251,6 +259,10 @@ public class RadiologyService {
 		if (report.acknowledgedAt() == null) {
 			repository.acknowledge(orderId, version, actor.userId(), clock.instant());
 			record("IMAGING_CRITICAL_ACKNOWLEDGED", actor, "imagingOrder", orderId, Map.of());
+			// Only an acknowledgement of the report now in force releases something new to the patient.
+			if (version == order.reports().size()) {
+				tellPatient(order);
+			}
 		}
 		return view(found(orderId), Reader.CLINICIAN);
 	}
@@ -355,7 +367,70 @@ public class RadiologyService {
 				work.staff().displayName(), clock.instant());
 		record("IMAGING_REPORTED", actor, "imagingOrder", orderId,
 				Map.of("version", String.valueOf(version), "critical", String.valueOf(critical)));
+		announceReport(found(orderId), critical);
 		return view(found(orderId), Reader.REPORTER);
+	}
+
+	// ---- notifications and escalation (docs/security/PHASE7D_THREAT_MODEL.md) ----
+
+	/** A critical report goes to the clinician alone until acknowledged; otherwise both are told it is ready. */
+	private void announceReport(ImagingOrder order, boolean critical) {
+		notify(critical ? "IMAGING_RESULT_CRITICAL" : "IMAGING_RESULT_READY", order.orderedBy(), order.id());
+		if (!critical) {
+			tellPatient(order);
+		}
+	}
+
+	private void tellPatient(ImagingOrder order) {
+		account(order.patientId(), order.subjectId()).ifPresent(user -> notify("IMAGING_RESULT_READY", user, order.id()));
+	}
+
+	/**
+	 * Raises each overdue critical report once per level: to the clinician who asked for it, and to whoever signed it so
+	 * that they can telephone. Returns how many were raised.
+	 */
+	@Transactional("radiologyTx")
+	public int escalateOverdue(Instant now) {
+		int raised = 0;
+		Instant before = now.minus(Duration.ofMinutes(escalationMinutes));
+		for (var due : repository.overdueCriticals(before, escalationLevels, 100)) {
+			repository.lock(due.orderId());
+			boolean stillOpen = found(due.orderId()).reports().stream()
+					.anyMatch(r -> r.version() == due.version() && r.acknowledgedAt() == null);
+			if (stillOpen && repository.recordEscalation(due.orderId(), due.version(), due.level() + 1, now)) {
+				notify("IMAGING_RESULT_CRITICAL", due.orderedBy(), due.orderId());
+				notify("IMAGING_CRITICAL_UNACKNOWLEDGED", due.releasedBy(), due.orderId());
+				audit.record(AuditEntry.of("IMAGING_CRITICAL_ESCALATED", AuditOutcome.SUCCESS, null, "imagingOrder",
+						due.orderId().toString(), Map.of("level", String.valueOf(due.level() + 1))));
+				raised++;
+			}
+		}
+		return raised;
+	}
+
+	/** The clinician's own unacknowledged critical reports. */
+	@Transactional(value = "radiologyTx", readOnly = true)
+	public ImagingOrderList awaitingAcknowledgement() {
+		Actor actor = CurrentActor.require();
+		staff(actor, Permission.IMAGING_ORDER_PLACE);
+		List<ImagingOrderView> items = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
+						.isPresent())
+				.map(o -> view(o, Reader.CLINICIAN)).toList();
+		record("IMAGING_REPORTS_READ", actor, "professional", actor.userId(), Map.of("reader", "CLINICIAN"));
+		return new ImagingOrderList(items);
+	}
+
+	private void notify(String kind, UUID recipientUserId, UUID orderId) {
+		repository.enqueueNotification(kind, recipientUserId, orderId, clock.instant());
+	}
+
+	/** The account to tell about this subject: none once a guardianship has ended. */
+	private java.util.Optional<UUID> account(UUID patientId, UUID subjectId) {
+		if (!subjectId.equals(patientId) && patients.findDependant(patientId, subjectId).isEmpty()) {
+			return java.util.Optional.empty();
+		}
+		return patients.accountOf(patientId);
 	}
 
 	// ---- rules ----

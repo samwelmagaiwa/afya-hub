@@ -16,6 +16,12 @@ public interface PatientDirectory {
 	/** A dependant of this guardian whose authority is in force today; empty for anyone else's dependant. */
 	Optional<DependantRef> findDependant(UUID guardianPatientId, UUID dependantId);
 
+	/**
+	 * The user account of an active patient, only for addressing a notification about their own record. It is an opaque id,
+	 * never shown to anyone.
+	 */
+	Optional<UUID> accountOf(UUID patientId);
+
 	record PatientRef(UUID patientId, String publicId) {
 	}
 

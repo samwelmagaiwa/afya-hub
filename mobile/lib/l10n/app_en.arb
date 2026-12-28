@@ -1382,5 +1382,16 @@
   "dxSign": "Sign report",
   "dxSignBody": "Signing releases the report. Is it critical? A critical one is held from the patient until the clinician has seen it.",
   "dxSignCritical": "Sign as critical",
-  "dxSignNormal": "Sign, not critical"
+  "dxSignNormal": "Sign, not critical",
+  "ntfLabResultReady": "Lab results are ready",
+  "ntfLabResultCritical": "Critical lab result: acknowledge it",
+  "ntfLabCriticalUnacknowledged": "Critical result not acknowledged: phone the clinician",
+  "ntfImagingResultReady": "Imaging report is ready",
+  "ntfImagingResultCritical": "Critical imaging report: acknowledge it",
+  "ntfImagingCriticalUnacknowledged": "Critical report not acknowledged: phone the clinician",
+  "dxCriticalTitle": "Critical results",
+  "dxCriticalHint": "Waiting for you to acknowledge",
+  "dxNoCritical": "Nothing waiting",
+  "dxNotAcknowledged": "Not yet acknowledged",
+  "ntfOpenFromVisit": "Open the visit to read it"
 }

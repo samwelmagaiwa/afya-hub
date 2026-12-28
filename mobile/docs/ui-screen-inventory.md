@@ -405,5 +405,10 @@ who may see or do what; the phone only hides buttons that would be refused.
 | Laboratory work (laboratory staff, Tools) | `GET /laboratories/mine`, `GET /laboratories/{id}/orders`, specimen, result and authorisation routes | Only a practitioner sees Authorise; "critical" is always an explicit choice |
 | Radiology work (radiographer or doctor, Tools) | `GET /radiology-centres/mine`, `GET /radiology-centres/{id}/orders`, schedule, performance and report routes | A radiographer performs, a doctor reports; times are East Africa Time |
 
-Not built: keeping the test and examination price lists (facility web portal), notifications for critical results (needed
-before real patients), and blocking screenshots on result screens.
+Result notifications (slice D, [PHASE7D_THREAT_MODEL.md](../../docs/security/PHASE7D_THREAT_MODEL.md)): inbox entries carry a
+kind and a referral id only. A "ready" entry opens the patient's results; a critical one opens **Critical results** (doctor or
+dentist, also in Tools, `GET /professionals/me/critical-lab-results` and `/critical-imaging-reports`), and an escalation opens the
+staff work queue.
+
+Not built: keeping the test and examination price lists (facility web portal), SMS or push for critical results, and blocking
+screenshots on result screens.

@@ -505,6 +505,7 @@ class MockBackend {
       'performedAt': null,
       'report': null,
     };
+    if (path.contains('/critical-')) return {'items': <Object>[]};
     if (path.endsWith('/mine')) {
       return {
         'items': [
@@ -545,7 +546,7 @@ class MockBackend {
     return path.contains('imaging') ? imagingOrder : labOrder;
   }
 
-  static final _diagnostics = RegExp(r'lab-orders|imaging-orders|lab-specimens|/laboratories/|/radiology-centres/');
+  static final _diagnostics = RegExp(r'critical-lab-results|critical-imaging-reports|lab-orders|imaging-orders|lab-specimens|/laboratories/|/radiology-centres/');
 
   Object? _route(String method, String path, Map<String, String> query, Map<String, Object?> body) {
     if (_diagnostics.hasMatch(path)) return _diagnosticsRoute(method, path);

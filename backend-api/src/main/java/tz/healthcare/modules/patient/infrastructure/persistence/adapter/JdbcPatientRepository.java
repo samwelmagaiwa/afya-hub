@@ -23,6 +23,12 @@ class JdbcPatientRepository implements PatientRepository {
 	}
 
 	@Override
+	public Optional<UUID> findUserId(UUID patientId) {
+		return jdbc.sql("SELECT user_id FROM patients.patient_profiles WHERE id = :id AND profile_status = 'ACTIVE'")
+				.param("id", patientId).query((rs, n) -> rs.getObject("user_id", UUID.class)).optional();
+	}
+
+	@Override
 	public Optional<PatientProfile> findByUserId(UUID userId) {
 		return jdbc.sql("""
 				SELECT id, user_id, patient_public_id, preferred_language, profile_status, privacy_notice_version,

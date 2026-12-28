@@ -208,6 +208,12 @@ enum NotificationKind with WireEnum {
   appointmentPaymentRequired('APPOINTMENT_PAYMENT_REQUIRED'),
   appointmentPaid('APPOINTMENT_PAID'),
   appointmentReminder('APPOINTMENT_REMINDER'),
+  labResultReady('LAB_RESULT_READY'),
+  labResultCritical('LAB_RESULT_CRITICAL'),
+  labCriticalUnacknowledged('LAB_CRITICAL_UNACKNOWLEDGED'),
+  imagingResultReady('IMAGING_RESULT_READY'),
+  imagingResultCritical('IMAGING_RESULT_CRITICAL'),
+  imagingCriticalUnacknowledged('IMAGING_CRITICAL_UNACKNOWLEDGED'),
   unknown('UNKNOWN');
 
   const NotificationKind(this.wire);

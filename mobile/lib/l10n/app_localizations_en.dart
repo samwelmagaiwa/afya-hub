@@ -4507,4 +4507,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dxSignNormal => 'Sign, not critical';
+
+  @override
+  String get ntfLabResultReady => 'Lab results are ready';
+
+  @override
+  String get ntfLabResultCritical => 'Critical lab result: acknowledge it';
+
+  @override
+  String get ntfLabCriticalUnacknowledged =>
+      'Critical result not acknowledged: phone the clinician';
+
+  @override
+  String get ntfImagingResultReady => 'Imaging report is ready';
+
+  @override
+  String get ntfImagingResultCritical =>
+      'Critical imaging report: acknowledge it';
+
+  @override
+  String get ntfImagingCriticalUnacknowledged =>
+      'Critical report not acknowledged: phone the clinician';
+
+  @override
+  String get dxCriticalTitle => 'Critical results';
+
+  @override
+  String get dxCriticalHint => 'Waiting for you to acknowledge';
+
+  @override
+  String get dxNoCritical => 'Nothing waiting';
+
+  @override
+  String get dxNotAcknowledged => 'Not yet acknowledged';
+
+  @override
+  String get ntfOpenFromVisit => 'Open the visit to read it';
 }

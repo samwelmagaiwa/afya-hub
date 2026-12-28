@@ -12,6 +12,11 @@ import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../patient/appointments/presentation/appointment_details_screen.dart';
+import '../../../patient/diagnostics/presentation/my_imaging_screen.dart';
+import '../../../patient/diagnostics/presentation/my_lab_screen.dart';
+import '../../../provider/diagnostics/presentation/critical_results_screen.dart';
+import '../../../provider/diagnostics/presentation/imaging_queue_screen.dart';
+import '../../../provider/diagnostics/presentation/lab_queue_screen.dart';
 
 final inboxProvider = FutureProvider.autoDispose<Inbox>((ref) {
   return ref.watch(notificationRepositoryProvider).inbox();
@@ -36,12 +41,43 @@ class NotificationsScreen extends ConsumerWidget {
       }
     }
     if (!context.mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AppointmentDetailsScreen(appointmentId: entry.subjectId, asProvider: asProvider),
-      ),
-    );
+    final screen = _screenFor(entry);
+    if (screen == null) {
+      // A clinician's "ready" entry names a referral, which is read from its visit.
+      if (entry.kind == NotificationKind.labResultReady || entry.kind == NotificationKind.imagingResultReady) {
+        final l = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.ntfOpenFromVisit)));
+      }
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
+
+  /// Where an entry leads. The screen loads what it shows from the server, which checks who is asking. A kind this
+  /// app does not know leads nowhere rather than to a wrong screen.
+  Widget? _screenFor(NotificationEntry entry) => switch (entry.kind) {
+    NotificationKind.labResultReady => asProvider ? null : const MyLabScreen(),
+    NotificationKind.imagingResultReady => asProvider ? null : const MyImagingScreen(),
+    NotificationKind.labResultCritical || NotificationKind.imagingResultCritical => const CriticalResultsScreen(),
+    NotificationKind.labCriticalUnacknowledged => const LabQueueScreen(canAuthorise: true),
+    NotificationKind.imagingCriticalUnacknowledged => const ImagingQueueScreen(reporter: true),
+    NotificationKind.unknown => null,
+    NotificationKind.appointmentRequested ||
+    NotificationKind.appointmentConfirmed ||
+    NotificationKind.appointmentDeclined ||
+    NotificationKind.appointmentCancelled ||
+    NotificationKind.appointmentExpired ||
+    NotificationKind.appointmentRescheduleRequested ||
+    NotificationKind.appointmentRescheduled ||
+    NotificationKind.appointmentCheckedIn ||
+    NotificationKind.appointmentProviderArrived ||
+    NotificationKind.appointmentPaymentRequired ||
+    NotificationKind.appointmentPaid ||
+    NotificationKind.appointmentReminder => AppointmentDetailsScreen(
+      appointmentId: entry.subjectId,
+      asProvider: asProvider,
+    ),
+  };
 
   Future<void> _markAll(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
@@ -144,6 +180,12 @@ class NotificationsScreen extends ConsumerWidget {
     NotificationKind.appointmentRescheduleRequested ||
     NotificationKind.appointmentRescheduled ||
     NotificationKind.appointmentReminder => Tone.info,
+    NotificationKind.labResultReady => Tone.success,
+    NotificationKind.labResultCritical => Tone.danger,
+    NotificationKind.labCriticalUnacknowledged => Tone.danger,
+    NotificationKind.imagingResultReady => Tone.success,
+    NotificationKind.imagingResultCritical => Tone.danger,
+    NotificationKind.imagingCriticalUnacknowledged => Tone.danger,
     NotificationKind.unknown => Tone.neutral,
   };
 
@@ -158,6 +200,12 @@ class NotificationsScreen extends ConsumerWidget {
     NotificationKind.appointmentReminder => Icons.alarm,
     NotificationKind.appointmentRescheduleRequested || NotificationKind.appointmentRescheduled => Icons.update,
     NotificationKind.appointmentRequested => Icons.event_note,
+    NotificationKind.labResultReady => Icons.science_outlined,
+    NotificationKind.labResultCritical => Icons.priority_high,
+    NotificationKind.labCriticalUnacknowledged => Icons.phone_in_talk_outlined,
+    NotificationKind.imagingResultReady => Icons.image_search_outlined,
+    NotificationKind.imagingResultCritical => Icons.priority_high,
+    NotificationKind.imagingCriticalUnacknowledged => Icons.phone_in_talk_outlined,
     NotificationKind.unknown => Icons.notifications_none,
   };
 }

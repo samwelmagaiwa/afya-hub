@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:afya_hub/features/common/notifications/presentation/notifications_screen.dart';
 import 'package:afya_hub/features/patient/diagnostics/presentation/my_imaging_screen.dart';
 import 'package:afya_hub/features/patient/diagnostics/presentation/my_lab_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/imaging_queue_screen.dart';
@@ -7,6 +8,7 @@ import 'package:afya_hub/features/provider/diagnostics/presentation/lab_queue_sc
 import 'package:afya_hub/features/provider/diagnostics/presentation/referrals_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/request_screen.dart';
 import 'package:afya_hub/shared/models/diagnostics_models.dart';
+import 'package:afya_hub/shared/widgets/design_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -104,6 +106,62 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('SECRET SERVER DETAIL'), findsNothing);
+    });
+  });
+
+  group('Notifications', () {
+    Map<String, Object?> inbox(String kind) => {
+      'items': [
+        {
+          'id': 'n1',
+          'kind': kind,
+          'subjectType': 'LAB_ORDER',
+          'subjectId': 'lo1',
+          'createdAt': at,
+          'read': true,
+        },
+      ],
+      'unread': 0,
+    };
+
+    testWidgets('a patient opens their lab results from the entry', (tester) async {
+      final b = FakeBackend()
+        ..json('GET /api/v1/notifications', inbox('LAB_RESULT_READY'))
+        ..json('GET /api/v1/patients/me/lab-orders', items([labOrder()]));
+      await pumpScreen(tester, const NotificationsScreen(), b);
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.text('Lab results are ready'));
+
+      expect(find.byType(MyLabScreen), findsOneWidget);
+    });
+
+    testWidgets('a critical entry opens the work list, where it is acknowledged', (tester) async {
+      final b = FakeBackend()
+        ..json('GET /api/v1/notifications', inbox('LAB_RESULT_CRITICAL'))
+        ..json(
+          'GET /api/v1/professionals/me/critical-lab-results',
+          items([labOrder(status: 'COMPLETED', specimen: 'RECEIVED', value: result(critical: true))]),
+        )
+        ..json('GET /api/v1/professionals/me/critical-imaging-reports', items([]))
+        ..json('POST /api/v1/lab-orders/lo1/results/t1/acknowledgement', labOrder());
+      await pumpScreen(tester, const NotificationsScreen(asProvider: true), b);
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.text('Critical lab result: acknowledge it'));
+      expect(find.text('Not yet acknowledged'), findsOneWidget);
+
+      await tapOn(tester, button('Acknowledge critical result'));
+      await tapOn(tester, find.text('Acknowledge critical result').last);
+
+      expect(body(b, '/api/v1/lab-orders/lo1/results/t1/acknowledgement'), {'version': 1});
+    });
+
+    testWidgets('a kind this app does not know opens nothing', (tester) async {
+      final b = FakeBackend()..json('GET /api/v1/notifications', inbox('SOMETHING_NEW'));
+      await pumpScreen(tester, const NotificationsScreen(), b);
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.byType(SoftCard).first);
+
+      expect(b.requests, hasLength(1));
     });
   });
 

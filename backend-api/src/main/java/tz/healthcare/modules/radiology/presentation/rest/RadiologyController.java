@@ -131,6 +131,11 @@ class RadiologyController {
 		return radiology.cancel(id);
 	}
 
+	@GetMapping("/professionals/me/critical-imaging-reports")
+	ImagingOrderList criticalReports() {
+		return radiology.awaitingAcknowledgement();
+	}
+
 	@GetMapping("/radiology-centres/mine")
 	ImagingWorkplaceList workplaces() {
 		return radiology.workplaces();

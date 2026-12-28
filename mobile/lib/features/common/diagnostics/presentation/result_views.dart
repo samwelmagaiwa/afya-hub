@@ -47,6 +47,8 @@ class LabOrderCard extends StatelessWidget {
   List<Widget> _result(BuildContext context, AppLocalizations l, LabResult r) => [
     if (r.critical) Align(alignment: Alignment.centerLeft, child: StatusChip(label: l.dxCritical, tone: Tone.danger)),
     if (!r.authorised) InlineMessage(l.dxAwaitingAuthorisation, tone: Tone.warning),
+    // A patient is never sent an unacknowledged critical result, so only staff and clinicians see this.
+    if (r.critical && r.authorised && !r.acknowledged) InlineMessage(l.dxNotAcknowledged, tone: Tone.warning),
     for (final v in r.values)
       Text([
         '${v.analyte}: ${v.value}${v.unit == null ? '' : ' ${v.unit}'}',
@@ -83,6 +85,7 @@ class ImagingOrderCard extends StatelessWidget {
             const Divider(),
             if (report.critical)
               Align(alignment: Alignment.centerLeft, child: StatusChip(label: l.dxCritical, tone: Tone.danger)),
+            if (report.critical && !report.acknowledged) InlineMessage(l.dxNotAcknowledged, tone: Tone.warning),
             Text(l.dxFindings, style: theme.textTheme.labelLarge),
             Text(report.findings),
             const SizedBox(height: 4),

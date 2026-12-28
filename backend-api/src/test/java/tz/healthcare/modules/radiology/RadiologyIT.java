@@ -7,17 +7,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
 import tz.healthcare.modules.encounter.EncounterTestBase;
+import tz.healthcare.modules.radiology.application.service.RadiologyNotificationRelay;
+import tz.healthcare.modules.radiology.application.service.RadiologyService;
 import tz.healthcare.shared.security.Role;
 
 /** Referrals, performance, signed reports and who reads them (PHASE7C). */
 class RadiologyIT extends EncounterTestBase {
+
+	@Autowired
+	private RadiologyService service;
+
+	@Autowired
+	private RadiologyNotificationRelay relay;
 
 	private record Centre(String owner, String facility, String radiographer, String radiologist) {
 	}
@@ -166,6 +177,44 @@ class RadiologyIT extends EncounterTestBase {
 		report(r.centre().radiologist(), r, "ST-2", "Revised.", false, "FURTHER_REVIEW").andExpect(status().isCreated());
 		mine(r.patient()).andExpect(jsonPath("$.items[0].report.version").value(2))
 				.andExpect(jsonPath("$.items[0].report.content.findings").value("Revised."));
+	}
+
+	private int told(String subject, String kind, String order) {
+		return jdbc.queryForObject("select count(*) from notifications.inbox i join identity.users u on u.id = i.user_id "
+				+ "where u.keycloak_subject = ? and i.kind = ? and i.subject_id = ?::uuid", Integer.class, subject, kind, order);
+	}
+
+	private void deliverAll() {
+		while (relay.deliverPending() > 0) {
+			// until the outbox is empty
+		}
+	}
+
+	@Test
+	void aCriticalReportIsAnnouncedToTheClinicianAloneAndEscalatedUntilAcknowledged() throws Exception {
+		Referral r = referral();
+		performed(r);
+		report(r.centre().radiologist(), r, "ST-9", "Urgent finding.", true, null).andExpect(status().isCreated());
+		deliverAll();
+		assertThat(told(r.doctor(), "IMAGING_RESULT_CRITICAL", r.order())).isEqualTo(1);
+		assertThat(told(r.patient(), "IMAGING_RESULT_READY", r.order())).isZero();
+		mvc.perform(as(get("/api/v1/professionals/me/critical-imaging-reports"), r.doctor())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].id").value(r.order()));
+		mvc.perform(as(get("/api/v1/professionals/me/critical-imaging-reports"), r.centre().radiographer()))
+				.andExpect(status().isForbidden());
+
+		Instant later = Instant.now().plus(Duration.ofMinutes(31));
+		service.escalateOverdue(later);
+		service.escalateOverdue(later);
+		deliverAll();
+		assertThat(told(r.centre().radiologist(), "IMAGING_CRITICAL_UNACKNOWLEDGED", r.order())).isEqualTo(1);
+
+		mvc.perform(json(as(post("/api/v1/imaging-orders/" + r.order() + "/acknowledgement"), r.doctor()),
+				"{\"version\":1}")).andExpect(status().isOk());
+		service.escalateOverdue(later.plus(Duration.ofDays(1)));
+		deliverAll();
+		assertThat(told(r.centre().radiologist(), "IMAGING_CRITICAL_UNACKNOWLEDGED", r.order())).isEqualTo(1);
+		assertThat(told(r.patient(), "IMAGING_RESULT_READY", r.order())).isEqualTo(1);
 	}
 
 	@Test
