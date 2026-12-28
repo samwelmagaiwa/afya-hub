@@ -359,3 +359,8 @@ New in v1, additive (new tag *Pharmacy orders*, 10 operations). Threat model: `d
 - **Changed behaviour:** medicine availability no longer counts packs held for an order.
 - **Changed behaviour:** a pharmacy may declare the `HOME_VISIT` mode (it delivers); before, it was refused with `422`.
 
+### Critical results: reads are audited per consultation (Phase 7, slice D fix)
+
+- `GET /professionals/me/critical-lab-results` and `/critical-imaging-reports` now record an audit entry for each
+  consultation whose results they return. Before, the entry named only the clinician. Requests and responses are unchanged.
+
