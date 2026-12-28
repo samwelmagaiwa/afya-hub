@@ -1,3 +1,7 @@
+// The video SDK's plugin compiles against Android 31 unless told otherwise, which current AndroidX libraries refuse.
+// It reads this setting; keep it at Flutter's compileSdk.
+extra["compileSdkVersion"] = 36
+
 allprojects {
     repositories {
         google()

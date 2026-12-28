@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Screen sharing is never used in a video visit: leave the SDK's module for it, and what it declares, out of the app.
+configurations.all {
+    exclude(group = "io.agora.rtc", module = "full-screen-sharing")
+}

@@ -17,6 +17,8 @@ class FakeEngine implements VideoEngine {
   final _events = StreamController<VideoEvent>.broadcast();
   bool allowed = true;
   JoinDetails? joined;
+  Completer<void>? holdJoin;
+  bool failJoin = false;
 
   void emit(VideoEvent event) => _events.add(event);
 
@@ -30,6 +32,8 @@ class FakeEngine implements VideoEngine {
   Future<void> join(JoinDetails details) async {
     joined = details;
     calls.add('join');
+    if (failJoin) throw StateError('no connection');
+    await holdJoin?.future;
   }
 
   @override
@@ -69,9 +73,9 @@ Map<String, Object?> joinJson(String token) => {
   'mediaEncryptionMode': 'AES_256_GCM2', 'mediaKey': 'a2V5', 'mediaSalt': 'c2FsdA==',
 };
 
-Future<void> open(WidgetTester tester, FakeBackend backend, FakeEngine? engine) async {
+Future<void> open(WidgetTester tester, FakeBackend backend, VideoEngine engine) async {
   await pumpScreen(tester, const VideoVisitScreen(appointmentId: 'a1'), backend,
-      overrides: [if (engine != null) videoEngineProvider.overrideWithValue(engine)]);
+      overrides: [videoEngineProvider.overrideWithValue(engine)]);
   await tester.pumpAndSettle();
 }
 
@@ -166,11 +170,46 @@ void main() {
     expect(find.textContaining('Allow the camera'), findsOneWidget);
   });
 
+  testWidgets('a join that fails leaves no call behind and is reported', (tester) async {
+    final engine = FakeEngine()..failJoin = true;
+    final backend = FakeBackend()
+      ..json('POST $_base', visitJson(patient: 'ADMITTED'))
+      ..json('GET $_base/s1', visitJson(patient: 'ADMITTED'))
+      ..json('POST $_base/s1/join-token', joinJson('t1'))
+      ..on('POST $_base/s1/connection-problems', (_) => emptyResponse(204));
+    await open(tester, backend, engine);
+    await tester.tap(find.text('Join the video'));
+    await tester.pumpAndSettle();
+    expect(jsonDecode(backend.sent('POST', '$_base/s1/connection-problems').single.body), {'problem': 'JOIN_FAILED'});
+    expect(find.text('Join the video'), findsOneWidget);
+    expect(find.byIcon(Icons.call_end), findsNothing);
+  });
+
+  testWidgets('a removal that arrives while joining still leaves the call', (tester) async {
+    final engine = FakeEngine()..holdJoin = Completer<void>();
+    final backend = FakeBackend()
+      ..json('POST $_base', visitJson(patient: 'ADMITTED'))
+      ..json('GET $_base/s1', visitJson(patient: 'ADMITTED'))
+      ..json('POST $_base/s1/join-token', joinJson('t1'));
+    await open(tester, backend, engine);
+    await tester.tap(find.text('Join the video'));
+    await tester.pump();
+    await tester.pump();
+    engine.emit(VideoEvent.removed);
+    // The join button spins until the join returns, so the screen cannot settle yet.
+    await tester.pump();
+    await tester.pump();
+    engine.holdJoin!.complete();
+    await tester.pumpAndSettle();
+    expect(engine.calls, ['join', 'leave']);
+    expect(find.byIcon(Icons.call_end), findsNothing);
+  });
+
   testWidgets('a build without a video SDK says so and offers no join', (tester) async {
     final backend = FakeBackend()
       ..json('POST $_base', visitJson(patient: 'ADMITTED'))
       ..json('GET $_base/s1', visitJson(patient: 'ADMITTED'));
-    await open(tester, backend, null);
+    await open(tester, backend, const UnavailableVideoEngine());
     expect(find.textContaining('cannot make video calls yet'), findsOneWidget);
     expect(find.text('Join the video'), findsNothing);
   });

@@ -4,14 +4,23 @@ Threat model: [PHASE6D_THREAT_MODEL.md](PHASE6D_THREAT_MODEL.md) and
 [ADR-007](../architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md), both written before the code. Labels follow the
 project's security policy: **verified** (a test ran and passed), **implemented, not tested**, **not implemented**, **blocked**.
 
-**Not ready for real patients, and a video call cannot be made yet.** See "Blocked" and "Before real patients".
+**Not ready for real patients. No call has been made against Agora yet.** See "Not yet shown" and "Before real patients".
 
 ## What was built
 
-Backend: the `telehealth` module (migration `V30`), eight routes under `/api/v1/telehealth/sessions`, a waiting room,
+Backend: the `telehealth` module (migration `V32`), eight routes under `/api/v1/telehealth/sessions`, a waiting room,
 admission and removal, join tokens behind a `VideoProvider` port, ending with an outcome, ejection orders with retry, a job
-that ends sessions which no longer qualify, and the Agora ejection adapter. Mobile: the visit screen for both sides behind a
-`VideoEngine` interface, reached from a confirmed video appointment, in Swahili and English.
+that ends sessions which no longer qualify, token signing with Agora's builder, and the Agora ejection adapter. Mobile: the
+visit screen for both sides, reached from a confirmed video appointment, in Swahili and English, and the video call on
+Agora's SDK behind a `VideoEngine` interface.
+
+**New dependencies** (approved by the owner): `io.agora:authentication` 2.1.3 ("AGORA SDK License"; with it `commons-codec`
+at the version Spring Boot manages, not the 1.11 it names), `agora_rtc_engine` 6.6.4 (MIT; it pulls Agora's closed-source
+native libraries, 4.6.4, at build time) and `permission_handler` 12.0.1 (13.x compiles against Android 37, which the build
+could not resolve).
+
+**Build settings changed for the SDK:** the root Gradle file tells the video plugin to compile against Android 36, and the
+app leaves out the SDK's screen-sharing module.
 
 **New rights:** `TELECONSULT_JOIN_OWN` (patient), `TELECONSULT_CONDUCT` (doctors, dentists, physiotherapists).
 
@@ -19,15 +28,10 @@ that ends sessions which no longer qualify, and the Agora ejection adapter. Mobi
 (default `false`), `TELEHEALTH_ALLOW_WITHOUT_EJECTION`, `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, `AGORA_CUSTOMER_ID`,
 `AGORA_CUSTOMER_SECRET`. No credential is in the repository or in the app.
 
-## Blocked: needs the owner's approval for new downloads
+## Not yet shown
 
-| Missing | Effect today |
-|---|---|
-| Agora's token builder for Java | with `TELEHEALTH_ENABLED=true` the application refuses to start |
-| Agora's Flutter SDK and a camera and microphone permission plugin | the app says it cannot make video calls |
-
-So no real token has been signed and no media has flowed. The camera and microphone permissions and the media encryption
-call are added with the SDK.
+Tokens are signed and the app's calls into the SDK are checked against a stand-in. No token has been presented to Agora and
+no audio or video has flowed: that needs a real project and two devices.
 
 ## Controls and their evidence
 
@@ -50,8 +54,11 @@ call are added with the SDK.
 | Off by default; start-up fails when half configured; token lifetime capped at 15 minutes | verified | `VideoProviderConfigurationTest` |
 | App leaves the call when the server says so or a renewal is refused | verified against a fake engine | `video_visit_test.dart` |
 | Rate limits | implemented, not tested | configuration only |
-| Token signing (AccessToken2) | **blocked** | |
-| Media encryption in the app | **blocked** | the server issues the key |
+| Token grants join, audio and video to one number in one channel, expiring, signed with the certificate | verified with Agora's parser | `AgoraTokenSignerTest` |
+| App encrypts before joining and does not join if that fails | verified against a stand-in SDK | `agora_video_engine_test.dart` |
+| App hears and shows only the other side; SDK log off; no recording call | verified against a stand-in SDK | `agora_video_engine_test.dart` |
+| Camera and microphone released on leaving, also during a join | verified against a stand-in SDK | `agora_video_engine_test.dart`, `video_visit_test.dart` |
+| That media is in fact encrypted, and the two sides can see each other | **not verified** | needs a live project and two devices |
 | Agora removes a banned participant; tokens are bound to channel and number | **not verified** | needs a live project (ADR-007 "Live checks") |
 
 All SQL uses bound parameters. The only outbound address is configuration, `https` only, and redirects are not followed.
@@ -60,22 +67,28 @@ All SQL uses bound parameters. The only outbound address is configuration, `http
 
 | Run (28 December 2026) | Result |
 |---|---|
-| `./mvnw -o verify` (includes 26 new tests) | 730 tests, all passed, `BUILD SUCCESS` |
+| `./mvnw -o verify` (includes 29 telehealth tests) | 733 tests, all passed, `BUILD SUCCESS` |
 | `flutter analyze` | no issues |
-| `flutter test` (includes 7 new tests) | 461 tests, all passed |
+| `flutter test` (includes 16 telehealth tests) | 469 tests, all passed |
+| `flutter build apk --release` | built, 243 MB with all three CPU types (about 93 MB of native code for arm64) |
+| Permissions read from that APK | camera, microphone, internet, coarse location, Wi-Fi and network state, audio settings, Bluetooth; no phone state; no screen-capture service |
 
 An earlier full run found two faults in this change, both fixed: the controller reached into domain classes (architecture
 rule), and a switched-off server answered `503` to requests with made-up ids (endpoint hardening test). Another run failed
 on two timing-sensitive tests of other modules (`PaymentWebhookIT.forgedCallbacksAreRefused` signs exactly at the
-tolerance edge; the slot helpers in `AppointmentTestBase` read the clock twice). Both passed in the runs before and after
+tolerance edge; the slot helpers in `AppointmentTestBase` read the clock twice). The payment test failed again in one later run. Both pass in other runs
 and are not changed here.
 
-The runs are on the branch's own base, before `origin/master` c6501cb (mobile laboratory, radiology and pharmacy screens).
+The APK build on the development machine needed `--android-project-arg=kotlin.incremental=false`: the Kotlin compiler
+cannot close its caches when the project and the package cache are on different Windows drives.
+
+The runs are on the branch's own base, not on current `origin/master` (a40175a). The telehealth migration is numbered `V32`
+because master now holds `V31`; the two have not been run together.
 
 A search of the change for 32-character hexadecimal strings and filled-in secret variables found none.
 
 **Not run:** secret, dependency and static scanners (gitleaks, trivy, semgrep; none installed here, gitleaks runs in CI),
-`./mvnw verify` packaging checks beyond the tests, ZAP, load and penetration tests, any test on a device.
+`./mvnw verify` packaging checks beyond the tests, ZAP, load and penetration tests, any test on a device, any iOS build.
 
 ## Before real patients
 
@@ -88,6 +101,12 @@ A search of the change for 32-character hexadecimal strings and filled-in secret
 ## Remaining risks and limits
 
 - Anyone can record their own screen. The platform cannot prevent it.
+- The Agora SDK is closed source. What it collects about a device and sends to Agora is not something this review could
+  inspect; it belongs in the data processing agreement and the patient notice.
+- The SDK adds Wi-Fi state, network state, audio settings and Bluetooth permissions to the Android app, and makes the app
+  much larger. Bluetooth headsets are not handled or tested (the app does not ask for the Android 12 permission).
+- iOS was not built. The usage descriptions are in place; under CocoaPods (not Swift Package Manager) the `Podfile` also
+  needs `PERMISSION_CAMERA=1` and `PERMISSION_MICROPHONE=1`.
 - If Agora's REST API is unreachable, a removed participant stays until their token expires (at most 15 minutes), although
   the app leaves on its next poll.
 - Professionals on the mobile app are not forced to use a second factor (platform gap, ADR-011).

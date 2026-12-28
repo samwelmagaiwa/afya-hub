@@ -8,12 +8,11 @@ import tz.healthcare.modules.telehealth.application.port.VideoProvider;
 class AgoraVideoProvider implements VideoProvider {
 
 	private final AgoraProperties properties;
-	private final AgoraTokenSigner signer;
+	private final AgoraTokenSigner signer = new AgoraTokenSigner();
 	private final AgoraChannelControl control;
 
-	AgoraVideoProvider(AgoraProperties properties, AgoraTokenSigner signer) {
+	AgoraVideoProvider(AgoraProperties properties) {
 		this.properties = properties;
-		this.signer = signer;
 		var agora = properties.agora();
 		this.control = properties.canEject()
 				? new AgoraChannelControl(agora.apiBaseUrl(), agora.appId(), agora.customerId(), agora.customerSecret())

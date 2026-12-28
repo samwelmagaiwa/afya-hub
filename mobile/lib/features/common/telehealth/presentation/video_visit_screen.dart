@@ -132,22 +132,32 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
       }
       final details = await _repository.joinToken(id);
       if (!mounted) return;
+      // In the call from here, so that nothing the connection reports while joining is missed, and a removal that
+      // arrives meanwhile still leaves.
+      setState(() {
+        _inCall = true;
+        _microphone = true;
+        _camera = true;
+      });
       try {
         await _engine.join(details);
       } catch (_) {
         _report('JOIN_FAILED');
-        if (mounted) setState(() => _error = l.videoJoinFailed);
+        if (mounted) {
+          setState(() {
+            _inCall = false;
+            _otherPresent = false;
+            _error = l.videoJoinFailed;
+          });
+        }
         return;
       }
       if (!mounted) {
         await _engine.leave();
         return;
       }
-      setState(() {
-        _inCall = true;
-        _microphone = true;
-        _camera = true;
-      });
+      // The video views exist only now.
+      setState(() {});
     } catch (e) {
       if (mounted) setState(() => _error = failureMessage(l, e, ruleViolation: l.videoNotNow, conflict: l.videoChanged));
     } finally {

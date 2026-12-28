@@ -9,7 +9,8 @@
 
 1. Video is provided by **Agora** (managed real-time audio and video), reached only through the `VideoProvider` port of the
    telehealth module. No other module, and no REST response other than the join token, mentions Agora.
-2. **Join tokens** are Agora AccessToken2, built on the server with Agora's published token builder:
+2. **Join tokens** are Agora AccessToken2, built on the server with Agora's published token builder
+   (`io.agora:authentication` 2.1.3, "AGORA SDK License"):
 
    | Property | Value |
    |---|---|
@@ -24,6 +25,10 @@
    lasts longer than any token that could still be valid. Failed calls are retried until that point.
 4. **Media encryption** with a per-session AES-256-GCM (`aes-256-gcm2`) key and salt issued by our server.
 5. **Recording is off**: Cloud Recording is not enabled, and no code calls it.
+6. **In the app**, the SDK is `agora_rtc_engine` 6.6.4 behind the `VideoEngine` interface, on Android and iOS only, with
+   `permission_handler` for the camera and microphone. Encryption is switched on before joining, and the app does not join
+   if that fails. It subscribes only to the other side's participant number, and the SDK's log file is switched off. The
+   SDK's screen-sharing module and its phone-state permission are left out of the Android app.
 
 ## Credentials (server side only)
 

@@ -35,6 +35,10 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Afya Hub uses the camera during a video visit with your clinician. Video visits are not recorded.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Afya Hub uses the microphone during a video visit with your clinician. Video visits are not recorded.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Afya Hub uses your approximate position once, to find providers and facilities near you. It is not stored.</string>
 	<key>LSRequiresIPhoneOS</key>

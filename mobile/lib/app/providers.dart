@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -15,6 +16,7 @@ import '../features/common/notifications/data/notification_repository.dart';
 import '../features/common/payments/data/payment_repository.dart';
 import '../features/common/profile/data/account_repository.dart';
 import '../features/common/registration/data/registration_repository.dart';
+import '../features/common/telehealth/data/agora_video_engine.dart';
 import '../features/common/telehealth/data/telehealth_repository.dart';
 import '../features/common/telehealth/data/video_engine.dart';
 import '../features/provider/availability/data/availability_repository.dart';
@@ -84,8 +86,16 @@ final pharmacyRepositoryProvider = Provider((ref) => PharmacyRepository(ref.watc
 
 final telehealthRepositoryProvider = Provider((ref) => TelehealthRepository(ref.watch(apiClientProvider)));
 
-/// The video SDK. None is installed yet (docs/architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md).
-final videoEngineProvider = Provider<VideoEngine>((ref) => const UnavailableVideoEngine());
+/// The video SDK, on phones only (docs/architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md). Creating it
+/// touches nothing on the device; the camera and microphone are opened by joining.
+final videoEngineProvider = Provider<VideoEngine>((ref) {
+  final phone =
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  if (!phone) return const UnavailableVideoEngine();
+  final engine = AgoraVideoEngine();
+  ref.onDispose(engine.leave);
+  return engine;
+});
 
 final locationServiceProvider = Provider<LocationService>((ref) => const GeolocatorLocationService());
 

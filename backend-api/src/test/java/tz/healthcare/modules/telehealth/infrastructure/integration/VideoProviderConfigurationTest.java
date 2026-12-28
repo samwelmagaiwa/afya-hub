@@ -7,7 +7,6 @@ import java.net.URI;
 import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 
 import tz.healthcare.modules.telehealth.application.port.VideoProvider;
 import tz.healthcare.modules.telehealth.application.port.VideoProvider.VideoProviderException;
@@ -25,27 +24,13 @@ class VideoProviderConfigurationTest {
 		return new Agora(appId, certificate, customerId, secret, url);
 	}
 
-	private static ObjectProvider<AgoraTokenSigner> signer(AgoraTokenSigner signer) {
-		return new ObjectProvider<>() {
-			@Override
-			public AgoraTokenSigner getIfAvailable() {
-				return signer;
-			}
-
-			@Override
-			public AgoraTokenSigner getObject() {
-				return signer;
-			}
-		};
-	}
-
-	private static VideoProvider provider(AgoraProperties properties, AgoraTokenSigner signer) {
-		return new VideoProviderConfiguration().videoProvider(properties, signer(signer));
+	private static VideoProvider provider(AgoraProperties properties) {
+		return new VideoProviderConfiguration().videoProvider(properties);
 	}
 
 	@Test
 	void switchedOff_needsNothing_andDoesNothing() {
-		VideoProvider off = provider(new AgoraProperties(false, false, null), null);
+		VideoProvider off = provider(new AgoraProperties(false, false, null));
 		assertThat(off.available()).isFalse();
 		assertThatThrownBy(() -> off.joinToken("c", 1, Duration.ofMinutes(1))).isInstanceOf(IllegalStateException.class);
 		assertThatThrownBy(() -> off.ban("c", null, Duration.ofMinutes(1))).isInstanceOf(VideoProviderException.class);
@@ -62,17 +47,15 @@ class VideoProviderConfigurationTest {
 		assertThatThrownBy(() -> new AgoraProperties(true, false,
 				agora(FAKE_APP_ID, FAKE_CERTIFICATE, "id", "secret", URI.create("http://evil.example"))))
 				.hasMessageContaining("https");
-		assertThatThrownBy(() -> provider(new AgoraProperties(true, false,
-				agora(FAKE_APP_ID, FAKE_CERTIFICATE, "id", "secret", AGORA)), null)).hasMessageContaining("token builder");
 	}
 
 	@Test
 	void theDevelopmentWaiver_issuesTokensButCannotRemoveAnyone() {
 		var properties = new AgoraProperties(true, true, agora(FAKE_APP_ID, FAKE_CERTIFICATE, null, null, AGORA));
-		VideoProvider on = provider(properties, (app, certificate, channel, uid, lifetime) -> "signed:" + channel + ":" + uid);
+		VideoProvider on = provider(properties);
 		assertThat(on.available()).isTrue();
 		assertThat(on.appId()).isEqualTo(FAKE_APP_ID);
-		assertThat(on.joinToken("c", 7, Duration.ofMinutes(1))).isEqualTo("signed:c:7");
+		assertThat(on.joinToken("c", 7, Duration.ofMinutes(1))).startsWith("007");
 		assertThatThrownBy(() -> on.ban("c", null, Duration.ofMinutes(1))).isInstanceOf(VideoProviderException.class);
 	}
 
