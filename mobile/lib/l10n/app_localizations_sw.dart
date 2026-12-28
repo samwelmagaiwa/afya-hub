@@ -4488,4 +4488,40 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get dxSignNormal => 'Saini, si ya hatari';
+
+  @override
+  String get ntfLabResultReady => 'Majibu ya maabara yako tayari';
+
+  @override
+  String get ntfLabResultCritical => 'Majibu ya hatari ya maabara: thibitisha';
+
+  @override
+  String get ntfLabCriticalUnacknowledged =>
+      'Majibu ya hatari hayajathibitishwa: mpigie daktari';
+
+  @override
+  String get ntfImagingResultReady => 'Ripoti ya picha iko tayari';
+
+  @override
+  String get ntfImagingResultCritical =>
+      'Ripoti ya hatari ya picha: thibitisha';
+
+  @override
+  String get ntfImagingCriticalUnacknowledged =>
+      'Ripoti ya hatari haijathibitishwa: mpigie daktari';
+
+  @override
+  String get dxCriticalTitle => 'Majibu ya hatari';
+
+  @override
+  String get dxCriticalHint => 'Yanasubiri uthibitishe';
+
+  @override
+  String get dxNoCritical => 'Hakuna kinachosubiri';
+
+  @override
+  String get dxNotAcknowledged => 'Bado haijathibitishwa';
+
+  @override
+  String get ntfOpenFromVisit => 'Fungua ziara ili kusoma';
 }

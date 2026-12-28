@@ -17,6 +17,7 @@ import '../../availability/presentation/availability_screen.dart';
 import '../../earnings/presentation/earnings_screen.dart';
 import '../../follow_up/presentation/assigned_follow_ups_screen.dart';
 import '../../pharmacy/presentation/pharmacy_counter_screen.dart';
+import '../../diagnostics/presentation/critical_results_screen.dart';
 import '../../diagnostics/presentation/imaging_queue_screen.dart';
 import '../../diagnostics/presentation/lab_queue_screen.dart';
 import '../../pharmacy/presentation/pharmacy_orders_screen.dart';
@@ -144,6 +145,14 @@ class _ToolsScreen extends StatelessWidget {
                   builder: (_) => LabQueueScreen(canAuthorise: profession == Profession.laboratoryPractitioner),
                 ),
               ),
+            ),
+          if (profession == Profession.medicalPractitioner || profession == Profession.dentist)
+            CardTile(
+              leading: const CircleIcon(Icons.priority_high, size: 44),
+              title: l.dxCriticalTitle,
+              subtitle: l.dxCriticalHint,
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CriticalResultsScreen())),
             ),
           if (profession == Profession.radiographer || profession == Profession.medicalPractitioner)
             CardTile(

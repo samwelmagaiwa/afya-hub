@@ -156,6 +156,13 @@ afya:
     # A priced appointment waits this long for payment after the provider accepts, never past its start.
     payment-window-hours: 12
 
+  # Critical results (docs/security/PHASE7D_THREAT_MODEL.md). The times are clinical decisions: placeholders until a
+  # clinical safety owner sets them.
+  results:
+    critical-escalation-minutes: 30
+    critical-escalation-levels: 3
+    sweep-seconds: 15
+
   # Payments (docs/security/PHASE5A_THREAT_MODEL.md). The sandbox provider is for development and tests only: off unless
   # switched on, and then it needs a webhook secret of at least 32 characters from the environment.
   payments:
@@ -269,6 +276,8 @@ afya:
       "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60
       "[/api/v1/professionals/me/follow-ups]": 60
+      "[/api/v1/professionals/me/critical-lab-results]": 60
+      "[/api/v1/professionals/me/critical-imaging-reports]": 60
       # Payout balances and destinations are money information.
       "[/api/v1/payouts]": 60
       "[/api/v1/admin/payouts]": 60

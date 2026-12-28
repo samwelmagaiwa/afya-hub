@@ -1,5 +1,6 @@
 package tz.healthcare.modules.laboratory.application.service;
 
+import java.time.Duration;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
@@ -71,6 +72,10 @@ public class LaboratoryService {
 	private static final int MAX_ORDERS_PER_ENCOUNTER = 5;
 	private static final int MAX_VALUES = 40;
 
+	/** How long a critical result may wait before it is raised again, and how many times. Clinical decisions. */
+	private final int escalationMinutes;
+	private final int escalationLevels;
+
 	private final LaboratoryRepository repository;
 	private final EncounterDirectory encounters;
 	private final ProfessionalDirectory professionals;
@@ -83,7 +88,11 @@ public class LaboratoryService {
 
 	LaboratoryService(LaboratoryRepository repository, EncounterDirectory encounters, ProfessionalDirectory professionals,
 			ProfessionalCatalogue catalogue, FacilityDirectory facilities, PatientDirectory patients, AuditRecorder audit,
-			FieldCipher cipher) {
+			FieldCipher cipher,
+			@org.springframework.beans.factory.annotation.Value("${afya.results.critical-escalation-minutes:30}") int escalationMinutes,
+			@org.springframework.beans.factory.annotation.Value("${afya.results.critical-escalation-levels:3}") int escalationLevels) {
+		this.escalationMinutes = escalationMinutes;
+		this.escalationLevels = escalationLevels;
 		this.repository = repository;
 		this.encounters = encounters;
 		this.professionals = professionals;
@@ -262,6 +271,7 @@ public class LaboratoryService {
 		if (result.acknowledgedAt() == null) {
 			repository.acknowledge(orderId, testId, version, actor.userId(), clock.instant());
 			record("LAB_CRITICAL_ACKNOWLEDGED", actor, "labOrder", orderId, Map.of("testId", testId.toString()));
+			tellPatientIfReady(found(orderId));
 		}
 		return view(found(orderId), Reader.CLINICIAN);
 	}
@@ -387,7 +397,84 @@ public class LaboratoryService {
 		}
 		record("LAB_RESULT_AUTHORISED", actor, "labOrder", orderId,
 				Map.of("testId", testId.toString(), "critical", String.valueOf(critical)));
+		announceRelease(found(orderId), critical);
 		return view(found(orderId), Reader.LABORATORY);
+	}
+
+	// ---- notifications and escalation (docs/security/PHASE7D_THREAT_MODEL.md) ----
+
+	/** The clinician is told of a critical result at once, and otherwise when the whole referral is ready. */
+	private void announceRelease(LabOrder order, boolean critical) {
+		if (critical) {
+			notify("LAB_RESULT_CRITICAL", order.orderedBy(), order.id());
+		}
+		else if ("COMPLETED".equals(order.status()) && !held(order)) {
+			notify("LAB_RESULT_READY", order.orderedBy(), order.id());
+		}
+		tellPatientIfReady(order);
+	}
+
+	/** True while any test's latest released result is critical and nobody has acknowledged it. */
+	private static boolean held(LabOrder order) {
+		return order.testIds().stream().anyMatch(testId -> order.results().stream()
+				.filter(r -> r.testId().equals(testId) && r.authorised())
+				.max(Comparator.comparingInt(LabOrder.Result::version))
+				.filter(r -> r.critical() && r.acknowledgedAt() == null).isPresent());
+	}
+
+	/** Only when everything may be read, so the notification itself says nothing about a result that is held. */
+	private void tellPatientIfReady(LabOrder order) {
+		if ("COMPLETED".equals(order.status()) && !held(order)) {
+			account(order.patientId(), order.subjectId()).ifPresent(user -> notify("LAB_RESULT_READY", user, order.id()));
+		}
+	}
+
+	/**
+	 * Raises each overdue critical result once per level: to the clinician who asked for it, and to whoever released it so
+	 * that they can telephone. Returns how many were raised.
+	 */
+	@Transactional("laboratoryTx")
+	public int escalateOverdue(Instant now) {
+		int raised = 0;
+		Instant before = now.minus(Duration.ofMinutes(escalationMinutes));
+		for (var due : repository.overdueCriticals(before, escalationLevels, 100)) {
+			repository.lock(due.orderId());
+			boolean stillOpen = found(due.orderId()).results().stream().anyMatch(r -> r.testId().equals(due.testId())
+					&& r.version() == due.version() && r.acknowledgedAt() == null);
+			if (stillOpen && repository.recordEscalation(due.orderId(), due.testId(), due.version(), due.level() + 1, now)) {
+				notify("LAB_RESULT_CRITICAL", due.orderedBy(), due.orderId());
+				notify("LAB_CRITICAL_UNACKNOWLEDGED", due.releasedBy(), due.orderId());
+				audit.record(AuditEntry.of("LAB_CRITICAL_ESCALATED", AuditOutcome.SUCCESS, null, "labOrder",
+						due.orderId().toString(), Map.of("level", String.valueOf(due.level() + 1))));
+				raised++;
+			}
+		}
+		return raised;
+	}
+
+	/** The clinician's own unacknowledged critical results. */
+	@Transactional(value = "laboratoryTx", readOnly = true)
+	public OrderList awaitingAcknowledgement() {
+		Actor actor = CurrentActor.require();
+		staff(actor, Permission.LAB_ORDER_PLACE);
+		List<OrderView> items = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
+						.isPresent())
+				.map(o -> view(o, Reader.CLINICIAN)).toList();
+		record("LAB_RESULTS_READ", actor, "professional", actor.userId(), Map.of("reader", "CLINICIAN"));
+		return new OrderList(items);
+	}
+
+	private void notify(String kind, UUID recipientUserId, UUID orderId) {
+		repository.enqueueNotification(kind, recipientUserId, orderId, clock.instant());
+	}
+
+	/** The account to tell about this subject: none once a guardianship has ended. */
+	private java.util.Optional<UUID> account(UUID patientId, UUID subjectId) {
+		if (!subjectId.equals(patientId) && patients.findDependant(patientId, subjectId).isEmpty()) {
+			return java.util.Optional.empty();
+		}
+		return patients.accountOf(patientId);
 	}
 
 	// ---- rules ----

@@ -7,17 +7,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
 import tz.healthcare.modules.encounter.EncounterTestBase;
+import tz.healthcare.modules.laboratory.application.service.LaboratoryNotificationRelay;
+import tz.healthcare.modules.laboratory.application.service.LaboratoryService;
 import tz.healthcare.shared.security.Role;
 
 /** Referrals, specimens, two-person authorisation and who reads a result (PHASE7B). */
 class LaboratoryIT extends EncounterTestBase {
+
+	@Autowired
+	private LaboratoryService service;
+
+	@Autowired
+	private LaboratoryNotificationRelay relay;
 
 	private record Lab(String owner, String facility, String technician, String practitioner) {
 	}
@@ -149,6 +160,86 @@ class LaboratoryIT extends EncounterTestBase {
 		clinician(r).andExpect(jsonPath("$.items[0].tests[0].result.values[0].referenceRange").value("<13"));
 		assertThat(jdbc.queryForObject("select values_enc from laboratory.results where order_id = ?::uuid", String.class,
 				r.order())).doesNotContain("Haemoglobin").doesNotContain("11.2");
+	}
+
+	private int told(String subject, String kind, String order) {
+		return jdbc.queryForObject("select count(*) from notifications.inbox i join identity.users u on u.id = i.user_id "
+				+ "where u.keycloak_subject = ? and i.kind = ? and i.subject_id = ?::uuid", Integer.class, subject, kind, order);
+	}
+
+	private void deliverAll() {
+		while (relay.deliverPending() > 0) {
+			// until the outbox is empty
+		}
+	}
+
+	private ResultActions critical(String sub) throws Exception {
+		return mvc.perform(as(get("/api/v1/professionals/me/critical-lab-results"), sub));
+	}
+
+	@Test
+	void aCriticalResultIsAnnouncedToTheClinicianAloneAndEscalatedUntilAcknowledged() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().technician(), r, "3.1", null).andExpect(status().isCreated());
+		authorise(r.lab().practitioner(), r, 1, true).andExpect(status().isOk());
+		deliverAll();
+		assertThat(told(r.doctor(), "LAB_RESULT_CRITICAL", r.order())).isEqualTo(1);
+		assertThat(told(r.patient(), "LAB_RESULT_READY", r.order())).isZero();
+		critical(r.doctor()).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(r.order()));
+
+		// Nothing before its time; then once per level, and never past the last one.
+		service.escalateOverdue(Instant.now().plus(Duration.ofMinutes(29)));
+		deliverAll();
+		assertThat(told(r.lab().practitioner(), "LAB_CRITICAL_UNACKNOWLEDGED", r.order())).isZero();
+		Instant later = Instant.now().plus(Duration.ofMinutes(31));
+		service.escalateOverdue(later);
+		service.escalateOverdue(later);
+		deliverAll();
+		assertThat(told(r.lab().practitioner(), "LAB_CRITICAL_UNACKNOWLEDGED", r.order())).isEqualTo(1);
+		assertThat(told(r.doctor(), "LAB_RESULT_CRITICAL", r.order())).isEqualTo(2);
+		for (int level = 2; level <= 5; level++) {
+			service.escalateOverdue(later.plus(Duration.ofHours(level)));
+		}
+		deliverAll();
+		assertThat(told(r.lab().practitioner(), "LAB_CRITICAL_UNACKNOWLEDGED", r.order())).isEqualTo(3);
+
+		String ack = "/api/v1/lab-orders/" + r.order() + "/results/" + r.test() + "/acknowledgement";
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(json(as(post(ack), r.doctor()), "{\"version\":1}")).andExpect(status().isOk());
+		}
+		deliverAll();
+		assertThat(told(r.patient(), "LAB_RESULT_READY", r.order())).isEqualTo(1);
+		critical(r.doctor()).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+	}
+
+	@Test
+	void anOrdinaryResultIsAnnouncedToBothAndNeverEscalated() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().technician(), r, "13.0", null).andExpect(status().isCreated());
+		deliverAll();
+		assertThat(told(r.patient(), "LAB_RESULT_READY", r.order())).isZero();
+		authorise(r.lab().practitioner(), r, 1, false).andExpect(status().isOk());
+		service.escalateOverdue(Instant.now().plus(Duration.ofDays(2)));
+		deliverAll();
+		assertThat(told(r.doctor(), "LAB_RESULT_READY", r.order())).isEqualTo(1);
+		assertThat(told(r.patient(), "LAB_RESULT_READY", r.order())).isEqualTo(1);
+		assertThat(told(r.lab().practitioner(), "LAB_CRITICAL_UNACKNOWLEDGED", r.order())).isZero();
+	}
+
+	@Test
+	void theCriticalWorkListShowsOnlyTheCallersOwnReferrals() throws Exception {
+		Referral r = referral();
+		received(r);
+		enter(r.lab().technician(), r, "3.1", null).andExpect(status().isCreated());
+		authorise(r.lab().practitioner(), r, 1, true).andExpect(status().isOk());
+		String other = referral().doctor();
+
+		critical(other).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+		critical(r.lab().practitioner()).andExpect(status().isForbidden());
+		critical(r.patient()).andExpect(status().isForbidden());
+		mvc.perform(get("/api/v1/professionals/me/critical-lab-results")).andExpect(status().isUnauthorized());
 	}
 
 	@Test

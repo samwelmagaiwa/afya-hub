@@ -21,6 +21,11 @@ class DiagnosticsRepository {
 
   // ---- the referring clinician ----
 
+  Future<List<LabOrder>> criticalLabResults() => _items('/professionals/me/critical-lab-results', LabOrder.fromJson);
+
+  Future<List<ImagingOrder>> criticalImagingReports() =>
+      _items('/professionals/me/critical-imaging-reports', ImagingOrder.fromJson);
+
   Future<List<Offering>> labOfferings(String facilityId) =>
       _items('/laboratories/$facilityId/tests', Offering.lab);
 

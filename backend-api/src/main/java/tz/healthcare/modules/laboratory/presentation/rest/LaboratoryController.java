@@ -134,6 +134,11 @@ class LaboratoryController {
 		return laboratory.cancel(id);
 	}
 
+	@GetMapping("/professionals/me/critical-lab-results")
+	OrderList criticalResults() {
+		return laboratory.awaitingAcknowledgement();
+	}
+
 	@GetMapping("/laboratories/mine")
 	LabWorkplaceList workplaces() {
 		return laboratory.workplaces();

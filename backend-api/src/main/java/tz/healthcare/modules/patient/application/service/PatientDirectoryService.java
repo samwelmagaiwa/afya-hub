@@ -43,4 +43,10 @@ class PatientDirectoryService implements PatientDirectory {
 		return dependants.find(guardianPatientId, dependantId).filter(d -> d.isInForce(today))
 				.map(d -> new DependantRef(d.id(), d.publicId(), d.relationship()));
 	}
+
+	@Override
+	@Transactional(value = "patientsTx", readOnly = true)
+	public Optional<UUID> accountOf(UUID patientId) {
+		return patients.findUserId(patientId);
+	}
 }

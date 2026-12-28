@@ -1739,5 +1739,16 @@
   "dxSign": "Saini ripoti",
   "dxSignBody": "Kusaini kunatoa ripoti. Je, ni ya hatari? Ripoti ya hatari haionyeshwi kwa mgonjwa hadi daktari aione.",
   "dxSignCritical": "Saini kama ya hatari",
-  "dxSignNormal": "Saini, si ya hatari"
+  "dxSignNormal": "Saini, si ya hatari",
+  "ntfLabResultReady": "Majibu ya maabara yako tayari",
+  "ntfLabResultCritical": "Majibu ya hatari ya maabara: thibitisha",
+  "ntfLabCriticalUnacknowledged": "Majibu ya hatari hayajathibitishwa: mpigie daktari",
+  "ntfImagingResultReady": "Ripoti ya picha iko tayari",
+  "ntfImagingResultCritical": "Ripoti ya hatari ya picha: thibitisha",
+  "ntfImagingCriticalUnacknowledged": "Ripoti ya hatari haijathibitishwa: mpigie daktari",
+  "dxCriticalTitle": "Majibu ya hatari",
+  "dxCriticalHint": "Yanasubiri uthibitishe",
+  "dxNoCritical": "Hakuna kinachosubiri",
+  "dxNotAcknowledged": "Bado haijathibitishwa",
+  "ntfOpenFromVisit": "Fungua ziara ili kusoma"
 }

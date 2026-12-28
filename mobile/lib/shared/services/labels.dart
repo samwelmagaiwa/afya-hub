@@ -153,6 +153,12 @@ extension NotificationKindLabel on NotificationKind {
     NotificationKind.appointmentProviderArrived => l.notifProviderArrived,
     NotificationKind.appointmentPaymentRequired => l.notifPaymentRequired,
     NotificationKind.appointmentPaid => l.notifPaid,
+    NotificationKind.labResultReady => l.ntfLabResultReady,
+    NotificationKind.labResultCritical => l.ntfLabResultCritical,
+    NotificationKind.labCriticalUnacknowledged => l.ntfLabCriticalUnacknowledged,
+    NotificationKind.imagingResultReady => l.ntfImagingResultReady,
+    NotificationKind.imagingResultCritical => l.ntfImagingResultCritical,
+    NotificationKind.imagingCriticalUnacknowledged => l.ntfImagingCriticalUnacknowledged,
     NotificationKind.appointmentReminder => l.notifReminder,
     NotificationKind.unknown => l.notifUnknown,
   };

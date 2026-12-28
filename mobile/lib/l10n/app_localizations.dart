@@ -8382,6 +8382,72 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Saini, si ya hatari'**
   String get dxSignNormal;
+
+  /// No description provided for @ntfLabResultReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya maabara yako tayari'**
+  String get ntfLabResultReady;
+
+  /// No description provided for @ntfLabResultCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari ya maabara: thibitisha'**
+  String get ntfLabResultCritical;
+
+  /// No description provided for @ntfLabCriticalUnacknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari hayajathibitishwa: mpigie daktari'**
+  String get ntfLabCriticalUnacknowledged;
+
+  /// No description provided for @ntfImagingResultReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya picha iko tayari'**
+  String get ntfImagingResultReady;
+
+  /// No description provided for @ntfImagingResultCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya hatari ya picha: thibitisha'**
+  String get ntfImagingResultCritical;
+
+  /// No description provided for @ntfImagingCriticalUnacknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya hatari haijathibitishwa: mpigie daktari'**
+  String get ntfImagingCriticalUnacknowledged;
+
+  /// No description provided for @dxCriticalTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari'**
+  String get dxCriticalTitle;
+
+  /// No description provided for @dxCriticalHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Yanasubiri uthibitishe'**
+  String get dxCriticalHint;
+
+  /// No description provided for @dxNoCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna kinachosubiri'**
+  String get dxNoCritical;
+
+  /// No description provided for @dxNotAcknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado haijathibitishwa'**
+  String get dxNotAcknowledged;
+
+  /// No description provided for @ntfOpenFromVisit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua ziara ili kusoma'**
+  String get ntfOpenFromVisit;
 }
 
 class _AppLocalizationsDelegate
