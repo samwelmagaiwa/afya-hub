@@ -85,6 +85,8 @@ cannot close its caches when the project and the package cache are on different 
 The runs in the table are on the branch with `origin/master` a40175a merged in. The telehealth migration is numbered `V32`
 because master already held `V31` (result notifications). The permissions were read from the APK built before that merge,
 which changed no Android build file or manifest.
+Master then gained bf41d6c (an audit fix in laboratory and radiology). After merging it, the laboratory, radiology,
+telehealth, architecture and API document tests were run again: 52 passed. The full suites were not repeated.
 
 A search of the change for 32-character hexadecimal strings and filled-in secret variables found none.
 
