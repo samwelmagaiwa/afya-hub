@@ -18,6 +18,7 @@ import '../../../../shared/widgets/state_views.dart';
 import '../../../patient/consultations/presentation/visit_detail_screen.dart';
 import '../../../patient/consultations/presentation/visit_history_screen.dart';
 import '../../../patient/prescriptions/presentation/prescriptions_screen.dart';
+import '../../diagnostics/presentation/referrals_screen.dart';
 import '../../follow_up/presentation/care_episode_screen.dart';
 import '../../prescriptions/presentation/issue_prescription_screen.dart';
 import 'record_procedure_screen.dart';
@@ -206,6 +207,18 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                         isThreeLine: p.note.isNotEmpty,
                       ),
                     ),
+              ],
+              if (!nursing && _canPrescribe) ...[
+                SectionHeader(l.dxReferrals),
+                CardTile(
+                  leading: const CircleIcon(Icons.science_outlined, size: 44, background: Colors.white),
+                  title: l.dxReferralsOpen,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ReferralsScreen(encounterId: widget.encounterId, open: open),
+                    ),
+                  ),
+                ),
               ],
               SectionHeader(l.fuPlanSection),
               CardTile(

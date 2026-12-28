@@ -555,3 +555,32 @@ enum OrderRejectionReason with WireEnum {
 
   static const sendable = [outOfStock, prescriptionNotSufficient, cannotDeliver, other];
 }
+
+enum LabOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  collected('COLLECTED'),
+  recollectionNeeded('RECOLLECTION_NEEDED'),
+  inProgress('IN_PROGRESS'),
+  completed('COMPLETED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const LabOrderStatus(this.wire);
+  @override
+  final String wire;
+  static LabOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum ImagingOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  scheduled('SCHEDULED'),
+  performed('PERFORMED'),
+  reported('REPORTED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const ImagingOrderStatus(this.wire);
+  @override
+  final String wire;
+  static ImagingOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}

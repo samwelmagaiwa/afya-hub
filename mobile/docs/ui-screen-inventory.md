@@ -389,3 +389,21 @@ collection code and order contents are never stored or logged; they live only wh
 
 Not built: several medicines in one order (the API allows up to 10), online payment, notifications, and hiding the screen from
 screenshots while the collection code is shown.
+
+## Laboratory and radiology (backend Phase 7 slices B and C)
+
+Server threat models: [PHASE7B_THREAT_MODEL.md](../../docs/security/PHASE7B_THREAT_MODEL.md),
+[PHASE7C_THREAT_MODEL.md](../../docs/security/PHASE7C_THREAT_MODEL.md). On the phone: results and reports are never stored or
+logged, entry fields do not feed the keyboard's learning, and patients are shown to staff as Patient IDs. The server decides
+who may see or do what; the phone only hides buttons that would be refused.
+
+| Screen | Endpoints | Notes |
+|---|---|---|
+| Lab tests / Imaging (patient, More menu) | `GET /patients/me/lab-orders`, `GET /patients/me/imaging-orders` | A result not yet released reads as not ready |
+| Tests and imaging (doctor or dentist, from a consultation) | `GET /encounters/{id}/lab-orders`, `/imaging-orders`, cancellation and acknowledgement routes | Acknowledging a critical result asks first |
+| Request lab tests / imaging | `GET /facilities/search`, `GET /laboratories/{id}/tests`, `GET /radiology-centres/{id}/examinations`, `POST /encounters/{id}/...` | Up to 10 tests, or one examination |
+| Laboratory work (laboratory staff, Tools) | `GET /laboratories/mine`, `GET /laboratories/{id}/orders`, specimen, result and authorisation routes | Only a practitioner sees Authorise; "critical" is always an explicit choice |
+| Radiology work (radiographer or doctor, Tools) | `GET /radiology-centres/mine`, `GET /radiology-centres/{id}/orders`, schedule, performance and report routes | A radiographer performs, a doctor reports; times are East Africa Time |
+
+Not built: keeping the test and examination price lists (facility web portal), notifications for critical results (needed
+before real patients), and blocking screenshots on result screens.

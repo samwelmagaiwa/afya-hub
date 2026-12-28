@@ -17,6 +17,8 @@ import '../../availability/presentation/availability_screen.dart';
 import '../../earnings/presentation/earnings_screen.dart';
 import '../../follow_up/presentation/assigned_follow_ups_screen.dart';
 import '../../pharmacy/presentation/pharmacy_counter_screen.dart';
+import '../../diagnostics/presentation/imaging_queue_screen.dart';
+import '../../diagnostics/presentation/lab_queue_screen.dart';
 import '../../pharmacy/presentation/pharmacy_orders_screen.dart';
 import '../../../../shared/models/api_enums.dart';
 
@@ -45,7 +47,7 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
       return switch (i) {
         0 => const MyAppointmentsScreen(asProvider: true),
         1 => const VisitHistoryScreen(asProvider: true),
-        2 => _ToolsScreen(pharmacist: account.professional?.profession == Profession.pharmacist),
+        2 => _ToolsScreen(profession: account.professional?.profession),
         3 => const NotificationsScreen(asProvider: true),
         _ => ProfileScreen(
             account: account,
@@ -106,14 +108,15 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
 
 /// The nursing catalogue and the prescription form (layout only) for the professional.
 class _ToolsScreen extends StatelessWidget {
-  const _ToolsScreen({required this.pharmacist});
+  const _ToolsScreen({required this.profession});
 
   /// Only which tile is drawn; the server decides who may dispense.
-  final bool pharmacist;
+  final Profession? profession;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final pharmacist = profession == Profession.pharmacist;
     return Scaffold(
       appBar: AppBar(title: Text(l.tabProcedures)),
       body: ListView(
@@ -131,6 +134,28 @@ class _ToolsScreen extends StatelessWidget {
             subtitle: l.poHint,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen())),
           ),
+          if (profession == Profession.laboratoryPractitioner || profession == Profession.laboratoryTechnician)
+            CardTile(
+              leading: const CircleIcon(Icons.science_outlined, size: 44),
+              title: l.dxLabWork,
+              subtitle: l.dxLabWorkHint,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LabQueueScreen(canAuthorise: profession == Profession.laboratoryPractitioner),
+                ),
+              ),
+            ),
+          if (profession == Profession.radiographer || profession == Profession.medicalPractitioner)
+            CardTile(
+              leading: const CircleIcon(Icons.image_search_outlined, size: 44),
+              title: l.dxImagingWork,
+              subtitle: l.dxImagingWorkHint,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ImagingQueueScreen(reporter: profession == Profession.medicalPractitioner),
+                ),
+              ),
+            ),
           if (pharmacist)
             CardTile(
               leading: const CircleIcon(Icons.shopping_bag_outlined, size: 44),

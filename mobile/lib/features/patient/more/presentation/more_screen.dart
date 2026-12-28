@@ -9,6 +9,8 @@ import '../../follow_up/presentation/follow_ups_screen.dart';
 import '../../nursing_services/presentation/nursing_catalogue_screen.dart';
 import '../../pharmacy/presentation/medicine_search_screen.dart';
 import '../../pharmacy/presentation/my_orders_screen.dart';
+import '../../diagnostics/presentation/my_imaging_screen.dart';
+import '../../diagnostics/presentation/my_lab_screen.dart';
 import '../../pharmacy/presentation/pharmacy_shares_screen.dart';
 import 'kit_care_screens.dart';
 import 'kit_more_screens.dart';
@@ -74,6 +76,18 @@ class MoreScreen extends StatelessWidget {
             title: l.odMineTitle,
             subtitle: l.odMineHint,
             onTap: () => _open(context, const MyOrdersScreen()),
+          ),
+          CardTile(
+            leading: const CircleIcon(Icons.science_outlined, size: 44),
+            title: l.dxMyLab,
+            subtitle: l.dxMyLabHint,
+            onTap: () => _open(context, const MyLabScreen()),
+          ),
+          CardTile(
+            leading: const CircleIcon(Icons.image_search_outlined, size: 44),
+            title: l.dxMyImaging,
+            subtitle: l.dxMyImagingHint,
+            onTap: () => _open(context, const MyImagingScreen()),
           ),
           SectionHeader(l.moreSoon),
           soon(Icons.assignment_outlined, l.previewSurveyTitle, const HealthSurveyPreview()),

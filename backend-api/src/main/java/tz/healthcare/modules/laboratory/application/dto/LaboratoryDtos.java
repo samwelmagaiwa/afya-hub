@@ -49,4 +49,11 @@ public final class LaboratoryDtos {
 
 	public record OrderList(List<OrderView> items) {
 	}
+
+	/** A facility where the signed-in person works for this service. */
+	public record LabWorkplace(UUID facilityId, String name, String addressText) {
+	}
+
+	public record LabWorkplaceList(List<LabWorkplace> items) {
+	}
 }

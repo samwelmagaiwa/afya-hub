@@ -30,6 +30,7 @@ import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingOrde
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingOrderView;
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.NewExamination;
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ReportContent;
+import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ImagingWorkplaceList;
 import tz.healthcare.modules.radiology.application.service.RadiologyService;
 
 /** Radiology referrals and reports. Who may do or see what is decided in the service. */
@@ -128,6 +129,11 @@ class RadiologyController {
 	@PostMapping("/imaging-orders/{id}/cancellation")
 	ImagingOrderView cancel(@PathVariable UUID id) {
 		return radiology.cancel(id);
+	}
+
+	@GetMapping("/radiology-centres/mine")
+	ImagingWorkplaceList workplaces() {
+		return radiology.workplaces();
 	}
 
 	@GetMapping("/radiology-centres/{facilityId}/orders")

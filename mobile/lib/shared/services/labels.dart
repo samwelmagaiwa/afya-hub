@@ -418,3 +418,47 @@ extension OrderRejectionReasonLabel on OrderRejectionReason {
     OrderRejectionReason.other || OrderRejectionReason.unknown => l.phReasonOther,
   };
 }
+
+extension LabOrderStatusLabel on LabOrderStatus {
+  String label(AppLocalizations l) => switch (this) {
+    LabOrderStatus.ordered => l.dxLabOrdered,
+    LabOrderStatus.collected => l.dxLabCollected,
+    LabOrderStatus.recollectionNeeded => l.dxLabRecollectionNeeded,
+    LabOrderStatus.inProgress => l.dxLabInProgress,
+    LabOrderStatus.completed => l.dxLabCompleted,
+    LabOrderStatus.cancelled => l.dxLabCancelled,
+    LabOrderStatus.unknown => l.dxStatusUnknown,
+  };
+
+  /// An unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    LabOrderStatus.ordered => Tone.warning,
+    LabOrderStatus.collected => Tone.warning,
+    LabOrderStatus.recollectionNeeded => Tone.danger,
+    LabOrderStatus.inProgress => Tone.warning,
+    LabOrderStatus.completed => Tone.success,
+    LabOrderStatus.cancelled => Tone.neutral,
+    LabOrderStatus.unknown => Tone.warning,
+  };
+}
+
+extension ImagingOrderStatusLabel on ImagingOrderStatus {
+  String label(AppLocalizations l) => switch (this) {
+    ImagingOrderStatus.ordered => l.dxImgOrdered,
+    ImagingOrderStatus.scheduled => l.dxImgScheduled,
+    ImagingOrderStatus.performed => l.dxImgPerformed,
+    ImagingOrderStatus.reported => l.dxImgReported,
+    ImagingOrderStatus.cancelled => l.dxImgCancelled,
+    ImagingOrderStatus.unknown => l.dxStatusUnknown,
+  };
+
+  /// An unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    ImagingOrderStatus.ordered => Tone.warning,
+    ImagingOrderStatus.scheduled => Tone.warning,
+    ImagingOrderStatus.performed => Tone.warning,
+    ImagingOrderStatus.reported => Tone.success,
+    ImagingOrderStatus.cancelled => Tone.neutral,
+    ImagingOrderStatus.unknown => Tone.warning,
+  };
+}

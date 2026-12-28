@@ -4167,4 +4167,324 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get odHandoverRefused =>
       'Haikukabidhiwa. Angalia namba, utoaji wa cheti na hali ya akiba. Baada ya majaribio 5 namba hufungwa.';
+
+  @override
+  String get dxLabOrdered => 'Imeombwa';
+
+  @override
+  String get dxLabCollected => 'Sampuli imechukuliwa';
+
+  @override
+  String get dxLabRecollectionNeeded => 'Sampuli mpya inahitajika';
+
+  @override
+  String get dxLabInProgress => 'Iko maabara';
+
+  @override
+  String get dxLabCompleted => 'Majibu tayari';
+
+  @override
+  String get dxLabCancelled => 'Imefutwa';
+
+  @override
+  String get dxImgOrdered => 'Imeombwa';
+
+  @override
+  String get dxImgScheduled => 'Imepangiwa muda';
+
+  @override
+  String get dxImgPerformed => 'Imefanyika, inasubiri ripoti';
+
+  @override
+  String get dxImgReported => 'Ripoti tayari';
+
+  @override
+  String get dxImgCancelled => 'Imefutwa';
+
+  @override
+  String get dxStatusUnknown => 'Hali haijulikani';
+
+  @override
+  String get dxLaboratory => 'Maabara';
+
+  @override
+  String get dxCentre => 'Kituo cha picha';
+
+  @override
+  String get dxNoResult => 'Bado hakuna majibu';
+
+  @override
+  String get dxCritical => 'Hatari';
+
+  @override
+  String get dxAwaitingAuthorisation => 'Yameandikwa, bado hayajaidhinishwa';
+
+  @override
+  String dxReference(String range) {
+    return 'Kiwango cha kawaida: $range';
+  }
+
+  @override
+  String get dxCorrected => 'Majibu yaliyosahihishwa';
+
+  @override
+  String dxScheduledFor(String time) {
+    return 'Muda: $time';
+  }
+
+  @override
+  String dxPreparation(String text) {
+    return 'Maandalizi: $text';
+  }
+
+  @override
+  String get dxFindings => 'Kilichoonekana';
+
+  @override
+  String get dxConclusion => 'Hitimisho';
+
+  @override
+  String get dxMyLab => 'Vipimo vya maabara';
+
+  @override
+  String get dxMyLabHint => 'Rufaa na majibu yako';
+
+  @override
+  String get dxNoLab => 'Bado hakuna vipimo';
+
+  @override
+  String get dxMyImaging => 'Vipimo vya picha';
+
+  @override
+  String get dxMyImagingHint => 'X-ray, ultrasound na ripoti';
+
+  @override
+  String get dxNoImaging => 'Bado hakuna vipimo vya picha';
+
+  @override
+  String get dxReferrals => 'Vipimo na picha';
+
+  @override
+  String get dxReferralsOpen => 'Omba au angalia rufaa';
+
+  @override
+  String get dxRequestLab => 'Omba vipimo vya maabara';
+
+  @override
+  String get dxRequestImaging => 'Omba kipimo cha picha';
+
+  @override
+  String get dxAcknowledge => 'Thibitisha umeona majibu ya hatari';
+
+  @override
+  String get dxAcknowledgeBody =>
+      'Hii inaandika kwamba umeyaona. Mgonjwa anaweza kuyasoma baada ya hapa.';
+
+  @override
+  String get dxCancel => 'Futa rufaa';
+
+  @override
+  String get dxCancelBody => 'Rufaa itafutwa.';
+
+  @override
+  String get dxChanged => 'Hii imebadilika au hairuhusiwi. Angalia tena.';
+
+  @override
+  String get dxLabSearch => 'Tafuta maabara kwa jina';
+
+  @override
+  String get dxCentreSearch => 'Tafuta kituo cha picha kwa jina';
+
+  @override
+  String get dxSearch => 'Tafuta';
+
+  @override
+  String get dxNotOffered => 'Hakuna kinachotolewa hapo';
+
+  @override
+  String get dxChooseOne => 'Chagua angalau kimoja';
+
+  @override
+  String dxSendTitle(String place) {
+    return 'Utume kwa $place?';
+  }
+
+  @override
+  String get dxSend => 'Tuma rufaa';
+
+  @override
+  String get dxRequestRefused =>
+      'Rufaa haikukubaliwa. Angalia ulichochagua na kama ushauri bado uko wazi.';
+
+  @override
+  String get dxLabWork => 'Kazi za maabara';
+
+  @override
+  String get dxImagingWork => 'Kazi za picha';
+
+  @override
+  String get dxLabWorkHint => 'Sampuli na majibu';
+
+  @override
+  String get dxImagingWorkHint => 'Vipimo na ripoti';
+
+  @override
+  String get dxNoWorkplace =>
+      'Hujaidhinishwa kwenye kituo chochote kwa kazi hii';
+
+  @override
+  String get dxWorkplace => 'Kituo cha kazi';
+
+  @override
+  String get dxQueueEmpty => 'Hakuna kinachosubiri';
+
+  @override
+  String get dxCollect => 'Chukua sampuli';
+
+  @override
+  String get dxReceive => 'Pokea sampuli';
+
+  @override
+  String dxAccession(String code) {
+    return 'Lebo ya sampuli: $code';
+  }
+
+  @override
+  String get dxRejectSpecimen => 'Kataa sampuli';
+
+  @override
+  String get dxSpecimenHaemolysed => 'Imevunjika chembe (haemolysed)';
+
+  @override
+  String get dxSpecimenClotted => 'Imeganda';
+
+  @override
+  String get dxSpecimenInsufficient => 'Haitoshi';
+
+  @override
+  String get dxSpecimenContainer => 'Chombo si sahihi';
+
+  @override
+  String get dxSpecimenMislabelled => 'Lebo si sahihi';
+
+  @override
+  String get dxSpecimenOld => 'Imekaa muda mrefu';
+
+  @override
+  String get dxOther => 'Nyingine';
+
+  @override
+  String get dxEnterResult => 'Andika majibu';
+
+  @override
+  String get dxReplaceResult => 'Badilisha majibu';
+
+  @override
+  String get dxSaveResult => 'Hifadhi majibu';
+
+  @override
+  String get dxResultRefused => 'Majibu hayakukubaliwa. Angalia thamani.';
+
+  @override
+  String get dxAnalyte => 'Kilichopimwa';
+
+  @override
+  String get dxValue => 'Thamani';
+
+  @override
+  String get dxUnit => 'Kipimo (si lazima)';
+
+  @override
+  String get dxRange => 'Kiwango cha kawaida (si lazima)';
+
+  @override
+  String get dxAddValue => 'Ongeza thamani nyingine';
+
+  @override
+  String get dxValueRequired => 'Jaza kilichopimwa na thamani yake';
+
+  @override
+  String get dxCorrectionReason => 'Sababu ya kusahihisha';
+
+  @override
+  String get dxReasonRequired => 'Chagua sababu';
+
+  @override
+  String get dxCorrectionEntry => 'Kosa la uandishi';
+
+  @override
+  String get dxCorrectionRepeat => 'Kipimo kimerudiwa';
+
+  @override
+  String get dxCorrectionAnalyser => 'Hitilafu ya mashine';
+
+  @override
+  String get dxCorrectionSpecimen => 'Tatizo la sampuli';
+
+  @override
+  String get dxCorrectionReview => 'Mapitio zaidi';
+
+  @override
+  String get dxCorrectionImages => 'Picha si sahihi';
+
+  @override
+  String get dxCorrectionNew => 'Taarifa mpya';
+
+  @override
+  String get dxAuthorise => 'Idhinisha';
+
+  @override
+  String get dxAuthoriseBody =>
+      'Je, ni majibu ya hatari? Majibu ya hatari hayaonyeshwi kwa mgonjwa hadi daktari ayaone.';
+
+  @override
+  String get dxAuthoriseCritical => 'Ni ya hatari';
+
+  @override
+  String get dxAuthoriseNormal => 'Si ya hatari';
+
+  @override
+  String get dxSchedule => 'Panga muda';
+
+  @override
+  String get dxPerformed => 'Andika kimefanyika';
+
+  @override
+  String get dxSafetyBody =>
+      'Thibitisha tu kama uchunguzi wa usalama ulifanyika kwa mgonjwa huyu kabla ya kipimo.';
+
+  @override
+  String get dxSafetyConfirm => 'Uchunguzi ulifanyika';
+
+  @override
+  String get dxWriteReport => 'Andika ripoti';
+
+  @override
+  String get dxReplaceReport => 'Badilisha ripoti';
+
+  @override
+  String get dxStudyId => 'Namba ya picha';
+
+  @override
+  String get dxStudyInvalid => 'Tumia herufi, tarakimu, nukta, _ au -';
+
+  @override
+  String get dxReportRequired => 'Andika kilichoonekana na hitimisho';
+
+  @override
+  String get dxReportRefused =>
+      'Ripoti haikukubaliwa. Aliyeomba kipimo hawezi kuandika ripoti yake.';
+
+  @override
+  String get dxSign => 'Saini ripoti';
+
+  @override
+  String get dxSignBody =>
+      'Kusaini kunatoa ripoti. Je, ni ya hatari? Ripoti ya hatari haionyeshwi kwa mgonjwa hadi daktari aione.';
+
+  @override
+  String get dxSignCritical => 'Saini kama ya hatari';
+
+  @override
+  String get dxSignNormal => 'Saini, si ya hatari';
 }

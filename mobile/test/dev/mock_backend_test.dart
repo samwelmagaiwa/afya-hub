@@ -1,3 +1,4 @@
+import 'package:afya_hub/features/common/diagnostics/data/diagnostics_repository.dart';
 import 'package:afya_hub/core/config/app_config.dart';
 import 'package:afya_hub/core/network/api_client.dart';
 import 'package:afya_hub/dev/mock_backend.dart';
@@ -55,6 +56,18 @@ void main() {
     expect((await orders.acceptOrder(placed.id, {1: 2})).status, OrderStatus.accepted);
     expect((await orders.confirmOrder(placed.id)).handoverCode, isNotNull);
     expect((await orders.handOverOrder(placed.id, '123456')).status, OrderStatus.completed);
+  });
+
+  test('serves laboratory and radiology examples that parse', () async {
+    final repository = DiagnosticsRepository(clientFor(MockBackend()));
+    expect((await repository.myLabOrders()).single.tests.single.result, isNotNull);
+    expect(await repository.myImagingOrders(), hasLength(1));
+    final lab = (await repository.myLaboratories()).single.facilityId;
+    expect(await repository.labQueue(lab), hasLength(1));
+    expect(await repository.labOfferings(lab), hasLength(1));
+    final centre = (await repository.myRadiologyCentres()).single.facilityId;
+    expect(await repository.imagingQueue(centre), hasLength(1));
+    expect(await repository.imagingOfferings(centre), hasLength(1));
   });
 
   group('patient', () {
