@@ -1,0 +1,100 @@
+# Phase 6, slice D: security report (telehealth video visits)
+
+Threat model: [PHASE6D_THREAT_MODEL.md](PHASE6D_THREAT_MODEL.md) and
+[ADR-007](../architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md), both written before the code. Labels follow the
+project's security policy: **verified** (a test ran and passed), **implemented, not tested**, **not implemented**, **blocked**.
+
+**Not ready for real patients, and a video call cannot be made yet.** See "Blocked" and "Before real patients".
+
+## What was built
+
+Backend: the `telehealth` module (migration `V30`), eight routes under `/api/v1/telehealth/sessions`, a waiting room,
+admission and removal, join tokens behind a `VideoProvider` port, ending with an outcome, ejection orders with retry, a job
+that ends sessions which no longer qualify, and the Agora ejection adapter. Mobile: the visit screen for both sides behind a
+`VideoEngine` interface, reached from a confirmed video appointment, in Swahili and English.
+
+**New rights:** `TELECONSULT_JOIN_OWN` (patient), `TELECONSULT_CONDUCT` (doctors, dentists, physiotherapists).
+
+**New settings:** `MODULE_DB_PASSWORD_TELEHEALTH` (required: the application does not start without it), `TELEHEALTH_ENABLED`
+(default `false`), `TELEHEALTH_ALLOW_WITHOUT_EJECTION`, `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, `AGORA_CUSTOMER_ID`,
+`AGORA_CUSTOMER_SECRET`. No credential is in the repository or in the app.
+
+## Blocked: needs the owner's approval for new downloads
+
+| Missing | Effect today |
+|---|---|
+| Agora's token builder for Java | with `TELEHEALTH_ENABLED=true` the application refuses to start |
+| Agora's Flutter SDK and a camera and microphone permission plugin | the app says it cannot make video calls |
+
+So no real token has been signed and no media has flowed. The camera and microphone permissions and the media encryption
+call are added with the SDK.
+
+## Controls and their evidence
+
+| Control | State | Test |
+|---|---|---|
+| Only the booker and the assigned, verified clinician; everyone else `404` on every route | verified | `TelehealthSecurityIT` |
+| Patient has no clinician rights (admit, remove, end) | verified | `TelehealthSecurityIT` |
+| Only a confirmed video appointment inside its window | verified | `TelehealthSecurityIT` |
+| Cancelled appointment, closed window, suspended clinician: no token, session ended | verified | `TelehealthSecurityIT` |
+| Guardian authority rechecked for a dependant | verified | `TelehealthSecurityIT` |
+| No patient token before admission or after removal | verified | `TelehealthVisitIT` |
+| Limits accepted and location declared before waiting | verified | `TelehealthVisitIT`, `video_visit_test.dart` |
+| Removal bans the old number and issues a new one; ending closes the channel | verified against a fake provider | `TelehealthVisitIT` |
+| Ejection retried, then recorded as expired | verified | `TelehealthVisitIT` |
+| Ejection request format, credential not echoed on failure | verified against a local stand-in | `AgoraChannelControlTest` |
+| Completion needs the identity attestation | verified | `TelehealthVisitIT`, `video_visit_test.dart` |
+| Unknown fields and free text refused; reports bounded | verified | `TelehealthVisitIT` |
+| Event history cannot be changed, including by the module's database role | verified | `TelehealthVisitIT`, `DatabaseRoleIsolationTest` |
+| Media key random per session, encrypted at rest, erased at the end; nothing secret in audit | verified | `TelehealthVisitIT` |
+| Off by default; start-up fails when half configured; token lifetime capped at 15 minutes | verified | `VideoProviderConfigurationTest` |
+| App leaves the call when the server says so or a renewal is refused | verified against a fake engine | `video_visit_test.dart` |
+| Rate limits | implemented, not tested | configuration only |
+| Token signing (AccessToken2) | **blocked** | |
+| Media encryption in the app | **blocked** | the server issues the key |
+| Agora removes a banned participant; tokens are bound to channel and number | **not verified** | needs a live project (ADR-007 "Live checks") |
+
+All SQL uses bound parameters. The only outbound address is configuration, `https` only, and redirects are not followed.
+
+## Test runs
+
+| Run (28 December 2026) | Result |
+|---|---|
+| `./mvnw -o verify` (includes 26 new tests) | 730 tests, all passed, `BUILD SUCCESS` |
+| `flutter analyze` | no issues |
+| `flutter test` (includes 7 new tests) | 461 tests, all passed |
+
+An earlier full run found two faults in this change, both fixed: the controller reached into domain classes (architecture
+rule), and a switched-off server answered `503` to requests with made-up ids (endpoint hardening test). Another run failed
+on two timing-sensitive tests of other modules (`PaymentWebhookIT.forgedCallbacksAreRefused` signs exactly at the
+tolerance edge; the slot helpers in `AppointmentTestBase` read the clock twice). Both passed in the runs before and after
+and are not changed here.
+
+The runs are on the branch's own base, before `origin/master` c6501cb (mobile laboratory, radiology and pharmacy screens).
+
+A search of the change for 32-character hexadecimal strings and filled-in secret variables found none.
+
+**Not run:** secret, dependency and static scanners (gitleaks, trivy, semgrep; none installed here, gitleaks runs in CI),
+`./mvnw verify` packaging checks beyond the tests, ZAP, load and penetration tests, any test on a device.
+
+## Before real patients
+
+1. Data processing location, PDPC cross-border assessment, data processing agreement and patient notice naming Agora.
+2. Clinical approval of the remote-care notice and emergency wording, in both languages.
+3. The live Agora checks in ADR-007.
+4. **Rotate the Agora App Certificate**: it was shown in a screenshot. Never put it in a chat, ticket or the repository.
+5. Console settings: token authentication on, co-host token authentication on, Cloud Recording off.
+
+## Remaining risks and limits
+
+- Anyone can record their own screen. The platform cannot prevent it.
+- If Agora's REST API is unreachable, a removed participant stays until their token expires (at most 15 minutes), although
+  the app leaves on its next poll.
+- Professionals on the mobile app are not forced to use a second factor (platform gap, ADR-011).
+- No notification of admission (the app polls), no telephone fallback number, no retention period for session metadata.
+- No web portal screens: clinicians use the mobile app.
+
+## Not implemented
+
+Recording (deliberately), chat, file or screen sharing, a third participant, telephone fallback, push notifications, web
+screens.

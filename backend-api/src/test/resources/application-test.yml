@@ -17,6 +17,8 @@ spring:
 afya:
   payments:
     jobs-enabled: false   # tests run the sweep and the statement pull themselves
+  telehealth:
+    jobs-enabled: false   # tests run the sweep and send the removal orders themselves
   database:
     allow-shared-credentials: true   # tests run on one throwaway database user
   crypto:

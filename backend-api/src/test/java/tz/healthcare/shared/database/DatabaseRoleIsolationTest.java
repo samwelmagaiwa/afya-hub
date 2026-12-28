@@ -259,6 +259,19 @@ class DatabaseRoleIsolationTest {
 	}
 
 	@Test
+	void telehealthModuleRole_cannotRewriteHistoryOrDeleteSessions() throws SQLException {
+		String r = "afya_m_telehealth";
+		for (String table : List.of("sessions", "session_events", "revocations")) {
+			assertThat(attempt(r, "select count(*) from telehealth." + table)).isNull();
+			assertThat(attempt(r, "delete from telehealth." + table)).contains("permission denied");
+			assertThat(attempt(r, "truncate telehealth." + table)).contains("permission denied");
+		}
+		assertThat(attempt(r, "update telehealth.session_events set code = 'x'")).contains("permission denied");
+		assertThat(attempt(r, "select count(*) from appointments.appointments")).contains("permission denied");
+		assertThat(attempt("afya_m_appointments", "select count(*) from telehealth.sessions")).contains("permission denied");
+	}
+
+	@Test
 	void radiologyModuleRole_cannotRewriteReportsOrBeReadByOthers() throws SQLException {
 		String r = "afya_m_radiology";
 		for (String table : List.of("examinations", "examination_events", "orders", "cancellations", "schedules",

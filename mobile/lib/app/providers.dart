@@ -15,6 +15,8 @@ import '../features/common/notifications/data/notification_repository.dart';
 import '../features/common/payments/data/payment_repository.dart';
 import '../features/common/profile/data/account_repository.dart';
 import '../features/common/registration/data/registration_repository.dart';
+import '../features/common/telehealth/data/telehealth_repository.dart';
+import '../features/common/telehealth/data/video_engine.dart';
 import '../features/provider/availability/data/availability_repository.dart';
 import '../features/patient/appointments/data/appointment_repository.dart';
 import '../features/patient/consultations/data/encounter_repository.dart';
@@ -79,6 +81,11 @@ final prescriptionRepositoryProvider = Provider((ref) => PrescriptionRepository(
 final payoutRepositoryProvider = Provider((ref) => PayoutRepository(ref.watch(apiClientProvider)));
 final followUpRepositoryProvider = Provider((ref) => FollowUpRepository(ref.watch(apiClientProvider)));
 final pharmacyRepositoryProvider = Provider((ref) => PharmacyRepository(ref.watch(apiClientProvider)));
+
+final telehealthRepositoryProvider = Provider((ref) => TelehealthRepository(ref.watch(apiClientProvider)));
+
+/// The video SDK. None is installed yet (docs/architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md).
+final videoEngineProvider = Provider<VideoEngine>((ref) => const UnavailableVideoEngine());
 
 final locationServiceProvider = Provider<LocationService>((ref) => const GeolocatorLocationService());
 

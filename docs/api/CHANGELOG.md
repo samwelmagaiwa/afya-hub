@@ -10,6 +10,7 @@ mounted under `/api/v<N>`.
 
 | Area | Endpoint | Who |
 |---|---|---|
+| Telehealth | `POST /telehealth/sessions`; `GET /telehealth/sessions/{id}`; `POST /telehealth/sessions/{id}/waiting-room`, `/admit`, `/remove`, `/join-token`, `/connection-problems`, `/end` | the patient who booked and the assigned clinician only; off by default |
 | Radiology | `POST`, `GET /admin/imaging-examinations`; `POST /admin/imaging-examinations/{id}/approval`, `/withdrawal` | clinical reviewers |
 | Radiology | `GET /imaging-examinations`; `GET /radiology-centres/{facilityId}/examinations`; `PUT /radiology-centres/{facilityId}/examinations/{examinationId}` | signed in; the centre's manager to set |
 | Radiology | `POST`, `GET /encounters/{encounterId}/imaging-orders`; `POST /imaging-orders/{id}/cancellation`, `/acknowledgement` | the consultation's participants; changes by the responsible clinician |

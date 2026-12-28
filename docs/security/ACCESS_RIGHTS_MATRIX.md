@@ -44,6 +44,7 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `PRESCRIPTION_READ_FOR_DISPENSING` | care relationship | yes |  |  |  |  | yes |  |  |  |  |
 | `DISPENSE` | care relationship | yes |  |  |  |  | yes |  |  |  |  |
 | `FOLLOW_UP_MANAGE` | care relationship | yes | yes | yes | yes | yes |  | yes |  |  |  |
+| `TELECONSULT_CONDUCT` | care relationship | yes | yes | yes |  |  |  | yes |  |  |  |
 | `NURSING_PROCEDURE_PERFORM` | care relationship | yes |  |  | yes | yes |  |  |  |  |  |
 | `PHYSIOTHERAPY_TREAT` | care relationship | yes |  |  |  |  |  | yes |  |  |  |
 | `LAB_ORDER_PLACE` | care relationship | yes | yes | yes |  |  |  |  |  |  |  |
@@ -84,4 +85,5 @@ Yes means the holder has the permission. For anything on patient data the permis
 | `PRESCRIPTION_SHARE_OWN` | own | yes | yes |
 | `BOOKING_MANAGE_OWN` | own |  | yes |
 | `PAYMENT_MANAGE_OWN` | own |  | yes |
+| `TELECONSULT_JOIN_OWN` | own | yes | yes |
 

@@ -85,6 +85,10 @@ security:
     description: Catalogue, pharmacy stock, recalls and medicine search.
   - name: Pharmacy
     description: Sharing a prescription with a pharmacy and recording what was dispensed.
+  - name: Telehealth
+    description: |
+      Video visits (PHASE6D_THREAT_MODEL, ADR-007). Off by default and not ready for real patients. Media never passes
+      through this API.
 
 paths:
   /api/v1/public/emergency-guidance:
@@ -6294,6 +6298,253 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/telehealth/sessions:
+    post:
+      tags: [Telehealth]
+      operationId: openTelehealthSession
+      summary: Open the video visit of an appointment
+      description: |
+        The patient who booked, or the assigned clinician. Returns the open session, creating it if there is none. The
+        appointment must be a confirmed video appointment, from 15 minutes before its start to 30 minutes after its end.
+        After a session ends only the clinician can open another. Anyone else gets `404`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelehealthSessionRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/telehealth/sessions/{id}:
+    get:
+      tags: [Telehealth]
+      operationId: getTelehealthSession
+      summary: State of a video visit
+      description: |
+        Both participants; the waiting room asks every few seconds. It never carries the channel, a key or a token.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/telehealth/sessions/{id}/waiting-room:
+    post:
+      tags: [Telehealth]
+      operationId: enterTelehealthWaitingRoom
+      summary: Patient waits to be let in
+      description: |
+        The patient accepts the limits of remote care and states they are in Tanzania.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaitingRoomRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/telehealth/sessions/{id}/admit:
+    post:
+      tags: [Telehealth]
+      operationId: admitTelehealthPatient
+      summary: Clinician lets the patient in
+      description: |
+        Only a waiting patient can be admitted.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/telehealth/sessions/{id}/remove:
+    post:
+      tags: [Telehealth]
+      operationId: removeTelehealthPatient
+      summary: Clinician sends the patient out
+      description: |
+        Revokes the token of an admitted patient and gives them a new participant number.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/telehealth/sessions/{id}/join-token:
+    post:
+      tags: [Telehealth]
+      operationId: createTelehealthJoinToken
+      summary: Get a short-lived join token
+      description: |
+        For the caller's own side only, at most 15 minutes, bound to the session channel and participant number. The patient
+        gets one only after being admitted. Call again to renew; every check is repeated. Never store or log the answer.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthJoin"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/telehealth/sessions/{id}/connection-problems:
+    post:
+      tags: [Telehealth]
+      operationId: reportTelehealthConnectionProblem
+      summary: Report a connection problem
+      description: |
+        A participant. A fixed list, no free text; after 20 per session further reports are ignored.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectionProblemRequest"
+      responses:
+        "204":
+          description: Recorded.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/v1/telehealth/sessions/{id}/end:
+    post:
+      tags: [Telehealth]
+      operationId: endTelehealthSession
+      summary: Clinician ends the video visit
+      description: |
+        Records the outcome, closes the channel and erases the media key. `COMPLETED` and `NEEDS_IN_PERSON` need the patient
+        to have been admitted and the clinician to confirm they checked the patient's identity.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelehealthEndRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelehealthSession"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/RuleViolation"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -6497,8 +6748,76 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Problem"
+    Unavailable:
+      description: The feature is switched off or an outside service is not available.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
 
   schemas:
+    TelehealthSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [appointmentId]
+      properties:
+        appointmentId: { type: string, format: uuid }
+    WaitingRoomRequest:
+      type: object
+      additionalProperties: false
+      required: [limitationsAcknowledged, inTanzania]
+      properties:
+        limitationsAcknowledged: { type: boolean }
+        inTanzania: { type: boolean }
+    ConnectionProblemRequest:
+      type: object
+      additionalProperties: false
+      required: [problem]
+      properties:
+        problem:
+          type: string
+          enum: [NETWORK_LOST, RECONNECTED, CAMERA_UNAVAILABLE, MICROPHONE_UNAVAILABLE, PERMISSION_DENIED, JOIN_FAILED]
+    TelehealthEndRequest:
+      type: object
+      additionalProperties: false
+      required: [outcome, identityConfirmed]
+      properties:
+        outcome: { type: string, enum: [COMPLETED, NEEDS_IN_PERSON, TECHNICAL_FAILURE, NOT_HELD] }
+        identityConfirmed: { type: boolean }
+    TelehealthSession:
+      type: object
+      required: [id, appointmentId, status, yourRole, patientState, providerName, patientPublicId, startsAt, endsAt, joinOpensAt, joinClosesAt]
+      properties:
+        id: { type: string, format: uuid }
+        appointmentId: { type: string, format: uuid }
+        status: { type: string, enum: [OPEN, ENDED] }
+        yourRole: { type: string, enum: [PATIENT, PROVIDER] }
+        patientState: { type: string, enum: [ABSENT, WAITING, ADMITTED] }
+        providerName: { type: string }
+        patientPublicId: { type: string }
+        patientRelationship: { type: string, nullable: true }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        joinOpensAt: { type: string, format: date-time }
+        joinClosesAt: { type: string, format: date-time }
+        outcome:
+          type: string
+          nullable: true
+          enum: [COMPLETED, NEEDS_IN_PERSON, TECHNICAL_FAILURE, NOT_HELD, APPOINTMENT_CHANGED, WINDOW_CLOSED, PROVIDER_INELIGIBLE]
+        endedAt: { type: string, format: date-time, nullable: true }
+    TelehealthJoin:
+      type: object
+      required: [appId, channel, uid, otherUid, token, expiresAt, mediaEncryptionMode, mediaKey, mediaSalt]
+      properties:
+        appId: { type: string, description: Agora project identifier. Not a secret. }
+        channel: { type: string }
+        uid: { type: integer, format: int64, description: The caller's participant number. }
+        otherUid: { type: integer, format: int64, description: The only other number the app should show. }
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+        mediaEncryptionMode: { type: string, enum: [AES_256_GCM2] }
+        mediaKey: { type: string, format: byte }
+        mediaSalt: { type: string, format: byte }
     SharePrescriptionRequest:
       type: object
       additionalProperties: false

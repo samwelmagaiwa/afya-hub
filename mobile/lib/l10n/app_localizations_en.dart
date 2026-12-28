@@ -3958,4 +3958,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String msPack(String size, String unit) {
     return 'Pack of $size $unit';
   }
+
+  @override
+  String get videoVisitTitle => 'Video visit';
+
+  @override
+  String get videoVisitOpen => 'Open video visit';
+
+  @override
+  String get videoLimits =>
+      'A video visit cannot examine you by hand. Your clinician may ask you to come in. If you have severe pain, trouble breathing, heavy bleeding or other danger signs, do not wait: go to the nearest health facility or contact emergency services.';
+
+  @override
+  String get videoRequirements =>
+      'You need a camera, a microphone and a good connection. Sit somewhere private. The visit is not recorded.';
+
+  @override
+  String get videoEmergencyHelp => 'Emergency help';
+
+  @override
+  String get videoUnderstand => 'I understand what a video visit cannot do';
+
+  @override
+  String get videoInTanzania => 'I am in Tanzania right now';
+
+  @override
+  String get videoEnterWaitingRoom => 'Enter the waiting room';
+
+  @override
+  String videoWaiting(String name) {
+    return 'Waiting for $name to let you in.';
+  }
+
+  @override
+  String get videoAdmitted => 'Your clinician is ready for you.';
+
+  @override
+  String get videoJoin => 'Join the video';
+
+  @override
+  String get videoUnavailable =>
+      'This version of the app cannot make video calls yet.';
+
+  @override
+  String get videoFallback =>
+      'If the connection drops, open this screen again. If you still cannot connect, contact the facility.';
+
+  @override
+  String get videoClinician => 'Clinician';
+
+  @override
+  String get videoDependant => 'The patient is a dependant';
+
+  @override
+  String get videoGuardianJoins => 'The guardian joins';
+
+  @override
+  String get videoPatientWaiting => 'The patient is in the waiting room.';
+
+  @override
+  String get videoPatientAdmitted => 'The patient has been let in.';
+
+  @override
+  String get videoPatientAbsent =>
+      'The patient is not in the waiting room yet.';
+
+  @override
+  String get videoAdmit => 'Let the patient in';
+
+  @override
+  String get videoRemove => 'Remove the patient';
+
+  @override
+  String get videoNotes => 'Consultation notes';
+
+  @override
+  String get videoEndVisit => 'End the visit';
+
+  @override
+  String get videoIdentityChecked => 'I checked the patient\'s identity';
+
+  @override
+  String get videoOutcomeCompleted => 'Consultation completed';
+
+  @override
+  String get videoOutcomeInPerson => 'Needs to be seen in person';
+
+  @override
+  String get videoOutcomeTechnical => 'Technical problem';
+
+  @override
+  String get videoOutcomeNotHeld => 'The visit did not take place';
+
+  @override
+  String get videoEnded => 'This video visit has ended.';
+
+  @override
+  String get videoNextRecords =>
+      'See your visit record, prescriptions and follow-ups in the app.';
+
+  @override
+  String get videoNextInPerson =>
+      'You need to be seen in person. Book a visit or go to a health facility.';
+
+  @override
+  String get videoNextNotHeld =>
+      'The consultation did not happen. Your clinician can open the visit again, or book a new appointment.';
+
+  @override
+  String get videoNoRecording => 'This visit is not recorded.';
+
+  @override
+  String get videoMicOff => 'Turn microphone off';
+
+  @override
+  String get videoMicOn => 'Turn microphone on';
+
+  @override
+  String get videoCameraOff => 'Turn camera off';
+
+  @override
+  String get videoCameraOn => 'Turn camera on';
+
+  @override
+  String get videoLeave => 'Leave the video';
+
+  @override
+  String get videoOtherNotHere => 'The other person is not connected yet.';
+
+  @override
+  String get videoReconnecting => 'Reconnecting…';
+
+  @override
+  String get videoDisconnected => 'You were disconnected from the video.';
+
+  @override
+  String get videoPermissionNeeded =>
+      'Allow the camera and microphone to join.';
+
+  @override
+  String get videoJoinFailed => 'We could not connect the video. Try again.';
+
+  @override
+  String get videoNotNow =>
+      'The video visit is not possible right now. It opens 15 minutes before a confirmed appointment.';
+
+  @override
+  String get videoChanged => 'The visit changed. Try again.';
+
+  @override
+  String get videoEndedReopen =>
+      'This video visit has ended. Your clinician can open it again.';
 }
