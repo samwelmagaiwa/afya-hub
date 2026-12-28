@@ -69,7 +69,7 @@ class _PharmacyOrdersScreenState extends ConsumerState<PharmacyOrdersScreen> {
                                 title: l.patientReference(o.patientId),
                                 subtitle: '${o.delivery ? l.odDelivery : l.odPickup} · ${l.phQueueItems(o.lines.length)}\n'
                                     '${Fmt.dayAndTime(context, o.createdAt)}',
-                                trailing: StatusChip(label: o.status.label(l), tone: o.status.tone),
+                                trailing: StatusChip(label: o.status.label(l, forPharmacy: true), tone: o.status.tone),
                                 onTap: () async {
                                   await Navigator.of(context).push(
                                     MaterialPageRoute<void>(builder: (_) => OrderReviewScreen(orderId: o.id)),

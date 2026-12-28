@@ -38,11 +38,9 @@ class EncounterScreen extends ConsumerStatefulWidget {
 class _EncounterScreenState extends ConsumerState<EncounterScreen> {
   bool _busy = false;
 
-  /// Only a doctor or a dentist can prescribe; the server decides again (`403` for anyone else).
-  bool get _canPrescribe {
-    final profession = ref.watch(accountContextProvider).asData?.value.professional?.profession;
-    return profession == Profession.medicalPractitioner || profession == Profession.dentist;
-  }
+  /// Whether to show prescribing and referrals.
+  bool get _canPrescribe =>
+      ref.watch(accountContextProvider).asData?.value.professional?.profession.prescribes ?? false;
 
   void _reload() {
     ref.invalidate(visitBundleProvider(widget.encounterId));

@@ -388,9 +388,10 @@ extension ShareRejectionReasonLabel on ShareRejectionReason {
 }
 
 extension OrderStatusLabel on OrderStatus {
-  String label(AppLocalizations l) => switch (this) {
+  /// An accepted order waits for the patient: the pharmacy is not asked to confirm anything.
+  String label(AppLocalizations l, {bool forPharmacy = false}) => switch (this) {
     OrderStatus.submitted => l.odStatusSubmitted,
-    OrderStatus.accepted => l.odStatusAccepted,
+    OrderStatus.accepted => forPharmacy ? l.odStatusAwaitingPatient : l.odStatusAccepted,
     OrderStatus.confirmed => l.odStatusConfirmed,
     OrderStatus.ready => l.odStatusReady,
     OrderStatus.completed => l.odStatusCompleted,

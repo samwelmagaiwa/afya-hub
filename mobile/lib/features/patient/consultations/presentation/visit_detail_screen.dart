@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
+import '../../../../shared/models/api_enums.dart';
 import '../../../../shared/models/clinical_models.dart';
 import '../../../../shared/services/formatters.dart';
 import '../../../../shared/services/labels.dart';
 import '../../../../shared/widgets/common_widgets.dart';
 import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../provider/diagnostics/presentation/referrals_screen.dart';
 import '../../prescriptions/presentation/prescriptions_screen.dart';
 
 class VisitBundle {
@@ -41,6 +43,8 @@ class VisitDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final value = ref.watch(visitBundleProvider(encounterId));
+    final refers =
+        asProvider && (ref.watch(accountContextProvider).asData?.value.professional?.profession.prescribes ?? false);
     return Scaffold(
       appBar: AppBar(title: Text(l.visitDetailTitle)),
       body: AsyncBody<VisitBundle>(
@@ -74,6 +78,23 @@ class VisitDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            // The only way back to the tests once the consultation screen is left. A result can arrive days later,
+            // and a critical one stays hidden from the patient until the clinician acknowledges it there.
+            if (refers && b.encounter.family != ServiceFamily.nursing) ...[
+              const SizedBox(height: AfyaSpacing.s),
+              CardTile(
+                leading: const CircleIcon(Icons.science_outlined, size: 44, background: Colors.white),
+                title: l.dxReferrals,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReferralsScreen(
+                      encounterId: encounterId,
+                      open: b.encounter.status == EncounterStatus.inProgress,
+                    ),
+                  ),
+                ),
+              ),
+            ],
             SectionHeader(l.recordsSection),
             if (b.records.isEmpty)
               Text(l.recordsEmpty)

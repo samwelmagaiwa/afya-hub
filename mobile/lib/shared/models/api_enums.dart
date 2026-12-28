@@ -57,6 +57,9 @@ enum Profession with WireEnum {
   @override
   final String wire;
   static Profession parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Only a doctor or a dentist prescribes and refers. It decides what is shown; the server decides again (`403`).
+  bool get prescribes => this == medicalPractitioner || this == dentist;
 }
 
 enum Jurisdiction with WireEnum {
