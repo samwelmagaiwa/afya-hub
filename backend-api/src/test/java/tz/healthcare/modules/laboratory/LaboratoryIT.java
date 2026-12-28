@@ -243,6 +243,36 @@ class LaboratoryIT extends EncounterTestBase {
 	}
 
 	@Test
+	void theCriticalWorkListRecordsWhoseResultsItShowed() throws Exception {
+		Referral first = referral();
+		String again = read(order(first.doctor(), first.encounter(), first.lab(), first.test())
+				.andExpect(status().isCreated()), "$.id");
+		Referral second = new Referral(first.lab(), first.doctor(), first.patient(), first.encounter(), first.test(), again);
+		for (Referral r : new Referral[] { first, second }) {
+			received(r);
+			enter(r.lab().technician(), r, "3.1", null).andExpect(status().isCreated());
+			authorise(r.lab().practitioner(), r, 1, true).andExpect(status().isOk());
+		}
+		String other = referral().doctor();
+
+		critical(other).andExpect(status().isOk());
+		assertThat(shownOnWorkList(other, first.encounter())).isZero();
+
+		critical(first.doctor()).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+		// Two referrals of one consultation: the consultation is recorded once.
+		assertThat(shownOnWorkList(first.doctor(), first.encounter())).isEqualTo(1);
+	}
+
+	/** Audit entries saying this doctor was shown this consultation's results on the work list. */
+	private long shownOnWorkList(String doctor, String encounter) throws Exception {
+		Long n = jdbc.queryForObject("""
+				select count(*) from audit.audit_events where action = 'LAB_RESULTS_READ' and actor_user_id = ?
+				and resource_type = 'encounter' and resource_id = ? and details like '%CRITICAL_LIST%'""", Long.class,
+				userId(doctor), encounter);
+		return n == null ? 0 : n;
+	}
+
+	@Test
 	void staffSeeOnlyTheLaboratoriesTheyWorkAt() throws Exception {
 		Lab lab = lab();
 		lab();

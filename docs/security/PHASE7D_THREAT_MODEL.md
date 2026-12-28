@@ -27,6 +27,7 @@ clinician, acknowledgement tracking, escalation and closure."
 | D9 | Escalation after the result was acknowledged or replaced | Checked again under the lock; only the latest released version is escalated |
 | D10 | Flooding an inbox | Acknowledging twice adds nothing; escalation stops at the set number of levels |
 | D11 | Delivered outbox rows build up a second record of who had critical results | Delivered rows are deleted after 30 days |
+| D12 | A clinician reads results from the work list and the log does not say whose they were | Each consultation shown is recorded against that consultation, as when its results are opened from the consultation; nothing is returned if it cannot be recorded |
 
 ## Residual risks (must be settled before real patients)
 

@@ -247,6 +247,41 @@ class RadiologyIT extends EncounterTestBase {
 	}
 
 	@Test
+	void theCriticalWorkListRecordsWhoseReportsItShowed() throws Exception {
+		Referral first = referral();
+		String again = read(order(first.doctor(), first.encounter(), first.centre(), first.examination())
+				.andExpect(status().isCreated()), "$.id");
+		Referral second = new Referral(first.centre(), first.doctor(), first.patient(), first.encounter(),
+				first.examination(), again);
+		for (Referral r : new Referral[] { first, second }) {
+			performed(r);
+			report(r.centre().radiologist(), r, r.order().substring(0, 8), "Urgent finding.", true, null)
+					.andExpect(status().isCreated());
+		}
+		String other = referral().doctor();
+
+		criticalList(other).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+		assertThat(shownOnWorkList(other, first.encounter())).isZero();
+
+		criticalList(first.doctor()).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+		// Two referrals of one consultation: the consultation is recorded once.
+		assertThat(shownOnWorkList(first.doctor(), first.encounter())).isEqualTo(1);
+	}
+
+	private ResultActions criticalList(String sub) throws Exception {
+		return mvc.perform(as(get("/api/v1/professionals/me/critical-imaging-reports"), sub));
+	}
+
+	/** Audit entries saying this doctor was shown this consultation's reports on the work list. */
+	private long shownOnWorkList(String doctor, String encounter) throws Exception {
+		Long n = jdbc.queryForObject("""
+				select count(*) from audit.audit_events where action = 'IMAGING_REPORTS_READ' and actor_user_id = ?
+				and resource_type = 'encounter' and resource_id = ? and details like '%CRITICAL_LIST%'""", Long.class,
+				userId(doctor), encounter);
+		return n == null ? 0 : n;
+	}
+
+	@Test
 	void staffSeeOnlyTheCentresTheyWorkAt() throws Exception {
 		Centre centre = centre();
 		centre();

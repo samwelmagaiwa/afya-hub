@@ -457,12 +457,15 @@ public class LaboratoryService {
 	public OrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.LAB_ORDER_PLACE);
-		List<OrderView> items = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+		List<LabOrder> orders = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
-				.map(o -> view(o, Reader.CLINICIAN)).toList();
+				.toList();
 		record("LAB_RESULTS_READ", actor, "professional", actor.userId(), Map.of("reader", "CLINICIAN"));
-		return new OrderList(items);
+		// The list shows results of several patients: each consultation shown is recorded, as when opened on its own.
+		orders.stream().map(LabOrder::encounterId).distinct().forEach(encounterId -> record("LAB_RESULTS_READ", actor,
+				"encounter", encounterId, Map.of("reader", "CLINICIAN", "via", "CRITICAL_LIST")));
+		return new OrderList(orders.stream().map(o -> view(o, Reader.CLINICIAN)).toList());
 	}
 
 	private void notify(String kind, UUID recipientUserId, UUID orderId) {

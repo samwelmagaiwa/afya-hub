@@ -413,12 +413,15 @@ public class RadiologyService {
 	public ImagingOrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.IMAGING_ORDER_PLACE);
-		List<ImagingOrderView> items = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+		List<ImagingOrder> orders = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
-				.map(o -> view(o, Reader.CLINICIAN)).toList();
+				.toList();
 		record("IMAGING_REPORTS_READ", actor, "professional", actor.userId(), Map.of("reader", "CLINICIAN"));
-		return new ImagingOrderList(items);
+		// The list shows reports of several patients: each consultation shown is recorded, as when opened on its own.
+		orders.stream().map(ImagingOrder::encounterId).distinct().forEach(encounterId -> record("IMAGING_REPORTS_READ",
+				actor, "encounter", encounterId, Map.of("reader", "CLINICIAN", "via", "CRITICAL_LIST")));
+		return new ImagingOrderList(orders.stream().map(o -> view(o, Reader.CLINICIAN)).toList());
 	}
 
 	private void notify(String kind, UUID recipientUserId, UUID orderId) {
