@@ -49,6 +49,8 @@ class _PlaceOrderScreenState extends ConsumerState<PlaceOrderScreen> {
 
   Future<void> _order() async {
     if (_busy) return;
+    // Close the keyboard, or it covers the message saying what is wrong.
+    FocusManager.instance.primaryFocus?.unfocus();
     final l = AppLocalizations.of(context);
     final needsPrescription = widget.medicine.prescriptionRequired;
     final quantity = int.tryParse(_quantity.text.trim());

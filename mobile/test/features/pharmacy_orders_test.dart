@@ -132,6 +132,7 @@ void main() {
       await tester.enterText(field('Number of packs'), '0');
       await tapOn(tester, button('Send order'));
       expect(find.textContaining('from 1 to 20'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse, reason: 'the keyboard must not cover the message');
 
       await tester.enterText(field('Number of packs'), '2');
       await tapOn(tester, find.text('Delivery'));
@@ -246,6 +247,30 @@ void main() {
 
       expect(find.textContaining('PTZ-ABCDE-FGHJK'), findsOneWidget);
       expect(find.textContaining('Paracetamol'), findsNothing);
+    });
+
+    testWidgets('an accepted order waits for the patient; the pharmacist is not asked to confirm it', (tester) async {
+      final b = FakeBackend()
+        ..json('GET /api/v1/pharmacy-orders/o1/review', orderJson(status: 'ACCEPTED', accepted: 2));
+      await pumpScreen(tester, const OrderReviewScreen(orderId: 'o1'), b);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Waiting for the patient'), findsOneWidget);
+      expect(find.text('Needs your confirmation'), findsNothing);
+      expect(find.textContaining('They can supply'), findsNothing);
+    });
+
+    testWidgets('in Swahili the pharmacist is asked for the collection code, in words for the pharmacy', (tester) async {
+      final b = FakeBackend()
+        ..json('GET /api/v1/pharmacy-orders/o1/review', orderJson(status: 'CONFIRMED', accepted: 2));
+      await pumpScreen(tester, const OrderReviewScreen(orderId: 'o1'), b, locale: const Locale('sw'));
+      await tester.pumpAndSettle();
+
+      expect(field('Namba ya kupokea (tarakimu 6)'), findsOneWidget);
+      expect(find.text('Pakiti zilizoombwa: 3'), findsOneWidget);
+      expect(find.textContaining('Zinazopatikana: 2'), findsOneWidget);
+      expect(find.textContaining('Uliomba'), findsNothing);
+      expect(button('Weka alama kuwa tayari'), findsOneWidget);
     });
 
     testWidgets('no more than was asked can be accepted; accepting needs a yes', (tester) async {

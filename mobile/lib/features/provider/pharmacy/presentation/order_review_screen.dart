@@ -141,7 +141,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         subtitle: o.delivery ? l.odDelivery : l.odPickup,
       ),
       gap,
-      Align(alignment: Alignment.centerLeft, child: StatusChip(label: o.status.label(l), tone: o.status.tone)),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: StatusChip(label: o.status.label(l, forPharmacy: true), tone: o.status.tone),
+      ),
       const SizedBox(height: AfyaSpacing.m),
       OrderLines(order: o),
       if (o.address != null) ...[gap, SoftCard(child: Text('${o.address}\n${o.phone ?? ''}'))],

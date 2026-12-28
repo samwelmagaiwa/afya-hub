@@ -1260,6 +1260,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startConsultation => 'Start consultation';
 
   @override
+  String get resumeConsultation => 'Continue consultation';
+
+  @override
   String get askToReschedule => 'Ask to reschedule';
 
   @override
@@ -4049,7 +4052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String odAccepted(int count, String price) {
-    return 'They can supply $count, $price each';
+    return 'Can supply $count, $price each';
   }
 
   @override
@@ -4093,6 +4096,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get odStatusAccepted => 'Needs your confirmation';
+
+  @override
+  String get odStatusAwaitingPatient => 'Waiting for the patient';
 
   @override
   String get odStatusConfirmed => 'Confirmed';
@@ -4175,7 +4181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get odMarkReady => 'Mark as ready';
 
   @override
-  String get odEnterCode => 'Patient\'s code (6 digits)';
+  String get odEnterCode => 'Collection code (6 digits)';
 
   @override
   String get odCodeFormat => 'The code has 6 digits.';
@@ -4486,7 +4492,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dxStudyId => 'Study identifier';
 
   @override
-  String get dxStudyInvalid => 'Use letters, digits, dot, underscore or hyphen';
+  String get dxStudyInvalid =>
+      'Study identifier: use letters, digits, dot, underscore or hyphen';
 
   @override
   String get dxReportRequired => 'Write the findings and the conclusion';

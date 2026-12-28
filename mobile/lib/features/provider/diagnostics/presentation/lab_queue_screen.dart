@@ -219,10 +219,16 @@ Map<String, String> _labCorrections(AppLocalizations l) => {
 };
 
 class _ValueRow {
-  final analyte = TextEditingController();
-  final value = TextEditingController();
-  final unit = TextEditingController();
-  final range = TextEditingController();
+  _ValueRow([LabValue? from])
+    : analyte = TextEditingController(text: from?.analyte),
+      value = TextEditingController(text: from?.value),
+      unit = TextEditingController(text: from?.unit),
+      range = TextEditingController(text: from?.referenceRange);
+
+  final TextEditingController analyte;
+  final TextEditingController value;
+  final TextEditingController unit;
+  final TextEditingController range;
 
   bool get empty => [analyte, value, unit, range].every((c) => c.text.trim().isEmpty);
 
@@ -249,13 +255,23 @@ class _EnterResultScreenState extends ConsumerState<EnterResultScreen> {
   /// The server's limit for one result.
   static const _maxValues = 40;
 
-  final _rows = <_ValueRow>[_ValueRow()];
+  final _rows = <_ValueRow>[];
   String? _correction;
   bool _busy = false;
   String? _error;
 
   /// Replacing an authorised result needs a reason; replacing one still waiting does not.
   bool get _correcting => widget.test.result?.authorised ?? false;
+
+  /// Changing a result starts from the values it has, so that none is dropped or mistyped by entering them again.
+  @override
+  void initState() {
+    super.initState();
+    for (final v in widget.test.result?.values ?? const <LabValue>[]) {
+      _rows.add(_ValueRow(v));
+    }
+    if (_rows.isEmpty) _rows.add(_ValueRow());
+  }
 
   @override
   void dispose() {
@@ -267,6 +283,8 @@ class _EnterResultScreenState extends ConsumerState<EnterResultScreen> {
 
   Future<void> _save() async {
     if (_busy) return;
+    // Close the keyboard, or it covers the message saying what is missing.
+    FocusManager.instance.primaryFocus?.unfocus();
     final l = AppLocalizations.of(context);
     final rows = _rows.where((r) => !r.empty).toList();
     if (rows.isEmpty || rows.any((r) => r.analyte.text.trim().isEmpty || r.value.text.trim().isEmpty)) {

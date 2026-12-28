@@ -163,9 +163,10 @@ class _WriteReportScreenState extends ConsumerState<WriteReportScreen> {
   /// The server's rule for a study identifier.
   static final _studyPattern = RegExp(r'^[A-Za-z0-9._-]{1,64}$');
 
-  final _study = TextEditingController();
-  final _findings = TextEditingController();
-  final _conclusion = TextEditingController();
+  // Replacing a report starts from what it says now.
+  late final _study = TextEditingController(text: widget.order.report?.studyId);
+  late final _findings = TextEditingController(text: widget.order.report?.findings);
+  late final _conclusion = TextEditingController(text: widget.order.report?.conclusion);
   String? _correction;
   bool _busy = false;
   String? _error;
@@ -182,6 +183,8 @@ class _WriteReportScreenState extends ConsumerState<WriteReportScreen> {
 
   Future<void> _sign() async {
     if (_busy) return;
+    // Close the keyboard, or it covers the message saying what is wrong.
+    FocusManager.instance.primaryFocus?.unfocus();
     final l = AppLocalizations.of(context);
     final study = _study.text.trim();
     if (!_studyPattern.hasMatch(study)) {
@@ -196,6 +199,7 @@ class _WriteReportScreenState extends ConsumerState<WriteReportScreen> {
       setState(() => _error = l.dxReasonRequired);
       return;
     }
+    setState(() => _error = null);
     // Two buttons, so that "critical" is always a deliberate answer and never a default.
     final critical = await showDialog<bool>(
       context: context,

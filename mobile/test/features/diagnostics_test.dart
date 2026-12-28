@@ -252,6 +252,23 @@ void main() {
       });
     });
 
+    testWidgets('changing a result starts from the values it has', (tester) async {
+      final b = FakeBackend()..json('POST /api/v1/lab-orders/lo1/results/t1', labOrder());
+      final entered = LabOrderTest.fromJson({'testId': 't1', 'name': 'Potassium', 'result': result(authorised: false)});
+      await pumpScreen(tester, LabQueueHost(test: entered), b);
+      await tester.pumpAndSettle();
+      await tapOn(tester, button('open'));
+
+      await tester.enterText(field('Value'), '4.1');
+      await tapOn(tester, button('Save result'));
+
+      expect(body(b, '/api/v1/lab-orders/lo1/results/t1'), {
+        'values': [
+          {'analyte': 'Potassium', 'value': '4.1', 'unit': 'mmol/L', 'referenceRange': '3.5-5.1'},
+        ],
+      });
+    });
+
     testWidgets('someone approved nowhere sees no queue', (tester) async {
       final b = FakeBackend()..json('GET /api/v1/laboratories/mine', items([]));
       await pumpScreen(tester, const LabQueueScreen(canAuthorise: false), b);
@@ -300,12 +317,13 @@ void main() {
 
       await tester.enterText(field('Study identifier'), 'bad id!');
       await tapOn(tester, button('Sign report'));
-      expect(find.textContaining('letters, digits'), findsOneWidget);
+      expect(find.textContaining('Study identifier: use letters, digits'), findsOneWidget);
 
       await tester.enterText(field('Study identifier'), 'ST-1.2');
       await tester.enterText(field('Findings'), 'Lungs clear.');
       await tester.enterText(field('Conclusion'), 'Normal.');
       await tapOn(tester, button('Sign report'));
+      expect(find.textContaining('letters, digits'), findsNothing);
       expect(b.sent('POST', '/api/v1'), isEmpty);
       await tapOn(tester, find.text('Sign, not critical'));
 
@@ -316,19 +334,40 @@ void main() {
         'critical': false,
       });
     });
+
+    testWidgets('replacing a report starts from what it says now', (tester) async {
+      final report = {
+        'version': 1,
+        'content': {'studyId': 'ST-9', 'findings': 'Left base opacity.', 'conclusion': 'Pneumonia.'},
+        'critical': false,
+        'acknowledged': false,
+        'reporterName': 'Dr Amina Mushi',
+      };
+      final b = FakeBackend()
+        ..json('GET /api/v1/radiology-centres/f1/orders', items([imagingOrder(status: 'REPORTED', report: report)]));
+      await pumpScreen(tester, const ImagingWorkScreen(facilityId: 'f1', orderId: 'io1', reporter: true), b);
+      await tester.pumpAndSettle();
+      await tapOn(tester, button('Replace report'));
+
+      for (final text in ['ST-9', 'Left base opacity.', 'Pneumonia.']) {
+        expect(find.widgetWithText(TextField, text), findsOneWidget);
+      }
+    });
   });
 }
 
 /// Opens the result form the way the work screen does, so that it can close again.
 class LabQueueHost extends StatelessWidget {
-  const LabQueueHost({super.key});
+  const LabQueueHost({super.key, this.test = const LabOrderTest(testId: 't1', name: 'Potassium')});
+
+  final LabOrderTest test;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: FilledButton(
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => const EnterResultScreen(orderId: 'lo1', test: LabOrderTest(testId: 't1', name: 'Potassium')),
+          builder: (_) => EnterResultScreen(orderId: 'lo1', test: test),
         ),
       ),
       child: const Text('open'),

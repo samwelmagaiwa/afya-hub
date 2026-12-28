@@ -2408,6 +2408,12 @@ abstract class AppLocalizations {
   /// **'Anza mashauriano'**
   String get startConsultation;
 
+  /// No description provided for @resumeConsultation.
+  ///
+  /// In sw, this message translates to:
+  /// **'Endelea na mashauriano'**
+  String get resumeConsultation;
+
   /// No description provided for @askToReschedule.
   ///
   /// In sw, this message translates to:
@@ -7516,13 +7522,13 @@ abstract class AppLocalizations {
   /// No description provided for @odAsked.
   ///
   /// In sw, this message translates to:
-  /// **'{count, plural, =1{Uliomba pakiti 1} other{Uliomba pakiti {count}}}'**
+  /// **'Pakiti zilizoombwa: {count}'**
   String odAsked(int count);
 
   /// No description provided for @odAccepted.
   ///
   /// In sw, this message translates to:
-  /// **'Watatoa {count}, {price} kwa pakiti'**
+  /// **'Zinazopatikana: {count}, {price} kwa pakiti'**
   String odAccepted(int count, String price);
 
   /// No description provided for @odTotal.
@@ -7590,6 +7596,12 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Thibitisha'**
   String get odStatusAccepted;
+
+  /// No description provided for @odStatusAwaitingPatient.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri mgonjwa'**
+  String get odStatusAwaitingPatient;
 
   /// No description provided for @odStatusConfirmed.
   ///
@@ -7738,13 +7750,13 @@ abstract class AppLocalizations {
   /// No description provided for @odMarkReady.
   ///
   /// In sw, this message translates to:
-  /// **'Liko tayari'**
+  /// **'Weka alama kuwa tayari'**
   String get odMarkReady;
 
   /// No description provided for @odEnterCode.
   ///
   /// In sw, this message translates to:
-  /// **'Namba ya mgonjwa (tarakimu 6)'**
+  /// **'Namba ya kupokea (tarakimu 6)'**
   String get odEnterCode;
 
   /// No description provided for @odCodeFormat.
@@ -8332,7 +8344,7 @@ abstract class AppLocalizations {
   /// No description provided for @dxStudyInvalid.
   ///
   /// In sw, this message translates to:
-  /// **'Tumia herufi, tarakimu, nukta, _ au -'**
+  /// **'Namba ya picha: tumia herufi, tarakimu, nukta, _ au -'**
   String get dxStudyInvalid;
 
   /// No description provided for @dxReportRequired.

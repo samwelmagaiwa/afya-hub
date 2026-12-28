@@ -1252,6 +1252,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get startConsultation => 'Anza mashauriano';
 
   @override
+  String get resumeConsultation => 'Endelea na mashauriano';
+
+  @override
   String get askToReschedule => 'Omba miadi ihamishwe';
 
   @override
@@ -4020,18 +4023,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String odAsked(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Uliomba pakiti $count',
-      one: 'Uliomba pakiti 1',
-    );
-    return '$_temp0';
+    return 'Pakiti zilizoombwa: $count';
   }
 
   @override
   String odAccepted(int count, String price) {
-    return 'Watatoa $count, $price kwa pakiti';
+    return 'Zinazopatikana: $count, $price kwa pakiti';
   }
 
   @override
@@ -4074,6 +4071,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get odStatusAccepted => 'Thibitisha';
+
+  @override
+  String get odStatusAwaitingPatient => 'Linasubiri mgonjwa';
 
   @override
   String get odStatusConfirmed => 'Limethibitishwa';
@@ -4153,10 +4153,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get odOpenPrescription => 'Fungua cheti';
 
   @override
-  String get odMarkReady => 'Liko tayari';
+  String get odMarkReady => 'Weka alama kuwa tayari';
 
   @override
-  String get odEnterCode => 'Namba ya mgonjwa (tarakimu 6)';
+  String get odEnterCode => 'Namba ya kupokea (tarakimu 6)';
 
   @override
   String get odCodeFormat => 'Namba ina tarakimu 6.';
@@ -4466,7 +4466,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get dxStudyId => 'Namba ya picha';
 
   @override
-  String get dxStudyInvalid => 'Tumia herufi, tarakimu, nukta, _ au -';
+  String get dxStudyInvalid =>
+      'Namba ya picha: tumia herufi, tarakimu, nukta, _ au -';
 
   @override
   String get dxReportRequired => 'Andika kilichoonekana na hitimisho';
