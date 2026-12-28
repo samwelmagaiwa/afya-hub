@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:afya_hub/features/patient/appointments/presentation/appointment_details_screen.dart';
 import 'package:afya_hub/features/patient/appointments/presentation/my_appointments_screen.dart';
+import 'package:afya_hub/features/provider/consultations/presentation/encounter_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -153,6 +154,42 @@ void main() {
       final backend = FakeBackend()..json('GET /api/v1/appointments/a1', appointmentJson());
       await pumpScreen(tester, const AppointmentDetailsScreen(appointmentId: 'a1', asProvider: true), backend);
       expect(find.text('Patient reference: PTZ-ABCDE-FGHJK'), findsOneWidget);
+    });
+
+    testWidgets('a consultation that was left can be continued', (tester) async {
+      var status = 'CONFIRMED';
+      final consultation = {
+        'id': 'e1',
+        'appointmentId': 'a1',
+        'status': 'IN_PROGRESS',
+        'startedAt': '2026-12-20T08:00:00Z',
+        'family': 'CONSULTATION',
+        'mode': 'FACILITY',
+        'providerName': 'Dr Amina Mushi',
+        'facilityId': 'f1',
+        'subject': {'publicId': 'PTZ-ABCDE-FGHJK'},
+      };
+      final backend = FakeBackend()
+        ..on('GET /api/v1/appointments/a1', (_) => jsonResponse(appointmentJson(status: status)))
+        ..on('POST /api/v1/appointments/a1/encounter', (_) {
+          status = 'IN_PROGRESS';
+          return jsonResponse(consultation);
+        })
+        ..json('GET /api/v1/encounters/e1', consultation)
+        ..json('GET /api/v1/encounters/e1/records', {'items': <Object>[]})
+        ..json('GET /api/v1/encounters/e1/nursing-procedures', {'items': <Object>[]});
+      await pumpScreen(tester, const AppointmentDetailsScreen(appointmentId: 'a1', asProvider: true), backend);
+      await tester.tap(find.widgetWithText(FilledButton, 'Start consultation'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start consultation'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue consultation'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EncounterScreen), findsOneWidget);
+      expect(backend.sent('POST', '/api/v1/appointments/a1/encounter'), hasLength(2));
     });
   });
 }

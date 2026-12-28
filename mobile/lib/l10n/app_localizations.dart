@@ -2408,6 +2408,12 @@ abstract class AppLocalizations {
   /// **'Anza mashauriano'**
   String get startConsultation;
 
+  /// No description provided for @resumeConsultation.
+  ///
+  /// In sw, this message translates to:
+  /// **'Endelea na mashauriano'**
+  String get resumeConsultation;
+
   /// No description provided for @askToReschedule.
   ///
   /// In sw, this message translates to:
@@ -7650,6 +7656,1074 @@ abstract class AppLocalizations {
   /// In sw, this message translates to:
   /// **'Ziara hii ya video imemalizika. Daktari anaweza kuifungua tena.'**
   String get videoEndedReopen;
+
+  /// No description provided for @odOrder.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agiza'**
+  String get odOrder;
+
+  /// No description provided for @odPlaceTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agiza dawa'**
+  String get odPlaceTitle;
+
+  /// No description provided for @odPlace.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma agizo'**
+  String get odPlace;
+
+  /// No description provided for @odPlaceBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'{pharmacy} wataona agizo lako na namba yako ya mgonjwa. Ukichagua kuletewa, wataona pia anwani na simu.'**
+  String odPlaceBody(String pharmacy);
+
+  /// No description provided for @odPayNote.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unalipa kwa famasi unapopokea dawa. Hakuna malipo ndani ya programu.'**
+  String get odPayNote;
+
+  /// No description provided for @odQuantity.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idadi ya pakiti'**
+  String get odQuantity;
+
+  /// No description provided for @odQuantityInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika idadi kuanzia 1 hadi 20.'**
+  String get odQuantityInvalid;
+
+  /// No description provided for @odPickup.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nitachukua'**
+  String get odPickup;
+
+  /// No description provided for @odDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Niletewe'**
+  String get odDelivery;
+
+  /// No description provided for @odAddress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anwani ya kuletewa'**
+  String get odAddress;
+
+  /// No description provided for @odPhone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya simu'**
+  String get odPhone;
+
+  /// No description provided for @odAddressInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika anwani yenye herufi 10 hadi 200.'**
+  String get odAddressInvalid;
+
+  /// No description provided for @odPhoneInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika namba sahihi ya simu.'**
+  String get odPhoneInvalid;
+
+  /// No description provided for @odPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti cha dawa'**
+  String get odPrescription;
+
+  /// No description provided for @odSharedAt.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kilichotumwa {time}'**
+  String odSharedAt(String time);
+
+  /// No description provided for @odNeedShare.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa hii inahitaji cheti. Kwanza tuma cheti chako kwa famasi hii kutoka kwenye Vyeti vya dawa.'**
+  String get odNeedShare;
+
+  /// No description provided for @odRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo halikukubaliwa. Huenda una maagizo mengi yaliyo wazi, au cheti hakifai tena.'**
+  String get odRefused;
+
+  /// No description provided for @odRefusedDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo halikukubaliwa. Huenda famasi hii haileti dawa. Jaribu kuchukua mwenyewe.'**
+  String get odRefusedDelivery;
+
+  /// No description provided for @odMineTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo yangu ya dawa'**
+  String get odMineTitle;
+
+  /// No description provided for @odMineHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fuatilia na uthibitishe'**
+  String get odMineHint;
+
+  /// No description provided for @odNone.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hujaagiza dawa'**
+  String get odNone;
+
+  /// No description provided for @odPharmacy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Famasi'**
+  String get odPharmacy;
+
+  /// No description provided for @odDetailTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo'**
+  String get odDetailTitle;
+
+  /// No description provided for @odAsked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pakiti zilizoombwa: {count}'**
+  String odAsked(int count);
+
+  /// No description provided for @odAccepted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zinazopatikana: {count}, {price} kwa pakiti'**
+  String odAccepted(int count, String price);
+
+  /// No description provided for @odTotal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jumla {total}'**
+  String odTotal(String total);
+
+  /// No description provided for @odRespondBy.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatua hii inaisha {time}'**
+  String odRespondBy(String time);
+
+  /// No description provided for @odCodeTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya kupokea'**
+  String get odCodeTitle;
+
+  /// No description provided for @odCodeWarning.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mpe mfamasia namba hii pale tu unapopokea dawa. Usiitume kwa mtu.'**
+  String get odCodeWarning;
+
+  /// No description provided for @odConfirm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha agizo'**
+  String get odConfirm;
+
+  /// No description provided for @odConfirmBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Utalipa {total} unapopokea. Famasi itakuwekea dawa.'**
+  String odConfirmBody(String total);
+
+  /// No description provided for @odCancel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Futa agizo'**
+  String get odCancel;
+
+  /// No description provided for @odCancelBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo litafutwa na dawa iliyowekwa itaachiwa.'**
+  String get odCancelBody;
+
+  /// No description provided for @odChanged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Agizo limebadilika au hatua hii haiwezekani tena. Angalia hali yake.'**
+  String get odChanged;
+
+  /// No description provided for @odStatusSubmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri famasi'**
+  String get odStatusSubmitted;
+
+  /// No description provided for @odStatusAccepted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha'**
+  String get odStatusAccepted;
+
+  /// No description provided for @odStatusAwaitingPatient.
+  ///
+  /// In sw, this message translates to:
+  /// **'Linasubiri mgonjwa'**
+  String get odStatusAwaitingPatient;
+
+  /// No description provided for @odStatusConfirmed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limethibitishwa'**
+  String get odStatusConfirmed;
+
+  /// No description provided for @odStatusReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Liko tayari'**
+  String get odStatusReady;
+
+  /// No description provided for @odStatusCompleted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekamilika'**
+  String get odStatusCompleted;
+
+  /// No description provided for @odStatusRejected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limekataliwa'**
+  String get odStatusRejected;
+
+  /// No description provided for @odStatusCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Limefutwa'**
+  String get odStatusCancelled;
+
+  /// No description provided for @odStatusLapsed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Halikujibiwa'**
+  String get odStatusLapsed;
+
+  /// No description provided for @odStatusExpired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda umeisha'**
+  String get odStatusExpired;
+
+  /// No description provided for @odStatusUnknown.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali haijulikani'**
+  String get odStatusUnknown;
+
+  /// No description provided for @odReasonPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Cheti hakitoshi'**
+  String get odReasonPrescription;
+
+  /// No description provided for @odReasonDelivery.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatuwezi kuleta'**
+  String get odReasonDelivery;
+
+  /// No description provided for @odQueueTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maagizo ya famasi'**
+  String get odQueueTitle;
+
+  /// No description provided for @odQueueHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jibu, andaa na kabidhi'**
+  String get odQueueHint;
+
+  /// No description provided for @odQueueEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna agizo linalosubiri.'**
+  String get odQueueEmpty;
+
+  /// No description provided for @odCanSupply.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pakiti unazoweza kutoa: {medicine}'**
+  String odCanSupply(String medicine);
+
+  /// No description provided for @odAccept.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kubali agizo'**
+  String get odAccept;
+
+  /// No description provided for @odAcceptBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bei itawekwa kutoka kwenye akiba yako. Mgonjwa atathibitisha kabla dawa haijawekwa.'**
+  String get odAcceptBody;
+
+  /// No description provided for @odAcceptRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haikubaliki. Huenda takwimu za akiba hazitoshi; zisasishe kwanza.'**
+  String get odAcceptRefused;
+
+  /// No description provided for @odAnswerInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiasi kisizidi kile kilichoombwa.'**
+  String get odAnswerInvalid;
+
+  /// No description provided for @odAnswerNothing.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kama huwezi kutoa chochote, kataa agizo.'**
+  String get odAnswerNothing;
+
+  /// No description provided for @odRejectReason.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sababu ya kukataa'**
+  String get odRejectReason;
+
+  /// No description provided for @odChooseReason.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua sababu.'**
+  String get odChooseReason;
+
+  /// No description provided for @odReject.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa agizo'**
+  String get odReject;
+
+  /// No description provided for @odDispenseFirst.
+  ///
+  /// In sw, this message translates to:
+  /// **'Dawa za cheti: rekodi utoaji kwenye cheti kabla ya kukabidhi.'**
+  String get odDispenseFirst;
+
+  /// No description provided for @odOpenPrescription.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua cheti'**
+  String get odOpenPrescription;
+
+  /// No description provided for @odMarkReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Weka alama kuwa tayari'**
+  String get odMarkReady;
+
+  /// No description provided for @odEnterCode.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya kupokea (tarakimu 6)'**
+  String get odEnterCode;
+
+  /// No description provided for @odCodeFormat.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ina tarakimu 6.'**
+  String get odCodeFormat;
+
+  /// No description provided for @odHandOver.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kabidhi dawa'**
+  String get odHandOver;
+
+  /// No description provided for @odHandoverRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haikukabidhiwa. Angalia namba, utoaji wa cheti na hali ya akiba. Baada ya majaribio 5 namba hufungwa.'**
+  String get odHandoverRefused;
+
+  /// No description provided for @dxLabOrdered.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeombwa'**
+  String get dxLabOrdered;
+
+  /// No description provided for @dxLabCollected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sampuli imechukuliwa'**
+  String get dxLabCollected;
+
+  /// No description provided for @dxLabRecollectionNeeded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sampuli mpya inahitajika'**
+  String get dxLabRecollectionNeeded;
+
+  /// No description provided for @dxLabInProgress.
+  ///
+  /// In sw, this message translates to:
+  /// **'Iko maabara'**
+  String get dxLabInProgress;
+
+  /// No description provided for @dxLabCompleted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu tayari'**
+  String get dxLabCompleted;
+
+  /// No description provided for @dxLabCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imefutwa'**
+  String get dxLabCancelled;
+
+  /// No description provided for @dxImgOrdered.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeombwa'**
+  String get dxImgOrdered;
+
+  /// No description provided for @dxImgScheduled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imepangiwa muda'**
+  String get dxImgScheduled;
+
+  /// No description provided for @dxImgPerformed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imefanyika, inasubiri ripoti'**
+  String get dxImgPerformed;
+
+  /// No description provided for @dxImgReported.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti tayari'**
+  String get dxImgReported;
+
+  /// No description provided for @dxImgCancelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imefutwa'**
+  String get dxImgCancelled;
+
+  /// No description provided for @dxStatusUnknown.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali haijulikani'**
+  String get dxStatusUnknown;
+
+  /// No description provided for @dxLaboratory.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maabara'**
+  String get dxLaboratory;
+
+  /// No description provided for @dxCentre.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo cha picha'**
+  String get dxCentre;
+
+  /// No description provided for @dxNoResult.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna majibu'**
+  String get dxNoResult;
+
+  /// No description provided for @dxCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatari'**
+  String get dxCritical;
+
+  /// No description provided for @dxAwaitingAuthorisation.
+  ///
+  /// In sw, this message translates to:
+  /// **'Yameandikwa, bado hayajaidhinishwa'**
+  String get dxAwaitingAuthorisation;
+
+  /// No description provided for @dxReference.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiwango cha kawaida: {range}'**
+  String dxReference(String range);
+
+  /// No description provided for @dxCorrected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu yaliyosahihishwa'**
+  String get dxCorrected;
+
+  /// No description provided for @dxScheduledFor.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda: {time}'**
+  String dxScheduledFor(String time);
+
+  /// No description provided for @dxPreparation.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maandalizi: {text}'**
+  String dxPreparation(String text);
+
+  /// No description provided for @dxFindings.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kilichoonekana'**
+  String get dxFindings;
+
+  /// No description provided for @dxConclusion.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hitimisho'**
+  String get dxConclusion;
+
+  /// No description provided for @dxMyLab.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipimo vya maabara'**
+  String get dxMyLab;
+
+  /// No description provided for @dxMyLabHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Rufaa na majibu yako'**
+  String get dxMyLabHint;
+
+  /// No description provided for @dxNoLab.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna vipimo'**
+  String get dxNoLab;
+
+  /// No description provided for @dxMyImaging.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipimo vya picha'**
+  String get dxMyImaging;
+
+  /// No description provided for @dxMyImagingHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'X-ray, ultrasound na ripoti'**
+  String get dxMyImagingHint;
+
+  /// No description provided for @dxNoImaging.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado hakuna vipimo vya picha'**
+  String get dxNoImaging;
+
+  /// No description provided for @dxReferrals.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipimo na picha'**
+  String get dxReferrals;
+
+  /// No description provided for @dxReferralsOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba au angalia rufaa'**
+  String get dxReferralsOpen;
+
+  /// No description provided for @dxRequestLab.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba vipimo vya maabara'**
+  String get dxRequestLab;
+
+  /// No description provided for @dxRequestImaging.
+  ///
+  /// In sw, this message translates to:
+  /// **'Omba kipimo cha picha'**
+  String get dxRequestImaging;
+
+  /// No description provided for @dxAcknowledge.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha umeona majibu ya hatari'**
+  String get dxAcknowledge;
+
+  /// No description provided for @dxAcknowledgeBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hii inaandika kwamba umeyaona. Mgonjwa anaweza kuyasoma baada ya hapa.'**
+  String get dxAcknowledgeBody;
+
+  /// No description provided for @dxCancel.
+  ///
+  /// In sw, this message translates to:
+  /// **'Futa rufaa'**
+  String get dxCancel;
+
+  /// No description provided for @dxCancelBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Rufaa itafutwa.'**
+  String get dxCancelBody;
+
+  /// No description provided for @dxChanged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hii imebadilika au hairuhusiwi. Angalia tena.'**
+  String get dxChanged;
+
+  /// No description provided for @dxLabSearch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta maabara kwa jina'**
+  String get dxLabSearch;
+
+  /// No description provided for @dxCentreSearch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta kituo cha picha kwa jina'**
+  String get dxCentreSearch;
+
+  /// No description provided for @dxSearch.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tafuta'**
+  String get dxSearch;
+
+  /// No description provided for @dxNotOffered.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna kinachotolewa hapo'**
+  String get dxNotOffered;
+
+  /// No description provided for @dxChooseOne.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua angalau kimoja'**
+  String get dxChooseOne;
+
+  /// No description provided for @dxSendTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Utume kwa {place}?'**
+  String dxSendTitle(String place);
+
+  /// No description provided for @dxSend.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tuma rufaa'**
+  String get dxSend;
+
+  /// No description provided for @dxRequestRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Rufaa haikukubaliwa. Angalia ulichochagua na kama ushauri bado uko wazi.'**
+  String get dxRequestRefused;
+
+  /// No description provided for @dxLabWork.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kazi za maabara'**
+  String get dxLabWork;
+
+  /// No description provided for @dxImagingWork.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kazi za picha'**
+  String get dxImagingWork;
+
+  /// No description provided for @dxLabWorkHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sampuli na majibu'**
+  String get dxLabWorkHint;
+
+  /// No description provided for @dxImagingWorkHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Vipimo na ripoti'**
+  String get dxImagingWorkHint;
+
+  /// No description provided for @dxNoWorkplace.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hujaidhinishwa kwenye kituo chochote kwa kazi hii'**
+  String get dxNoWorkplace;
+
+  /// No description provided for @dxWorkplace.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kituo cha kazi'**
+  String get dxWorkplace;
+
+  /// No description provided for @dxQueueEmpty.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna kinachosubiri'**
+  String get dxQueueEmpty;
+
+  /// No description provided for @dxCollect.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chukua sampuli'**
+  String get dxCollect;
+
+  /// No description provided for @dxReceive.
+  ///
+  /// In sw, this message translates to:
+  /// **'Pokea sampuli'**
+  String get dxReceive;
+
+  /// No description provided for @dxAccession.
+  ///
+  /// In sw, this message translates to:
+  /// **'Lebo ya sampuli: {code}'**
+  String dxAccession(String code);
+
+  /// No description provided for @dxRejectSpecimen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kataa sampuli'**
+  String get dxRejectSpecimen;
+
+  /// No description provided for @dxSpecimenHaemolysed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imevunjika chembe (haemolysed)'**
+  String get dxSpecimenHaemolysed;
+
+  /// No description provided for @dxSpecimenClotted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imeganda'**
+  String get dxSpecimenClotted;
+
+  /// No description provided for @dxSpecimenInsufficient.
+  ///
+  /// In sw, this message translates to:
+  /// **'Haitoshi'**
+  String get dxSpecimenInsufficient;
+
+  /// No description provided for @dxSpecimenContainer.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chombo si sahihi'**
+  String get dxSpecimenContainer;
+
+  /// No description provided for @dxSpecimenMislabelled.
+  ///
+  /// In sw, this message translates to:
+  /// **'Lebo si sahihi'**
+  String get dxSpecimenMislabelled;
+
+  /// No description provided for @dxSpecimenOld.
+  ///
+  /// In sw, this message translates to:
+  /// **'Imekaa muda mrefu'**
+  String get dxSpecimenOld;
+
+  /// No description provided for @dxOther.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nyingine'**
+  String get dxOther;
+
+  /// No description provided for @dxEnterResult.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika majibu'**
+  String get dxEnterResult;
+
+  /// No description provided for @dxReplaceResult.
+  ///
+  /// In sw, this message translates to:
+  /// **'Badilisha majibu'**
+  String get dxReplaceResult;
+
+  /// No description provided for @dxSaveResult.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hifadhi majibu'**
+  String get dxSaveResult;
+
+  /// No description provided for @dxResultRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu hayakukubaliwa. Angalia thamani.'**
+  String get dxResultRefused;
+
+  /// No description provided for @dxAnalyte.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kilichopimwa'**
+  String get dxAnalyte;
+
+  /// No description provided for @dxValue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thamani'**
+  String get dxValue;
+
+  /// No description provided for @dxUnit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo (si lazima)'**
+  String get dxUnit;
+
+  /// No description provided for @dxRange.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kiwango cha kawaida (si lazima)'**
+  String get dxRange;
+
+  /// No description provided for @dxAddValue.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ongeza thamani nyingine'**
+  String get dxAddValue;
+
+  /// No description provided for @dxValueRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jaza kilichopimwa na thamani yake'**
+  String get dxValueRequired;
+
+  /// No description provided for @dxCorrectionReason.
+  ///
+  /// In sw, this message translates to:
+  /// **'Sababu ya kusahihisha'**
+  String get dxCorrectionReason;
+
+  /// No description provided for @dxReasonRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Chagua sababu'**
+  String get dxReasonRequired;
+
+  /// No description provided for @dxCorrectionEntry.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kosa la uandishi'**
+  String get dxCorrectionEntry;
+
+  /// No description provided for @dxCorrectionRepeat.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kipimo kimerudiwa'**
+  String get dxCorrectionRepeat;
+
+  /// No description provided for @dxCorrectionAnalyser.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hitilafu ya mashine'**
+  String get dxCorrectionAnalyser;
+
+  /// No description provided for @dxCorrectionSpecimen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tatizo la sampuli'**
+  String get dxCorrectionSpecimen;
+
+  /// No description provided for @dxCorrectionReview.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mapitio zaidi'**
+  String get dxCorrectionReview;
+
+  /// No description provided for @dxCorrectionImages.
+  ///
+  /// In sw, this message translates to:
+  /// **'Picha si sahihi'**
+  String get dxCorrectionImages;
+
+  /// No description provided for @dxCorrectionNew.
+  ///
+  /// In sw, this message translates to:
+  /// **'Taarifa mpya'**
+  String get dxCorrectionNew;
+
+  /// No description provided for @dxAuthorise.
+  ///
+  /// In sw, this message translates to:
+  /// **'Idhinisha'**
+  String get dxAuthorise;
+
+  /// No description provided for @dxAuthoriseBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Je, ni majibu ya hatari? Majibu ya hatari hayaonyeshwi kwa mgonjwa hadi daktari ayaone.'**
+  String get dxAuthoriseBody;
+
+  /// No description provided for @dxAuthoriseCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ni ya hatari'**
+  String get dxAuthoriseCritical;
+
+  /// No description provided for @dxAuthoriseNormal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Si ya hatari'**
+  String get dxAuthoriseNormal;
+
+  /// No description provided for @dxSchedule.
+  ///
+  /// In sw, this message translates to:
+  /// **'Panga muda'**
+  String get dxSchedule;
+
+  /// No description provided for @dxPerformed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika kimefanyika'**
+  String get dxPerformed;
+
+  /// No description provided for @dxSafetyBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Thibitisha tu kama uchunguzi wa usalama ulifanyika kwa mgonjwa huyu kabla ya kipimo.'**
+  String get dxSafetyBody;
+
+  /// No description provided for @dxSafetyConfirm.
+  ///
+  /// In sw, this message translates to:
+  /// **'Uchunguzi ulifanyika'**
+  String get dxSafetyConfirm;
+
+  /// No description provided for @dxWriteReport.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika ripoti'**
+  String get dxWriteReport;
+
+  /// No description provided for @dxReplaceReport.
+  ///
+  /// In sw, this message translates to:
+  /// **'Badilisha ripoti'**
+  String get dxReplaceReport;
+
+  /// No description provided for @dxStudyId.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya picha'**
+  String get dxStudyId;
+
+  /// No description provided for @dxStudyInvalid.
+  ///
+  /// In sw, this message translates to:
+  /// **'Namba ya picha: tumia herufi, tarakimu, nukta, _ au -'**
+  String get dxStudyInvalid;
+
+  /// No description provided for @dxReportRequired.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika kilichoonekana na hitimisho'**
+  String get dxReportRequired;
+
+  /// No description provided for @dxReportRefused.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti haikukubaliwa. Aliyeomba kipimo hawezi kuandika ripoti yake.'**
+  String get dxReportRefused;
+
+  /// No description provided for @dxSign.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saini ripoti'**
+  String get dxSign;
+
+  /// No description provided for @dxSignBody.
+  ///
+  /// In sw, this message translates to:
+  /// **'Kusaini kunatoa ripoti. Je, ni ya hatari? Ripoti ya hatari haionyeshwi kwa mgonjwa hadi daktari aione.'**
+  String get dxSignBody;
+
+  /// No description provided for @dxSignCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saini kama ya hatari'**
+  String get dxSignCritical;
+
+  /// No description provided for @dxSignNormal.
+  ///
+  /// In sw, this message translates to:
+  /// **'Saini, si ya hatari'**
+  String get dxSignNormal;
+
+  /// No description provided for @ntfLabResultReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya maabara yako tayari'**
+  String get ntfLabResultReady;
+
+  /// No description provided for @ntfLabResultCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari ya maabara: thibitisha'**
+  String get ntfLabResultCritical;
+
+  /// No description provided for @ntfLabCriticalUnacknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari hayajathibitishwa: mpigie daktari'**
+  String get ntfLabCriticalUnacknowledged;
+
+  /// No description provided for @ntfImagingResultReady.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya picha iko tayari'**
+  String get ntfImagingResultReady;
+
+  /// No description provided for @ntfImagingResultCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya hatari ya picha: thibitisha'**
+  String get ntfImagingResultCritical;
+
+  /// No description provided for @ntfImagingCriticalUnacknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ripoti ya hatari haijathibitishwa: mpigie daktari'**
+  String get ntfImagingCriticalUnacknowledged;
+
+  /// No description provided for @dxCriticalTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Majibu ya hatari'**
+  String get dxCriticalTitle;
+
+  /// No description provided for @dxCriticalHint.
+  ///
+  /// In sw, this message translates to:
+  /// **'Yanasubiri uthibitishe'**
+  String get dxCriticalHint;
+
+  /// No description provided for @dxNoCritical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hakuna kinachosubiri'**
+  String get dxNoCritical;
+
+  /// No description provided for @dxNotAcknowledged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Bado haijathibitishwa'**
+  String get dxNotAcknowledged;
+
+  /// No description provided for @ntfOpenFromVisit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua ziara ili kusoma'**
+  String get ntfOpenFromVisit;
 }
 
 class _AppLocalizationsDelegate

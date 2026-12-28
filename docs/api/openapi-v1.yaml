@@ -5539,6 +5539,70 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/RuleViolation"
+  /api/v1/laboratories/mine:
+    get:
+      tags: [Laboratory]
+      operationId: listMyLaboratories
+      summary: Laboratories where I work
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkplaceList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/radiology-centres/mine:
+    get:
+      tags: [Radiology]
+      operationId: listMyRadiologyCentres
+      summary: Radiology centres where I work
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkplaceList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/professionals/me/critical-lab-results:
+    get:
+      tags: [Laboratory]
+      operationId: listMyCriticalLabResults
+      summary: My critical results awaiting acknowledgement
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/professionals/me/critical-imaging-reports:
+    get:
+      tags: [Radiology]
+      operationId: listMyCriticalImagingReports
+      summary: My critical reports awaiting acknowledgement
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagingOrderList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /api/v1/lab-tests:
     get:
       tags: [Laboratory]
@@ -7281,6 +7345,18 @@ components:
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/ImagingOrder" } }
+    Workplace:
+      type: object
+      required: [facilityId, name, addressText]
+      properties:
+        facilityId: { type: string, format: uuid }
+        name: { type: string }
+        addressText: { type: string }
+    WorkplaceList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Workplace" } }
     PharmacyOrderRequest:
       type: object
       additionalProperties: false
@@ -9309,11 +9385,11 @@ components:
           format: uuid
         kind:
           type: string
-          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER, PAYOUT_ACCOUNT_CHANGE_PENDING, PAYOUT_ACCOUNT_CHANGED, PAYOUT_ACCOUNT_CHANGE_CANCELLED, PAYOUT_SUCCEEDED, PAYOUT_FAILED, PAYOUT_REJECTED]
+          enum: [APPOINTMENT_REQUESTED, APPOINTMENT_CONFIRMED, APPOINTMENT_DECLINED, APPOINTMENT_CANCELLED, APPOINTMENT_EXPIRED, APPOINTMENT_RESCHEDULE_REQUESTED, APPOINTMENT_RESCHEDULED, APPOINTMENT_CHECKED_IN, APPOINTMENT_PROVIDER_ARRIVED, APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER, PAYOUT_ACCOUNT_CHANGE_PENDING, PAYOUT_ACCOUNT_CHANGED, PAYOUT_ACCOUNT_CHANGE_CANCELLED, PAYOUT_SUCCEEDED, PAYOUT_FAILED, PAYOUT_REJECTED, LAB_RESULT_READY, LAB_RESULT_CRITICAL, LAB_CRITICAL_UNACKNOWLEDGED, IMAGING_RESULT_READY, IMAGING_RESULT_CRITICAL, IMAGING_CRITICAL_UNACKNOWLEDGED]
         subjectType:
           type: string
-          enum: [APPOINTMENT, PAYOUT, PAYOUT_ACCOUNT]
-          description: '`PAYOUT` for a payout; `PAYOUT_ACCOUNT` for the payout number (`subjectId` is then the professional).'
+          enum: [APPOINTMENT, PAYOUT, PAYOUT_ACCOUNT, LAB_ORDER, IMAGING_ORDER]
+          description: '`PAYOUT` for a payout; `PAYOUT_ACCOUNT` for the payout number (`subjectId` is then the professional). `LAB_ORDER` and `IMAGING_ORDER` for a referral.'
         subjectId:
           type: string
           format: uuid

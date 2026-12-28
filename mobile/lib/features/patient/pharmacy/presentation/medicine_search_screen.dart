@@ -11,6 +11,7 @@ import '../../../../shared/widgets/design_widgets.dart';
 import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/private_text_field.dart';
 import '../../provider_discovery/data/location_service.dart';
+import 'place_order_screen.dart';
 
 String _medicineTitle(Medicine m) => '${m.ingredient} ${m.strength}${m.brand == null ? '' : ' (${m.brand})'}';
 
@@ -178,6 +179,13 @@ class _MedicineAvailabilityScreenState extends ConsumerState<MedicineAvailabilit
                         const SizedBox(height: 4),
                         StatusChip(label: l.msStale, tone: Tone.warning),
                       ],
+                      const SizedBox(height: AfyaSpacing.s),
+                      OutlinedButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => PlaceOrderScreen(medicine: m, offer: o)),
+                        ),
+                        child: Text(l.odOrder),
+                      ),
                     ],
                   ),
                 ),

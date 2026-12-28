@@ -1,11 +1,16 @@
 import 'dart:convert';
 
+import 'package:afya_hub/app/providers.dart';
 import 'package:afya_hub/features/patient/consultations/presentation/visit_detail_screen.dart';
 import 'package:afya_hub/features/patient/consultations/presentation/visit_history_screen.dart';
 import 'package:afya_hub/features/patient/nursing_services/presentation/nursing_catalogue_screen.dart';
 import 'package:afya_hub/features/provider/consultations/presentation/encounter_screen.dart';
 import 'package:afya_hub/features/provider/consultations/presentation/record_procedure_screen.dart';
+import 'package:afya_hub/features/provider/diagnostics/presentation/referrals_screen.dart';
+import 'package:afya_hub/shared/models/account_models.dart';
+import 'package:afya_hub/shared/models/api_enums.dart';
 import 'package:afya_hub/shared/models/clinical_models.dart';
+import 'package:afya_hub/shared/models/registration_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +44,20 @@ FakeBackend visitBackend({String status = 'COMPLETED', List<Object> records = co
       ..json('GET /api/v1/encounters/e1/nursing-procedures', {'items': procedures});
 
 final keyPattern = RegExp(r'^[A-Za-z0-9_-]{8,64}$');
+
+AccountContext signedInAs(Profession profession) => AccountContext(
+      account: const UserAccount(id: 'u1', active: true, roles: []),
+      professional: Professional(
+        id: 'p1',
+        profession: profession,
+        jurisdiction: Jurisdiction.mainland,
+        displayName: 'Dr Amina Mushi',
+        status: ProfessionalStatus.verified,
+        registrationNumberMasked: '***1234',
+        bookable: true,
+        statusLabel: 'Verified',
+      ),
+    );
 
 Map<String, Object?> procedureJson({bool prescription = false, bool patientItems = false}) => {
       'code': 'WOUND_DRESSING',
@@ -101,6 +120,57 @@ void main() {
       final backend = FakeBackend()..on('GET /api/v1/encounters/e1', (_) => problem(403));
       await pumpScreen(tester, const VisitDetailScreen(encounterId: 'e1'), backend);
       expect(find.textContaining('not allowed'), findsOneWidget);
+    });
+  });
+
+  group('Visit detail (professional): the way back to tests', () {
+    Future<void> open(
+      WidgetTester tester,
+      FakeBackend backend, {
+      Profession profession = Profession.medicalPractitioner,
+      bool asProvider = true,
+    }) async {
+      backend
+        ..json('GET /api/v1/encounters/e1/prescriptions', {'items': <Object>[]})
+        ..json('GET /api/v1/encounters/e1/lab-orders', {'items': <Object>[]})
+        ..json('GET /api/v1/encounters/e1/imaging-orders', {'items': <Object>[]});
+      await pumpScreen(
+        tester,
+        VisitDetailScreen(encounterId: 'e1', asProvider: asProvider),
+        backend,
+        overrides: [accountContextProvider.overrideWith((ref) async => signedInAs(profession))],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a doctor reaches the tests of a finished visit, without new referrals', (tester) async {
+      await open(tester, visitBackend());
+      await tester.tap(find.text('Tests and imaging'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReferralsScreen), findsOneWidget);
+      expect(find.text('Request lab tests'), findsNothing);
+    });
+
+    testWidgets('a visit still in progress allows new referrals', (tester) async {
+      await open(tester, visitBackend(status: 'IN_PROGRESS'), profession: Profession.dentist);
+      await tester.tap(find.text('Tests and imaging'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Request lab tests'), findsOneWidget);
+    });
+
+    testWidgets('it is not offered to the patient, to a nurse or on a nursing visit', (tester) async {
+      await open(tester, visitBackend(), asProvider: false);
+      expect(find.text('Tests and imaging'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, visitBackend(), profession: Profession.nurse);
+      expect(find.text('Tests and imaging'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, visitBackend(family: 'NURSING'));
+      expect(find.text('Tests and imaging'), findsNothing);
     });
   });
 

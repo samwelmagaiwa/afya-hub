@@ -10,10 +10,19 @@ public enum NotificationKind {
 	APPOINTMENT_PAYMENT_REQUIRED, APPOINTMENT_PAID, APPOINTMENT_REMINDER,
 	/** Payouts (docs/security/PHASE5C_THREAT_MODEL.md C4): the subject is the payout, or the professional for the destination. */
 	PAYOUT_ACCOUNT_CHANGE_PENDING, PAYOUT_ACCOUNT_CHANGED, PAYOUT_ACCOUNT_CHANGE_CANCELLED, PAYOUT_SUCCEEDED, PAYOUT_FAILED,
-	PAYOUT_REJECTED;
+	PAYOUT_REJECTED,
+	/** Results (docs/security/PHASE7D_THREAT_MODEL.md): the subject is the referral. */
+	LAB_RESULT_READY, LAB_RESULT_CRITICAL, LAB_CRITICAL_UNACKNOWLEDGED, IMAGING_RESULT_READY, IMAGING_RESULT_CRITICAL,
+	IMAGING_CRITICAL_UNACKNOWLEDGED;
 
 	/** What kind of thing the entry is about; clients fetch it through its own authorised endpoint. */
 	public String subjectType() {
+		if (name().startsWith("LAB_")) {
+			return "LAB_ORDER";
+		}
+		if (name().startsWith("IMAGING_")) {
+			return "IMAGING_ORDER";
+		}
 		return name().startsWith("PAYOUT_ACCOUNT") ? "PAYOUT_ACCOUNT" : name().startsWith("PAYOUT") ? "PAYOUT" : "APPOINTMENT";
 	}
 }

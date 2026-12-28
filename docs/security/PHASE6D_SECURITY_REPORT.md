@@ -67,10 +67,10 @@ All SQL uses bound parameters. The only outbound address is configuration, `http
 
 | Run (28 December 2026) | Result |
 |---|---|
-| `./mvnw -o verify` (includes 29 telehealth tests) | 733 tests, all passed, `BUILD SUCCESS` |
+| `./mvnw -o verify` (includes 29 telehealth tests) | 739 tests, all passed, `BUILD SUCCESS` |
 | `flutter analyze` | no issues |
-| `flutter test` (includes 16 telehealth tests) | 469 tests, all passed |
-| `flutter build apk --release` | built, 243 MB with all three CPU types (about 93 MB of native code for arm64) |
+| `flutter test` (includes 16 telehealth tests) | 506 tests, all passed |
+| `flutter build apk --release` | built, 244 MB with all three CPU types (about 93 MB of native code for arm64) |
 | Permissions read from that APK | camera, microphone, internet, coarse location, Wi-Fi and network state, audio settings, Bluetooth; no phone state; no screen-capture service |
 
 An earlier full run found two faults in this change, both fixed: the controller reached into domain classes (architecture
@@ -82,8 +82,9 @@ and are not changed here.
 The APK build on the development machine needed `--android-project-arg=kotlin.incremental=false`: the Kotlin compiler
 cannot close its caches when the project and the package cache are on different Windows drives.
 
-The runs are on the branch's own base, not on current `origin/master` (a40175a). The telehealth migration is numbered `V32`
-because master now holds `V31`; the two have not been run together.
+The runs in the table are on the branch with `origin/master` a40175a merged in. The telehealth migration is numbered `V32`
+because master already held `V31` (result notifications). The permissions were read from the APK built before that merge,
+which changed no Android build file or manifest.
 
 A search of the change for 32-character hexadecimal strings and filled-in secret variables found none.
 

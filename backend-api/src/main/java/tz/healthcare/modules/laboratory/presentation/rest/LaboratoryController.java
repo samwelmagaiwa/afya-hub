@@ -31,6 +31,7 @@ import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.OrderView
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.TestList;
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.TestView;
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.Value;
+import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.LabWorkplaceList;
 import tz.healthcare.modules.laboratory.application.service.LaboratoryService;
 
 /** Laboratory referrals and results. Who may do or see what is decided in the service. */
@@ -131,6 +132,16 @@ class LaboratoryController {
 	@PostMapping("/lab-orders/{id}/cancellation")
 	OrderView cancel(@PathVariable UUID id) {
 		return laboratory.cancel(id);
+	}
+
+	@GetMapping("/professionals/me/critical-lab-results")
+	OrderList criticalResults() {
+		return laboratory.awaitingAcknowledgement();
+	}
+
+	@GetMapping("/laboratories/mine")
+	LabWorkplaceList workplaces() {
+		return laboratory.workplaces();
 	}
 
 	@GetMapping("/laboratories/{facilityId}/orders")

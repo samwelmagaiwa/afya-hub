@@ -106,6 +106,11 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
       final encounter = await ref.read(encounterRepositoryProvider).start(a.id);
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EncounterScreen(encounterId: encounter.id)));
+      // The consultation was left open or completed there: show the appointment as it is now.
+      if (mounted) {
+        ref.invalidate(appointmentProvider(widget.appointmentId));
+        ref.invalidate(assignedAppointmentsProvider);
+      }
     } catch (e) {
       if (mounted) setState(() => _error = failureMessage(l, e, conflict: l.encounterStartConflict, ruleViolation: l.encounterStartRule));
     } finally {
@@ -205,6 +210,10 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
             child: Text(l.markNoShow),
           ));
         }
+      }
+      // Starting again returns the consultation that is already open.
+      if (a.status == AppointmentStatus.inProgress) {
+        buttons.add(BusyButton(label: l.resumeConsultation, busy: _busy, onPressed: () => _startEncounter(a)));
       }
       if (a.status == AppointmentStatus.confirmed && a.isHomeVisit) {
         buttons.add(OutlinedButton(

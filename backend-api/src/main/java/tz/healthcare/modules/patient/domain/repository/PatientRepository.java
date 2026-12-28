@@ -11,6 +11,9 @@ public interface PatientRepository {
 
 	Optional<PatientProfile> findByUserId(UUID userId);
 
+	/** The user id behind an active profile, for addressing a notification. Nothing else is read. */
+	Optional<UUID> findUserId(UUID patientId);
+
 	/** Returns false if the user already has a profile or the public id is already taken. */
 	boolean insertProfile(PatientProfile profile);
 

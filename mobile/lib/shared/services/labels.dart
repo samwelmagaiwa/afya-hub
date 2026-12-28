@@ -153,6 +153,12 @@ extension NotificationKindLabel on NotificationKind {
     NotificationKind.appointmentProviderArrived => l.notifProviderArrived,
     NotificationKind.appointmentPaymentRequired => l.notifPaymentRequired,
     NotificationKind.appointmentPaid => l.notifPaid,
+    NotificationKind.labResultReady => l.ntfLabResultReady,
+    NotificationKind.labResultCritical => l.ntfLabResultCritical,
+    NotificationKind.labCriticalUnacknowledged => l.ntfLabCriticalUnacknowledged,
+    NotificationKind.imagingResultReady => l.ntfImagingResultReady,
+    NotificationKind.imagingResultCritical => l.ntfImagingResultCritical,
+    NotificationKind.imagingCriticalUnacknowledged => l.ntfImagingCriticalUnacknowledged,
     NotificationKind.appointmentReminder => l.notifReminder,
     NotificationKind.unknown => l.notifUnknown,
   };
@@ -384,5 +390,82 @@ extension ShareRejectionReasonLabel on ShareRejectionReason {
     ShareRejectionReason.needsClarification => l.phReasonClarify,
     ShareRejectionReason.safetyConcern => l.phReasonSafety,
     ShareRejectionReason.other || ShareRejectionReason.unknown => l.phReasonOther,
+  };
+}
+
+extension OrderStatusLabel on OrderStatus {
+  /// An accepted order waits for the patient: the pharmacy is not asked to confirm anything.
+  String label(AppLocalizations l, {bool forPharmacy = false}) => switch (this) {
+    OrderStatus.submitted => l.odStatusSubmitted,
+    OrderStatus.accepted => forPharmacy ? l.odStatusAwaitingPatient : l.odStatusAccepted,
+    OrderStatus.confirmed => l.odStatusConfirmed,
+    OrderStatus.ready => l.odStatusReady,
+    OrderStatus.completed => l.odStatusCompleted,
+    OrderStatus.rejected => l.odStatusRejected,
+    OrderStatus.cancelled => l.odStatusCancelled,
+    OrderStatus.lapsed => l.odStatusLapsed,
+    OrderStatus.expired => l.odStatusExpired,
+    OrderStatus.unknown => l.odStatusUnknown,
+  };
+
+  /// Only a finished order is green; an unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    OrderStatus.completed || OrderStatus.ready => Tone.success,
+    OrderStatus.rejected => Tone.danger,
+    OrderStatus.submitted || OrderStatus.accepted || OrderStatus.confirmed || OrderStatus.unknown => Tone.warning,
+    OrderStatus.cancelled || OrderStatus.lapsed || OrderStatus.expired => Tone.neutral,
+  };
+}
+
+extension OrderRejectionReasonLabel on OrderRejectionReason {
+  String label(AppLocalizations l) => switch (this) {
+    OrderRejectionReason.outOfStock => l.phReasonStock,
+    OrderRejectionReason.prescriptionNotSufficient => l.odReasonPrescription,
+    OrderRejectionReason.cannotDeliver => l.odReasonDelivery,
+    OrderRejectionReason.other || OrderRejectionReason.unknown => l.phReasonOther,
+  };
+}
+
+extension LabOrderStatusLabel on LabOrderStatus {
+  String label(AppLocalizations l) => switch (this) {
+    LabOrderStatus.ordered => l.dxLabOrdered,
+    LabOrderStatus.collected => l.dxLabCollected,
+    LabOrderStatus.recollectionNeeded => l.dxLabRecollectionNeeded,
+    LabOrderStatus.inProgress => l.dxLabInProgress,
+    LabOrderStatus.completed => l.dxLabCompleted,
+    LabOrderStatus.cancelled => l.dxLabCancelled,
+    LabOrderStatus.unknown => l.dxStatusUnknown,
+  };
+
+  /// An unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    LabOrderStatus.ordered => Tone.warning,
+    LabOrderStatus.collected => Tone.warning,
+    LabOrderStatus.recollectionNeeded => Tone.danger,
+    LabOrderStatus.inProgress => Tone.warning,
+    LabOrderStatus.completed => Tone.success,
+    LabOrderStatus.cancelled => Tone.neutral,
+    LabOrderStatus.unknown => Tone.warning,
+  };
+}
+
+extension ImagingOrderStatusLabel on ImagingOrderStatus {
+  String label(AppLocalizations l) => switch (this) {
+    ImagingOrderStatus.ordered => l.dxImgOrdered,
+    ImagingOrderStatus.scheduled => l.dxImgScheduled,
+    ImagingOrderStatus.performed => l.dxImgPerformed,
+    ImagingOrderStatus.reported => l.dxImgReported,
+    ImagingOrderStatus.cancelled => l.dxImgCancelled,
+    ImagingOrderStatus.unknown => l.dxStatusUnknown,
+  };
+
+  /// An unknown status is never drawn as done.
+  Tone get tone => switch (this) {
+    ImagingOrderStatus.ordered => Tone.warning,
+    ImagingOrderStatus.scheduled => Tone.warning,
+    ImagingOrderStatus.performed => Tone.warning,
+    ImagingOrderStatus.reported => Tone.success,
+    ImagingOrderStatus.cancelled => Tone.neutral,
+    ImagingOrderStatus.unknown => Tone.warning,
   };
 }

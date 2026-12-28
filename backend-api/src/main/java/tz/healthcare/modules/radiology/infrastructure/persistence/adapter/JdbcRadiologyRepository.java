@@ -221,4 +221,76 @@ class JdbcRadiologyRepository implements RadiologyRepository {
 				rs.getTimestamp("created_at").toInstant(), rs.getBoolean("cancelled"), instant(rs, "scheduled_for"),
 				instant(rs, "performed_at"), List.of());
 	}
+
+	// ---- result notifications ----
+
+	@Override
+	public void enqueueNotification(String kind, UUID recipientUserId, UUID subjectId, Instant at) {
+		jdbc.sql("INSERT INTO radiology.notification_outbox (kind, recipient_user_id, subject_id, created_at) "
+				+ "VALUES (:k, :u, :s, :at)").param("k", kind).param("u", recipientUserId).param("s", subjectId)
+				.param("at", Timestamp.from(at)).update();
+	}
+
+	@Override
+	public List<OutboxRow> claimNotifications(int limit) {
+		return jdbc.sql("SELECT id, kind, recipient_user_id, subject_id FROM radiology.notification_outbox "
+				+ "WHERE sent_at IS NULL AND attempts < 10 ORDER BY id LIMIT :limit FOR UPDATE SKIP LOCKED").param("limit", limit)
+				.query((rs, n) -> new OutboxRow(rs.getLong(1), rs.getString(2), rs.getObject(3, UUID.class),
+						rs.getObject(4, UUID.class)))
+				.list();
+	}
+
+	@Override
+	public void markNotificationSent(long id, Instant at) {
+		jdbc.sql("UPDATE radiology.notification_outbox SET sent_at = :at WHERE id = :id").param("at", Timestamp.from(at))
+				.param("id", id).update();
+	}
+
+	@Override
+	public void markNotificationFailed(long id) {
+		jdbc.sql("UPDATE radiology.notification_outbox SET attempts = attempts + 1 WHERE id = :id").param("id", id).update();
+	}
+
+	@Override
+	public int deleteNotificationsSentBefore(Instant before) {
+		return jdbc.sql("DELETE FROM radiology.notification_outbox WHERE sent_at < :before")
+				.param("before", Timestamp.from(before)).update();
+	}
+
+	@Override
+	public List<Overdue> overdueCriticals(Instant before, int maxLevel, int limit) {
+		return jdbc.sql("""
+				SELECT a.order_id, a.version, o.ordered_by, a.reported_by, coalesce(e.level, 0) AS level
+				FROM radiology.reports a
+				JOIN radiology.orders o ON o.id = a.order_id
+				LEFT JOIN LATERAL (SELECT max(x.level) AS level, max(x.recorded_at) AS last FROM radiology.escalations x
+				     WHERE x.order_id = a.order_id AND x.version = a.version) e ON true
+				WHERE a.critical
+				  AND a.version = (SELECT max(b.version) FROM radiology.reports b WHERE b.order_id = a.order_id)
+				  AND NOT EXISTS (SELECT 1 FROM radiology.acknowledgements k
+				       WHERE k.order_id = a.order_id AND k.version = a.version)
+				  AND coalesce(e.level, 0) < :max AND coalesce(e.last, a.reported_at) <= :before
+				ORDER BY a.reported_at, a.order_id LIMIT :limit""").param("before", Timestamp.from(before)).param("max", maxLevel).param("limit", limit)
+				.query((rs, n) -> new Overdue(rs.getObject("order_id", UUID.class), rs.getInt("version"), rs.getInt("level"),
+						rs.getObject("ordered_by", UUID.class), rs.getObject("reported_by", UUID.class)))
+				.list();
+	}
+
+	@Override
+	public boolean recordEscalation(UUID orderId, int version, int level, Instant at) {
+		return jdbc.sql("""
+				INSERT INTO radiology.escalations (order_id, version, level, recorded_at)
+				VALUES (:o, :v, :level, :at) ON CONFLICT DO NOTHING""")
+				.param("o", orderId).param("v", version).param("level", level).param("at", Timestamp.from(at)).update() == 1;
+	}
+
+	@Override
+	public List<ImagingOrder> awaitingAcknowledgement(UUID orderedBy, int limit) {
+		return many("""
+				WHERE o.ordered_by = :id AND EXISTS (SELECT 1 FROM radiology.reports a
+				WHERE a.order_id = o.id AND a.critical
+				AND a.version = (SELECT max(b.version) FROM radiology.reports b WHERE b.order_id = a.order_id)
+				AND NOT EXISTS (SELECT 1 FROM radiology.acknowledgements k
+				     WHERE k.order_id = a.order_id AND k.version = a.version))""", orderedBy, limit);
+	}
 }

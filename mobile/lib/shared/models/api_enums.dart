@@ -57,6 +57,9 @@ enum Profession with WireEnum {
   @override
   final String wire;
   static Profession parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Only a doctor or a dentist prescribes and refers. It decides what is shown; the server decides again (`403`).
+  bool get prescribes => this == medicalPractitioner || this == dentist;
 }
 
 enum Jurisdiction with WireEnum {
@@ -208,6 +211,12 @@ enum NotificationKind with WireEnum {
   appointmentPaymentRequired('APPOINTMENT_PAYMENT_REQUIRED'),
   appointmentPaid('APPOINTMENT_PAID'),
   appointmentReminder('APPOINTMENT_REMINDER'),
+  labResultReady('LAB_RESULT_READY'),
+  labResultCritical('LAB_RESULT_CRITICAL'),
+  labCriticalUnacknowledged('LAB_CRITICAL_UNACKNOWLEDGED'),
+  imagingResultReady('IMAGING_RESULT_READY'),
+  imagingResultCritical('IMAGING_RESULT_CRITICAL'),
+  imagingCriticalUnacknowledged('IMAGING_CRITICAL_UNACKNOWLEDGED'),
   unknown('UNKNOWN');
 
   const NotificationKind(this.wire);
@@ -518,4 +527,69 @@ enum ShareRejectionReason with WireEnum {
   static ShareRejectionReason parse(Object? raw) => parseWire(values, raw, unknown);
 
   static const sendable = [outOfStock, needsClarification, safetyConcern, other];
+}
+
+enum OrderStatus with WireEnum {
+  submitted('SUBMITTED'),
+  accepted('ACCEPTED'),
+  confirmed('CONFIRMED'),
+  ready('READY'),
+  completed('COMPLETED'),
+  rejected('REJECTED'),
+  cancelled('CANCELLED'),
+  lapsed('LAPSED'),
+  expired('EXPIRED'),
+  unknown('UNKNOWN');
+
+  const OrderStatus(this.wire);
+  @override
+  final String wire;
+  static OrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+
+  /// Still going on: the patient can cancel it.
+  bool get open => this == submitted || this == accepted || this == confirmed || this == ready;
+}
+
+enum OrderRejectionReason with WireEnum {
+  outOfStock('OUT_OF_STOCK'),
+  prescriptionNotSufficient('PRESCRIPTION_NOT_SUFFICIENT'),
+  cannotDeliver('CANNOT_DELIVER'),
+  other('OTHER'),
+  unknown('UNKNOWN');
+
+  const OrderRejectionReason(this.wire);
+  @override
+  final String wire;
+  static OrderRejectionReason parse(Object? raw) => parseWire(values, raw, unknown);
+
+  static const sendable = [outOfStock, prescriptionNotSufficient, cannotDeliver, other];
+}
+
+enum LabOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  collected('COLLECTED'),
+  recollectionNeeded('RECOLLECTION_NEEDED'),
+  inProgress('IN_PROGRESS'),
+  completed('COMPLETED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const LabOrderStatus(this.wire);
+  @override
+  final String wire;
+  static LabOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
+}
+
+enum ImagingOrderStatus with WireEnum {
+  ordered('ORDERED'),
+  scheduled('SCHEDULED'),
+  performed('PERFORMED'),
+  reported('REPORTED'),
+  cancelled('CANCELLED'),
+  unknown('UNKNOWN');
+
+  const ImagingOrderStatus(this.wire);
+  @override
+  final String wire;
+  static ImagingOrderStatus parse(Object? raw) => parseWire(values, raw, unknown);
 }

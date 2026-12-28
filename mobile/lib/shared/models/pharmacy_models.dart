@@ -61,6 +61,7 @@ class PharmacyShare {
   const PharmacyShare({
     required this.id,
     required this.prescriptionId,
+    required this.facilityId,
     required this.facilityName,
     required this.status,
     required this.sharedAt,
@@ -72,6 +73,7 @@ class PharmacyShare {
   factory PharmacyShare.fromJson(Json j) => PharmacyShare(
     id: reqString(j, 'id'),
     prescriptionId: reqString(j, 'prescriptionId'),
+    facilityId: reqString(j, 'facilityId'),
     facilityName: reqString(j, 'facilityName'),
     status: ShareStatus.parse(j['status']),
     sharedAt: reqDateTime(j, 'sharedAt'),
@@ -82,6 +84,7 @@ class PharmacyShare {
 
   final String id;
   final String prescriptionId;
+  final String facilityId;
   final String facilityName;
   final ShareStatus status;
   final DateTime sharedAt;
