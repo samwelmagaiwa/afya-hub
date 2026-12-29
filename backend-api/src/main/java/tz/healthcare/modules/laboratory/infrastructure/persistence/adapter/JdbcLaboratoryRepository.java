@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -35,6 +36,23 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 			       EXISTS (SELECT 1 FROM laboratory.order_cancellations c WHERE c.order_id = o.id) AS cancelled
 			FROM laboratory.orders o
 			""";
+
+	/** True of an authorisation {@code a} that is the latest released version, critical and not acknowledged. */
+	private static final String UNSEEN_CRITICAL = """
+			a.critical
+			AND a.version = (SELECT max(b.version) FROM laboratory.authorisations b
+			     WHERE b.order_id = a.order_id AND b.test_id = a.test_id)
+			AND NOT EXISTS (SELECT 1 FROM laboratory.acknowledgements k
+			     WHERE k.order_id = a.order_id AND k.test_id = a.test_id AND k.version = a.version)""";
+
+	/** True of a referral {@code o} with a test whose latest result is not authorised, or an unseen critical result. */
+	private static final String OPEN_WORK = """
+			EXISTS (SELECT 1 FROM laboratory.order_tests t WHERE t.order_id = o.id AND (
+			    NOT EXISTS (SELECT 1 FROM laboratory.authorisations z WHERE z.order_id = t.order_id AND z.test_id = t.test_id
+			        AND z.version = (SELECT max(r.version) FROM laboratory.results r
+			            WHERE r.order_id = t.order_id AND r.test_id = t.test_id))
+			    OR EXISTS (SELECT 1 FROM laboratory.authorisations a WHERE a.order_id = t.order_id AND a.test_id = t.test_id
+			        AND %s)))""".formatted(UNSEEN_CRITICAL);
 
 	private final JdbcClient jdbc;
 
@@ -128,8 +146,12 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 	}
 
 	@Override
-	public List<LabOrder> ofFacility(UUID facilityId, int limit) {
-		return many("WHERE o.facility_id = :id", facilityId, limit);
+	public List<LabOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit) {
+		// Asked for separately, so that finished referrals can never use up the room for work still to do.
+		String here = "WHERE o.facility_id = :id AND NOT EXISTS (SELECT 1 FROM laboratory.order_cancellations c"
+				+ " WHERE c.order_id = o.id) AND ";
+		return Stream.concat(many(here + OPEN_WORK, facilityId, openLimit).stream(),
+				many(here + "NOT " + OPEN_WORK, facilityId, finishedLimit).stream()).toList();
 	}
 
 	private List<LabOrder> many(String where, UUID id, int limit) {
@@ -316,13 +338,8 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 	public List<LabOrder> awaitingAcknowledgement(UUID orderedBy) {
 		// Since when this referral has had a critical result nobody has acknowledged; null if it has none.
 		String waitingSince = """
-				(SELECT min(a.authorised_at) FROM laboratory.authorisations a
-				WHERE a.order_id = o.id AND a.critical
-				AND a.version = (SELECT max(b.version) FROM laboratory.authorisations b
-				     WHERE b.order_id = a.order_id AND b.test_id = a.test_id)
-				AND NOT EXISTS (SELECT 1 FROM laboratory.acknowledgements k
-				     WHERE k.order_id = a.order_id AND k.test_id = a.test_id AND k.version = a.version))
-				""";
+				(SELECT min(a.authorised_at) FROM laboratory.authorisations a WHERE a.order_id = o.id AND %s)"""
+				.formatted(UNSEEN_CRITICAL);
 		// No row limit: a result left off this list is one that nobody may ever acknowledge.
 		return jdbc.sql(ORDER + "WHERE o.ordered_by = :id AND " + waitingSince + " IS NOT NULL ORDER BY " + waitingSince
 				+ ", o.id").param("id", orderedBy).query((rs, n) -> head(rs)).list().stream().map(this::filled).toList();

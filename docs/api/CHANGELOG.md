@@ -368,3 +368,8 @@ New in v1, additive (new tag *Pharmacy orders*, 10 operations). Threat model: `d
 
 - **Changed behaviour:** `GET /professionals/me/critical-lab-results` and `/critical-imaging-reports` return every
   outstanding referral, longest waiting first. Before, they returned the 50 newest, so the oldest could be left off.
+
+### Work queues: waiting work is never pushed off (Phase 7 fix)
+
+- **Changed behaviour:** `GET /laboratories/{facilityId}/orders` and `/radiology-centres/{facilityId}/orders` list work
+  still to do first (up to 200), then finished referrals (up to 50), newest first in each (before, the 100 newest of all).

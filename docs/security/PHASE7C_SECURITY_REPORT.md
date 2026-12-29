@@ -26,6 +26,7 @@ No image is stored and no PACS function exists. Booking through appointment slot
 | Examination list needs two reviewers; only offered examinations are ordered | verified | `theExaminationListNeedsTwoReviewers_andOnlyOfferedOnesAreOrdered` |
 | The module's database role cannot change history; other modules cannot read reports | verified | `DatabaseRoleIsolationTest.radiologyModuleRole_cannotRewriteReportsOrBeReadByOthers` |
 | The referring clinician cannot report their own referral | implemented, not tested | no test has one person in both places |
+| Finished referrals never push work still to do off the queue | verified | `RadiologyIT.finishedReferralsNeverPushWaitingWorkOffTheQueue` |
 | Rate limits; audit rows | implemented, not tested | configuration and calls; no test reads them |
 
 All SQL uses bound parameters.
@@ -38,5 +39,6 @@ Not run: secret, dependency and static scanners (gitleaks, trivy, semgrep), ZAP,
 
 ## Not implemented
 
+- Paging of the work queue: past 200 referrals still to do, the oldest are not listed.
 Notification and escalation of critical findings, screening questionnaire, appointment booking, web and mobile screens, payment,
 second reading, transfer of images between providers.

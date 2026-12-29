@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import tz.healthcare.modules.radiology.application.dto.RadiologyDtos.ExaminationList;
@@ -65,6 +66,9 @@ public class RadiologyService {
 	private static final List<String> CORRECTIONS = List.of("ENTRY_ERROR", "FURTHER_REVIEW", "WRONG_IMAGES",
 			"NEW_INFORMATION", "OTHER");
 	private static final int MAX_ORDERS_PER_ENCOUNTER = 5;
+	/** The work queue shows this many referrals still to do, then this many finished ones. */
+	private static final int QUEUE_OPEN = 200;
+	private static final int QUEUE_FINISHED = 50;
 
 	/** How long a critical result may wait before it is raised again, and how many times. Clinical decisions. */
 	private final int escalationMinutes;
@@ -293,7 +297,7 @@ public class RadiologyService {
 				.map(f -> new ImagingWorkplace(f.id(), f.name(), f.addressText())).toList());
 	}
 
-	@Transactional(value = "radiologyTx", readOnly = true)
+	@Transactional(value = "radiologyTx", readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public ImagingOrderList queue(UUID facilityId) {
 		Actor actor = CurrentActor.require();
 		var staff = staff(actor, Permission.IMAGING_ORDER_READ, Permission.IMAGING_REPORT);
@@ -301,7 +305,7 @@ public class RadiologyService {
 			throw new NotFound("Radiology centre not found.");
 		}
 		Reader reader = staff.holds(Permission.IMAGING_REPORT) ? Reader.REPORTER : Reader.RADIOGRAPHER;
-		List<ImagingOrderView> items = repository.ofFacility(facilityId, 100).stream().filter(o -> !o.cancelled())
+		List<ImagingOrderView> items = repository.workQueue(facilityId, QUEUE_OPEN, QUEUE_FINISHED).stream()
 				.map(o -> view(o, reader)).toList();
 		record("IMAGING_QUEUE_READ", actor, "facility", facilityId, Map.of("count", String.valueOf(items.size())));
 		return new ImagingOrderList(items);

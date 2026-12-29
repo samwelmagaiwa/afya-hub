@@ -86,9 +86,9 @@ class _ProviderShellState extends ConsumerState<ProviderShell> {
               label: l.tabConsultations,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.healing_outlined),
-              selectedIcon: const Icon(Icons.healing),
-              label: l.tabProcedures,
+              icon: const Icon(Icons.widgets_outlined),
+              selectedIcon: const Icon(Icons.widgets),
+              label: l.tabTools,
             ),
             NavigationDestination(
               icon: NavIcon(icon: Icons.notifications_none, count: unread),
@@ -119,7 +119,7 @@ class _ToolsScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final pharmacist = profession == Profession.pharmacist;
     return Scaffold(
-      appBar: AppBar(title: Text(l.tabProcedures)),
+      appBar: AppBar(title: Text(l.tabTools)),
       body: ListView(
         padding: const EdgeInsets.all(AfyaSpacing.screen),
         children: [

@@ -28,13 +28,13 @@ import tz.healthcare.shared.security.Role;
 class LaboratoryIT extends EncounterTestBase {
 
 	@Autowired
-	private LaboratoryRepository repository;
-
-	@Autowired
 	private LaboratoryService service;
 
 	@Autowired
 	private LaboratoryNotificationRelay relay;
+
+	@Autowired
+	private LaboratoryRepository repository;
 
 	private record Lab(String owner, String facility, String technician, String practitioner) {
 	}
@@ -307,6 +307,67 @@ class LaboratoryIT extends EncounterTestBase {
 				and resource_type = 'encounter' and resource_id = ? and details like '%CRITICAL_LIST%'""", Long.class,
 				userId(doctor), encounter);
 		return n == null ? 0 : n;
+	}
+
+	@Test
+	void theCriticalWorkListShowsTheLongestWaitingFirst() throws Exception {
+		Referral first = referral();
+		Referral second = again(first);
+		Referral third = again(first);
+		for (Referral r : new Referral[] { first, second, third }) {
+			received(r);
+			enter(r.lab().technician(), r, "3.1", null).andExpect(status().isCreated());
+		}
+		// Released in another order than they were asked for.
+		for (Referral r : new Referral[] { second, third, first }) {
+			authorise(r.lab().practitioner(), r, 1, true).andExpect(status().isOk());
+		}
+
+		critical(first.doctor()).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].id").value(second.order()))
+				.andExpect(jsonPath("$.items[1].id").value(third.order()))
+				.andExpect(jsonPath("$.items[2].id").value(first.order()));
+	}
+
+	@Test
+	void finishedReferralsNeverPushWaitingWorkOffTheQueue() throws Exception {
+		Referral corrected = referral();
+		received(corrected);
+		enter(corrected.lab().technician(), corrected, "11.2", null).andExpect(status().isCreated());
+		authorise(corrected.lab().practitioner(), corrected, 1, false).andExpect(status().isOk());
+		Referral waiting = again(corrected);
+		Referral finished = again(corrected);
+		received(finished);
+		enter(finished.lab().technician(), finished, "11.2", null).andExpect(status().isCreated());
+		authorise(finished.lab().practitioner(), finished, 1, false).andExpect(status().isOk());
+		Referral urgent = again(corrected);
+		received(urgent);
+		enter(urgent.lab().technician(), urgent, "3.1", null).andExpect(status().isCreated());
+		authorise(urgent.lab().practitioner(), urgent, 1, true).andExpect(status().isOk());
+		// A correction waiting to be authorised makes a finished referral work again.
+		enter(corrected.lab().technician(), corrected, "11.4", "ENTRY_ERROR").andExpect(status().isCreated());
+
+		// Work still to do first, newest first (an unacknowledged critical result has someone to be telephoned);
+		// finished referrals after it.
+		queue(corrected.lab().technician(), corrected.lab()).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].id").value(urgent.order()))
+				.andExpect(jsonPath("$.items[1].id").value(waiting.order()))
+				.andExpect(jsonPath("$.items[2].id").value(corrected.order()))
+				.andExpect(jsonPath("$.items[3].id").value(finished.order()));
+		// Room for work still to do is its own: the finished referral takes none of it.
+		assertThat(repository.workQueue(UUID.fromString(corrected.lab().facility()), 3, 0)).extracting(LabOrder::id)
+				.containsExactly(UUID.fromString(urgent.order()), UUID.fromString(waiting.order()),
+						UUID.fromString(corrected.order()));
+	}
+
+	/** Another referral for the same test on the same consultation. */
+	private Referral again(Referral r) throws Exception {
+		String order = read(order(r.doctor(), r.encounter(), r.lab(), r.test()).andExpect(status().isCreated()), "$.id");
+		return new Referral(r.lab(), r.doctor(), r.patient(), r.encounter(), r.test(), order);
+	}
+
+	private ResultActions queue(String sub, Lab lab) throws Exception {
+		return mvc.perform(as(get("/api/v1/laboratories/" + lab.facility() + "/orders"), sub));
 	}
 
 	@Test

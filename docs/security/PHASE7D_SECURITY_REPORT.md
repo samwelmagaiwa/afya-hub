@@ -29,7 +29,7 @@ or renumber this one). No new right.
 | Delivered outbox rows purged after 30 days; give-up after 10 failures | implemented, not tested | |
 | App: an unknown entry kind opens nothing | verified | `diagnostics_test.dart` |
 | The work list records each consultation whose results it shows, once per consultation | verified | `LaboratoryIT.theCriticalWorkListRecordsWhoseResultsItShowed`, `RadiologyIT.theCriticalWorkListRecordsWhoseReportsItShowed` |
-| The work list returns every outstanding referral, longest waiting first | verified | `LaboratoryIT.theCriticalWorkListIsCompleteAndLongestWaitingFirst`, `RadiologyIT.theCriticalWorkListIsCompleteAndLongestWaitingFirst` |
+| The work list returns every outstanding referral, longest waiting first | verified | `theCriticalWorkListIsCompleteAndLongestWaitingFirst` and `theCriticalWorkListShowsTheLongestWaitingFirst` in `LaboratoryIT` and `RadiologyIT` |
 | Rate limits and the other audit rows | implemented, not tested | |
 
 All SQL uses bound parameters.

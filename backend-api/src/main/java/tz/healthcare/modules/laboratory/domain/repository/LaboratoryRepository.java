@@ -38,7 +38,12 @@ public interface LaboratoryRepository {
 
 	List<LabOrder> ofPatient(UUID patientId, int limit);
 
-	List<LabOrder> ofFacility(UUID facilityId, int limit);
+	/**
+	 * A laboratory's referrals that are not cancelled: work still to do first (a test with no authorised result, a
+	 * correction waiting, or a critical result nobody has acknowledged), then finished ones; newest first in each. The two
+	 * are limited separately, so that finished referrals never push waiting work out.
+	 */
+	List<LabOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit);
 
 	void cancel(UUID orderId, UUID by, Instant at);
 

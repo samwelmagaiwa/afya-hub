@@ -746,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabConsultations => 'Consultations';
 
   @override
-  String get tabProcedures => 'Nursing';
+  String get tabTools => 'Tools';
 
   @override
   String get switchToProviderArea => 'Go to the provider area';

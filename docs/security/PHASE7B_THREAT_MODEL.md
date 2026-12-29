@@ -41,6 +41,7 @@ results. Out: analyser integration, self-ordered tests, home collection, payment
 | I: values readable in the database | High / low | L9 | stored encrypted |
 | D: flooding | Medium / low | bounds, rate limits | limits configured |
 | E: technician authorises | High / medium | L6 | refused |
+| D: waiting work pushed off the queue by finished referrals | High / medium | work still to do is listed apart from finished referrals, with its own larger bound | `LaboratoryIT.finishedReferralsNeverPushWaitingWorkOffTheQueue` |
 
 ## 4. Accepted limits (to be decided by the owner)
 

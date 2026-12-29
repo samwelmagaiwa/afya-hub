@@ -739,7 +739,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get tabConsultations => 'Mashauriano';
 
   @override
-  String get tabProcedures => 'Huduma za uuguzi';
+  String get tabTools => 'Zana';
 
   @override
   String get switchToProviderArea => 'Nenda eneo la mtoa huduma';

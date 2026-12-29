@@ -5760,6 +5760,8 @@ paths:
       summary: The laboratory's referrals
       description: |
         Verified laboratory staff approved there. Shows the Patient ID, never a name.
+        Work still to do comes first (at most 200), then finished referrals (at most 50), newest first in each.
+        Cancelled referrals are left out.
       parameters:
         - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -6214,6 +6216,8 @@ paths:
       summary: The centre's referrals
       description: |
         Verified staff approved there. Shows the Patient ID, never a name. Reports only to doctors.
+        Work still to do comes first (at most 200), then finished referrals (at most 50), newest first in each.
+        Cancelled referrals are left out.
       parameters:
         - { name: facilityId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:

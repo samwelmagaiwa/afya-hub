@@ -28,13 +28,13 @@ import tz.healthcare.shared.security.Role;
 class RadiologyIT extends EncounterTestBase {
 
 	@Autowired
-	private RadiologyRepository repository;
-
-	@Autowired
 	private RadiologyService service;
 
 	@Autowired
 	private RadiologyNotificationRelay relay;
+
+	@Autowired
+	private RadiologyRepository repository;
 
 	private record Centre(String owner, String facility, String radiographer, String radiologist) {
 	}
@@ -314,6 +314,58 @@ class RadiologyIT extends EncounterTestBase {
 				and resource_type = 'encounter' and resource_id = ? and details like '%CRITICAL_LIST%'""", Long.class,
 				userId(doctor), encounter);
 		return n == null ? 0 : n;
+	}
+
+	@Test
+	void theCriticalWorkListShowsTheLongestWaitingFirst() throws Exception {
+		Referral first = referral();
+		Referral second = again(first);
+		Referral third = again(first);
+		for (Referral r : new Referral[] { first, second, third }) {
+			performed(r);
+		}
+		// Reported in another order than they were asked for.
+		for (Referral r : new Referral[] { second, third, first }) {
+			report(r.centre().radiologist(), r, r.order().substring(0, 8), "Urgent finding.", true, null)
+					.andExpect(status().isCreated());
+		}
+
+		criticalList(first.doctor()).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].id").value(second.order()))
+				.andExpect(jsonPath("$.items[1].id").value(third.order()))
+				.andExpect(jsonPath("$.items[2].id").value(first.order()));
+	}
+
+	@Test
+	void finishedReferralsNeverPushWaitingWorkOffTheQueue() throws Exception {
+		Referral waiting = referral();
+		Referral finished = again(waiting);
+		performed(finished);
+		report(finished.centre().radiologist(), finished, "ST-DONE", "Clear.", false, null).andExpect(status().isCreated());
+		Referral urgent = again(waiting);
+		performed(urgent);
+		report(urgent.centre().radiologist(), urgent, "ST-URGENT", "Urgent finding.", true, null)
+				.andExpect(status().isCreated());
+		Referral newer = again(waiting);
+
+		// Work still to do first, newest first (an unacknowledged critical report has someone to be telephoned);
+		// finished referrals after it.
+		queue(waiting.centre().radiographer(), waiting.centre()).andExpect(status().isOk())
+				.andExpect(jsonPath("$.items[0].id").value(newer.order()))
+				.andExpect(jsonPath("$.items[1].id").value(urgent.order()))
+				.andExpect(jsonPath("$.items[2].id").value(waiting.order()))
+				.andExpect(jsonPath("$.items[3].id").value(finished.order()));
+		// Room for work still to do is its own: the finished referral takes none of it.
+		assertThat(repository.workQueue(UUID.fromString(waiting.centre().facility()), 3, 0)).extracting(ImagingOrder::id)
+				.containsExactly(UUID.fromString(newer.order()), UUID.fromString(urgent.order()),
+						UUID.fromString(waiting.order()));
+	}
+
+	/** Another referral for the same examination on the same consultation. */
+	private Referral again(Referral r) throws Exception {
+		String order = read(order(r.doctor(), r.encounter(), r.centre(), r.examination()).andExpect(status().isCreated()),
+				"$.id");
+		return new Referral(r.centre(), r.doctor(), r.patient(), r.encounter(), r.examination(), order);
 	}
 
 	@Test

@@ -7,6 +7,7 @@ import 'package:afya_hub/features/patient/nursing_services/presentation/nursing_
 import 'package:afya_hub/features/provider/consultations/presentation/encounter_screen.dart';
 import 'package:afya_hub/features/provider/consultations/presentation/record_procedure_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/referrals_screen.dart';
+import 'package:afya_hub/features/provider/shell/presentation/provider_shell.dart';
 import 'package:afya_hub/shared/models/account_models.dart';
 import 'package:afya_hub/shared/models/api_enums.dart';
 import 'package:afya_hub/shared/models/clinical_models.dart';
@@ -120,6 +121,18 @@ void main() {
       final backend = FakeBackend()..on('GET /api/v1/encounters/e1', (_) => problem(403));
       await pumpScreen(tester, const VisitDetailScreen(encounterId: 'e1'), backend);
       expect(find.textContaining('not allowed'), findsOneWidget);
+    });
+  });
+
+  group('Provider area', () {
+    testWidgets('a doctor finds critical results under Tools', (tester) async {
+      await pumpScreen(tester, ProviderShell(context: signedInAs(Profession.medicalPractitioner)), FakeBackend());
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Tools'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(AppBar, 'Tools'), findsOneWidget);
+      expect(find.text('Critical results'), findsOneWidget);
     });
   });
 

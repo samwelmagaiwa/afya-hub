@@ -1466,11 +1466,11 @@ abstract class AppLocalizations {
   /// **'Mashauriano'**
   String get tabConsultations;
 
-  /// No description provided for @tabProcedures.
+  /// No description provided for @tabTools.
   ///
   /// In sw, this message translates to:
-  /// **'Huduma za uuguzi'**
-  String get tabProcedures;
+  /// **'Zana'**
+  String get tabTools;
 
   /// No description provided for @switchToProviderArea.
   ///

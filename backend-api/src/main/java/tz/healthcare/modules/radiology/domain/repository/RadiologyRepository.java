@@ -38,7 +38,12 @@ public interface RadiologyRepository {
 
 	List<ImagingOrder> ofPatient(UUID patientId, int limit);
 
-	List<ImagingOrder> ofFacility(UUID facilityId, int limit);
+	/**
+	 * A centre's referrals that are not cancelled: work still to do first (no report yet, or a critical report nobody has
+	 * acknowledged), then finished ones; newest first in each. The two are limited separately, so that finished referrals
+	 * never push waiting work out.
+	 */
+	List<ImagingOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit);
 
 	void cancel(UUID orderId, UUID by, Instant at);
 

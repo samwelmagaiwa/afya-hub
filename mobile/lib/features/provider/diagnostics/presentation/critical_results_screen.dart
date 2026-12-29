@@ -74,6 +74,8 @@ class _CriticalResultsScreenState extends ConsumerState<CriticalResultsScreen> {
               value: ref.watch(criticalLabProvider),
               onRetry: _reload,
               data: (orders) => Column(
+                // Stretched, so that each patient reference lines up with the result under it.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (orders.isEmpty) Text(l.dxNoCritical),
                   for (final o in orders) ...[
@@ -99,6 +101,7 @@ class _CriticalResultsScreenState extends ConsumerState<CriticalResultsScreen> {
               value: ref.watch(criticalImagingProvider),
               onRetry: _reload,
               data: (orders) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (orders.isEmpty) Text(l.dxNoCritical),
                   for (final o in orders) ...[
