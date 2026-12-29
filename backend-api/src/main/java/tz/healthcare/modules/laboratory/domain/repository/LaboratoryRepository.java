@@ -86,9 +86,6 @@ public interface LaboratoryRepository {
 	/** False if this level was already recorded. */
 	boolean recordEscalation(UUID orderId, UUID testId, int version, int level, Instant at);
 
-	/**
-	 * Referrals this user asked for that have a released, unacknowledged critical result, longest waiting first: if the
-	 * list is cut short it is never the most overdue that is left out.
-	 */
-	List<LabOrder> awaitingAcknowledgement(UUID orderedBy, int limit);
+	/** All of them, longest waiting first: referrals this user asked for that have a released, unacknowledged critical result. */
+	List<LabOrder> awaitingAcknowledgement(UUID orderedBy);
 }

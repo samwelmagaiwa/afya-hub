@@ -155,11 +155,7 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 	}
 
 	private List<LabOrder> many(String where, UUID id, int limit) {
-		return select(where + " ORDER BY o.created_at DESC, o.id", id, limit);
-	}
-
-	private List<LabOrder> select(String tail, UUID id, int limit) {
-		return jdbc.sql(ORDER + tail + " LIMIT :limit").param("id", id)
+		return jdbc.sql(ORDER + where + " ORDER BY o.created_at DESC, o.id LIMIT :limit").param("id", id)
 				.param("limit", limit).query((rs, n) -> head(rs)).list().stream().map(this::filled).toList();
 	}
 
@@ -339,10 +335,13 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 	}
 
 	@Override
-	public List<LabOrder> awaitingAcknowledgement(UUID orderedBy, int limit) {
-		return select("""
-				JOIN LATERAL (SELECT min(a.authorised_at) AS since FROM laboratory.authorisations a
-				    WHERE a.order_id = o.id AND %s) w ON w.since IS NOT NULL
-				WHERE o.ordered_by = :id ORDER BY w.since, o.id""".formatted(UNSEEN_CRITICAL), orderedBy, limit);
+	public List<LabOrder> awaitingAcknowledgement(UUID orderedBy) {
+		// Since when this referral has had a critical result nobody has acknowledged; null if it has none.
+		String waitingSince = """
+				(SELECT min(a.authorised_at) FROM laboratory.authorisations a WHERE a.order_id = o.id AND %s)"""
+				.formatted(UNSEEN_CRITICAL);
+		// No row limit: a result left off this list is one that nobody may ever acknowledge.
+		return jdbc.sql(ORDER + "WHERE o.ordered_by = :id AND " + waitingSince + " IS NOT NULL ORDER BY " + waitingSince
+				+ ", o.id").param("id", orderedBy).query((rs, n) -> head(rs)).list().stream().map(this::filled).toList();
 	}
 }

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,11 +17,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
+import tz.healthcare.modules.laboratory.domain.model.LabOrder;
+import tz.healthcare.modules.laboratory.domain.repository.LaboratoryRepository;
 import tz.healthcare.modules.encounter.EncounterTestBase;
 import tz.healthcare.modules.laboratory.application.service.LaboratoryNotificationRelay;
 import tz.healthcare.modules.laboratory.application.service.LaboratoryService;
-import tz.healthcare.modules.laboratory.domain.model.LabOrder;
-import tz.healthcare.modules.laboratory.domain.repository.LaboratoryRepository;
 import tz.healthcare.shared.security.Role;
 
 /** Referrals, specimens, two-person authorisation and who reads a result (PHASE7B). */
@@ -248,6 +249,37 @@ class LaboratoryIT extends EncounterTestBase {
 	}
 
 	@Test
+	void theCriticalWorkListIsCompleteAndLongestWaitingFirst() throws Exception {
+		UUID test = UUID.fromString(approvedTest());
+		UUID doctor = UUID.randomUUID();
+		Instant base = Instant.now().minus(Duration.ofDays(1));
+		// 51 referrals, released in an order unrelated to the order they were asked for in.
+		UUID[] byWait = new UUID[51];
+		for (int i = 0; i < 51; i++) {
+			int wait = (i * 7) % 51;
+			byWait[wait] = UUID.randomUUID();
+			criticalReferral(byWait[wait], doctor, test, base.plusSeconds(i), base.plusSeconds(3600 + wait));
+		}
+
+		assertThat(repository.awaitingAcknowledgement(doctor)).extracting(LabOrder::id).containsExactly(byWait);
+	}
+
+	private void criticalReferral(UUID order, UUID doctor, UUID test, Instant asked, Instant released) {
+		jdbc.update("""
+				insert into laboratory.orders (id, encounter_id, patient_id, subject_id, patient_public_id, facility_id,
+				ordered_by, professional_id, clinician_name, created_at) values (?, ?, ?, ?, 'P', ?, ?, ?, 'C', ?)""",
+				order, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), doctor,
+				UUID.randomUUID(), Timestamp.from(asked));
+		jdbc.update("insert into laboratory.order_tests (order_id, test_id) values (?, ?)", order, test);
+		jdbc.update("""
+				insert into laboratory.results (order_id, test_id, version, values_enc, entered_by, entered_at)
+				values (?, ?, 1, 'x', ?, ?)""", order, test, UUID.randomUUID(), Timestamp.from(released));
+		jdbc.update("""
+				insert into laboratory.authorisations (order_id, test_id, version, critical, authorised_by, authorised_at)
+				values (?, ?, 1, true, ?, ?)""", order, test, UUID.randomUUID(), Timestamp.from(released));
+	}
+
+	@Test
 	void theCriticalWorkListRecordsWhoseResultsItShowed() throws Exception {
 		Referral first = referral();
 		String again = read(order(first.doctor(), first.encounter(), first.lab(), first.test())
@@ -295,9 +327,6 @@ class LaboratoryIT extends EncounterTestBase {
 				.andExpect(jsonPath("$.items[0].id").value(second.order()))
 				.andExpect(jsonPath("$.items[1].id").value(third.order()))
 				.andExpect(jsonPath("$.items[2].id").value(first.order()));
-		// When the list is cut short, the newest is left for later and never the longest-waiting.
-		assertThat(repository.awaitingAcknowledgement(userId(first.doctor()), 1)).extracting(LabOrder::id)
-				.containsExactly(UUID.fromString(second.order()));
 	}
 
 	@Test

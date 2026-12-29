@@ -69,8 +69,6 @@ public class RadiologyService {
 	/** The work queue shows this many referrals still to do, then this many finished ones. */
 	private static final int QUEUE_OPEN = 200;
 	private static final int QUEUE_FINISHED = 50;
-	/** Far more unacknowledged critical reports than one clinician should ever have. */
-	private static final int CRITICAL_LIST_LIMIT = 200;
 
 	/** How long a critical result may wait before it is raised again, and how many times. Clinical decisions. */
 	private final int escalationMinutes;
@@ -419,7 +417,7 @@ public class RadiologyService {
 	public ImagingOrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.IMAGING_ORDER_PLACE);
-		List<ImagingOrder> orders = repository.awaitingAcknowledgement(actor.userId(), CRITICAL_LIST_LIMIT).stream()
+		List<ImagingOrder> orders = repository.awaitingAcknowledgement(actor.userId()).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
 				.toList();
