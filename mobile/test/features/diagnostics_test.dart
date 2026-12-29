@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:afya_hub/features/common/diagnostics/presentation/result_views.dart';
 import 'package:afya_hub/features/common/notifications/presentation/notifications_screen.dart';
 import 'package:afya_hub/features/patient/diagnostics/presentation/my_imaging_screen.dart';
 import 'package:afya_hub/features/patient/diagnostics/presentation/my_lab_screen.dart';
+import 'package:afya_hub/features/provider/diagnostics/presentation/critical_results_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/imaging_queue_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/lab_queue_screen.dart';
 import 'package:afya_hub/features/provider/diagnostics/presentation/referrals_screen.dart';
@@ -166,6 +168,20 @@ void main() {
   });
 
   group('Referring clinician', () {
+    testWidgets('the critical list names each patient in line with their result', (tester) async {
+      final b = FakeBackend()
+        ..json(
+          'GET /api/v1/professionals/me/critical-lab-results',
+          items([labOrder(status: 'COMPLETED', specimen: 'RECEIVED', value: result(critical: true))]),
+        )
+        ..json('GET /api/v1/professionals/me/critical-imaging-reports', items([]));
+      await pumpScreen(tester, const CriticalResultsScreen(), b);
+      await tester.pumpAndSettle();
+
+      final reference = find.textContaining('PTZ-ABCDE-FGHJK');
+      expect(tester.getTopLeft(reference).dx, tester.getTopLeft(find.byType(LabOrderCard)).dx);
+    });
+
     testWidgets('a critical result is acknowledged by its version, after a yes', (tester) async {
       final b = FakeBackend()
         ..json(

@@ -28,6 +28,7 @@ clinician, acknowledgement tracking, escalation and closure."
 | D10 | Flooding an inbox | Acknowledging twice adds nothing; escalation stops at the set number of levels |
 | D11 | Delivered outbox rows build up a second record of who had critical results | Delivered rows are deleted after 30 days |
 | D12 | A clinician reads results from the work list and the log does not say whose they were | Each consultation shown is recorded against that consultation, as when its results are opened from the consultation; nothing is returned if it cannot be recorded |
+| D13 | A long-waiting critical result drops off the work list because newer ones fill it | The list is ordered by how long each result has waited, longest first, so the most overdue is never the one left out |
 
 ## Residual risks (must be settled before real patients)
 

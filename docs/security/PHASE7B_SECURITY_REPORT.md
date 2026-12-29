@@ -32,6 +32,7 @@ Phase 1.
 | Test list needs two reviewers; only approved, offered tests can be ordered | verified | `theTestListNeedsTwoReviewers_...` |
 | Result values encrypted and bound to their row | verified (not readable in the table) | `aResultIsReleasedOnlyAfterASecondPersonAuthorisesIt` |
 | The module's database role cannot change history; other modules cannot read results | verified | `DatabaseRoleIsolationTest.laboratoryModuleRole_cannotRewriteResultsOrBeReadByOthers` |
+| Finished referrals never push work still to do off the queue | verified | `LaboratoryIT.finishedReferralsNeverPushWaitingWorkOffTheQueue` |
 | Rate limits; audit rows | implemented, not tested | configuration and calls; no test reads them |
 | Bounds under concurrent requests (versions, referral limit) | implemented, not tested | advisory locks |
 
@@ -45,6 +46,7 @@ each test. The full run that follows that change is recorded in [PHASE7C_SECURIT
 
 ## Not implemented
 
+- Paging of the work queue: past 200 referrals still to do, the oldest are not listed.
 - Notification and timed escalation of critical results. A held result waits until the clinician opens the consultation.
 - A list for a clinician of critical results waiting across consultations.
 - Web and mobile screens, payment, analyser integration, self-ordered tests, home collection.

@@ -364,3 +364,9 @@ New in v1, additive (new tag *Pharmacy orders*, 10 operations). Threat model: `d
 - `GET /professionals/me/critical-lab-results` and `/critical-imaging-reports` now record an audit entry for each
   consultation whose results they return. Before, the entry named only the clinician. Requests and responses are unchanged.
 
+### Critical results and work queues: nothing waiting is pushed off (Phase 7 fix)
+
+- **Changed behaviour:** `GET /professionals/me/critical-lab-results` and `/critical-imaging-reports` list the longest
+  waiting result first (before, the newest referral), and up to 200 (before, 50).
+- **Changed behaviour:** `GET /laboratories/{facilityId}/orders` and `/radiology-centres/{facilityId}/orders` list work
+  still to do first (up to 200), then finished referrals (up to 50), newest first in each (before, the 100 newest of all).

@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,6 +39,18 @@ class JdbcRadiologyRepository implements RadiologyRepository {
 			       (SELECT p.performed_at FROM radiology.performances p WHERE p.order_id = o.id) AS performed_at
 			FROM radiology.orders o
 			""";
+
+	/** True of a report {@code a} that is the one in force, critical and not acknowledged. */
+	private static final String UNSEEN_CRITICAL = """
+			a.critical
+			AND a.version = (SELECT max(b.version) FROM radiology.reports b WHERE b.order_id = a.order_id)
+			AND NOT EXISTS (SELECT 1 FROM radiology.acknowledgements k
+			     WHERE k.order_id = a.order_id AND k.version = a.version)""";
+
+	/** True of a referral {@code o} with no report yet, or an unseen critical report. */
+	private static final String OPEN_WORK = """
+			(NOT EXISTS (SELECT 1 FROM radiology.reports r WHERE r.order_id = o.id)
+			 OR EXISTS (SELECT 1 FROM radiology.reports a WHERE a.order_id = o.id AND %s))""".formatted(UNSEEN_CRITICAL);
 
 	private final JdbcClient jdbc;
 
@@ -130,12 +143,20 @@ class JdbcRadiologyRepository implements RadiologyRepository {
 	}
 
 	@Override
-	public List<ImagingOrder> ofFacility(UUID facilityId, int limit) {
-		return many("WHERE o.facility_id = :id", facilityId, limit);
+	public List<ImagingOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit) {
+		// Asked for separately, so that finished referrals can never use up the room for work still to do.
+		String here = "WHERE o.facility_id = :id AND NOT EXISTS (SELECT 1 FROM radiology.cancellations c"
+				+ " WHERE c.order_id = o.id) AND ";
+		return Stream.concat(many(here + OPEN_WORK, facilityId, openLimit).stream(),
+				many(here + "NOT " + OPEN_WORK, facilityId, finishedLimit).stream()).toList();
 	}
 
 	private List<ImagingOrder> many(String where, UUID id, int limit) {
-		return jdbc.sql(ORDER + where + " ORDER BY o.created_at DESC, o.id LIMIT :limit").param("id", id)
+		return select(where + " ORDER BY o.created_at DESC, o.id", id, limit);
+	}
+
+	private List<ImagingOrder> select(String tail, UUID id, int limit) {
+		return jdbc.sql(ORDER + tail + " LIMIT :limit").param("id", id)
 				.param("limit", limit).query((rs, n) -> head(rs)).list().stream().map(this::filled).toList();
 	}
 
@@ -286,11 +307,9 @@ class JdbcRadiologyRepository implements RadiologyRepository {
 
 	@Override
 	public List<ImagingOrder> awaitingAcknowledgement(UUID orderedBy, int limit) {
-		return many("""
-				WHERE o.ordered_by = :id AND EXISTS (SELECT 1 FROM radiology.reports a
-				WHERE a.order_id = o.id AND a.critical
-				AND a.version = (SELECT max(b.version) FROM radiology.reports b WHERE b.order_id = a.order_id)
-				AND NOT EXISTS (SELECT 1 FROM radiology.acknowledgements k
-				     WHERE k.order_id = a.order_id AND k.version = a.version))""", orderedBy, limit);
+		return select("""
+				JOIN LATERAL (SELECT min(a.reported_at) AS since FROM radiology.reports a
+				    WHERE a.order_id = o.id AND %s) w ON w.since IS NOT NULL
+				WHERE o.ordered_by = :id ORDER BY w.since, o.id""".formatted(UNSEEN_CRITICAL), orderedBy, limit);
 	}
 }

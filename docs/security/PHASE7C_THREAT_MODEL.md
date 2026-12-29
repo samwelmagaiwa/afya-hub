@@ -36,6 +36,7 @@ Out: images and any PACS function, booking through appointment slots, payment, n
 | I: a stored link leaks images | High / medium | R7 | only a plain identifier is accepted |
 | D: flooding | Medium / low | bounds, rate limits | limits configured |
 | E: a doctor elsewhere writes a report | High / medium | R5 | refused |
+| D: waiting work pushed off the queue by finished referrals | High / medium | work still to do is listed apart from finished referrals, with its own larger bound | `RadiologyIT.finishedReferralsNeverPushWaitingWorkOffTheQueue` |
 
 ## 4. Accepted limits (owner decisions)
 

@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import tz.healthcare.modules.laboratory.application.dto.LaboratoryDtos.NewTest;
@@ -71,6 +72,11 @@ public class LaboratoryService {
 	private static final int MAX_TESTS = 10;
 	private static final int MAX_ORDERS_PER_ENCOUNTER = 5;
 	private static final int MAX_VALUES = 40;
+	/** The work queue shows this many referrals still to do, then this many finished ones. */
+	private static final int QUEUE_OPEN = 200;
+	private static final int QUEUE_FINISHED = 50;
+	/** Far more unacknowledged critical results than one clinician should ever have. */
+	private static final int CRITICAL_LIST_LIMIT = 200;
 
 	/** How long a critical result may wait before it is raised again, and how many times. Clinical decisions. */
 	private final int escalationMinutes;
@@ -302,14 +308,14 @@ public class LaboratoryService {
 				.map(f -> new LabWorkplace(f.id(), f.name(), f.addressText())).toList());
 	}
 
-	@Transactional(value = "laboratoryTx", readOnly = true)
+	@Transactional(value = "laboratoryTx", readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public OrderList queue(UUID facilityId) {
 		Actor actor = CurrentActor.require();
 		var staff = staff(actor, Permission.LAB_ORDER_READ);
 		if (!worksAt(staff, facilityId)) {
 			throw new NotFound("Laboratory not found.");
 		}
-		List<OrderView> items = repository.ofFacility(facilityId, 100).stream().filter(o -> !o.cancelled())
+		List<OrderView> items = repository.workQueue(facilityId, QUEUE_OPEN, QUEUE_FINISHED).stream()
 				.map(o -> view(o, Reader.LABORATORY)).toList();
 		record("LAB_QUEUE_READ", actor, "facility", facilityId, Map.of("count", String.valueOf(items.size())));
 		return new OrderList(items);
@@ -457,7 +463,7 @@ public class LaboratoryService {
 	public OrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.LAB_ORDER_PLACE);
-		List<LabOrder> orders = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+		List<LabOrder> orders = repository.awaitingAcknowledgement(actor.userId(), CRITICAL_LIST_LIMIT).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
 				.toList();

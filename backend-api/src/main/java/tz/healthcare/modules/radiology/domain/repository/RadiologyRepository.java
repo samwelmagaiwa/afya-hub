@@ -38,7 +38,12 @@ public interface RadiologyRepository {
 
 	List<ImagingOrder> ofPatient(UUID patientId, int limit);
 
-	List<ImagingOrder> ofFacility(UUID facilityId, int limit);
+	/**
+	 * A centre's referrals that are not cancelled: work still to do first (no report yet, or a critical report nobody has
+	 * acknowledged), then finished ones; newest first in each. The two are limited separately, so that finished referrals
+	 * never push waiting work out.
+	 */
+	List<ImagingOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit);
 
 	void cancel(UUID orderId, UUID by, Instant at);
 
@@ -76,6 +81,9 @@ public interface RadiologyRepository {
 	/** False if this level was already recorded. */
 	boolean recordEscalation(UUID orderId, int version, int level, Instant at);
 
-	/** Referrals this user asked for that have a released, unacknowledged critical result. */
+	/**
+	 * Referrals this user asked for that have a released, unacknowledged critical result, longest waiting first: if the
+	 * list is cut short it is never the most overdue that is left out.
+	 */
 	List<ImagingOrder> awaitingAcknowledgement(UUID orderedBy, int limit);
 }

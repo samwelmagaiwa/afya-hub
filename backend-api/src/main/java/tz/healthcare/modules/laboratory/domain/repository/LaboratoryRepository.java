@@ -38,7 +38,12 @@ public interface LaboratoryRepository {
 
 	List<LabOrder> ofPatient(UUID patientId, int limit);
 
-	List<LabOrder> ofFacility(UUID facilityId, int limit);
+	/**
+	 * A laboratory's referrals that are not cancelled: work still to do first (a test with no authorised result, a
+	 * correction waiting, or a critical result nobody has acknowledged), then finished ones; newest first in each. The two
+	 * are limited separately, so that finished referrals never push waiting work out.
+	 */
+	List<LabOrder> workQueue(UUID facilityId, int openLimit, int finishedLimit);
 
 	void cancel(UUID orderId, UUID by, Instant at);
 
@@ -81,6 +86,9 @@ public interface LaboratoryRepository {
 	/** False if this level was already recorded. */
 	boolean recordEscalation(UUID orderId, UUID testId, int version, int level, Instant at);
 
-	/** Referrals this user asked for that have a released, unacknowledged critical result. */
+	/**
+	 * Referrals this user asked for that have a released, unacknowledged critical result, longest waiting first: if the
+	 * list is cut short it is never the most overdue that is left out.
+	 */
 	List<LabOrder> awaitingAcknowledgement(UUID orderedBy, int limit);
 }
