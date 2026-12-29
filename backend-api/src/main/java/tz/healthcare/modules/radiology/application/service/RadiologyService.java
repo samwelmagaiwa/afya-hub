@@ -413,7 +413,7 @@ public class RadiologyService {
 	public ImagingOrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.IMAGING_ORDER_PLACE);
-		List<ImagingOrder> orders = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+		List<ImagingOrder> orders = repository.awaitingAcknowledgement(actor.userId()).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
 				.toList();

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
+import tz.healthcare.modules.radiology.domain.model.ImagingOrder;
+import tz.healthcare.modules.radiology.domain.repository.RadiologyRepository;
 import tz.healthcare.modules.encounter.EncounterTestBase;
 import tz.healthcare.modules.radiology.application.service.RadiologyNotificationRelay;
 import tz.healthcare.modules.radiology.application.service.RadiologyService;
@@ -23,6 +26,9 @@ import tz.healthcare.shared.security.Role;
 
 /** Referrals, performance, signed reports and who reads them (PHASE7C). */
 class RadiologyIT extends EncounterTestBase {
+
+	@Autowired
+	private RadiologyRepository repository;
 
 	@Autowired
 	private RadiologyService service;
@@ -244,6 +250,35 @@ class RadiologyIT extends EncounterTestBase {
 		report(r.centre().radiologist(), r, "ST-3", "<script>x</script>", false, null)
 				.andExpect(status().isUnprocessableEntity());
 		mvc.perform(as(post(order + "/cancellation"), r.doctor())).andExpect(status().isUnprocessableEntity());
+	}
+
+	@Test
+	void theCriticalWorkListIsCompleteAndLongestWaitingFirst() throws Exception {
+		UUID examination = UUID.fromString(approvedExamination());
+		UUID doctor = UUID.randomUUID();
+		Instant base = Instant.now().minus(Duration.ofDays(1));
+		// 51 referrals, reported in an order unrelated to the order they were asked for in.
+		UUID[] byWait = new UUID[51];
+		for (int i = 0; i < 51; i++) {
+			int wait = (i * 7) % 51;
+			byWait[wait] = UUID.randomUUID();
+			criticalReferral(byWait[wait], doctor, examination, base.plusSeconds(i), base.plusSeconds(3600 + wait));
+		}
+
+		assertThat(repository.awaitingAcknowledgement(doctor)).extracting(ImagingOrder::id).containsExactly(byWait);
+	}
+
+	private void criticalReferral(UUID order, UUID doctor, UUID examination, Instant asked, Instant reported) {
+		jdbc.update("""
+				insert into radiology.orders (id, encounter_id, patient_id, subject_id, patient_public_id, facility_id,
+				examination_id, ordered_by, professional_id, clinician_name, created_at)
+				values (?, ?, ?, ?, 'P', ?, ?, ?, ?, 'C', ?)""", order, UUID.randomUUID(), UUID.randomUUID(),
+				UUID.randomUUID(), UUID.randomUUID(), examination, doctor, UUID.randomUUID(), Timestamp.from(asked));
+		jdbc.update("insert into radiology.performances (order_id, performed_by, performed_at) values (?, ?, ?)", order,
+				UUID.randomUUID(), Timestamp.from(reported));
+		jdbc.update("""
+				insert into radiology.reports (order_id, version, content_enc, critical, reported_by, reporter_name,
+				reported_at) values (?, 1, 'x', true, ?, 'R', ?)""", order, UUID.randomUUID(), Timestamp.from(reported));
 	}
 
 	@Test
