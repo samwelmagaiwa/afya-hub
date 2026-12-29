@@ -313,13 +313,18 @@ class JdbcLaboratoryRepository implements LaboratoryRepository {
 	}
 
 	@Override
-	public List<LabOrder> awaitingAcknowledgement(UUID orderedBy, int limit) {
-		return many("""
-				WHERE o.ordered_by = :id AND EXISTS (SELECT 1 FROM laboratory.authorisations a
+	public List<LabOrder> awaitingAcknowledgement(UUID orderedBy) {
+		// Since when this referral has had a critical result nobody has acknowledged; null if it has none.
+		String waitingSince = """
+				(SELECT min(a.authorised_at) FROM laboratory.authorisations a
 				WHERE a.order_id = o.id AND a.critical
 				AND a.version = (SELECT max(b.version) FROM laboratory.authorisations b
 				     WHERE b.order_id = a.order_id AND b.test_id = a.test_id)
 				AND NOT EXISTS (SELECT 1 FROM laboratory.acknowledgements k
-				     WHERE k.order_id = a.order_id AND k.test_id = a.test_id AND k.version = a.version))""", orderedBy, limit);
+				     WHERE k.order_id = a.order_id AND k.test_id = a.test_id AND k.version = a.version))
+				""";
+		// No row limit: a result left off this list is one that nobody may ever acknowledge.
+		return jdbc.sql(ORDER + "WHERE o.ordered_by = :id AND " + waitingSince + " IS NOT NULL ORDER BY " + waitingSince
+				+ ", o.id").param("id", orderedBy).query((rs, n) -> head(rs)).list().stream().map(this::filled).toList();
 	}
 }

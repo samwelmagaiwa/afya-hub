@@ -457,7 +457,7 @@ public class LaboratoryService {
 	public OrderList awaitingAcknowledgement() {
 		Actor actor = CurrentActor.require();
 		staff(actor, Permission.LAB_ORDER_PLACE);
-		List<LabOrder> orders = repository.awaitingAcknowledgement(actor.userId(), 50).stream()
+		List<LabOrder> orders = repository.awaitingAcknowledgement(actor.userId()).stream()
 				.filter(o -> encounters.find(actor, o.encounterId()).filter(EncounterAccess::responsibleProfessional)
 						.isPresent())
 				.toList();

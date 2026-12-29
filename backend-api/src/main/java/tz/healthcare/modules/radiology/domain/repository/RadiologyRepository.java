@@ -76,6 +76,6 @@ public interface RadiologyRepository {
 	/** False if this level was already recorded. */
 	boolean recordEscalation(UUID orderId, int version, int level, Instant at);
 
-	/** Referrals this user asked for that have a released, unacknowledged critical result. */
-	List<ImagingOrder> awaitingAcknowledgement(UUID orderedBy, int limit);
+	/** All of them, longest waiting first: referrals this user asked for that have a released, unacknowledged critical report. */
+	List<ImagingOrder> awaitingAcknowledgement(UUID orderedBy);
 }

@@ -5572,6 +5572,7 @@ paths:
       tags: [Laboratory]
       operationId: listMyCriticalLabResults
       summary: My critical results awaiting acknowledgement
+      description: Every outstanding referral of the caller, longest waiting first.
       responses:
         "200":
           description: Success.
@@ -5588,6 +5589,7 @@ paths:
       tags: [Radiology]
       operationId: listMyCriticalImagingReports
       summary: My critical reports awaiting acknowledgement
+      description: Every outstanding referral of the caller, longest waiting first.
       responses:
         "200":
           description: Success.
