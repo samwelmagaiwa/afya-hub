@@ -29,6 +29,9 @@ public abstract class AppointmentTestBase extends IntegrationTestBase {
 	@Autowired
 	protected AppointmentService appointmentService;
 
+	/** The clock as this test first read it, for {@link #in}. JUnit makes a new instance for every test method. */
+	private Instant clockReading;
+
 	/** A verified clinic that offers nursing at the facility and by home visit, and a verified nurse approved there. */
 	public record Clinic(String owner, String facility, String nurse, String professional) {
 	}
@@ -116,9 +119,16 @@ public abstract class AppointmentTestBase extends IntegrationTestBase {
 						+ "\",\"relationship\":\"CHILD\"}")).andExpect(status().isCreated()), "$.id");
 	}
 
-	/** An ISO instant this many minutes from now (whole seconds), as a client would send it. */
-	protected static String in(long minutes) {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS).plus(minutes, ChronoUnit.MINUTES).toString();
+	/**
+	 * An ISO instant this many minutes from now (whole seconds), as a client would send it. The clock is read once in each
+	 * test, so that a period built from two calls is exactly as long as asked. Two readings can fall in different seconds,
+	 * and the server then refuses the period as not a whole number of slots.
+	 */
+	protected String in(long minutes) {
+		if (clockReading == null) {
+			clockReading = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		}
+		return clockReading.plus(minutes, ChronoUnit.MINUTES).toString();
 	}
 
 	protected static String publishBody(String facility, String family, String mode, String starts, String ends, int minutes) {
