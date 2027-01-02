@@ -30,6 +30,9 @@ only).
   REST credentials used to eject. Development may waive ejection explicitly (`TELEHEALTH_ALLOW_WITHOUT_EJECTION=true`).
 - **T2 Which appointments.** Mode `TELE_CONSULT` and status `CONFIRMED`, `CHECKED_IN` or `IN_PROGRESS` (both later states
   follow from confirmed), from 15 minutes before the start to 30 minutes after the end. Checked again on every call.
+  A visit already open goes on when the clinician completes the consultation record during it (the appointment becomes
+  `COMPLETED`), so that the call is not cut and its outcome is still recorded. No new visit is opened for a completed
+  appointment, and the time window still applies.
 - **T3 Who.** Only the patient account on the appointment (for a dependant, only while the guardian's authority is in
   force) and the assigned professional, verified and current, holding `TELECONSULT_CONDUCT`. Everyone else gets `404`.
   Facility and platform staff have no way in. A guardian's recorded scope is "booking"; attending the visit they booked for
@@ -46,7 +49,8 @@ only).
 - **T8 Revocation.** Removing a patient bans their participant number and gives them a new one; ending bans the channel.
   The order is stored in the same transaction as the change and retried until Agora accepts it or the last token has
   expired. A job ends sessions whose appointment stopped qualifying, whose window closed or whose professional is no
-  longer current.
+  longer current. Orders are sent on a thread of their own, so a slow provider never delays the other timed jobs (critical
+  result alerts among them). The app reads the new number and shows it without leaving the call.
 - **T9 No recording.** No recording API is called, no recording credential exists, and the app has no record control.
 - **T10 Metadata only.** Append-only events: who (user id and side), what, when, a code. No media, token, key, channel,
   name or free text in events, audit or logs.
@@ -64,7 +68,7 @@ only).
 | F5 | E: suspended professional, or ended guardian authority | High / low | T2, T3, T8 | refused; job ends the session |
 | F6 | S/I: token copied from a device | High / low | T6, T8 | short expiry; bound to channel and number; ban on remove |
 | F7 | E: removed patient reuses their old token | High / medium | T8 | ban on the old number; new number afterwards |
-| F8 | E: join after the consultation ended or was cancelled | High / medium | T2, T8 | token refused; channel ban; job ends cancelled sessions |
+| F8 | E: join after the visit ended or the appointment was cancelled | High / medium | T2, T8 | token refused; channel ban; job ends cancelled sessions |
 | F9 | I: App Certificate or REST secret leaks through repository, app or logs | Critical / medium | T1, T10 | secret scan; tests assert responses carry neither |
 | F10 | I: Agora or a network observer reads the media | Critical / low | T7 | key is per session and never in the database in clear |
 | F11 | T: client chooses its own channel, number, role or lifetime | High / medium | T6 | unknown fields rejected; all values server side |
@@ -94,3 +98,5 @@ only).
 - Professionals sign in on the mobile app at the same level as patients until the platform's mobile MFA decision (ADR-011).
 - No notification tells the patient they were admitted: the app asks every few seconds.
 - No telephone fallback number, and no retention period for session metadata, is decided.
+- A completed consultation record does not end an open visit: until the clinician ends it, or 30 minutes after the
+  appointment's end, its two participants can still get a token. The owner should confirm this.

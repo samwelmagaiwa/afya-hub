@@ -114,7 +114,10 @@ class TelehealthVisitIT extends TelehealthTestBase {
 		var row = "select attempts, result from telehealth.revocations where session_id = ?::uuid";
 		assertThat(jdbc.queryForMap(row, v.session())).containsEntry("attempts", 1).containsEntry("result", null);
 
-		jdbc.update("update telehealth.revocations set next_attempt_at = now() where session_id = ?::uuid", v.session());
+		// A second in the past: the database's clock, used here, need not agree with the application's to the millisecond.
+		jdbc.update(
+				"update telehealth.revocations set next_attempt_at = now() - interval '1 second' where session_id = ?::uuid",
+				v.session());
 		video.refuseBans = false;
 		assertThat(maintenance.deliverRevocations()).isEqualTo(1);
 		assertThat(jdbc.queryForMap(row, v.session())).containsEntry("result", "DONE");
@@ -129,6 +132,41 @@ class TelehealthVisitIT extends TelehealthTestBase {
 		assertThat(jdbc.queryForObject(
 				"select count(*) from audit.audit_events where action = 'TELEHEALTH_REVOCATION_EXPIRED' and resource_id = ?",
 				Long.class, late.session())).isEqualTo(1);
+	}
+
+	@Test
+	void completingTheConsultationRecordDuringTheCall_neitherCutsItNorLosesItsOutcome() throws Exception {
+		Visit v = visit();
+		letIn(v);
+		call(v.patient(), v.session(), "join-token").andExpect(status().isOk());
+		completeConsultationRecord(v);
+
+		maintenance.endSessionsThatNoLongerQualify();
+		assertThat(column("status", v.session())).isEqualTo("OPEN");
+		call(v.patient(), v.session(), "join-token").andExpect(status().isOk());
+		call(v.doctor(), v.session(), "join-token").andExpect(status().isOk());
+		open(v.patient(), v.appointment()).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(v.session()));
+		end(v.doctor(), v.session(), "COMPLETED", true).andExpect(status().isOk());
+		assertThat(column("identity_confirmed", v.session())).isEqualTo("true");
+		// No further visit is opened for a completed appointment.
+		open(v.doctor(), v.appointment()).andExpect(status().isUnprocessableContent());
+
+		// Left open, it still ends with its window.
+		Visit late = visit();
+		completeConsultationRecord(late);
+		startsIn(late.appointment(), -90);
+		call(late.doctor(), late.session(), "join-token").andExpect(status().isUnprocessableContent());
+		maintenance.endSessionsThatNoLongerQualify();
+		assertThat(column("outcome", late.session())).isEqualTo("WINDOW_CLOSED");
+	}
+
+	private void completeConsultationRecord(Visit v) throws Exception {
+		String encounter = read(mvc.perform(as(post("/api/v1/appointments/" + v.appointment() + "/encounter"), v.doctor()))
+				.andExpect(status().is2xxSuccessful()), "$.id");
+		mvc.perform(json(as(post("/api/v1/encounters/" + encounter + "/records"), v.doctor()),
+				"{\"type\":\"NOTE\",\"body\":\"Seen by video\"}").header("Idempotency-Key", key()))
+				.andExpect(status().isCreated());
+		mvc.perform(as(post("/api/v1/encounters/" + encounter + "/completion"), v.doctor())).andExpect(status().isOk());
 	}
 
 	@Test

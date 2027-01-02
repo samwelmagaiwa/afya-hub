@@ -6370,6 +6370,8 @@ paths:
       description: |
         The patient who booked, or the assigned clinician. Returns the open session, creating it if there is none. The
         appointment must be a confirmed video appointment, from 15 minutes before its start to 30 minutes after its end.
+        An open session goes on when the clinician completes the consultation record (the appointment is then
+        `COMPLETED`); a completed appointment gets no new session.
         After a session ends only the clinician can open another. Anyone else gets `404`.
       requestBody:
         required: true
@@ -6522,6 +6524,7 @@ paths:
       description: |
         For the caller's own side only, at most 15 minutes, bound to the session channel and participant number. The patient
         gets one only after being admitted. Call again to renew; every check is repeated. Never store or log the answer.
+        Still answered for an open session after the consultation record is completed, until the session ends.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -6876,7 +6879,7 @@ components:
         appId: { type: string, description: Agora project identifier. Not a secret. }
         channel: { type: string }
         uid: { type: integer, format: int64, description: The caller's participant number. }
-        otherUid: { type: integer, format: int64, description: The only other number the app should show. }
+        otherUid: { type: integer, format: int64, description: 'The only other number the app should show. It changes when the clinician removes the patient: read it again after that.' }
         token: { type: string }
         expiresAt: { type: string, format: date-time }
         mediaEncryptionMode: { type: string, enum: [AES_256_GCM2] }

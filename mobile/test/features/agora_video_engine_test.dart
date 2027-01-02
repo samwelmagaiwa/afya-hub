@@ -50,13 +50,23 @@ void main() {
   late FakeRtc rtc;
   late AgoraVideoEngine engine;
   late List<VideoEvent> events;
+  late List<bool> screen;
 
   setUp(() {
     rtc = FakeRtc();
-    engine = AgoraVideoEngine(create: () => rtc, askPermissions: () async => true);
+    screen = [];
+    engine = AgoraVideoEngine(
+      create: () => rtc,
+      askPermissions: () async => true,
+      keepScreenOn: (on) async => screen.add(on),
+    );
     events = [];
     engine.events.listen(events.add);
   });
+
+  /// What each allowlist was last set to.
+  List<Object?> allowed(Symbol list) =>
+      [for (final c in rtc.calls) if (c.memberName == list) c.namedArguments[#uidList]];
 
   test('encrypts before joining, listens only to the other side and writes no SDK log', () async {
     await engine.join(details);
@@ -125,6 +135,67 @@ void main() {
     h.onUserOffline!(connection, otherUid, UserOfflineReasonType.userOfflineQuit);
     await pumpEventQueue();
     expect(events, [VideoEvent.otherJoined, VideoEvent.otherLeft]);
+  });
+
+  test('follows the other side to a new number without joining again', () async {
+    await engine.join(details);
+    final h = rtc.handler!;
+    // The new number joins before the app knows it is the one to show.
+    h.onUserJoined!(connection, 99, 0);
+    await pumpEventQueue();
+    expect(events, isEmpty);
+
+    await engine.watch(99);
+    await pumpEventQueue();
+    expect(events, [VideoEvent.otherJoined]);
+    for (final list in [#setSubscribeAudioAllowlist, #setSubscribeVideoAllowlist]) {
+      expect(allowed(list).last, [99]);
+    }
+
+    // The old number is nobody now.
+    h.onUserOffline!(connection, otherUid, UserOfflineReasonType.userOfflineQuit);
+    await pumpEventQueue();
+    expect(events, [VideoEvent.otherJoined]);
+
+    // A number that has not joined yet is not there until it does.
+    await engine.watch(100);
+    h.onUserJoined!(connection, 100, 0);
+    await pumpEventQueue();
+    expect(events, [VideoEvent.otherJoined, VideoEvent.otherLeft, VideoEvent.otherJoined]);
+    expect(rtc.names.where((n) => n == 'joinChannel'), hasLength(1));
+  });
+
+  test('watching the same number, or watching outside a call, changes nothing', () async {
+    await engine.watch(99);
+    expect(rtc.calls, isEmpty);
+
+    await engine.join(details);
+    final before = rtc.calls.length;
+    await engine.watch(otherUid.toSigned(32));
+    await pumpEventQueue();
+    expect(rtc.calls, hasLength(before));
+    expect(events, isEmpty);
+  });
+
+  test('keeps the screen on from the join until the leave', () async {
+    await engine.join(details);
+    expect(screen, [true]);
+
+    await engine.leave();
+    expect(screen, [true, false]);
+  });
+
+  test('a screen that cannot be kept on never stops a call or its release', () async {
+    final stubborn = AgoraVideoEngine(
+      create: () => rtc,
+      askPermissions: () async => true,
+      keepScreenOn: (_) async => throw StateError('no such channel'),
+    );
+
+    await stubborn.join(details);
+    await stubborn.leave();
+
+    expect(rtc.names, containsAllInOrder(['joinChannel', 'leaveChannel', 'release']));
   });
 
   test('turns connection changes into what the screen understands', () async {

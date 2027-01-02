@@ -81,7 +81,7 @@ public class SessionMaintenance {
 		}
 		var appointment = appointments.find(s.appointmentId()).orElse(null);
 		SessionOutcome why = null;
-		if (appointment == null || !rules.remoteAndConfirmed(appointment)) {
+		if (appointment == null || !rules.openVisitMayContinue(appointment)) {
 			why = SessionOutcome.APPOINTMENT_CHANGED;
 		}
 		else if (clock.instant().isAfter(rules.closesAt(appointment.endsAt()))) {

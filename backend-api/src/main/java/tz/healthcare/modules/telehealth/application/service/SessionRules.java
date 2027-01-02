@@ -28,8 +28,21 @@ class SessionRules {
 		this.properties = properties;
 	}
 
+	/** Whether a new visit may be opened for this appointment. */
 	boolean remoteAndConfirmed(AppointmentRef a) {
-		return "TELE_CONSULT".equals(a.mode()) && LIVE_CONFIRMED.contains(a.status());
+		return remote(a) && LIVE_CONFIRMED.contains(a.status());
+	}
+
+	/**
+	 * Whether a visit that is already open goes on. The clinician may complete the consultation record while the call is
+	 * still running, which marks the appointment completed: that must not cut the call or lose the visit's outcome.
+	 */
+	boolean openVisitMayContinue(AppointmentRef a) {
+		return remoteAndConfirmed(a) || remote(a) && "COMPLETED".equals(a.status());
+	}
+
+	private static boolean remote(AppointmentRef a) {
+		return "TELE_CONSULT".equals(a.mode());
 	}
 
 	Instant opensAt(Instant startsAt) {

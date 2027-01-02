@@ -4051,6 +4051,18 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ushauri haukufanyika. Daktari anaweza kufungua ziara tena, au weka miadi mpya.';
 
   @override
+  String get videoNextTimeOver =>
+      'Muda wa ziara hii ya video umeisha. Ikiwa ushauri haukufanyika, miadi mpya inahitajika.';
+
+  @override
+  String get videoNextClosed =>
+      'Ziara hii ya video imefungwa. Angalia miadi kuona kinachofuata.';
+
+  @override
+  String get videoEndNeedsPatient =>
+      'Ziara inaweza kumalizwa hivi tu ikiwa mgonjwa aliruhusiwa kuingia. Vinginevyo chagua “Tatizo la kiufundi” au “Ziara haikufanyika”.';
+
+  @override
   String get videoNoRecording => 'Ziara hii hairekodiwi.';
 
   @override

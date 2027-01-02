@@ -4069,6 +4069,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The consultation did not happen. Your clinician can open the visit again, or book a new appointment.';
 
   @override
+  String get videoNextTimeOver =>
+      'The time for this video visit is over. If the consultation did not take place, a new appointment is needed.';
+
+  @override
+  String get videoNextClosed =>
+      'This video visit was closed. Check the appointment to see what happens next.';
+
+  @override
+  String get videoEndNeedsPatient =>
+      'A visit can only end this way if the patient was let in. Otherwise choose “Technical problem” or “The visit did not take place”.';
+
+  @override
   String get videoNoRecording => 'This visit is not recorded.';
 
   @override

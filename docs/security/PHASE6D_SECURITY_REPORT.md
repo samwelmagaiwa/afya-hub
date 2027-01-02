@@ -11,7 +11,8 @@ project's security policy: **verified** (a test ran and passed), **implemented, 
 Backend: the `telehealth` module (migration `V32`), eight routes under `/api/v1/telehealth/sessions`, a waiting room,
 admission and removal, join tokens behind a `VideoProvider` port, ending with an outcome, ejection orders with retry, a job
 that ends sessions which no longer qualify, token signing with Agora's builder, and the Agora ejection adapter. Mobile: the
-visit screen for both sides, reached from a confirmed video appointment, in Swahili and English, and the video call on
+visit screen for both sides, reached from a confirmed video appointment (or a completed one while its visit may still be
+open), in Swahili and English, and the video call on
 Agora's SDK behind a `VideoEngine` interface.
 
 **New dependencies** (approved by the owner): `io.agora:authentication` 2.1.3 ("AGORA SDK License"; with it `commons-codec`
@@ -39,7 +40,7 @@ no audio or video has flowed: that needs a real project and two devices.
 |---|---|---|
 | Only the booker and the assigned, verified clinician; everyone else `404` on every route | verified | `TelehealthSecurityIT` |
 | Patient has no clinician rights (admit, remove, end) | verified | `TelehealthSecurityIT` |
-| Only a confirmed video appointment inside its window | verified | `TelehealthSecurityIT` |
+| Only a confirmed video appointment inside its window; an open visit goes on after its record is completed | verified | `TelehealthSecurityIT`, `TelehealthVisitIT` |
 | Cancelled appointment, closed window, suspended clinician: no token, session ended | verified | `TelehealthSecurityIT` |
 | Guardian authority rechecked for a dependant | verified | `TelehealthSecurityIT` |
 | No patient token before admission or after removal | verified | `TelehealthVisitIT` |
@@ -53,6 +54,11 @@ no audio or video has flowed: that needs a real project and two devices.
 | Media key random per session, encrypted at rest, erased at the end; nothing secret in audit | verified | `TelehealthVisitIT` |
 | Off by default; start-up fails when half configured; token lifetime capped at 15 minutes | verified | `VideoProviderConfigurationTest` |
 | App leaves the call when the server says so or a renewal is refused | verified against a fake engine | `video_visit_test.dart` |
+| A renewal that fails for a moment is tried again; a lasting failure ends the call and says so | verified against a fake engine | `video_visit_test.dart` |
+| An out-of-date answer from the server does not drop a participant | verified against a fake engine | `video_visit_test.dart` |
+| A re-admitted patient's new number is heard and shown without leaving the call | verified against a fake engine and a stand-in SDK | `video_visit_test.dart`, `agora_video_engine_test.dart` |
+| A slow video provider does not delay the other timed jobs | verified | `TelehealthJobTest` |
+| The screen stays on during a call | **implemented, not tested on a device** (the request is tested against a stand-in SDK; the Android app builds; iOS not built) | `agora_video_engine_test.dart` |
 | Rate limits | implemented, not tested | configuration only |
 | Token grants join, audio and video to one number in one channel, expiring, signed with the certificate | verified with Agora's parser | `AgoraTokenSignerTest` |
 | App encrypts before joining and does not join if that fails | verified against a stand-in SDK | `agora_video_engine_test.dart` |

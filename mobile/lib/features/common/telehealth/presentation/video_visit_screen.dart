@@ -20,12 +20,19 @@ import '../data/video_engine.dart';
 /// How often the screen asks the server where the visit stands.
 const videoVisitPollInterval = Duration(seconds: 5);
 
+/// The waits between tries to renew a token when the network or the server fails for a moment. The video library asks
+/// about half a minute before the old token runs out.
+const videoRenewRetryDelays = [Duration(seconds: 2), Duration(seconds: 5), Duration(seconds: 10)];
+
 /// A video visit: the notice and waiting room for the patient, admission and the end for the clinician, and the call.
 /// Which side the person is on comes from the server, which also decides every step.
 class VideoVisitScreen extends ConsumerStatefulWidget {
-  const VideoVisitScreen({super.key, required this.appointmentId});
+  const VideoVisitScreen({super.key, required this.appointmentId, this.recordCompleted = false});
 
   final String appointmentId;
+
+  /// The consultation record is completed, so only a visit that is still open can be gone back to.
+  final bool recordCompleted;
 
   @override
   ConsumerState<VideoVisitScreen> createState() => _VideoVisitScreenState();
@@ -49,6 +56,18 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
   bool _understood = false;
   bool _inTanzania = false;
 
+  /// Put the answers about where the visit stands in order, so that one that is out of date is never shown, however late
+  /// it arrives. A poll counts from when it was sent; the answer to an action counts from when it arrives, because a poll
+  /// sent while the action was still under way may have been answered before it took effect.
+  int _asked = 0;
+  int _shown = 0;
+
+  /// Counts joins, so that work started for one call never touches a later one.
+  int _joins = 0;
+
+  /// Renewals run one after another, so that the newest answer about the other side is applied last.
+  Future<bool> _renewals = Future.value(true);
+
   @override
   void initState() {
     super.initState();
@@ -67,9 +86,11 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
 
   Future<void> _open() async {
     setState(() => _loadError = null);
+    final asked = ++_asked;
     try {
       final visit = await _repository.open(widget.appointmentId);
       if (!mounted) return;
+      _shown = asked;
       setState(() => _visit = visit);
       _poll ??= Timer.periodic(videoVisitPollInterval, (_) => _refresh());
     } catch (e) {
@@ -80,10 +101,12 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
   Future<void> _refresh() async {
     final current = _visit;
     if (current == null || current.ended) return;
+    final asked = ++_asked;
     try {
-      await _apply(await _repository.get(current.id));
+      await _apply(await _repository.get(current.id), asked);
     } on ApiFailure catch (e) {
       // No longer allowed to see it: stop the call. Anything else is tried again at the next tick.
+      if (asked < _shown) return;
       if (e.kind == FailureKind.notFound || e.kind == FailureKind.unauthorized || e.kind == FailureKind.forbidden) {
         await _leaveCall();
       }
@@ -92,28 +115,63 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
 
   /// The server's word wins: an ended visit or a removed patient leaves the call at once, without waiting for the
   /// video provider to act.
-  Future<void> _apply(VideoVisit visit) async {
-    if (!mounted) return;
+  Future<void> _apply(VideoVisit visit, int order) async {
+    // An ended visit stays ended.
+    if (!mounted || order < _shown || (_visit?.ended == true && !visit.ended)) return;
+    _shown = order;
+    final patientMoved = _visit?.patientState != visit.patientState;
     setState(() => _visit = visit);
     if (visit.ended || (!visit.asProvider && visit.patientState != PatientState.admitted)) {
       if (visit.ended) _poll?.cancel();
       await _leaveCall();
+    } else if (visit.asProvider && patientMoved && _inCall) {
+      // A patient let back in has a new number. Ask for it now rather than when the token next expires.
+      unawaited(_renewInTurn());
     }
   }
 
-  Future<void> _step(Future<VideoVisit> Function() action) async {
+  Future<void> _step(Future<VideoVisit> Function() action, {String? ruleViolation}) async {
     final l = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await _apply(await action());
+      final visit = await action();
+      await _apply(visit, ++_asked);
     } catch (e) {
-      if (mounted) setState(() => _error = failureMessage(l, e, ruleViolation: l.videoNotNow, conflict: l.videoChanged));
+      if (mounted) {
+        final refused = ruleViolation ?? l.videoNotNow;
+        setState(() => _error = failureMessage(l, e, ruleViolation: refused, conflict: l.videoChanged));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<bool> _renewInTurn() => _renewals = _renewals.then((_) => _renew());
+
+  /// A fresh token, for which the server repeats every check, and with it the other side's current number. A passing
+  /// failure is tried again while the old token may still last. False when the call cannot be renewed.
+  Future<bool> _renew() async {
+    final join = _joins;
+    bool superseded() => !mounted || !_inCall || join != _joins;
+    for (final wait in [Duration.zero, ...videoRenewRetryDelays]) {
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+      if (superseded()) return true;
+      try {
+        final details = await _repository.joinToken(_visit!.id);
+        if (superseded()) return true;
+        await _engine.renew(details.token);
+        await _engine.watch(details.otherUid);
+        return true;
+      } on ApiFailure catch (e) {
+        if (!e.retryable) return false;
+      } catch (_) {
+        // The video library did not take it: the next try asks again.
+      }
+    }
+    return false;
   }
 
   Future<void> _join() async {
@@ -135,6 +193,7 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
       // In the call from here, so that nothing the connection reports while joining is missed, and a removal that
       // arrives meanwhile still leaves.
       setState(() {
+        _joins++;
         _inCall = true;
         _microphone = true;
         _camera = true;
@@ -189,12 +248,10 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
         setState(() => _notice = null);
         _report('RECONNECTED');
       case VideoEvent.tokenExpiring:
-        try {
-          // The server repeats every check before it renews.
-          final details = await _repository.joinToken(_visit!.id);
-          if (mounted && _inCall) await _engine.renew(details.token);
-        } catch (_) {
+        final join = _joins;
+        if (!await _renewInTurn() && mounted && _inCall && join == _joins) {
           await _leaveCall();
+          if (mounted) setState(() => _error = l.videoDisconnected);
           await _refresh();
         }
       case VideoEvent.removed:
@@ -215,7 +272,11 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
   Future<void> _endVisit() async {
     final choice = await showDialog<(String, bool)>(context: context, builder: (_) => const _EndDialog());
     if (choice == null || !mounted) return;
-    await _step(() => _repository.end(_visit!.id, outcome: choice.$1, identityConfirmed: choice.$2));
+    await _step(
+      () => _repository.end(_visit!.id, outcome: choice.$1, identityConfirmed: choice.$2),
+      // The dialog already insists on the identity check, so what is left to refuse is a patient never let in.
+      ruleViolation: AppLocalizations.of(context).videoEndNeedsPatient,
+    );
   }
 
   Future<void> _notes() async {
@@ -243,7 +304,14 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
                 : ListView(
                     padding: const EdgeInsets.all(AfyaSpacing.screen),
                     children: [
-                      InlineMessage(failureMessage(l, _loadError!, ruleViolation: l.videoNotNow, conflict: l.videoEndedReopen)),
+                      InlineMessage(
+                        failureMessage(
+                          l,
+                          _loadError!,
+                          ruleViolation: widget.recordCompleted ? l.videoEnded : l.videoNotNow,
+                          conflict: l.videoEndedReopen,
+                        ),
+                      ),
                       const SizedBox(height: AfyaSpacing.m),
                       OutlinedButton(onPressed: _open, child: Text(l.retry)),
                     ],
@@ -265,10 +333,13 @@ class _VideoVisitScreenState extends ConsumerState<VideoVisitScreen> {
 
   List<Widget> _ended(AppLocalizations l, VideoVisit v) => [
     InlineMessage(l.videoEnded, tone: Tone.info),
+    // The platform's own outcomes do not say that a consultation took place, so they never point to its record.
     Text(switch (v.outcome) {
+      'COMPLETED' => l.videoNextRecords,
       'NEEDS_IN_PERSON' => l.videoNextInPerson,
       'TECHNICAL_FAILURE' || 'NOT_HELD' => l.videoNextNotHeld,
-      _ => l.videoNextRecords,
+      'WINDOW_CLOSED' => l.videoNextTimeOver,
+      _ => l.videoNextClosed,
     }),
     FilledButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l.done)),
   ];

@@ -92,10 +92,10 @@ public class TelehealthService {
 		AppointmentRef a = appointments.find(appointmentId).orElseThrow(TelehealthService::notFound);
 		Side side = side(actor, a);
 		requireAvailable();
-		requireEligible(a);
 
 		repository.lockAppointment(a.id());
 		var existing = repository.findOpenByAppointment(a.id());
+		requireEligible(a, existing.isPresent());
 		if (existing.isPresent()) {
 			return view(existing.get(), side);
 		}
@@ -134,7 +134,7 @@ public class TelehealthService {
 		require(p, Side.PATIENT);
 		requireAvailable();
 		requireOpen(p.session());
-		requireEligible(p.appointment());
+		requireEligible(p.appointment(), true);
 		if (!limitationsAcknowledged) {
 			throw new RuleViolation("Read and accept what a video visit cannot do before you continue.");
 		}
@@ -159,7 +159,7 @@ public class TelehealthService {
 		require(p, Side.PROVIDER);
 		requireAvailable();
 		requireOpen(p.session());
-		requireEligible(p.appointment());
+		requireEligible(p.appointment(), true);
 		if (p.session().patientState() == PatientState.ADMITTED) {
 			return view(p.session(), Side.PROVIDER);
 		}
@@ -205,7 +205,7 @@ public class TelehealthService {
 		requireAvailable();
 		TeleSession s = p.session();
 		requireOpen(s);
-		requireEligible(p.appointment());
+		requireEligible(p.appointment(), true);
 		if (p.side() == Side.PATIENT && s.patientState() != PatientState.ADMITTED) {
 			throw new RuleViolation("Please wait for your clinician to let you in.");
 		}
@@ -308,8 +308,8 @@ public class TelehealthService {
 		}
 	}
 
-	private void requireEligible(AppointmentRef a) {
-		if (!rules.remoteAndConfirmed(a)) {
+	private void requireEligible(AppointmentRef a, boolean visitAlreadyOpen) {
+		if (!(visitAlreadyOpen ? rules.openVisitMayContinue(a) : rules.remoteAndConfirmed(a))) {
 			throw new RuleViolation("A video visit needs a confirmed video appointment.");
 		}
 		Instant now = clock.instant();

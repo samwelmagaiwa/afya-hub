@@ -7573,6 +7573,24 @@ abstract class AppLocalizations {
   /// **'Ushauri haukufanyika. Daktari anaweza kufungua ziara tena, au weka miadi mpya.'**
   String get videoNextNotHeld;
 
+  /// No description provided for @videoNextTimeOver.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa ziara hii ya video umeisha. Ikiwa ushauri haukufanyika, miadi mpya inahitajika.'**
+  String get videoNextTimeOver;
+
+  /// No description provided for @videoNextClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara hii ya video imefungwa. Angalia miadi kuona kinachofuata.'**
+  String get videoNextClosed;
+
+  /// No description provided for @videoEndNeedsPatient.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara inaweza kumalizwa hivi tu ikiwa mgonjwa aliruhusiwa kuingia. Vinginevyo chagua “Tatizo la kiufundi” au “Ziara haikufanyika”.'**
+  String get videoEndNeedsPatient;
+
   /// No description provided for @videoNoRecording.
   ///
   /// In sw, this message translates to:

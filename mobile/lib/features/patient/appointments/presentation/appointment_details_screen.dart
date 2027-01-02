@@ -261,11 +261,15 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
         buttons.add(InlineMessage(l.checkInByStaff, tone: Tone.info));
       }
     }
-    // The same way in for both sides; the server decides which side the person is on and whether it is time.
+    // The same way in for both sides; the server decides which side the person is on and whether it is time. A visit
+    // stays open when its consultation record is completed, so there is a way back until its time is over (the
+    // server's default of 30 minutes after the end; the server decides).
+    final recordCompleted = a.status == AppointmentStatus.completed;
     final videoReady = a.mode == ServiceMode.teleConsult &&
         (a.status == AppointmentStatus.confirmed ||
             a.status == AppointmentStatus.checkedIn ||
-            a.status == AppointmentStatus.inProgress);
+            a.status == AppointmentStatus.inProgress ||
+            recordCompleted && DateTime.now().toUtc().isBefore(a.endsAt.add(const Duration(minutes: 30))));
     if (videoReady) {
       buttons.insert(
         0,
@@ -274,7 +278,9 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
               ? null
               : () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => VideoVisitScreen(appointmentId: a.id)),
+                    MaterialPageRoute<void>(
+                      builder: (_) => VideoVisitScreen(appointmentId: a.id, recordCompleted: recordCompleted),
+                    ),
                   );
                   if (context.mounted) ref.invalidate(appointmentProvider(a.id));
                 },

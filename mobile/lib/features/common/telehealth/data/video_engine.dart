@@ -22,6 +22,10 @@ abstract class VideoEngine {
   /// Replaces a token that is about to expire.
   Future<void> renew(String token);
 
+  /// The other side's participant number changed (a patient sent out and let back in gets a new one): hear and show
+  /// that number from now on, without leaving the call. Does nothing outside a call or if it is the same number.
+  Future<void> watch(int otherUid);
+
   Future<void> setMicrophone(bool on);
 
   Future<void> setCamera(bool on);
@@ -52,6 +56,9 @@ class UnavailableVideoEngine implements VideoEngine {
 
   @override
   Future<void> renew(String token) async {}
+
+  @override
+  Future<void> watch(int otherUid) async {}
 
   @override
   Future<void> setMicrophone(bool on) async {}
