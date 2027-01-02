@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:afya_hub/app/afya_app.dart';
@@ -47,7 +48,7 @@ class FakeTokens implements AccessTokenSource {
   Future<void> sessionExpired() async => expiredCalls++;
 }
 
-typedef Responder = http.Response Function(http.Request request);
+typedef Responder = FutureOr<http.Response> Function(http.Request request);
 
 http.Response jsonResponse(Object? body, {int status = 200, Map<String, String> headers = const {}}) => http.Response(
       jsonEncode(body),

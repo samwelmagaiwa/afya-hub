@@ -3945,6 +3945,169 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get videoVisitTitle => 'Ziara ya video';
+
+  @override
+  String get videoVisitOpen => 'Fungua ziara ya video';
+
+  @override
+  String get videoLimits =>
+      'Daktari hawezi kukuchunguza kwa mikono kupitia video. Anaweza kukuomba ufike kituoni. Ukiwa na maumivu makali, shida ya kupumua, damu nyingi inayotoka au dalili nyingine za hatari, usisubiri: nenda kituo cha afya kilicho karibu au wasiliana na huduma za dharura.';
+
+  @override
+  String get videoRequirements =>
+      'Unahitaji kamera, maikrofoni na intaneti nzuri. Kaa mahali penye faragha. Ziara hairekodiwi.';
+
+  @override
+  String get videoEmergencyHelp => 'Msaada wa dharura';
+
+  @override
+  String get videoUnderstand => 'Ninaelewa mipaka ya huduma kwa video';
+
+  @override
+  String get videoInTanzania => 'Niko Tanzania sasa hivi';
+
+  @override
+  String get videoEnterWaitingRoom => 'Ingia chumba cha kusubiri';
+
+  @override
+  String videoWaiting(String name) {
+    return 'Unamsubiri $name akuruhusu kuingia.';
+  }
+
+  @override
+  String get videoAdmitted => 'Daktari yuko tayari kukupokea.';
+
+  @override
+  String get videoJoin => 'Jiunge na video';
+
+  @override
+  String get videoUnavailable =>
+      'Toleo hili la programu bado haliwezi kupiga video.';
+
+  @override
+  String get videoFallback =>
+      'Muunganisho ukikatika, fungua ukurasa huu tena. Ukishindwa, wasiliana na kituo cha afya.';
+
+  @override
+  String get videoClinician => 'Daktari';
+
+  @override
+  String get videoDependant => 'Mgonjwa ni mtegemezi';
+
+  @override
+  String get videoGuardianJoins => 'Mlezi ndiye anayejiunga';
+
+  @override
+  String get videoPatientWaiting => 'Mgonjwa yuko kwenye chumba cha kusubiri.';
+
+  @override
+  String get videoPatientAdmitted => 'Mgonjwa ameruhusiwa kuingia.';
+
+  @override
+  String get videoPatientAbsent =>
+      'Mgonjwa bado hajafika kwenye chumba cha kusubiri.';
+
+  @override
+  String get videoAdmit => 'Mruhusu mgonjwa';
+
+  @override
+  String get videoRemove => 'Mtoe mgonjwa';
+
+  @override
+  String get videoNotes => 'Andika kumbukumbu za ushauri';
+
+  @override
+  String get videoEndVisit => 'Maliza ziara';
+
+  @override
+  String get videoIdentityChecked => 'Nimethibitisha utambulisho wa mgonjwa';
+
+  @override
+  String get videoOutcomeCompleted => 'Ushauri umekamilika';
+
+  @override
+  String get videoOutcomeInPerson => 'Anahitaji kuonwa ana kwa ana';
+
+  @override
+  String get videoOutcomeTechnical => 'Tatizo la kiufundi';
+
+  @override
+  String get videoOutcomeNotHeld => 'Ziara haikufanyika';
+
+  @override
+  String get videoEnded => 'Ziara ya video imemalizika.';
+
+  @override
+  String get videoNextRecords =>
+      'Angalia kumbukumbu zako za matibabu, dawa ulizoandikiwa na ufuatiliaji katika programu.';
+
+  @override
+  String get videoNextInPerson =>
+      'Unahitaji kuonwa ana kwa ana. Weka miadi ya kituoni au nenda kituo cha afya.';
+
+  @override
+  String get videoNextNotHeld =>
+      'Ushauri haukufanyika. Daktari anaweza kufungua ziara tena, au weka miadi mpya.';
+
+  @override
+  String get videoNextTimeOver =>
+      'Muda wa ziara hii ya video umeisha. Ikiwa ushauri haukufanyika, miadi mpya inahitajika.';
+
+  @override
+  String get videoNextClosed =>
+      'Ziara hii ya video imefungwa. Angalia miadi kuona kinachofuata.';
+
+  @override
+  String get videoEndNeedsPatient =>
+      'Ziara inaweza kumalizwa hivi tu ikiwa mgonjwa aliruhusiwa kuingia. Vinginevyo chagua “Tatizo la kiufundi” au “Ziara haikufanyika”.';
+
+  @override
+  String get videoNoRecording => 'Ziara hii hairekodiwi.';
+
+  @override
+  String get videoMicOff => 'Zima maikrofoni';
+
+  @override
+  String get videoMicOn => 'Washa maikrofoni';
+
+  @override
+  String get videoCameraOff => 'Zima kamera';
+
+  @override
+  String get videoCameraOn => 'Washa kamera';
+
+  @override
+  String get videoLeave => 'Ondoka kwenye video';
+
+  @override
+  String get videoOtherNotHere => 'Mwenzako bado hajaunganishwa.';
+
+  @override
+  String get videoReconnecting => 'Tunaunganisha tena…';
+
+  @override
+  String get videoDisconnected => 'Umetolewa kwenye video.';
+
+  @override
+  String get videoPermissionNeeded =>
+      'Ruhusu kamera na maikrofoni ili ujiunge.';
+
+  @override
+  String get videoJoinFailed => 'Hatukuweza kuunganisha video. Jaribu tena.';
+
+  @override
+  String get videoNotNow =>
+      'Ziara ya video haiwezekani kwa sasa. Inafunguliwa dakika 15 kabla ya miadi iliyothibitishwa.';
+
+  @override
+  String get videoChanged => 'Hali ya ziara imebadilika. Jaribu tena.';
+
+  @override
+  String get videoEndedReopen =>
+      'Ziara hii ya video imemalizika. Daktari anaweza kuifungua tena.';
+
+  @override
   String get odOrder => 'Agiza';
 
   @override

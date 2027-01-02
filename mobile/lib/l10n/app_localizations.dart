@@ -7381,6 +7381,300 @@ abstract class AppLocalizations {
   /// **'Pakiti ya {size} {unit}'**
   String msPack(String size, String unit);
 
+  /// No description provided for @videoVisitTitle.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara ya video'**
+  String get videoVisitTitle;
+
+  /// No description provided for @videoVisitOpen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Fungua ziara ya video'**
+  String get videoVisitOpen;
+
+  /// No description provided for @videoLimits.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari hawezi kukuchunguza kwa mikono kupitia video. Anaweza kukuomba ufike kituoni. Ukiwa na maumivu makali, shida ya kupumua, damu nyingi inayotoka au dalili nyingine za hatari, usisubiri: nenda kituo cha afya kilicho karibu au wasiliana na huduma za dharura.'**
+  String get videoLimits;
+
+  /// No description provided for @videoRequirements.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unahitaji kamera, maikrofoni na intaneti nzuri. Kaa mahali penye faragha. Ziara hairekodiwi.'**
+  String get videoRequirements;
+
+  /// No description provided for @videoEmergencyHelp.
+  ///
+  /// In sw, this message translates to:
+  /// **'Msaada wa dharura'**
+  String get videoEmergencyHelp;
+
+  /// No description provided for @videoUnderstand.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ninaelewa mipaka ya huduma kwa video'**
+  String get videoUnderstand;
+
+  /// No description provided for @videoInTanzania.
+  ///
+  /// In sw, this message translates to:
+  /// **'Niko Tanzania sasa hivi'**
+  String get videoInTanzania;
+
+  /// No description provided for @videoEnterWaitingRoom.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ingia chumba cha kusubiri'**
+  String get videoEnterWaitingRoom;
+
+  /// No description provided for @videoWaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unamsubiri {name} akuruhusu kuingia.'**
+  String videoWaiting(String name);
+
+  /// No description provided for @videoAdmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari yuko tayari kukupokea.'**
+  String get videoAdmitted;
+
+  /// No description provided for @videoJoin.
+  ///
+  /// In sw, this message translates to:
+  /// **'Jiunge na video'**
+  String get videoJoin;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In sw, this message translates to:
+  /// **'Toleo hili la programu bado haliwezi kupiga video.'**
+  String get videoUnavailable;
+
+  /// No description provided for @videoFallback.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muunganisho ukikatika, fungua ukurasa huu tena. Ukishindwa, wasiliana na kituo cha afya.'**
+  String get videoFallback;
+
+  /// No description provided for @videoClinician.
+  ///
+  /// In sw, this message translates to:
+  /// **'Daktari'**
+  String get videoClinician;
+
+  /// No description provided for @videoDependant.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa ni mtegemezi'**
+  String get videoDependant;
+
+  /// No description provided for @videoGuardianJoins.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mlezi ndiye anayejiunga'**
+  String get videoGuardianJoins;
+
+  /// No description provided for @videoPatientWaiting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa yuko kwenye chumba cha kusubiri.'**
+  String get videoPatientWaiting;
+
+  /// No description provided for @videoPatientAdmitted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa ameruhusiwa kuingia.'**
+  String get videoPatientAdmitted;
+
+  /// No description provided for @videoPatientAbsent.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mgonjwa bado hajafika kwenye chumba cha kusubiri.'**
+  String get videoPatientAbsent;
+
+  /// No description provided for @videoAdmit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mruhusu mgonjwa'**
+  String get videoAdmit;
+
+  /// No description provided for @videoRemove.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mtoe mgonjwa'**
+  String get videoRemove;
+
+  /// No description provided for @videoNotes.
+  ///
+  /// In sw, this message translates to:
+  /// **'Andika kumbukumbu za ushauri'**
+  String get videoNotes;
+
+  /// No description provided for @videoEndVisit.
+  ///
+  /// In sw, this message translates to:
+  /// **'Maliza ziara'**
+  String get videoEndVisit;
+
+  /// No description provided for @videoIdentityChecked.
+  ///
+  /// In sw, this message translates to:
+  /// **'Nimethibitisha utambulisho wa mgonjwa'**
+  String get videoIdentityChecked;
+
+  /// No description provided for @videoOutcomeCompleted.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ushauri umekamilika'**
+  String get videoOutcomeCompleted;
+
+  /// No description provided for @videoOutcomeInPerson.
+  ///
+  /// In sw, this message translates to:
+  /// **'Anahitaji kuonwa ana kwa ana'**
+  String get videoOutcomeInPerson;
+
+  /// No description provided for @videoOutcomeTechnical.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tatizo la kiufundi'**
+  String get videoOutcomeTechnical;
+
+  /// No description provided for @videoOutcomeNotHeld.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara haikufanyika'**
+  String get videoOutcomeNotHeld;
+
+  /// No description provided for @videoEnded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara ya video imemalizika.'**
+  String get videoEnded;
+
+  /// No description provided for @videoNextRecords.
+  ///
+  /// In sw, this message translates to:
+  /// **'Angalia kumbukumbu zako za matibabu, dawa ulizoandikiwa na ufuatiliaji katika programu.'**
+  String get videoNextRecords;
+
+  /// No description provided for @videoNextInPerson.
+  ///
+  /// In sw, this message translates to:
+  /// **'Unahitaji kuonwa ana kwa ana. Weka miadi ya kituoni au nenda kituo cha afya.'**
+  String get videoNextInPerson;
+
+  /// No description provided for @videoNextNotHeld.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ushauri haukufanyika. Daktari anaweza kufungua ziara tena, au weka miadi mpya.'**
+  String get videoNextNotHeld;
+
+  /// No description provided for @videoNextTimeOver.
+  ///
+  /// In sw, this message translates to:
+  /// **'Muda wa ziara hii ya video umeisha. Ikiwa ushauri haukufanyika, miadi mpya inahitajika.'**
+  String get videoNextTimeOver;
+
+  /// No description provided for @videoNextClosed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara hii ya video imefungwa. Angalia miadi kuona kinachofuata.'**
+  String get videoNextClosed;
+
+  /// No description provided for @videoEndNeedsPatient.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara inaweza kumalizwa hivi tu ikiwa mgonjwa aliruhusiwa kuingia. Vinginevyo chagua “Tatizo la kiufundi” au “Ziara haikufanyika”.'**
+  String get videoEndNeedsPatient;
+
+  /// No description provided for @videoNoRecording.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara hii hairekodiwi.'**
+  String get videoNoRecording;
+
+  /// No description provided for @videoMicOff.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zima maikrofoni'**
+  String get videoMicOff;
+
+  /// No description provided for @videoMicOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Washa maikrofoni'**
+  String get videoMicOn;
+
+  /// No description provided for @videoCameraOff.
+  ///
+  /// In sw, this message translates to:
+  /// **'Zima kamera'**
+  String get videoCameraOff;
+
+  /// No description provided for @videoCameraOn.
+  ///
+  /// In sw, this message translates to:
+  /// **'Washa kamera'**
+  String get videoCameraOn;
+
+  /// No description provided for @videoLeave.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ondoka kwenye video'**
+  String get videoLeave;
+
+  /// No description provided for @videoOtherNotHere.
+  ///
+  /// In sw, this message translates to:
+  /// **'Mwenzako bado hajaunganishwa.'**
+  String get videoOtherNotHere;
+
+  /// No description provided for @videoReconnecting.
+  ///
+  /// In sw, this message translates to:
+  /// **'Tunaunganisha tena…'**
+  String get videoReconnecting;
+
+  /// No description provided for @videoDisconnected.
+  ///
+  /// In sw, this message translates to:
+  /// **'Umetolewa kwenye video.'**
+  String get videoDisconnected;
+
+  /// No description provided for @videoPermissionNeeded.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ruhusu kamera na maikrofoni ili ujiunge.'**
+  String get videoPermissionNeeded;
+
+  /// No description provided for @videoJoinFailed.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hatukuweza kuunganisha video. Jaribu tena.'**
+  String get videoJoinFailed;
+
+  /// No description provided for @videoNotNow.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara ya video haiwezekani kwa sasa. Inafunguliwa dakika 15 kabla ya miadi iliyothibitishwa.'**
+  String get videoNotNow;
+
+  /// No description provided for @videoChanged.
+  ///
+  /// In sw, this message translates to:
+  /// **'Hali ya ziara imebadilika. Jaribu tena.'**
+  String get videoChanged;
+
+  /// No description provided for @videoEndedReopen.
+  ///
+  /// In sw, this message translates to:
+  /// **'Ziara hii ya video imemalizika. Daktari anaweza kuifungua tena.'**
+  String get videoEndedReopen;
+
   /// No description provided for @odOrder.
   ///
   /// In sw, this message translates to:

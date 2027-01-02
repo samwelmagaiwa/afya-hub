@@ -61,6 +61,8 @@ public enum Permission {
 	PRESCRIPTION_SHARE_OWN(Scope.OWN, true),
 	BOOKING_MANAGE_OWN(Scope.OWN, false),
 	PAYMENT_MANAGE_OWN(Scope.OWN, false),
+	/** Join the video visit of one's own appointment, or of a dependant's (docs/security/PHASE6D_THREAT_MODEL.md T3). */
+	TELECONSULT_JOIN_OWN(Scope.OWN, true),
 
 	// ---- Professional: own profile and working life -------------------------------------------------------------
 	PROFESSIONAL_PROFILE_MANAGE(Scope.OWN, false),
@@ -79,6 +81,8 @@ public enum Permission {
 	DISPENSE(Scope.CARE_RELATIONSHIP, true),
 	/** Open a care episode for an encounter, schedule follow-ups, review the answers (docs/security/PHASE7A_THREAT_MODEL.md F1). */
 	FOLLOW_UP_MANAGE(Scope.CARE_RELATIONSHIP, true),
+	/** Hold the video visit of an appointment assigned to oneself (PHASE6D T3). */
+	TELECONSULT_CONDUCT(Scope.CARE_RELATIONSHIP, true),
 	NURSING_PROCEDURE_PERFORM(Scope.CARE_RELATIONSHIP, true),
 	PHYSIOTHERAPY_TREAT(Scope.CARE_RELATIONSHIP, true),
 	/** Refer a patient for tests from one's own consultation. */

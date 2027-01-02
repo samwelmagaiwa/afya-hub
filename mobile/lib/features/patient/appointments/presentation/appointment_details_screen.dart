@@ -14,6 +14,7 @@ import '../../../../shared/widgets/failure_message.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../../../provider/consultations/presentation/encounter_screen.dart';
 import '../../../common/payments/presentation/payment_screen.dart';
+import '../../../common/telehealth/presentation/video_visit_screen.dart';
 import 'appointment_providers.dart';
 import 'reschedule_screen.dart';
 
@@ -259,6 +260,34 @@ class _AppointmentDetailsScreenState extends ConsumerState<AppointmentDetailsScr
       if (a.status == AppointmentStatus.confirmed && a.mode == ServiceMode.facility) {
         buttons.add(InlineMessage(l.checkInByStaff, tone: Tone.info));
       }
+    }
+    // The same way in for both sides; the server decides which side the person is on and whether it is time. A visit
+    // stays open when its consultation record is completed, so there is a way back until its time is over (the
+    // server's default of 30 minutes after the end; the server decides).
+    final recordCompleted = a.status == AppointmentStatus.completed;
+    final videoReady = a.mode == ServiceMode.teleConsult &&
+        (a.status == AppointmentStatus.confirmed ||
+            a.status == AppointmentStatus.checkedIn ||
+            a.status == AppointmentStatus.inProgress ||
+            recordCompleted && DateTime.now().toUtc().isBefore(a.endsAt.add(const Duration(minutes: 30))));
+    if (videoReady) {
+      buttons.insert(
+        0,
+        FilledButton.icon(
+          onPressed: _busy
+              ? null
+              : () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VideoVisitScreen(appointmentId: a.id, recordCompleted: recordCompleted),
+                    ),
+                  );
+                  if (context.mounted) ref.invalidate(appointmentProvider(a.id));
+                },
+          icon: const Icon(Icons.videocam_outlined),
+          label: Text(l.videoVisitOpen),
+        ),
+      );
     }
     return [
       for (final b in buttons) ...[b, const SizedBox(height: AfyaSpacing.s)],

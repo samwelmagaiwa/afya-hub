@@ -125,6 +125,7 @@ afya:
       pharmacy: {username: afya_m_pharmacy, password: "${MODULE_DB_PASSWORD_PHARMACY:}"}
       laboratory: {username: afya_m_laboratory, password: "${MODULE_DB_PASSWORD_LABORATORY:}"}
       radiology: {username: afya_m_radiology, password: "${MODULE_DB_PASSWORD_RADIOLOGY:}"}
+      telehealth: {username: afya_m_telehealth, password: "${MODULE_DB_PASSWORD_TELEHEALTH:}"}
       payments: {username: afya_m_payments, password: "${MODULE_DB_PASSWORD_PAYMENTS:}"}
       audit: {username: afya_m_audit, password: "${MODULE_DB_PASSWORD_AUDIT:}"}
 
@@ -155,6 +156,27 @@ afya:
     outbox-max-attempts: 10
     # A priced appointment waits this long for payment after the provider accepts, never past its start.
     payment-window-hours: 12
+
+  # Video visits (docs/security/PHASE6D_THREAT_MODEL.md, docs/architecture/ADR-007-telehealth-vendor-and-token-lifecycle.md).
+  # Off by default and NOT ready for real patients: data processing location and the PDPC cross-border assessment are open.
+  # When on, the application refuses to start without the Agora credentials. The certificate and the REST secret never leave
+  # this server.
+  telehealth:
+    enabled: ${TELEHEALTH_ENABLED:false}
+    # Development only: run without the REST credentials, so nobody can be removed before their token expires.
+    allow-without-ejection: ${TELEHEALTH_ALLOW_WITHOUT_EJECTION:false}
+    token-minutes: 10
+    early-join-minutes: 15
+    late-join-minutes: 30
+    sweep-seconds: 30
+    revocation-seconds: 2
+    jobs-enabled: true
+    agora:
+      app-id: ${AGORA_APP_ID:}
+      app-certificate: ${AGORA_APP_CERTIFICATE:}
+      customer-id: ${AGORA_CUSTOMER_ID:}
+      customer-secret: ${AGORA_CUSTOMER_SECRET:}
+      api-base-url: https://api.agora.io
 
   # Critical results (docs/security/PHASE7D_THREAT_MODEL.md). The times are clinical decisions: placeholders until a
   # clinical safety owner sets them.
@@ -230,6 +252,8 @@ afya:
       "[/api/v1/laboratories]": 30
       "[/api/v1/imaging-orders]": 30
       "[/api/v1/radiology-centres]": 30
+      # Video visits (PHASE6D T11): a token is renewed every few minutes; the waiting room is a handful of actions.
+      "[/api/v1/telehealth]": 30
       # Stock writes are many but bounded; search is what a scraper would hit (PHASE6B D12).
       "[/api/v1/pharmacies]": 60
       "[/api/v1/payments]": 10
@@ -272,6 +296,8 @@ afya:
       "[/api/v1/patients/me/lab-orders]": 60
       "[/api/v1/radiology-centres]": 60
       "[/api/v1/patients/me/imaging-orders]": 60
+      # The waiting room asks every few seconds (PHASE6D T11).
+      "[/api/v1/telehealth]": 60
       "[/api/v1/patients/me/pharmacy-orders]": 60
       "[/api/v1/patients/me/pharmacy-shares]": 60
       "[/api/v1/patients/me/follow-ups]": 60
