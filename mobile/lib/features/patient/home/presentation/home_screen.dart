@@ -12,9 +12,9 @@ import '../../appointments/presentation/appointment_card.dart';
 import '../../appointments/presentation/appointment_details_screen.dart';
 import '../../appointments/presentation/appointment_providers.dart';
 import '../../consultations/presentation/medical_records_screen.dart';
+import '../../diagnostics/presentation/my_lab_screen.dart';
 import '../../more/presentation/more_screen.dart';
 import '../../nursing_services/presentation/nursing_catalogue_screen.dart';
-import '../../more/presentation/preview_screens.dart';
 import '../../more/presentation/kit_more_screens.dart';
 import '../../provider_discovery/presentation/find_screen.dart';
 
@@ -135,7 +135,7 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   tile(Icons.health_and_safety_outlined, l.actionBook, () => _open(context, const FindScreen())),
                   tile(Icons.calendar_month_outlined, l.actionAppointments, () => onGoTo(1)),
-                  tile(Icons.biotech_outlined, l.actionLabResults, () => _open(context, const LabResultsPreview())),
+                  tile(Icons.biotech_outlined, l.actionLabResults, () => _open(context, const MyLabScreen())),
                   tile(
                     Icons.folder_shared_outlined,
                     l.actionRecords,

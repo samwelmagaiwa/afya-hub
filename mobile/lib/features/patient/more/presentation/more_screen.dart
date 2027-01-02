@@ -12,6 +12,7 @@ import '../../pharmacy/presentation/my_orders_screen.dart';
 import '../../diagnostics/presentation/my_imaging_screen.dart';
 import '../../diagnostics/presentation/my_lab_screen.dart';
 import '../../pharmacy/presentation/pharmacy_shares_screen.dart';
+import '../../prescriptions/presentation/prescriptions_screen.dart';
 import 'kit_care_screens.dart';
 import 'kit_more_screens.dart';
 import 'kit_results_screens.dart';
@@ -89,12 +90,16 @@ class MoreScreen extends StatelessWidget {
             subtitle: l.dxMyImagingHint,
             onTap: () => _open(context, const MyImagingScreen()),
           ),
+          CardTile(
+            leading: const CircleIcon(Icons.receipt_long_outlined, size: 44),
+            title: l.previewPrescriptionsTitle,
+            subtitle: l.recordsPrescriptionsHint,
+            onTap: () => _open(context, const PrescriptionsScreen()),
+          ),
           SectionHeader(l.moreSoon),
           soon(Icons.assignment_outlined, l.previewSurveyTitle, const HealthSurveyPreview()),
           soon(Icons.monitor_heart_outlined, l.previewHealthTitle, const HealthSummaryPreview()),
-          soon(Icons.science_outlined, l.previewLabTitle, const LabResultsKitPreview()),
           soon(Icons.medication_outlined, l.previewMedicationTitle, const MedicationRecordPreview()),
-          soon(Icons.receipt_long_outlined, l.previewPrescriptionsTitle, const PrescriptionsPreview()),
           soon(Icons.videocam_outlined, l.previewTelehealthTitle, const TelehealthPreview()),
           soon(Icons.format_list_numbered, l.previewQueueTitle, const QueuePreview()),
           soon(Icons.monitor_heart, l.previewHealthStatusTitle, const HealthStatusPreview()),
