@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/design_system/afya_theme.dart';
 import '../../../../shared/widgets/design_widgets.dart';
-import '../../more/presentation/preview_screens.dart';
+import '../../diagnostics/presentation/my_imaging_screen.dart';
+import '../../diagnostics/presentation/my_lab_screen.dart';
 import '../../prescriptions/presentation/prescriptions_screen.dart';
 import 'visit_history_screen.dart';
 
-/// Medical records hub (design one, screen 11): four tiles. Visit history is wired to the encounters API; the other
-/// three open layout-only screens because the backend has no prescriptions, lab results or imaging yet.
+/// Medical records hub (design one, screen 11): visit history, prescriptions, lab results and imaging reports.
 class MedicalRecordsScreen extends StatelessWidget {
   const MedicalRecordsScreen({super.key});
 
@@ -24,9 +24,8 @@ class MedicalRecordsScreen extends StatelessWidget {
       IconData icon,
       String title,
       String hint,
-      Widget screen, {
-      bool soon = false,
-    }) => SoftCard(
+      Widget screen,
+    ) => SoftCard(
       onTap: () => _open(context, screen),
       padding: const EdgeInsets.all(AfyaSpacing.m),
       child: Column(
@@ -41,7 +40,7 @@ class MedicalRecordsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            soon ? '$hint · ${l.soon}' : hint,
+            hint,
             textAlign: TextAlign.center,
             maxLines: 2,
             style: theme.textTheme.labelSmall?.copyWith(
@@ -76,15 +75,13 @@ class MedicalRecordsScreen extends StatelessWidget {
                 Icons.biotech_outlined,
                 l.previewLabTitle,
                 l.recordsLabHint,
-                const LabResultsPreview(),
-                soon: true,
+                const MyLabScreen(),
               ),
               tile(
                 Icons.hub_outlined,
                 l.recordsRadiology,
                 l.recordsRadiologyHint,
-                const RadiologyPreview(),
-                soon: true,
+                const MyImagingScreen(),
               ),
             ],
           ),
