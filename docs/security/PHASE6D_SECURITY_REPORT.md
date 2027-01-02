@@ -96,6 +96,18 @@ telehealth, architecture and API document tests were run again: 52 passed. The f
 
 A search of the change for 32-character hexadecimal strings and filled-in secret variables found none.
 
+**After the review fixes (2 January 2027)**, with `origin/master` 5f5992b merged into the branch:
+
+| Run | Result |
+|---|---|
+| `./mvnw -o -B verify` (includes 30 telehealth tests) | 749 tests, 1 failed: `ClinicalRecordIT`, in the slot helper that reads the clock twice (noted above, not part of this change); that class passed 11 of 11 when run again |
+| `flutter analyze` | no issues |
+| `flutter test` (includes 28 telehealth tests) | 520 tests, all passed |
+| `flutter build apk --debug` (the branch before the merge) | built |
+
+The same secret search over the fixes found nothing. Keeping the screen on needs no new permission. Not run again: the
+release APK and its permission list, and nothing was tried on a device.
+
 **Not run:** secret, dependency and static scanners (gitleaks, trivy, semgrep; none installed here, gitleaks runs in CI),
 `./mvnw verify` packaging checks beyond the tests, ZAP, load and penetration tests, any test on a device, any iOS build.
 
