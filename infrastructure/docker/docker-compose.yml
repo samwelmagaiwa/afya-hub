@@ -63,7 +63,7 @@ services:
     networks: [afya]
 
   redis:
-    image: redis:8.6.10-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     # Authentication required; the password is read from the environment inside the container so it
     # does not appear in the compose file. Keys must carry an expiry policy; no sensitive records are cached.
